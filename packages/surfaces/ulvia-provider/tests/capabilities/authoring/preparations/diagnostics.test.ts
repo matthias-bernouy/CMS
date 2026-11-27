@@ -8,6 +8,10 @@ import { RepositoryAuthoring } from "@bernouy/repository/repository/authoring";
 import { InMemoryReleaseCatalogue } from "@bernouy/repository/contracts/catalogue";
 import { DefaultProviderCapabilityDispatcher } from "@bernouy/ulvia-provider";
 import { mountAuthoringForTest } from "../mount";
+import {
+    authoringFixture,
+    sourceSnapshot,
+} from "../../../../../../runtimes/ulvia-provider-server/tests/stores/repository/authoring/fixture";
 
 test("invalid collection sources return bounded actionable diagnostics and never request publication authority", async () => {
     const root = await mkdtemp(join(tmpdir(), "authoring-diagnostics-"));
@@ -96,3 +100,29 @@ test("the expanded source getter preserves administrator and instance fences and
     expect(old.status).toBe(422);
     expect(reads).toBe(2);
 });
+
+test.each(["translations/en/base.json", "bootstrap.json"])(
+    "preparation names the invalid JSON file %s in its admitted response",
+    async (path) => {
+        const f = await authoringFixture();
+        try {
+            const source = JSON.parse(sourceSnapshot());
+            const existing = source.files.find((file: { path: string }) => file.path === path);
+            if (existing) {
+                existing.content = "{ invalid";
+            } else {
+                source.files.push({ path, content: "{ invalid" });
+            }
+            const { call } = await authoringTransport({ prepare: (sourceJson) => f.authoring.prepare(sourceJson) });
+            const response = await call("prepare-collection", { sourceJson: JSON.stringify(source) });
+            expect(response.status).toBe(200);
+            const result = await response.json();
+            expect(result.valid).toBe(false);
+            expect(result.preparationId).toBeUndefined();
+            expect(result.diagnostics[0].message).toContain(path);
+            expect(result.diagnostics[0].message).not.toContain(f.root);
+        } finally {
+            await f.close();
+        }
+    },
+);

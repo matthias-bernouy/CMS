@@ -67,8 +67,10 @@ function checkFunctionalMountExport(source: string, fileLabel: string): string[]
         if (/^export\s+function\s+mount\s*\(/mu.test(javascript)) {
             return [];
         }
-    } catch {
-        // The build step reports syntax diagnostics with the artifact path.
+    } catch (error) {
+        return [
+            `${fileLabel}: behavior has invalid TypeScript syntax: ${error instanceof Error ? error.message : "parse failed"}`,
+        ];
     }
     return [`${fileLabel}: behavior must export a \`mount(root)\` function.`];
 }

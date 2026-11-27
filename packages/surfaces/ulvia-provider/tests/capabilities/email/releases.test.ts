@@ -17,12 +17,12 @@ const releaseDigests = {
     "ulvia/cms.workflows": "sha256:262ff8272e540a5ee6f641f4416a2435a77015dea6bf9ed0330f8a6edd1ba30d",
     "ulvia/cms.access": "sha256:3e8189f1023bf4be12c3385aa113bbe806022b5cf2903d88d80e27b2e394fc3c",
     "ulvia/cms.content": "sha256:67bbdbb098558cb027bd6b7a737ad5907928d85fd03fe3112918ac2699c44b08",
-    "ulvia/cms.authoring": "sha256:4c986d7100711dfa8282fbe0116ef5ef7fb89a7d7558e6ca4f61c009fa6e17e5",
+    "ulvia/cms.authoring": "sha256:954f9220ebd58e0ace663b1407f1a24afed4466d71f8653b8ef0b0972bbf158b",
     "ulvia/cms.secrets": "sha256:358b2e7e889f656320dd824a698c425a500211ea80695d120e5f4effe1255c08",
     "ulvia/cms.files": "sha256:f5be7d20f375d96cc97d4454bdb570fc87fabe755dff1850cbaeb26e508809a8",
     "ulvia/cms.observability": "sha256:113758c81e4cdc774bba95c8f136a3a9650be5b6d59412ef51383bd15dd2de45",
     "ulvia/provider.connections": "sha256:0cfc85a809d4078e5e95adc94d023d65fa6d626074093f1a880090ce02b8f9f2",
-    "ulvia/repository": "sha256:c2e3601ce24023ba367a8bc7b98d0692364697ecc6e57f25d506b75aa268b907",
+    "ulvia/repository": "sha256:69f613b8f633ae14d5e20f0eca8d6080b8406eaac86ea4cf4c5fcbda74a6a40f",
     "ulvia/cms.installations": "sha256:2551e03e6d8075a0eaf42244f1bce4dba4a24f284b4acd03af007193a46c75c9",
     "ulvia/cms.hosting": "sha256:3fff2f35423060e511f08519f0c48ee4e6413352fc04f55bbe47f15112f4d766",
     "ulvia/provider.routing": "sha256:0e312b93bdd939df59e4b837aba02be5f0b750485cf88db41fcec0411cdd9437",
@@ -43,7 +43,7 @@ test("generated manifest claims the exact SDK implementation inventory", async (
     const compiled = await compileOfficialFeatures();
     await publishContractSet(catalogue, compiled.contracts);
     const manifest = await compileOfficialManifest(catalogue, compiled);
-    expect(manifest.manifest.version).toBe("1.15.0");
+    expect(manifest.manifest.version).toBe("1.16.0");
     expect(manifest.manifest.implementations).toHaveLength(18);
     expect(
         manifest.manifest.implementations
@@ -101,6 +101,8 @@ test("prior Content, Repository, Authoring and Installations releases retain exa
         ["ulvia/cms.authoring", "1.2.0", "sha256:040e4e0346f615f592d46d1cbe685958074afa2f65f9d833a972f45bbda981e4"],
         ["ulvia/cms.authoring", "1.2.1", "sha256:33a8ba7cd237c000bb3aea507298268525a976253f06517cea0817e178b09b0d"],
         ["ulvia/cms.authoring", "1.2.2", "sha256:a29e5ae5aaf28677e1c9158fabefd6b1f26285bd4ea39e48612d3daa48a9be8c"],
+        ["ulvia/cms.authoring", "1.5.0", "sha256:4c986d7100711dfa8282fbe0116ef5ef7fb89a7d7558e6ca4f61c009fa6e17e5"],
+        ["ulvia/repository", "1.4.0", "sha256:c2e3601ce24023ba367a8bc7b98d0692364697ecc6e57f25d506b75aa268b907"],
     ] as const) {
         const retained = builds.find((build) =>
             build.implementations.some((pin) => pin.contractId === contractId && pin.version === version),

@@ -1,3 +1,4 @@
+import { CollectionSourceValidationError, readSourceJson } from "repository/collections/tooling/diagnostics/source";
 import { resourceName } from "@bernouy/ulvia-contracts/protocol";
 import { materializeStateSchemas } from "./stateSchemas";
 import { basename, join, resolve } from "node:path";
@@ -21,34 +22,37 @@ export async function prepareCollectionRelease(directory: string, contracts?: Re
     const collectionRoot = resolve(directory);
     const collectionId = basename(collectionRoot);
     if (!/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u.test(collectionId)) {
-        throw new Error("Invalid collection ID");
+        throw new CollectionSourceValidationError("Invalid collection ID");
     }
-    const definition = (await Bun.file(join(collectionRoot, "definition.json")).json()) as Record<string, unknown>;
+    const definition = (await readSourceJson(
+        Bun.file(join(collectionRoot, "definition.json")),
+        "definition.json",
+    )) as Record<string, unknown>;
     const directories = new Set(["blocs", "translations", "assets", "texts", "theme", "examples"]);
     for (const entry of await readSourceEntries(collectionRoot)) {
         if (entry.isDirectory() && !directories.has(entry.name)) {
-            throw new Error(`Unknown collection source directory: ${entry.name}`);
+            throw new CollectionSourceValidationError(`Unknown collection source directory: ${entry.name}`);
         }
     }
     const translations = await loadCollectionTranslations(join(collectionRoot, "translations"));
     const blocs = await loadCollectionBlocs(join(collectionRoot, "blocs"));
     const examples = await loadCollectionExamples(join(collectionRoot, "examples"));
     if (Object.hasOwn(definition, "bootstraps")) {
-        throw new Error("Bootstraps must be authored in bootstrap.json");
+        throw new CollectionSourceValidationError("Bootstraps must be authored in bootstrap.json");
     }
     const bootstraps = await loadCollectionBootstraps(collectionRoot);
     if (examples.length && definition.protocol !== "ulvia-collection/v1") {
-        throw new Error("Example sources require collection v1");
+        throw new CollectionSourceValidationError("Example sources require collection v1");
     }
     const texts = await loadCollectionTexts(join(collectionRoot, "texts"));
     const theme = await loadCollectionTheme(join(collectionRoot, "theme"));
     if (Object.hasOwn(definition, "assets")) {
-        throw new Error(
+        throw new CollectionSourceValidationError(
             "Collection source assets are discovered from assets/ and must not be declared in definition.json",
         );
     }
     if (Object.hasOwn(definition, "examples")) {
-        throw new Error("Examples must be authored under examples/");
+        throw new CollectionSourceValidationError("Examples must be authored under examples/");
     }
     const assets = await loadCollectionAssets(join(collectionRoot, "assets"));
     const exports = expandCollectionSourceExports(definition.exports, {
@@ -73,7 +77,7 @@ export async function prepareCollectionRelease(directory: string, contracts?: Re
     };
     const artifact = await admitCollectionRelease(candidate, assets.bundle, { contracts });
     if (resourceName(artifact.release.collectionId) !== collectionId) {
-        throw new Error(`Collection folder ${collectionId} does not match its definition`);
+        throw new CollectionSourceValidationError(`Collection folder ${collectionId} does not match its definition`);
     }
     const diagnostics = collectionAuthoringDiagnostics(artifact.release);
     if (diagnostics.some((diagnostic) => diagnostic.severity === "error")) {

@@ -28,3 +28,4 @@ export type {
 } from "repository/repository/publication/types";
 
 export { RepositoryRequestError } from "repository/repository/core/errors";
+export { CollectionPublicationBuildError } from "repository/repository/core/publicationDiagnostics";

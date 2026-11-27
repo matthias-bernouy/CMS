@@ -23,7 +23,7 @@ const publicCapabilities = new Set([
 
 test("the official Registry release uses authenticated account operations and has no signing bindings", async () => {
     const artifact = await admitContractReleaseJson(await readFile(compiled));
-    expect(artifact.release.version).toBe("1.4.0");
+    expect(artifact.release.version).toBe("1.5.0");
     expect(artifact.release.capabilities).toHaveLength(30);
     expect(artifact.bindings).toHaveLength(30);
     for (const capability of artifact.release.capabilities) {
@@ -38,7 +38,7 @@ test("the official Registry release uses authenticated account operations and ha
     );
 });
 
-test("Registry SDK generation pins the reviewed indexed-discovery release digest", async () => {
+test("Registry SDK generation pins the reviewed publication-diagnostics release digest", async () => {
     const artifact = await admitContractReleaseJson(await readFile(compiled));
-    expect(artifact.digest).toBe("sha256:c2e3601ce24023ba367a8bc7b98d0692364697ecc6e57f25d506b75aa268b907");
+    expect(artifact.digest).toBe("sha256:69f613b8f633ae14d5e20f0eca8d6080b8406eaac86ea4cf4c5fcbda74a6a40f");
 });

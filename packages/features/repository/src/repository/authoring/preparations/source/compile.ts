@@ -1,7 +1,7 @@
 import { materializeSourceSnapshot } from "./materialize";
 import { retainedSourceSnapshot } from "./retained";
 import { collectionBuildInput } from "./input";
-import { RepositoryRequestError } from "../../../core/errors";
+import { sourceCompilationFailure } from "./diagnostics";
 import { join } from "node:path";
 import { resourceName } from "@bernouy/ulvia-contracts/protocol";
 import type { ReleaseCatalogue } from "repository/contracts/interfaces/ReleaseCatalogue";
@@ -40,7 +40,7 @@ export async function compileCollectionSources(
         ) {
             throw error;
         }
-        throw new RepositoryRequestError("REJECTED", "Collection sources could not be compiled");
+        throw sourceCompilationFailure(error, directory, snapshot) ?? error;
     } finally {
         await discardPreparationWorkspace(root, work);
     }

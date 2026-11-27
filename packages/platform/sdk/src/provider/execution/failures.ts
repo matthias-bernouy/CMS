@@ -1,7 +1,7 @@
 import { ProviderCapabilityDispatchError } from "@bernouy/cms-gateway/provider/server";
 import type { ProviderRoute } from "@bernouy/cms-gateway/provider/server";
-import type { CapabilityDefinition } from "@bernouy/ulvia-contracts";
-import { validateSchemaValue } from "@bernouy/ulvia-contracts/schema";
+import type { CapabilityDefinition, CapabilityErrorDefinition } from "@bernouy/ulvia-contracts";
+import { validateSchemaValue, projectSchemaValue } from "@bernouy/ulvia-contracts/schema";
 import type { CapabilityFailure } from "ulvia-sdk/definitions/errors";
 import type { ProviderRegistrationOptions, CapabilityFailurePresentationContext } from "ulvia-sdk/interfaces/runtime";
 
@@ -12,14 +12,16 @@ export function presentCapabilityFailure(
     route: ProviderRoute,
     options: ProviderRegistrationOptions,
     invocation: CapabilityFailurePresentationContext["invocation"],
+    retainedErrors?: readonly CapabilityErrorDefinition[],
 ): ProviderCapabilityDispatchError {
     const declaration = capability.errors.find(({ code }) => code === failure.code);
     if (!declaration) {
         throw new TypeError("Handler threw an undeclared capability error");
     }
+    const source = retainedErrors?.find(({ code }) => code === failure.code) ?? declaration;
     const validate = (output: unknown) => {
-        if (declaration.output) {
-            validateSchemaValue(declaration.output, output);
+        if (source.output) {
+            validateSchemaValue(source.output, output);
         } else if (output !== undefined) {
             throw new TypeError("Undeclared capability error payload");
         }
@@ -33,12 +35,17 @@ export function presentCapabilityFailure(
     if (formatted) {
         validate(formatted.output);
     }
+    const output = formatted ? formatted.output : failure.output;
+    const projected = retainedErrors && declaration.output ? projectSchemaValue(declaration.output, output) : output;
+    if (retainedErrors && declaration.output) {
+        validateSchemaValue(declaration.output, projected);
+    }
     return new ProviderCapabilityDispatchError(
         failure.code,
         status,
         failure.code,
         formatted?.responseHeaders ?? {},
-        formatted ? formatted.output : failure.output,
+        projected,
         formatted?.reason,
     );
 }

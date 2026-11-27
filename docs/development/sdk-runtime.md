@@ -38,6 +38,13 @@ Historical canonical releases are different: the reviewed source file
 `src/capabilities/features/compatibility/retained.json` stays in Git. It cannot be
 reconstructed from current definitions and is not rewritten by generation.
 
+Explicit retained attachments may project compatible additions from success and
+declared error outputs. The SDK checks schema compatibility and sensitivity at
+attachment, validates both the original and host-formatted error payloads against
+the current executor schema, then projects and validates the selected historical
+schema. Error codes, retry policy, access and bindings still require exact parity.
+Causes remain private and never become projected error fields.
+
 The Provider image ships that metadata with its source modules. Runtime startup
 neither opens authored Markdown/fixture directories nor converts Zod schemas.
 Source documents are needed by the build and published separately as verified assets.

@@ -1,3 +1,8 @@
+import {
+    CollectionSourceValidationError,
+    validateSource,
+    readSourceJson,
+} from "repository/collections/tooling/diagnostics/source";
 import { stat } from "node:fs/promises";
 import { join } from "node:path";
 import { buildCollectionBloc } from "repository/collections/tooling/buildCollectionBloc";
@@ -12,7 +17,7 @@ export async function loadCollectionBlocs(directory: string): Promise<unknown[]>
     for (const source of sources) {
         const previous = byId.get(source.id);
         if (previous) {
-            throw new Error(
+            throw new CollectionSourceValidationError(
                 `Bloc ${JSON.stringify(source.id)} is declared by both ${previous} and ${source.relativePath}`,
             );
         }
@@ -28,7 +33,7 @@ export async function loadCollectionBlocs(directory: string): Promise<unknown[]>
 async function compileBlocSource(source: BlocSource): Promise<unknown> {
     const { definition, id, root } = source;
     if (["markup", "style", "runtime", "defaultContent"].some((key) => Object.hasOwn(definition, key))) {
-        throw new Error(`Bloc ${id} must keep markup, CSS and JavaScript in separate files`);
+        throw new CollectionSourceValidationError(`Bloc ${id} must keep markup, CSS and JavaScript in separate files`);
     }
     const markupFile = Bun.file(join(root, "markup.html"));
     const style = Bun.file(join(root, "style.css"));
@@ -41,14 +46,14 @@ async function compileBlocSource(source: BlocSource): Promise<unknown> {
     if (hasSettingsDirectory) {
         const entries = await readSourceEntries(settingsRoot);
         if (entries.length !== 1 || entries[0]!.name !== "definition.json" || !entries[0]!.isFile()) {
-            throw new Error(`Bloc ${id} settings must contain only definition.json`);
+            throw new CollectionSourceValidationError(`Bloc ${id} settings must contain only definition.json`);
         }
     }
     if (hasSettingsDirectory && Object.hasOwn(definition, "settings")) {
-        throw new Error(`Bloc ${id} must declare settings in only one place`);
+        throw new CollectionSourceValidationError(`Bloc ${id} must declare settings in only one place`);
     }
     if (!(await markupFile.exists())) {
-        throw new Error(`Bloc ${id} requires markup.html`);
+        throw new CollectionSourceValidationError(`Bloc ${id} requires markup.html`);
     }
     const markup = (await markupFile.text()).trim();
     if (definition.kind === "composition") {
@@ -58,15 +63,15 @@ async function compileBlocSource(source: BlocSource): Promise<unknown> {
             Object.keys(runtimeSources).length > 0 ||
             hasSettingsDirectory
         ) {
-            throw new Error(`Composition ${id} must have only markup.html`);
+            throw new CollectionSourceValidationError(`Composition ${id} must have only markup.html`);
         }
         return { ...definition, markup };
     }
     if (definition.kind !== "component") {
-        throw new Error(`Bloc ${id} kind must be component or composition`);
+        throw new CollectionSourceValidationError(`Bloc ${id} kind must be component or composition`);
     }
     const css = (await style.exists()) ? (await style.text()).trim() : undefined;
-    compileBlocStyle(id, css ?? "");
+    validateSource(`blocs/${source.relativePath}/style.css`, () => compileBlocStyle(id, css ?? ""));
     const compiled = (await script.exists())
         ? await buildCollectionBloc({
               tag: id,
@@ -76,11 +81,23 @@ async function compileBlocSource(source: BlocSource): Promise<unknown> {
               },
               viewPath: "bloc.ts",
               uses: Array.isArray(definition.uses) ? (definition.uses as string[]) : [],
+          }).catch((cause) => {
+              if (cause instanceof CollectionSourceValidationError) {
+                  throw new CollectionSourceValidationError(
+                      cause.message,
+                      `blocs/${source.relativePath}/${cause.path ?? "bloc.ts"}`,
+                      { cause },
+                      cause.rule,
+                  );
+              }
+              throw cause;
           })
         : undefined;
     return {
         ...definition,
-        ...(hasSettingsDirectory ? { settings: await settingsFile.json() } : {}),
+        ...(hasSettingsDirectory
+            ? { settings: await readSourceJson(settingsFile, `blocs/${source.relativePath}/settings/definition.json`) }
+            : {}),
         markup,
         ...(css ? { style: css } : {}),
         ...(compiled ? { runtime: { browserAbi: compiled.browserAbi, viewJS: compiled.viewJS } } : {}),
@@ -92,7 +109,9 @@ async function loadRuntimeSources(root: string, blocId: string): Promise<Record<
     const sources: Record<string, string> = {};
     for (const file of files) {
         if (!file.relativePath.endsWith(".ts")) {
-            throw new Error(`Bloc ${blocId} runtime may contain only TypeScript files: ${file.relativePath}`);
+            throw new CollectionSourceValidationError(
+                `Bloc ${blocId} runtime may contain only TypeScript files: ${file.relativePath}`,
+            );
         }
         sources[`runtime/${file.relativePath}`] = Buffer.from(await Bun.file(file.absolutePath).bytes()).toString(
             "base64",

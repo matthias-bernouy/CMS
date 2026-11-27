@@ -28,7 +28,7 @@ export const authoringFeature = defineFeature({
     name: "CMS Authoring",
     description:
         "Prepare immutable collection, contract and Provider manifest sources and publish through a pinned Repository account connection.",
-    version: "1.5.0",
+    version: "1.6.0",
     publisherId: "ulvia",
     catalogue: { icon: "package", categories: ["administration", "authoring"] },
     documents: new URL("../../../docs/authoring/", import.meta.url),
@@ -69,3 +69,4 @@ export type {
     ProviderManifestPublication,
     CollectionPublication,
 } from "repository/application/authoring/interfaces/AuthoringDtos";
+export { AuthoringInputError } from "./core/input";

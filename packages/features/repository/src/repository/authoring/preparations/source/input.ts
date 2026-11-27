@@ -1,7 +1,7 @@
 import { AUTHORING_SOURCE_LIMITS } from "./limits";
 import { isResourceId } from "@bernouy/ulvia-contracts/protocol";
 import type { PublicationAsset } from "repository/repository/publication/types";
-import { RepositoryRequestError } from "../../../core/errors";
+import { CollectionPublicationBuildError } from "../../../core/publicationDiagnostics";
 import { parseSourceSnapshot } from "../../snapshot";
 
 export function collectionBuildInput(sourceJson: string, supplied: readonly PublicationAsset[]) {
@@ -10,8 +10,13 @@ export function collectionBuildInput(sourceJson: string, supplied: readonly Publ
     try {
         snapshot = parseSourceSnapshot(sourceJson);
         definition = JSON.parse(snapshot.files.find((file) => file.path === "definition.json")!.content);
-    } catch {
-        throw new RepositoryRequestError("REJECTED", "Invalid collection source snapshot or definition.json");
+    } catch (cause) {
+        throw invalidSources(
+            "collection.source.invalid_json",
+            "Invalid collection source snapshot or definition.json",
+            "definition.json",
+            cause,
+        );
     }
     if (
         !definition ||
@@ -20,7 +25,7 @@ export function collectionBuildInput(sourceJson: string, supplied: readonly Publ
         !("collectionId" in definition) ||
         !isResourceId(definition.collectionId)
     ) {
-        throw new RepositoryRequestError("REJECTED", "Invalid collection source ID");
+        throw invalidSources("collection.source.identity", "Invalid collection source ID", "definition.json");
     }
     const assets = supplied.map((asset) => ({
         id: asset.id,
@@ -31,14 +36,21 @@ export function collectionBuildInput(sourceJson: string, supplied: readonly Publ
         new Set(assets.map((asset) => asset.id)).size !== assets.length ||
         snapshot.assets.some((asset) => !assets.some((entry) => entry.id === asset.path.slice(7)))
     ) {
-        throw new RepositoryRequestError("REJECTED", "Source asset bytes must match the snapshot exactly");
+        throw invalidSources("collection.source.asset_set", "Source asset bytes must match the snapshot exactly");
     }
     let total = 0;
     for (const asset of assets) {
         total += asset.bytes.size;
         if (asset.bytes.size > AUTHORING_SOURCE_LIMITS.assetBytes || total > AUTHORING_SOURCE_LIMITS.assetBundleBytes) {
-            throw new RepositoryRequestError("REJECTED", "Collection source assets exceed the build limit");
+            throw invalidSources("collection.source.asset_limit", "Collection source assets exceed the build limit");
         }
     }
     return { snapshot, collectionId: definition.collectionId, assets };
+}
+
+function invalidSources(code: string, message: string, path?: string, cause?: unknown) {
+    return new CollectionPublicationBuildError(
+        { code: "invalid_sources", issues: [{ code, message, ...(path ? { path } : {}) }] },
+        cause,
+    );
 }

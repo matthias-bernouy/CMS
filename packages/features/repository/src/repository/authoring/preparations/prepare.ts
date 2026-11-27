@@ -83,8 +83,7 @@ export async function prepareRemoteCollection(
                           {
                               code: "collection.preflight_incomplete",
                               severity: "warning" as const,
-                              message:
-                                  "Publication history could not be checked completely. Publication will recheck current ownership and evolution; this preparation does not guarantee acceptance.",
+                              message: `${preflight.reason ?? "Publication history could not be checked completely."} Publication will recheck current ownership and evolution; this preparation does not guarantee acceptance.`,
                           },
                       ]
                     : []),

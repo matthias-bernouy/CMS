@@ -5,8 +5,8 @@ import { encodePublicationUpload } from "repository/repository/publication/proto
 import { compileCollectionSources } from "repository/exports/repository/authoring/build";
 import { LocalCollectionRepository } from "repository/repository/filesystem/artifacts/collections";
 import { FilesystemRepositorySourceStore } from "repository/repository/sources/filesystem";
-import { sourceFixture } from "../../../../../../tests/fixtures/repository/sourceBuild";
-import { ownerFixture, jsonRequest, assetRequest } from "../publicationFixtures";
+import { sourceFixture } from "../../../../../../../tests/fixtures/repository/sourceBuild";
+import { ownerFixture, jsonRequest, assetRequest } from "../../publicationFixtures";
 
 test.each(["syntax", "null", "identity", "asset-set"])(
     "invalid source %s is a declared rejection without publication",
@@ -71,7 +71,22 @@ test.each(["syntax", "null", "identity", "asset-set"])(
                 jsonRequest("/v1/uploads/build-status", owner.token, { ...scope, operationId }, "QUERY"),
             );
             expect(response.status).toBe(200);
-            expect(await response.json()).toMatchObject({ status: "failed", errorCode: "REJECTED" });
+            const failure = await response.json();
+            expect(failure).toMatchObject({
+                status: "failed",
+                errorCode: "REJECTED",
+                errorOutput: {
+                    publicationDiagnostic: {
+                        code: "invalid_sources",
+                        issues: [
+                            expect.objectContaining({
+                                code: `collection.source.${invalidCase === "asset-set" ? "asset_set" : invalidCase === "syntax" ? "invalid_json" : "identity"}`,
+                            }),
+                        ],
+                    },
+                },
+            });
+            expect(JSON.stringify(failure)).not.toContain(f.root);
             expect(await new LocalCollectionRepository(root).listMetadata()).toHaveLength(0);
             expect(
                 await new FilesystemRepositorySourceStore(root).get("publisher", "publisher/kit", "1.0.0"),

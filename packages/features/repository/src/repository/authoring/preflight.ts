@@ -11,6 +11,7 @@ export type PublicationPreflight = Readonly<{
     state: "complete" | "incomplete";
     repositoryId: string | null;
     origin: string;
+    reason?: string;
 }>;
 
 export async function collectionPreflight(
@@ -24,7 +25,12 @@ export async function collectionPreflight(
         origin: new URL(publisher.repositoryUrl).origin,
     };
     if (!status.configured || Buffer.byteLength(artifact.canonicalJson) > DEFAULT_COLLECTION_LIMITS.maxDocumentBytes) {
-        return result;
+        return {
+            ...result,
+            reason: !status.configured
+                ? "The Repository connection is not configured."
+                : "Candidate metadata exceeds the preflight byte limit.",
+        };
     }
     let credential: RepositoryNamespaceCredential;
     try {
@@ -33,7 +39,7 @@ export async function collectionPreflight(
         if (error instanceof RepositoryRequestError || error instanceof NamespaceAccessError) {
             throw error;
         }
-        return result;
+        return { ...result, reason: "Current namespace credentials could not be verified." };
     }
     try {
         const connection = new RepositoryConnection(publisher.repositoryUrl, credential, publisher);
@@ -49,9 +55,18 @@ export async function collectionPreflight(
             4096,
         )) as { complete?: unknown; digest?: unknown };
         if (response?.digest !== artifact.digest || typeof response.complete !== "boolean") {
-            return result;
+            return {
+                ...result,
+                reason: "The Repository returned an invalid preflight response or a different candidate digest.",
+            };
         }
-        return { ...result, state: response.complete ? "complete" : "incomplete" };
+        return {
+            ...result,
+            state: response.complete ? "complete" : "incomplete",
+            ...(!response.complete
+                ? { reason: "Publication history exceeds the Repository preflight evidence budget." }
+                : {}),
+        };
     } catch (error) {
         if (error instanceof RepositoryRequestError && error.publicationCode) {
             throw new CollectionPreparationError(error.message, [
@@ -67,6 +82,12 @@ export async function collectionPreflight(
                 },
             ]);
         }
-        return result;
+        return {
+            ...result,
+            reason:
+                error instanceof RepositoryRequestError
+                    ? error.message
+                    : "The Repository publication-history check is unavailable.",
+        };
     }
 }

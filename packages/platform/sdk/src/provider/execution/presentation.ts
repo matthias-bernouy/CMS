@@ -36,7 +36,7 @@ export function presentedHandler<Dependencies>(
                 claimsFor(context),
                 stored,
             );
-            throw presentCapabilityFailure(error, entry.capability, route, options, context);
+            throw presentCapabilityFailure(error, entry.capability, route, options, context, entry.retainedErrors);
         }
     };
 }

@@ -1,5 +1,6 @@
 import { mkdir } from "node:fs/promises";
 import { dirname, isAbsolute, join } from "node:path";
+import { CollectionSourceValidationError } from "./diagnostics/source";
 
 export async function materializeSourceBundle(
     tempDir: string,
@@ -46,28 +47,51 @@ export async function runBuild(
     label: string,
     build: typeof Bun.build = Bun.build,
 ): Promise<string> {
+    const root = options.root ?? dirname(options.entrypoints[0] ?? "");
     let result: Bun.BuildOutput;
     try {
         result = await build(options);
     } catch (error) {
-        throw new Error(`Build failed (${label}):\n${formatError(error)}`);
+        if (
+            !(error instanceof AggregateError) ||
+            !error.errors.length ||
+            !error.errors.every(
+                (entry: unknown) => entry instanceof Error && ["BuildMessage", "ResolveMessage"].includes(entry.name),
+            )
+        ) {
+            throw error;
+        }
+        throw new CollectionSourceValidationError(
+            `Build failed (${label}):\n${formatError(error, root)}`,
+            "bloc.ts",
+            { cause: error },
+            "collection.behavior.compile",
+        );
     }
     if (!result.success || !result.outputs[0]) {
-        throw new Error(`Build failed (${label}):\n${formatLogs(result.logs)}`);
+        throw new CollectionSourceValidationError(
+            `Build failed (${label}):\n${formatLogs(result.logs, root)}`,
+            "bloc.ts",
+            { cause: new AggregateError(result.logs, "Collection source build failed") },
+            "collection.behavior.compile",
+        );
     }
     return await result.outputs[0].text();
 }
 
-function formatLogs(logs: unknown[]): string {
-    return !logs || logs.length === 0 ? "  (no details from Bun.build)" : logs.map(formatError).join("\n");
+function formatLogs(logs: unknown[], root: string): string {
+    return !logs || logs.length === 0
+        ? "  (no details from Bun.build)"
+        : logs.map((error) => formatError(error, root)).join("\n");
 }
 
-function formatError(error: unknown): string {
+function formatError(error: unknown, root: string): string {
     if (error instanceof AggregateError) {
-        return error.errors.map(formatError).join("\n");
+        return error.errors.map((entry) => formatError(entry, root)).join("\n");
     }
     const message = (error as { message?: unknown })?.message ?? String(error);
     const position = (error as { position?: { file?: string; line?: number; column?: number } })?.position;
-    const where = position?.file ? `\n      at ${position.file}:${position.line ?? 0}:${position.column ?? 0}` : "";
-    return `  - ${String(message)}${where}`;
+    const path = position?.file?.startsWith(`${root}/`) ? position.file.slice(root.length + 1) : "<compiler>";
+    const where = position?.file ? `\n      at ${path}:${position.line ?? 0}:${position.column ?? 0}` : "";
+    return `  - ${String(message).replaceAll(`${root}/`, "")}${where}`;
 }

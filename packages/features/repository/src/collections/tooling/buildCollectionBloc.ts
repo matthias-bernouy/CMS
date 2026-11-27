@@ -1,3 +1,4 @@
+import { CollectionSourceValidationError } from "./diagnostics/source";
 import { mkdtemp, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -42,7 +43,12 @@ export async function buildCollectionBloc(input: CollectionBlocBuildInput): Prom
         ...(input.uses ? { uses: input.uses } : {}),
     });
     if (validation.errors.length > 0) {
-        throw new Error(validation.errors.join("\n"));
+        throw new CollectionSourceValidationError(
+            validation.errors.join("\n"),
+            input.viewPath ?? "bloc.ts",
+            undefined,
+            "collection.behavior.invalid",
+        );
     }
     const tempDir = await mkdtemp(join(await realpath(tmpdir()), "cms-collection-bloc-"));
     try {

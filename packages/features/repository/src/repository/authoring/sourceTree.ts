@@ -1,6 +1,8 @@
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 
+export class SourceTreeValidationError extends Error {}
+
 const MAX_TREE_DEPTH = 16;
 const MAX_JSON_FILES = 16_384;
 const MAX_SOURCE_FILES = 16_384;
@@ -40,7 +42,7 @@ async function visitFileTree(
     excludedRootFiles: ReadonlySet<string>,
 ): Promise<void> {
     if (depth > MAX_TREE_DEPTH) {
-        throw new Error(`Source tree must not exceed ${MAX_TREE_DEPTH} directory levels`);
+        throw new SourceTreeValidationError(`Source tree must not exceed ${MAX_TREE_DEPTH} directory levels`);
     }
     for (const entry of await readSourceEntries(directory)) {
         const absolutePath = join(directory, entry.name);
@@ -52,10 +54,10 @@ async function visitFileTree(
                 files.push({ absolutePath, relativePath });
             }
         } else {
-            throw new Error(`Unsupported entry in source tree: ${relativePath}`);
+            throw new SourceTreeValidationError(`Unsupported entry in source tree: ${relativePath}`);
         }
         if (files.length > MAX_SOURCE_FILES) {
-            throw new Error(`Source tree must contain at most ${MAX_SOURCE_FILES} files`);
+            throw new SourceTreeValidationError(`Source tree must contain at most ${MAX_SOURCE_FILES} files`);
         }
     }
 }
@@ -74,7 +76,7 @@ async function visitJsonTree(
     files: SourceFile[],
 ): Promise<void> {
     if (depth > MAX_TREE_DEPTH) {
-        throw new Error(`JSON source tree must not exceed ${MAX_TREE_DEPTH} directory levels`);
+        throw new SourceTreeValidationError(`JSON source tree must not exceed ${MAX_TREE_DEPTH} directory levels`);
     }
     for (const entry of await readSourceEntries(directory)) {
         const absolutePath = join(directory, entry.name);
@@ -84,14 +86,14 @@ async function visitJsonTree(
             continue;
         }
         if (!entry.isFile() || !entry.name.endsWith(".json")) {
-            throw new Error(`Unsupported entry in JSON source tree: ${relativePath}`);
+            throw new SourceTreeValidationError(`Unsupported entry in JSON source tree: ${relativePath}`);
         }
         if (depth === 0 && excludedRootFiles.has(entry.name)) {
             continue;
         }
         files.push({ absolutePath, relativePath });
         if (files.length > MAX_JSON_FILES) {
-            throw new Error(`JSON source tree must contain at most ${MAX_JSON_FILES} files`);
+            throw new SourceTreeValidationError(`JSON source tree must contain at most ${MAX_JSON_FILES} files`);
         }
     }
 }

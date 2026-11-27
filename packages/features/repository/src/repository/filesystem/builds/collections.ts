@@ -2,11 +2,14 @@ import { withRepositoryWriteLock } from "../core/lock";
 import { reserveCollectionBuild } from "./admission";
 import { admitCollectionReleaseJson } from "repository/collections/core/admission/admitCollectionRelease";
 import { join } from "node:path";
+import { createHash } from "node:crypto";
 import type { ReleaseCatalogue } from "repository/contracts/interfaces/ReleaseCatalogue";
 import type { PublicationEnvelope, RepositoryPublicationResult } from "../../publication/types";
 import { compileCollectionSources } from "../../authoring/preparations/source/compile";
+import { sourceCompilationFailure } from "../../authoring/preparations/source/diagnostics";
 import { FilesystemRepositorySourceStore } from "../../sources/filesystem";
 import { RepositoryRequestError } from "../../core/errors";
+import { CollectionPublicationBuildError } from "../../core/publicationDiagnostics";
 import { LocalCollectionRepository } from "../artifacts/collections";
 import { parseCollectionReleaseJson } from "repository/collections/core/parsing/parseCollectionRelease";
 import { snapshotCollectionAssets, verifyCollectionAssets } from "repository/collections/core/admission/assets";
@@ -63,10 +66,11 @@ export async function buildCollectionBundle(
                 );
                 const artifact = built.admission;
                 if (artifact.canonicalJson !== canonicalJson) {
-                    throw new RepositoryRequestError(
-                        "REJECTED",
-                        "Repository build differs from the reviewed collection release",
-                    );
+                    throw new CollectionPublicationBuildError({
+                        code: "build_mismatch",
+                        expectedDigest: `sha256:${createHash("sha256").update(canonicalJson).digest("hex")}`,
+                        actualDigest: artifact.digest,
+                    });
                 }
                 signal?.throwIfAborted();
                 return built;
@@ -88,6 +92,8 @@ export async function publishBuiltCollection(
     signal?.throwIfAborted();
     const artifact = await admitCollectionReleaseJson(built.admission.canonicalJson, built.admission.assets, {
         contracts,
+    }).catch((error: unknown) => {
+        throw sourceCompilationFailure(error, root) ?? error;
     });
     const repository = new LocalCollectionRepository(root);
     // Evolution and immutable conflicts are checked before the source write; the release marker is last.

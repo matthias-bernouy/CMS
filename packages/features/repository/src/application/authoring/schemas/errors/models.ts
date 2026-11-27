@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { contractString } from "@bernouy/ulvia-sdk";
+import { publicationDiagnosticSchema } from "repository/application/schemas/publicationDiagnostic";
 export const messageErrorSchema = z
     .strictObject({
         message: contractString({ minLength: 1, maxLength: 2048 }),
@@ -9,6 +10,7 @@ export const messageErrorSchema = z
 export const publicationRefusalSchema = z
     .strictObject({
         message: contractString({ minLength: 1, maxLength: 2048 }),
+        publicationDiagnostic: publicationDiagnosticSchema.optional(),
         publicationCode: contractString({
             maxLength: 32,
             enum: [

@@ -3,6 +3,7 @@ import { COLLECTION_PUBLICATION_ISSUES } from "repository/collections/core/error
 import type { CollectionPublicationCode, CollectionPublicationResource } from "repository/collections/core/errors";
 import { RepositoryRequestError } from "../../core/errors";
 import { RepositoryHttpError } from "repository/repository-http/errors";
+import { CollectionPublicationBuildError, readPublicationDiagnostic } from "../../core/publicationDiagnostics";
 
 const REMOTE_CODES = new Set([
     "REJECTED",
@@ -14,7 +15,7 @@ const REMOTE_CODES = new Set([
     "INVALID_INPUT",
 ]);
 
-/** Remote text is not a trusted diagnostic: reconstruct only known codes and bounded identities. */
+/** Ignore top-level remote copy; accept only declared, bounded publication diagnostics. */
 export function publicationResponseError(response: Response, body?: Uint8Array, phase?: string): Error {
     if (response.status < 400 || response.status >= 500) {
         const error = new RepositoryHttpError(response.status);
@@ -23,7 +24,12 @@ export function publicationResponseError(response: Response, body?: Uint8Array, 
         }
         return error;
     }
-    let error: { code?: unknown; output?: { publicationCode?: unknown; publicationResource?: unknown } } | undefined;
+    let error:
+        | {
+              code?: unknown;
+              output?: { publicationCode?: unknown; publicationResource?: unknown; publicationDiagnostic?: unknown };
+          }
+        | undefined;
     try {
         error = body ? (parseStrictJson(body, 4096, 8) as { error?: typeof error })?.error : undefined;
     } catch {
@@ -39,6 +45,12 @@ export function publicationResponseError(response: Response, body?: Uint8Array, 
         ...(requestId ? { requestId } : {}),
     };
     const context = `HTTP ${response.status}${remoteCode ? `, ${remoteCode}` : ""}${requestId ? `; request ID ${requestId}` : ""}`;
+    if (response.status === 409 && remoteCode === "REJECTED") {
+        const diagnostic = readPublicationDiagnostic(error?.output?.publicationDiagnostic);
+        if (diagnostic) {
+            return new CollectionPublicationBuildError(diagnostic, undefined, facts);
+        }
+    }
     const code = error?.output?.publicationCode;
     if (
         response.status === 409 &&

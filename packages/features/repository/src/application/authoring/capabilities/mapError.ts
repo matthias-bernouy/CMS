@@ -6,7 +6,14 @@ import { AuthoringDependencyError } from "repository/repository/authoring/resour
 import { CollectionPublicationRecoveryError } from "repository/repository/authoring/preparations/errors";
 import { NamespaceAccessError } from "repository/repository/authoring/namespaces";
 import { RepositoryRequestError } from "repository/repository/core/errors";
+import { CollectionPublicationBuildError } from "repository/repository/core/publicationDiagnostics";
 export const mapAuthoringError: FeatureErrorMapper = (cause) => {
+    if (cause instanceof CollectionPublicationBuildError) {
+        return {
+            code: "INVALID_INPUT",
+            output: { message: cause.message, publicationDiagnostic: cause.publicationDiagnostic },
+        };
+    }
     const captureError = captureFailure(cause);
     if (captureError) {
         return captureError;
@@ -34,7 +41,10 @@ export const mapAuthoringError: FeatureErrorMapper = (cause) => {
         cause instanceof AuthoringInputError
     ) {
         return {
-            code: "INVALID_INPUT",
+            code:
+                cause instanceof RepositoryRequestError && cause.code === "CORE_UNAVAILABLE"
+                    ? "CORE_UNAVAILABLE"
+                    : "INVALID_INPUT",
             output:
                 cause instanceof RepositoryRequestError && cause.publicationCode
                     ? {
@@ -42,7 +52,7 @@ export const mapAuthoringError: FeatureErrorMapper = (cause) => {
                           publicationCode: cause.publicationCode,
                           ...(cause.publicationResource ? { publicationResource: cause.publicationResource } : {}),
                       }
-                    : { message: "The authoring request was refused." },
+                    : { message: cause.message },
         };
     }
     return undefined;

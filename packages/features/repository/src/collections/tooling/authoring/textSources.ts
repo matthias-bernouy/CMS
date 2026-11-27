@@ -1,3 +1,4 @@
+import { CollectionSourceValidationError, readSourceJson } from "repository/collections/tooling/diagnostics/source";
 import { stat } from "node:fs/promises";
 import { join } from "node:path";
 import { readSourceEntries, scanJsonSourceTree } from "repository/repository/authoring/sourceTree";
@@ -17,7 +18,7 @@ export async function loadCollectionTexts(directory: string): Promise<unknown[]>
         entries.length !== 2 ||
         entries.some((entry) => !entry.isDirectory() || !["definitions", "locales"].includes(entry.name))
     ) {
-        throw new Error("Texts source must contain only definitions/ and locales/");
+        throw new CollectionSourceValidationError("Texts source must contain only definitions/ and locales/");
     }
     const definitions = await loadDefinitions(join(directory, "definitions"));
     const locales = await loadLocaleValues(join(directory, "locales"), definitions);
@@ -37,25 +38,34 @@ export async function loadCollectionTexts(directory: string): Promise<unknown[]>
 async function loadDefinitions(directory: string): Promise<Map<string, TextDefinition>> {
     const files = await scanJsonSourceTree(directory);
     if (files.length === 0) {
-        throw new Error("Texts definitions must contain at least one JSON file");
+        throw new CollectionSourceValidationError("Texts definitions must contain at least one JSON file");
     }
     const definitions = new Map<string, TextDefinition>();
     for (const file of files) {
-        const values: unknown = await Bun.file(file.absolutePath).json();
+        const values: unknown = await readSourceJson(
+            Bun.file(file.absolutePath),
+            `texts/definitions/${file.relativePath}`,
+        );
         if (!Array.isArray(values)) {
-            throw new Error(`Text definitions file ${file.relativePath} must contain a JSON array`);
+            throw new CollectionSourceValidationError(
+                `Text definitions file ${file.relativePath} must contain a JSON array`,
+            );
         }
         for (const value of values) {
             if (!value || typeof value !== "object" || Array.isArray(value)) {
-                throw new Error(`Text definitions file ${file.relativePath} must contain only objects`);
+                throw new CollectionSourceValidationError(
+                    `Text definitions file ${file.relativePath} must contain only objects`,
+                );
             }
             const source = value as Record<string, unknown>;
             if (typeof source.id !== "string" || Object.hasOwn(source, "values")) {
-                throw new Error(`Text definition in ${file.relativePath} requires a string id and no values field`);
+                throw new CollectionSourceValidationError(
+                    `Text definition in ${file.relativePath} requires a string id and no values field`,
+                );
             }
             const previous = definitions.get(source.id);
             if (previous) {
-                throw new Error(
+                throw new CollectionSourceValidationError(
                     `Text definition ${JSON.stringify(source.id)} is declared by both ${previous.sourcePath} and ${file.relativePath}`,
                 );
             }
@@ -72,28 +82,33 @@ async function loadLocaleValues(
     const locales = new Map<string, Map<string, unknown>>();
     for (const entry of await readSourceEntries(directory)) {
         if (!entry.isDirectory()) {
-            throw new Error(`Text locale entry ${entry.name} must be a locale directory`);
+            throw new CollectionSourceValidationError(`Text locale entry ${entry.name} must be a locale directory`);
         }
         const files = await scanJsonSourceTree(join(directory, entry.name));
         if (files.length === 0) {
-            throw new Error(`Text locale ${entry.name} must contain at least one JSON file`);
+            throw new CollectionSourceValidationError(`Text locale ${entry.name} must contain at least one JSON file`);
         }
         const values = new Map<string, unknown>();
         const sources = new Map<string, string>();
         for (const file of files) {
-            const fragment: unknown = await Bun.file(file.absolutePath).json();
+            const fragment: unknown = await readSourceJson(
+                Bun.file(file.absolutePath),
+                `texts/locales/${entry.name}/${file.relativePath}`,
+            );
             if (!fragment || typeof fragment !== "object" || Array.isArray(fragment)) {
-                throw new Error(`Text locale file ${entry.name}/${file.relativePath} must contain a JSON object`);
+                throw new CollectionSourceValidationError(
+                    `Text locale file ${entry.name}/${file.relativePath} must contain a JSON object`,
+                );
             }
             for (const [id, value] of Object.entries(fragment)) {
                 const previous = sources.get(id);
                 if (previous) {
-                    throw new Error(
+                    throw new CollectionSourceValidationError(
                         `Text value ${JSON.stringify(id)} is declared by both ${entry.name}/${previous} and ${entry.name}/${file.relativePath}`,
                     );
                 }
                 if (!definitions.has(id)) {
-                    throw new Error(
+                    throw new CollectionSourceValidationError(
                         `Text locale ${entry.name}/${file.relativePath} defines unknown text ${JSON.stringify(id)}`,
                     );
                 }
@@ -104,7 +119,7 @@ async function loadLocaleValues(
         locales.set(entry.name, values);
     }
     if (locales.size === 0) {
-        throw new Error("Texts locales must contain at least one locale directory");
+        throw new CollectionSourceValidationError("Texts locales must contain at least one locale directory");
     }
     return locales;
 }

@@ -58,6 +58,20 @@ after restart and repeats ownership checks before execution. A changed command
 requires a new idempotency key. A failed operation retains its terminal failure;
 start a fresh publication attempt after correcting its cause.
 
+Expected source/build refusals include a bounded `publicationDiagnostic` in the
+`REJECTED` output and in a failed build operation's `errorOutput`. Its `code` is
+`invalid_sources`, `compilation_failed`, `validation_failed` or `build_mismatch`.
+Up to three `issues` identify the validation rule and corrective message; `path`
+is an authored relative file path and `attribute` is a rejected property when
+known. A build mismatch includes the reviewed `expectedDigest` and rebuilt
+`actualDigest`. Investigate compiler/catalogue differences before re-preparing;
+do not change versions merely to retry. Evolution refusals retain their existing
+`publicationCode` and optional `publicationResource`.
+
+Unknown compiler and storage faults remain technical failures. A refusal does
+not authorize bypassing ownership, admission or immutable-release checks. Check
+the release and retained sources separately before claiming publication success.
+
 The server compiles against its own published contract catalogue using the same
 source compiler as local CLI releases. It refuses a result differing from the
 reviewed canonical release. Under the Repository and namespace write fences it

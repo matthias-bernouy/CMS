@@ -1,3 +1,4 @@
+import { CollectionSourceValidationError } from "repository/collections/tooling/diagnostics/source";
 import type { ReleaseCatalogue } from "repository/exports/contracts/catalogue";
 import { DEFAULT_RELEASE_LIMITS } from "@bernouy/ulvia-contracts";
 
@@ -6,7 +7,7 @@ export async function materializeStateSchemas(states: unknown, contracts?: Relea
     let nodes = 0;
     const expand = async (value: unknown, depth: number): Promise<unknown> => {
         if (++nodes > DEFAULT_RELEASE_LIMITS.maxSchemaNodes || depth > DEFAULT_RELEASE_LIMITS.maxSchemaDepth) {
-            throw new Error("State schema source exceeds expansion limits");
+            throw new CollectionSourceValidationError("State schema source exceeds expansion limits");
         }
         if (!value || typeof value !== "object") {
             return value;
@@ -25,15 +26,15 @@ export async function materializeStateSchemas(states: unknown, contracts?: Relea
                 Object.keys(ref).sort().join() !== "capabilityId,contractId,digest,version" ||
                 Object.values(ref).some((part) => typeof part !== "string" || !part || part.length > 128)
             ) {
-                throw new Error("Invalid capability output schema reference");
+                throw new CollectionSourceValidationError("Invalid capability output schema reference");
             }
             const release = await contracts?.get(String(ref.contractId), String(ref.version));
             if (!release || release.admission.digest !== ref.digest) {
-                throw new Error("State schema requires an exact admitted contract pin");
+                throw new CollectionSourceValidationError("State schema requires an exact admitted contract pin");
             }
             const capability = release.admission.release.capabilities.find(({ id }) => id === ref.capabilityId);
             if (!capability) {
-                throw new Error("State schema capability output is missing");
+                throw new CollectionSourceValidationError("State schema capability output is missing");
             }
             return structuredClone(capability.output);
         }

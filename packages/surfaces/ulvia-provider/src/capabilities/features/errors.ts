@@ -1,6 +1,7 @@
 import { CollectionPublicationError } from "@bernouy/repository/collections";
-import { CollectionPublicationRecoveryError } from "@bernouy/repository/repository/authoring";
-import { RepositoryRequestError } from "@bernouy/repository/repository/publication";
+import { CollectionPublicationRecoveryError, NamespaceAccessError } from "@bernouy/repository/repository/authoring";
+import { AuthoringInputError } from "@bernouy/repository/features/authoring";
+import { RepositoryRequestError, CollectionPublicationBuildError } from "@bernouy/repository/repository/publication";
 import { CmsFilesError } from "@bernouy/files";
 import type { CapabilityFailure } from "@bernouy/ulvia-sdk";
 import type { CapabilityFailurePresentation, CapabilityFailurePresentationContext } from "@bernouy/ulvia-sdk/provider";
@@ -13,18 +14,25 @@ export function formatOfficialCapabilityFailure(
     { contractId, status, invocation }: CapabilityFailurePresentationContext,
 ): CapabilityFailurePresentation {
     if (
+        ["ulvia/repository", "ulvia/cms.authoring"].includes(contractId) &&
+        failure.cause instanceof CollectionPublicationBuildError
+    ) {
+        return { output: failure.output, reason: `collection.publication.${failure.cause.publicationDiagnostic.code}` };
+    }
+    if (
         contractId === "ulvia/repository" &&
-        (failure.cause instanceof CollectionPublicationError ||
-            (failure.cause instanceof RepositoryRequestError && failure.cause.publicationCode))
+        (failure.cause instanceof CollectionPublicationError || failure.cause instanceof RepositoryRequestError)
     ) {
         return { output: failure.output };
     }
     if (
         contractId === "ulvia/cms.authoring" &&
         (failure.cause instanceof CollectionPublicationRecoveryError ||
-            (failure.cause instanceof RepositoryRequestError && failure.cause.publicationCode))
+            failure.cause instanceof RepositoryRequestError ||
+            failure.cause instanceof NamespaceAccessError ||
+            failure.cause instanceof AuthoringInputError)
     ) {
-        // These typed publication outcomes carry deliberately public recovery/evolution instructions.
+        // Expected domain errors carry deliberately public corrective instructions.
         return { output: failure.output };
     }
     const localized = localizeOfficialError(

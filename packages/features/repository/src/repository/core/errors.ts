@@ -14,7 +14,8 @@ export class RepositoryRequestError extends Error {
         readonly publicationCode?: CollectionPublicationCode,
         readonly publicationResource?: CollectionPublicationResource,
         readonly response?: RepositoryRefusalResponse,
+        options?: ErrorOptions,
     ) {
-        super(message);
+        super(message, options);
     }
 }

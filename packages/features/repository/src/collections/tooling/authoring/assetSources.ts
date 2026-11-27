@@ -1,3 +1,4 @@
+import { CollectionSourceValidationError, readSourceJson } from "repository/collections/tooling/diagnostics/source";
 import { resourceMetadata } from "../../core/validation/lifecycle/metadata";
 import type { CollectionResourceDeprecation } from "../../interfaces/CollectionRelease";
 import { readFile } from "node:fs/promises";
@@ -46,7 +47,7 @@ export async function loadCollectionAssets(directory: string) {
         const id = assetPath(file.relativePath);
         const folded = id.toLocaleLowerCase("en-US");
         if (seenFolded.has(folded)) {
-            throw new Error(`Collection asset path collides by case: ${id}`);
+            throw new CollectionSourceValidationError(`Collection asset path collides by case: ${id}`);
         }
         seenFolded.add(folded);
         const mediaType = mediaTypeFor(id);
@@ -64,7 +65,9 @@ export async function loadCollectionAssets(directory: string) {
     }
     const unknown = [...deprecations.keys()].filter((id) => !seenFolded.has(id.toLocaleLowerCase("en-US")));
     if (unknown.length) {
-        throw new Error(`Collection asset deprecations reference missing files: ${unknown.join(", ")}`);
+        throw new CollectionSourceValidationError(
+            `Collection asset deprecations reference missing files: ${unknown.join(", ")}`,
+        );
     }
     return { definitions, bundle };
 }
@@ -80,11 +83,11 @@ function isInlineSvg(bytes: Uint8Array): boolean {
 
 function assetPath(value: string): string {
     if (value.length === 0 || value.length > 512 || value.includes("\\") || value.startsWith("/")) {
-        throw new Error(`Invalid collection asset path: ${value}`);
+        throw new CollectionSourceValidationError(`Invalid collection asset path: ${value}`);
     }
     const segments = value.split("/");
     if (segments.some((segment) => !/^[a-z0-9][a-z0-9._-]*$/u.test(segment) || segment === "." || segment === "..")) {
-        throw new Error(`Collection asset paths must use lowercase safe segments: ${value}`);
+        throw new CollectionSourceValidationError(`Collection asset paths must use lowercase safe segments: ${value}`);
     }
     return value;
 }
@@ -92,7 +95,7 @@ function assetPath(value: string): string {
 function mediaTypeFor(id: string): string {
     const mediaType = MEDIA_TYPES.get(extname(id));
     if (!mediaType) {
-        throw new Error(`Unsupported collection asset extension: ${id}`);
+        throw new CollectionSourceValidationError(`Unsupported collection asset extension: ${id}`);
     }
     return mediaType;
 }
@@ -102,20 +105,20 @@ async function loadDeprecations(directory: string): Promise<Map<string, Collecti
     if (!(await file.exists())) {
         return new Map();
     }
-    const source = (await file.json()) as AssetDefinitionSource;
+    const source = (await readSourceJson(file, "assets/definition.json")) as AssetDefinitionSource;
     if (
         !source ||
         typeof source !== "object" ||
         Array.isArray(source) ||
         Object.keys(source).some((key) => key !== "deprecations")
     ) {
-        throw new Error("Asset definition accepts only a deprecations object");
+        throw new CollectionSourceValidationError("Asset definition accepts only a deprecations object");
     }
     if (source.deprecations === undefined) {
         return new Map();
     }
     if (!source.deprecations || typeof source.deprecations !== "object" || Array.isArray(source.deprecations)) {
-        throw new Error("Asset deprecations must be an object");
+        throw new CollectionSourceValidationError("Asset deprecations must be an object");
     }
     return new Map(
         Object.entries(source.deprecations).map(([path, deprecation]) => {

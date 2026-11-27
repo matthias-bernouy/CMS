@@ -70,6 +70,10 @@ export async function loadCompatibleImplementation<Dependencies>(
             .map(({ release, digest }) => ({ contractId: release.contractId, version: release.version, digest }));
         return Object.freeze({
             ...entry,
+            ...(canonicalizeIJson(schemaDocumentation(entry.capability.errors)) !==
+            canonicalizeIJson(schemaDocumentation(capability.errors))
+                ? { retainedErrors: entry.capability.errors }
+                : {}),
             ...(capability.output.type !== "binary" &&
             canonicalizeIJson(schemaDocumentation(entry.capability.output)) !==
                 canonicalizeIJson(schemaDocumentation(capability.output))
@@ -122,6 +126,15 @@ function capabilityExecutionSignature(capability: CapabilityDefinition, retained
         ) {
             value.output = structuredClone(retained.output);
         }
+        value.errors = capability.errors.map((error) => {
+            const previous = retained.errors.find(({ code }) => code === error.code);
+            return previous?.output &&
+                error.output &&
+                sameRetainedSensitivity(previous.output, error.output) &&
+                !firstProjectedOutputViolation(error.output, previous.output, `$.errors.${error.code}.output`)
+                ? { ...error, output: structuredClone(previous.output) }
+                : error;
+        });
     }
     delete value.description;
     delete value.docs;

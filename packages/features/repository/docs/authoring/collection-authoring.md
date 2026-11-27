@@ -104,6 +104,23 @@ safe `publicationCode` and an optional `publicationResource`. Correct the versio
 or resource identity and prepare again. Technical failures remain unavailable;
 they must not be interpreted as version incompatibility.
 
+Build refusals also return `publicationDiagnostic` in synchronous errors and in
+`get-publication-operation.errorOutput`:
+
+| Diagnostic code | Next action |
+| --- | --- |
+| `invalid_sources` | Correct the reported snapshot, definition or asset-set rule, then prepare again. |
+| `compilation_failed` | Inspect `issues`: each includes a rule and message, with an authored relative file path when known. Correct that source and prepare again. |
+| `validation_failed` | Correct the reported collection/example rule. `attribute` identifies the rejected property when available. |
+| `build_mismatch` | Compare `expectedDigest` and `actualDigest`, compiler versions and exact catalogue pins. Identical sources produced a different build; increasing the collection version alone does not fix this. |
+
+Diagnostics contain bounded source feedback, not server paths, stacks or private
+credentials. Unknown technical failures remain generic and retryable. An older
+Repository may return only its refusal code: retain the reported HTTP phase and
+request ID for investigation rather than guessing which source was refused.
+The `collection.preflight_incomplete` warning explains whether the history check
+was unavailable, returned invalid evidence, or exceeded its evidence budget.
+
 Preparation is a local preview. Publication sends the exact prepared editable
 sources and binary assets to the Repository; the CMS does not recompile them on
 publish. The Repository rebuilds against its own catalogue and refuses a digest

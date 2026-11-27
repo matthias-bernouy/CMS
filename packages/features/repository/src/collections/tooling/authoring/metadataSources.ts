@@ -1,3 +1,8 @@
+import {
+    CollectionSourceValidationError,
+    readSourceJson,
+    validateSource,
+} from "repository/collections/tooling/diagnostics/source";
 import { basename, join } from "node:path";
 import { open } from "node:fs/promises";
 import { constants } from "node:fs";
@@ -25,7 +30,7 @@ export async function loadCollectionBootstraps(root: string): Promise<unknown | 
         const maximum = DEFAULT_COLLECTION_LIMITS.maxDocumentBytes;
         const stat = await file.stat();
         if (!stat.isFile() || stat.size > maximum) {
-            throw new Error("bootstrap.json must be a bounded regular file");
+            throw new CollectionSourceValidationError("bootstrap.json must be a bounded regular file");
         }
         const buffer = Buffer.alloc(Math.min(stat.size + 1, maximum + 1));
         let size = 0;
@@ -37,16 +42,18 @@ export async function loadCollectionBootstraps(root: string): Promise<unknown | 
             size += bytesRead;
         }
         if (size > stat.size) {
-            throw new Error("bootstrap.json changed while being read");
+            throw new CollectionSourceValidationError("bootstrap.json changed while being read");
         }
-        const source = parseStrictJson(buffer.subarray(0, size), maximum, DEFAULT_COLLECTION_LIMITS.maxJsonDepth);
+        const source = validateSource("bootstrap.json", () =>
+            parseStrictJson(buffer.subarray(0, size), maximum, DEFAULT_COLLECTION_LIMITS.maxJsonDepth),
+        );
         if (
             !source ||
             typeof source !== "object" ||
             Array.isArray(source) ||
             Object.keys(source).join(",") !== "bootstraps"
         ) {
-            throw new Error("bootstrap.json must contain only a bootstraps array");
+            throw new CollectionSourceValidationError("bootstrap.json must contain only a bootstraps array");
         }
         return (source as { bootstraps: unknown }).bootstraps;
     } finally {
@@ -89,23 +96,30 @@ export async function loadCollectionTranslations(directory: string): Promise<Rec
     const catalogues: [string, Record<string, unknown>][] = [];
     for (const entry of await readSourceEntries(directory)) {
         if (!entry.isDirectory()) {
-            throw new Error(`Translation entry ${entry.name} must be a locale directory`);
+            throw new CollectionSourceValidationError(`Translation entry ${entry.name} must be a locale directory`);
         }
         const root = join(directory, entry.name);
         const files = await scanJsonSourceTree(root);
         if (files.length === 0) {
-            throw new Error(`Translation locale ${entry.name} must contain at least one JSON file`);
+            throw new CollectionSourceValidationError(
+                `Translation locale ${entry.name} must contain at least one JSON file`,
+            );
         }
         const messages = new Map<string, { value: unknown; source: string }>();
         for (const file of files) {
-            const value: unknown = await Bun.file(file.absolutePath).json();
+            const value: unknown = await readSourceJson(
+                Bun.file(file.absolutePath),
+                `translations/${entry.name}/${file.relativePath}`,
+            );
             if (!value || typeof value !== "object" || Array.isArray(value)) {
-                throw new Error(`Translation file ${entry.name}/${file.relativePath} must contain a JSON object`);
+                throw new CollectionSourceValidationError(
+                    `Translation file ${entry.name}/${file.relativePath} must contain a JSON object`,
+                );
             }
             for (const [key, message] of Object.entries(value)) {
                 const previous = messages.get(key);
                 if (previous) {
-                    throw new Error(
+                    throw new CollectionSourceValidationError(
                         `Translation key ${JSON.stringify(key)} is declared by both ${entry.name}/${previous.source} and ${entry.name}/${file.relativePath}`,
                     );
                 }
@@ -123,30 +137,42 @@ export async function loadCollectionTheme(directory: string): Promise<unknown | 
     if (!(await definitionFile.exists())) {
         return undefined;
     }
-    const definition = (await definitionFile.json()) as Record<string, unknown>;
+    const definition = (await readSourceJson(definitionFile, "theme/definition.json")) as Record<string, unknown>;
     if (
+        !definition ||
+        typeof definition !== "object" ||
+        Array.isArray(definition) ||
         Object.keys(definition).some((key) => !["label", "categories"].includes(key)) ||
         !Array.isArray(definition.categories)
     ) {
-        throw new Error("Theme definition accepts only label and an ordered categories array");
+        throw new CollectionSourceValidationError(
+            "Theme definition accepts only label and an ordered categories array",
+            "theme/definition.json",
+        );
     }
     const categoryIds = definition.categories;
     if (
         categoryIds.some((id) => typeof id !== "string" || !/^[a-z][a-z0-9-]*$/u.test(id)) ||
         new Set(categoryIds).size !== categoryIds.length
     ) {
-        throw new Error("Theme category references must be unique lowercase identifiers");
+        throw new CollectionSourceValidationError("Theme category references must be unique lowercase identifiers");
     }
     const categories = new Map<string, { value: Record<string, unknown>; source: string }>();
     for (const file of await scanJsonSourceTree(directory, new Set(["definition.json"]))) {
-        const category = (await Bun.file(file.absolutePath).json()) as Record<string, unknown>;
-        const id = category.id;
+        const category = (await readSourceJson(Bun.file(file.absolutePath), `theme/${file.relativePath}`)) as Record<
+            string,
+            unknown
+        >;
+        const id = category && typeof category === "object" && !Array.isArray(category) ? category.id : undefined;
         if (typeof id !== "string" || basename(file.relativePath, ".json") !== id) {
-            throw new Error(`Theme category file ${file.relativePath} must be named after its string id`);
+            throw new CollectionSourceValidationError(
+                `Theme category file ${file.relativePath} must be named after its string id`,
+                `theme/${file.relativePath}`,
+            );
         }
         const previous = categories.get(id);
         if (previous) {
-            throw new Error(
+            throw new CollectionSourceValidationError(
                 `Theme category ${JSON.stringify(id)} is declared by both ${previous.source} and ${file.relativePath}`,
             );
         }
@@ -156,7 +182,7 @@ export async function loadCollectionTheme(directory: string): Promise<unknown | 
     const missing = orderedIds.filter((id) => !categories.has(id));
     const extras = [...categories.keys()].filter((id) => !orderedIds.includes(id));
     if (missing.length || extras.length || categories.size !== orderedIds.length) {
-        throw new Error("Theme category files must exactly match theme/definition.json");
+        throw new CollectionSourceValidationError("Theme category files must exactly match theme/definition.json");
     }
     return { label: definition.label, categories: orderedIds.map((id) => categories.get(id)!.value) };
 }
