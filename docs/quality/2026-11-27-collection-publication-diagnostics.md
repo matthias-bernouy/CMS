@@ -110,6 +110,8 @@ for these size advisories, and directory fanout must remain free of errors.
   tested separately through admitted Authoring HTTP responses: the complete
   focused sweep passed 99 tests and 315 assertions. This was a message-only
   adjustment; build, digest, authorization and mutation behavior did not change.
+  Its tests use package-local composition; the post-adjustment workspace check
+  also passed all ten gates without widening any TypeScript project boundary.
 - The explicit real MCP receiver-refusal journey passed on the final candidate
   images: one test, 92 assertions. It is gated out of the general suite and was
   run separately with `ULVIA_RUN_PUBLICATION_DIAGNOSTICS=1` and exact candidate

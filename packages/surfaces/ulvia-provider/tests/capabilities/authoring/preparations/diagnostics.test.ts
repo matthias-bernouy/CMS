@@ -4,52 +4,16 @@ import { expect, test } from "bun:test";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { RepositoryAuthoring } from "@bernouy/repository/repository/authoring";
-import { InMemoryReleaseCatalogue } from "@bernouy/repository/contracts/catalogue";
 import { DefaultProviderCapabilityDispatcher } from "@bernouy/ulvia-provider";
 import { mountAuthoringForTest } from "../mount";
-import {
-    authoringFixture,
-    sourceSnapshot,
-} from "../../../../../../runtimes/ulvia-provider-server/tests/stores/repository/authoring/fixture";
+import { localAuthoring } from "./localAuthoring";
 
 test("invalid collection sources return bounded actionable diagnostics and never request publication authority", async () => {
     const root = await mkdtemp(join(tmpdir(), "authoring-diagnostics-"));
     let credentialRequests = 0;
-    const authoring = new RepositoryAuthoring(
-        {
-            root,
-            contracts: new InMemoryReleaseCatalogue(),
-            readAsset: async () => {
-                throw new Error("Unexpected asset read");
-            },
-        },
-        {
-            repositoryUrl: "http://127.0.0.1",
-            repositorySourceId: "local",
-            listNamespaces: async () => ({ items: [], nextCursor: null }),
-            connectionStatus: async () => ({
-                configured: false,
-                repositoryUrl: "http://127.0.0.1",
-                repositoryId: null,
-            }),
-            configureConnection: async () => {
-                throw new Error("Unexpected connection configuration");
-            },
-            disconnectConnection: async () => ({
-                configured: false,
-                repositoryUrl: "http://127.0.0.1",
-                repositoryId: null,
-            }),
-            claim: async () => {
-                throw new Error("Unexpected namespace claim");
-            },
-            credential: async () => {
-                credentialRequests += 1;
-                throw new Error("Unexpected credential request");
-            },
-        },
-    );
+    const authoring = localAuthoring(root, () => {
+        credentialRequests++;
+    });
     const dispatcher = new DefaultProviderCapabilityDispatcher();
     await mountAuthoringForTest(dispatcher, authoring);
     try {
@@ -104,25 +68,44 @@ test("the expanded source getter preserves administrator and instance fences and
 test.each(["translations/en/base.json", "bootstrap.json"])(
     "preparation names the invalid JSON file %s in its admitted response",
     async (path) => {
-        const f = await authoringFixture();
+        const root = await mkdtemp(join(tmpdir(), "authoring-json-diagnostics-"));
         try {
-            const source = JSON.parse(sourceSnapshot());
+            const source = {
+                files: [
+                    {
+                        path: "definition.json",
+                        content: JSON.stringify({
+                            kind: "collection",
+                            protocol: "ulvia-collection/v1",
+                            schemaDialect: "ulvia-schema/v1",
+                            publisherId: "publisher",
+                            collectionId: "publisher/kit",
+                            version: "1.0.0",
+                            name: "collection.name",
+                            locale: "en",
+                            exports: "*",
+                        }),
+                    },
+                    { path: "translations/en/base.json", content: '{"collection.name":"Kit"}' },
+                ],
+            };
             const existing = source.files.find((file: { path: string }) => file.path === path);
             if (existing) {
                 existing.content = "{ invalid";
             } else {
                 source.files.push({ path, content: "{ invalid" });
             }
-            const { call } = await authoringTransport({ prepare: (sourceJson) => f.authoring.prepare(sourceJson) });
+            const authoring = localAuthoring(root);
+            const { call } = await authoringTransport({ prepare: (sourceJson) => authoring.prepare(sourceJson) });
             const response = await call("prepare-collection", { sourceJson: JSON.stringify(source) });
             expect(response.status).toBe(200);
             const result = await response.json();
             expect(result.valid).toBe(false);
             expect(result.preparationId).toBeUndefined();
             expect(result.diagnostics[0].message).toContain(path);
-            expect(result.diagnostics[0].message).not.toContain(f.root);
+            expect(result.diagnostics[0].message).not.toContain(root);
         } finally {
-            await f.close();
+            await rm(root, { recursive: true, force: true });
         }
     },
 );
