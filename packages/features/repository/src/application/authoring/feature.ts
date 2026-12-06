@@ -4,6 +4,7 @@ import { getWorkflowSources } from "./capabilities/sources/get-workflow-sources"
 import { capturePreparedExample } from "./capabilities/preparations/capture-example";
 import { getSourceSnapshot } from "./capabilities/sources/get-source-snapshot";
 import { publishCollectionOperation } from "./capabilities/publication/publish-collection-operation";
+import { listPublicationOperations } from "./capabilities/publication/list-publication-operations";
 import { getPublicationOperation } from "./capabilities/publication/get-publication-operation";
 import { defineFeature } from "@bernouy/ulvia-sdk";
 import { mapAuthoringError } from "repository/application/authoring/capabilities/mapError";
@@ -28,7 +29,7 @@ export const authoringFeature = defineFeature({
     name: "CMS Authoring",
     description:
         "Prepare immutable collection, contract and Provider manifest sources and publish through a pinned Repository account connection.",
-    version: "1.6.0",
+    version: "1.7.0",
     publisherId: "ulvia",
     catalogue: { icon: "package", categories: ["administration", "authoring"] },
     documents: new URL("../../../docs/authoring/", import.meta.url),
@@ -51,6 +52,7 @@ export const authoringFeature = defineFeature({
         publishCollection,
         publishCollectionOperation,
         getPublicationOperation,
+        listPublicationOperations,
         getContractSources,
         getProviderManifestSources,
         getCollectionSources,

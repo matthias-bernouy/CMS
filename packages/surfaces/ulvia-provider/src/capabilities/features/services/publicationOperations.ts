@@ -36,6 +36,17 @@ export function createAuthoringOperationQueries(
     operations: Pick<ProviderOperationExecutor, "store">,
 ): NonNullable<AuthoringServices["authoringOperations"]> {
     return {
+        async list(siteId, input, actor) {
+            if (!actor.subjectId) {
+                throw new RepositoryRequestError("NOT_FOUND");
+            }
+            return operations.store.listPublications(
+                siteId,
+                { providerId: actor.providerId, subjectId: actor.subjectId },
+                input.cursor,
+                input.limit ?? 20,
+            );
+        },
         async get(siteId, input, actor) {
             const record = await operations.store.get(siteId, input.operationId);
             if (

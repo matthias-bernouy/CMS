@@ -1,3 +1,5 @@
+import { preparePublicationHistory } from "./read/operations/history";
+import { expectBodyRefusal } from "../../harness/clients/refusal";
 import { captureScenarios } from "../captures/plan";
 import { lifecycleScenarios } from "../lifecycle";
 import { scenarioClient } from "../../harness/clients/session";
@@ -62,6 +64,32 @@ export function authoringScenarios(inventory: CapabilityInventory, fixture: stri
         ...connections,
         ...readers,
         ...authoringReadScenarios(inventory, fixture),
+        ...lifecycleScenarios(
+            inventory,
+            fixture,
+            "publication-history",
+            "ulvia/cms.authoring",
+            ["list-publication-operations"],
+            (environment, _capability, obligation) =>
+                preparePublicationHistory(
+                    scenarioClient(inventory, environment.main),
+                    obligation.binding,
+                    implementation,
+                    obligation.variant,
+                    scenarioClient(inventory, { ...environment.main, cookie: environment.registry.cookie }),
+                    (input) =>
+                        expectBodyRefusal(
+                            inventory,
+                            environment.main,
+                            "ulvia/cms.authoring",
+                            "list-publication-operations",
+                            input,
+                            { ...input, unexpectedPerformanceField: true },
+                            400,
+                        ),
+                ),
+            ["nominal", "cold", "warm", "concurrent", "large", "history", "invalidation"],
+        ),
         ...lifecycleScenarios(
             inventory,
             fixture,

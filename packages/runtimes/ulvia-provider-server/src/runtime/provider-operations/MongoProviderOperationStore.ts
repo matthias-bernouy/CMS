@@ -1,4 +1,7 @@
 import type { Collection, Db } from "mongodb";
+import { listPublications } from "./listPublications";
+import type { PublicationOperationDocument } from "./listPublications";
+import type { ProviderPublicationActor } from "@bernouy/ulvia-provider";
 import { latestOperation } from "./latestOperation";
 import type { ProviderOperationPage, ProviderOperationRecord, ProviderOperationStore } from "@bernouy/ulvia-provider";
 
@@ -6,9 +9,11 @@ type OperationDocument = Omit<ProviderOperationRecord, "id"> & { _id: string };
 
 export class MongoProviderOperationStore implements ProviderOperationStore {
     readonly #records: Collection<OperationDocument>;
+    readonly #publications: Collection<PublicationOperationDocument>;
 
     constructor(db: Db) {
         this.#records = db.collection("ulvia_provider_operations");
+        this.#publications = db.collection("ulvia_provider_operations");
     }
 
     async init(): Promise<void> {
@@ -16,6 +21,10 @@ export class MongoProviderOperationStore implements ProviderOperationStore {
             this.#records.createIndex(
                 { siteId: 1, contractId: 1, "context.contractVersion": 1, capabilityId: 1, idempotencyKey: 1 },
                 { unique: true, name: "provider_operation_release_idempotency" },
+            ),
+            this.#records.createIndex(
+                { siteId: 1, contractId: 1, capabilityId: 1, "context.providerId": 1, "context.subjectId": 1, _id: -1 },
+                { name: "provider_operation_author_history" },
             ),
             this.#records.createIndex({ status: 1, "lease.expiresAt": 1 }, { name: "provider_operation_recovery" }),
             this.#records.createIndex(
@@ -82,6 +91,10 @@ export class MongoProviderOperationStore implements ProviderOperationStore {
         const hasMore = documents.length > limit;
         const items = documents.slice(0, limit).map(fromDocument);
         return { items, ...(hasMore ? { nextCursor: items.at(-1)!.id } : {}) };
+    }
+
+    listPublications(siteId: string, actor: ProviderPublicationActor, cursor: string | undefined, limit: number) {
+        return listPublications(this.#publications, siteId, actor, cursor, limit);
     }
 
     async listRecoverable(now: string, limit: number): Promise<readonly ProviderOperationRecord[]> {

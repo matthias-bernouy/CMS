@@ -58,3 +58,7 @@ Use `get-source-snapshot` through its HTTP or MCP binding with `kind`,
 `collection`, `contract` or `provider-manifest`; administrator and connected
 Repository account checks still apply. Existing kind-specific source getters
 retain their 1,048,576 UTF-16-unit output bounds and refuse larger snapshots.
+
+To rediscover a queued, running, succeeded or failed collection publication, use
+`list-publication-operations`, then `get-publication-operation` with the returned
+references. See [collection publication](collection-authoring.md#find-an-asynchronous-publication).

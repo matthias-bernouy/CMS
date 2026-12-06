@@ -1,5 +1,7 @@
 import type {
     ProviderOperationPage,
+    ProviderPublicationActor,
+    ProviderPublicationOperationPage,
     ProviderOperationRecord,
     ProviderOperationStore,
     ProviderOperationSummary,
@@ -69,6 +71,41 @@ export class MemoryProviderOperationStore implements ProviderOperationStore {
         const hasMore = records.length > limit;
         const items = records.slice(0, limit).map(clone);
         return { items, ...(hasMore ? { nextCursor: items.at(-1)!.id } : {}) };
+    }
+
+    async listPublications(
+        siteId: string,
+        actor: ProviderPublicationActor,
+        cursor: string | undefined,
+        limit: number,
+    ): Promise<ProviderPublicationOperationPage> {
+        const records = [...this.#records.values()]
+            .filter(
+                (record) =>
+                    record.siteId === siteId &&
+                    record.contractId === "ulvia/cms.authoring" &&
+                    record.capabilityId === "publish-collection-operation" &&
+                    record.context.providerId === actor.providerId &&
+                    record.context.subjectId === actor.subjectId &&
+                    (!cursor || record.id < cursor),
+            )
+            .sort((left, right) => right.id.localeCompare(left.id))
+            .slice(0, limit + 1);
+        const items = records.slice(0, limit).map((record) => {
+            if (typeof record.input.preparationId !== "string" || typeof record.input.expectedDigest !== "string") {
+                throw new Error("Invalid persisted publication references");
+            }
+            return {
+                operationId: record.id,
+                preparationId: record.input.preparationId,
+                expectedDigest: record.input.expectedDigest,
+                status: record.status,
+                createdAt: record.createdAt,
+                updatedAt: record.updatedAt,
+                ...(record.errorCode ? { errorCode: record.errorCode } : {}),
+            };
+        });
+        return { items, ...(records.length > limit ? { nextCursor: items.at(-1)!.operationId } : {}) };
     }
 
     async listRecoverable(now: string, limit: number): Promise<readonly ProviderOperationRecord[]> {

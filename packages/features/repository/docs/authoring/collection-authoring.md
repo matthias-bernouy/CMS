@@ -161,3 +161,20 @@ instance and administrator. Inspect the actual PNG and its diagnostics before
 claiming visual quality. Images last at most five minutes and can be evicted
 earlier. A new preparation needs a new capture; an old image does not validate
 new sources. This workflow does not publish or install the candidate.
+
+## Find an asynchronous publication
+
+Use `list-publication-operations` to rediscover your collection publications in
+this instance, including failed operations. Follow `nextCursor` until absent.
+Each item supplies `operationId`, `preparationId` and `expectedDigest` for
+`get-publication-operation`. The list requires current administrator authority
+and exposes only the current Provider author's operations, not another author's
+history or stored source bodies. Synchronous publications do not create queue
+records and therefore do not appear in this list.
+
+Installations `list-operations` lists collection and contract upgrades; it does
+not list Authoring publications. A missing operation in that list is not proof
+that no publication ran. Read the publication detail to obtain its result or
+failure and existing recovery instructions. A failed worker with an `unknown`
+publication outcome may have published remotely: follow the returned instructions
+using the same preparation and digest, rather than inventing another version.

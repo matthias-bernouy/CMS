@@ -28,7 +28,28 @@ export interface ProviderOperationPage {
     readonly nextCursor?: string;
 }
 
+export type ProviderPublicationOperationSummary = Readonly<{
+    operationId: string;
+    preparationId: string;
+    expectedDigest: string;
+    status: ProviderOperationStatus;
+    createdAt: string;
+    updatedAt: string;
+    errorCode?: string;
+}>;
+export type ProviderPublicationOperationPage = Readonly<{
+    items: readonly ProviderPublicationOperationSummary[];
+    nextCursor?: string;
+}>;
+export type ProviderPublicationActor = Readonly<{ providerId: string; subjectId: string }>;
+
 export interface ProviderOperationStore {
+    listPublications(
+        siteId: string,
+        actor: ProviderPublicationActor,
+        cursor: string | undefined,
+        limit: number,
+    ): Promise<ProviderPublicationOperationPage>;
     latest(siteId: string, contractId: string, capabilityId: string): Promise<ProviderOperationSummary | null>;
     createOrGet(record: ProviderOperationRecord): Promise<{ record: ProviderOperationRecord; created: boolean }>;
     get(siteId: string, id: string): Promise<ProviderOperationRecord | null>;

@@ -27,7 +27,8 @@ export const listOperations = defineCapability({
             transport: "mcp",
             tool: {
                 name: "installations_list_operations",
-                description: "List this instance’s asynchronous operations, including site upgrade progress.",
+                description:
+                    "List this instance’s collection and contract upgrade operations. Find collection publication operations with Authoring list-publication-operations.",
             },
         },
     ],

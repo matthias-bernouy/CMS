@@ -1,3 +1,4 @@
+import { randomUUIDv7 } from "bun";
 import { createHash, randomUUID } from "node:crypto";
 import { requireRecord } from "../../../queries/types";
 import type { authoringCalls } from "../../client";
@@ -10,6 +11,8 @@ export function sourceModel() {
     const prepared = new Map<unknown, Readonly<Record<string, unknown>>>();
     const publications = new Map<string, Readonly<Record<string, unknown>>>();
     const operations = new Map<unknown, Readonly<Record<string, unknown>>>();
+    const operationInputs = new Map<string, Readonly<Record<string, unknown>>>();
+    let historySnapshot: unknown;
     const events: string[] = [];
     let stale = false;
     let finishedBeforePrime = false;
@@ -49,6 +52,28 @@ export function sourceModel() {
     };
     const fixture: ReturnType<typeof authoringCalls>["fixture"] = async (capability, input) => {
         events.push(capability);
+        if (capability === "claim-namespace") {
+            return { namespace: input.namespace, state: "active", revision: 1 };
+        }
+        if (capability === "list-publication-operations") {
+            if (stale && historySnapshot) {
+                return historySnapshot;
+            }
+            const rows = [...operationInputs]
+                .sort(([left], [right]) => right.localeCompare(left))
+                .filter(([id]) => !input.cursor || id < String(input.cursor));
+            const items = rows.slice(0, Number(input.limit)).map(([id, references]) => ({
+                operationId: id,
+                preparationId: references.preparationId,
+                expectedDigest: references.expectedDigest,
+                status: "succeeded",
+                createdAt: "2026-12-06T00:00:00Z",
+                updatedAt: "2026-12-06T00:00:01Z",
+            }));
+            const page = { items, ...(rows.length > items.length ? { nextCursor: items.at(-1)!.operationId } : {}) };
+            historySnapshot ??= structuredClone(page);
+            return page;
+        }
         if (capability.startsWith("prepare-")) {
             const preparationId = randomUUID();
             const digest = `sha256:${createHash("sha256").update(String(input.sourceJson)).digest("hex")}`;
@@ -91,7 +116,8 @@ export function sourceModel() {
         events.push(`read:${capability}:${binding}`);
         let output: unknown;
         if (capability === "publish-collection-operation") {
-            const id = randomUUID();
+            const id = randomUUIDv7();
+            operationInputs.set(id, input);
             operations.set(id, publish(input));
             statusReads = 0;
             output = await options!.complete!(id, AbortSignal.timeout(5000), () => {});
