@@ -4,9 +4,9 @@ import { implementFeature } from "@bernouy/ulvia-sdk";
 import { compileContract, compileImplementations } from "@bernouy/ulvia-sdk/build";
 test("Installations SDK authoring includes generic contract selection, exact digest and document bytes", async () => {
     const compiled = await compileContract(installationsFeature);
-    expect(compiled.release.version).toBe("1.7.0");
+    expect(compiled.release.version).toBe("1.8.0");
     expect(compiled.release.capabilities).toHaveLength(65);
-    expect(compiled.digest).toBe("sha256:2551e03e6d8075a0eaf42244f1bce4dba4a24f284b4acd03af007193a46c75c9");
+    expect(compiled.digest).toBe("sha256:822f7d8d0f467e59b980ced5bd9697ea6d2fb4a08163a57f7c6cd740575ac843");
     expect(compiled.documentationAssets).toHaveLength(7);
 });
 test("compiling Installations captures all defaults without constructing services or running business code", async () => {

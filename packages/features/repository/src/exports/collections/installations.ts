@@ -1,3 +1,4 @@
+export { CollectionInstallationError } from "repository/collections/installations/core/resourceIsolation/errors";
 export { CollectionStore } from "repository/collections/installations/core/CollectionStore";
 export { SiteInitializationService } from "repository/collections/installations/initialization/execution/service";
 export { applyInitializationPages } from "repository/collections/installations/initialization/execution/pages";

@@ -1,3 +1,4 @@
+import { collectionRefusalSchema } from "../collections/refusal";
 import { gatewayAuditAppendInvalidinputErrorSchema } from "repository/application/installations/schemas/common/errors";
 export const gatewayAuditAppendErrors = {
     INVALID_INPUT: { retryable: false, output: gatewayAuditAppendInvalidinputErrorSchema },
@@ -7,8 +8,8 @@ export const gatewayAuditAppendErrors = {
 export const applyCollectionUpgradeErrors = {
     CORE_UNAVAILABLE: { retryable: true, output: gatewayAuditAppendInvalidinputErrorSchema },
     NOT_FOUND: { retryable: false, output: gatewayAuditAppendInvalidinputErrorSchema },
-    INVALID_INPUT: { retryable: false, output: gatewayAuditAppendInvalidinputErrorSchema },
-    REVISION_CONFLICT: { retryable: false, output: gatewayAuditAppendInvalidinputErrorSchema },
+    INVALID_INPUT: { retryable: false, output: collectionRefusalSchema },
+    REVISION_CONFLICT: { retryable: false, output: collectionRefusalSchema },
     RELEASE_MISMATCH: { retryable: false, output: gatewayAuditAppendInvalidinputErrorSchema },
     BROWSER_CAPABILITIES_APPROVAL_REQUIRED: { retryable: false, output: gatewayAuditAppendInvalidinputErrorSchema },
     UPGRADE_IN_PROGRESS: { retryable: false, output: gatewayAuditAppendInvalidinputErrorSchema },
@@ -25,12 +26,12 @@ export const gatewayDelegationCloseErrors = {
     INVALID_INPUT: { retryable: false, output: gatewayAuditAppendInvalidinputErrorSchema },
 };
 export const installCollectionErrors = {
-    INVALID_INPUT: { retryable: false, output: gatewayAuditAppendInvalidinputErrorSchema },
+    INVALID_INPUT: { retryable: false, output: collectionRefusalSchema },
     NOT_FOUND: { retryable: false, output: gatewayAuditAppendInvalidinputErrorSchema },
     RELEASE_MISMATCH: { retryable: false, output: gatewayAuditAppendInvalidinputErrorSchema },
     BROWSER_CAPABILITIES_APPROVAL_REQUIRED: { retryable: false, output: gatewayAuditAppendInvalidinputErrorSchema },
-    INVALID_STATE: { retryable: false, output: gatewayAuditAppendInvalidinputErrorSchema },
-    REVISION_CONFLICT: { retryable: true, output: gatewayAuditAppendInvalidinputErrorSchema },
+    INVALID_STATE: { retryable: false, output: collectionRefusalSchema },
+    REVISION_CONFLICT: { retryable: true, output: collectionRefusalSchema },
     CORE_UNAVAILABLE: { retryable: true, output: gatewayAuditAppendInvalidinputErrorSchema },
 };
 export const gatewayInvocationIssueErrors = {
@@ -61,8 +62,8 @@ export const gatewayProviderResolveErrors = {
 export const resumeCollectionUpgradeErrors = {
     CORE_UNAVAILABLE: { retryable: true, output: gatewayAuditAppendInvalidinputErrorSchema },
     NOT_FOUND: { retryable: false, output: gatewayAuditAppendInvalidinputErrorSchema },
-    INVALID_INPUT: { retryable: false, output: gatewayAuditAppendInvalidinputErrorSchema },
-    REVISION_CONFLICT: { retryable: false, output: gatewayAuditAppendInvalidinputErrorSchema },
+    INVALID_INPUT: { retryable: false, output: collectionRefusalSchema },
+    REVISION_CONFLICT: { retryable: false, output: collectionRefusalSchema },
     UPGRADE_IN_PROGRESS: { retryable: false, output: gatewayAuditAppendInvalidinputErrorSchema },
     IDEMPOTENCY_CONFLICT: { retryable: false, output: gatewayAuditAppendInvalidinputErrorSchema },
 };
@@ -74,9 +75,9 @@ export const setProviderStatusErrors = {
     CORE_UNAVAILABLE: { retryable: true, output: gatewayAuditAppendInvalidinputErrorSchema },
 };
 export const updateCollectionConfigurationErrors = {
-    INVALID_INPUT: { retryable: false, output: gatewayAuditAppendInvalidinputErrorSchema },
+    INVALID_INPUT: { retryable: false, output: collectionRefusalSchema },
     NOT_FOUND: { retryable: false, output: gatewayAuditAppendInvalidinputErrorSchema },
-    REVISION_CONFLICT: { retryable: true, output: gatewayAuditAppendInvalidinputErrorSchema },
+    REVISION_CONFLICT: { retryable: true, output: collectionRefusalSchema },
     CORE_UNAVAILABLE: { retryable: true, output: gatewayAuditAppendInvalidinputErrorSchema },
 };
 export const capabilitiesDescribeErrors = {

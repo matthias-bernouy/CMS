@@ -1,3 +1,4 @@
+import { CollectionInstallationError } from "repository/collections/installations/core/resourceIsolation/errors";
 import { CollectionValidationError } from "repository/collections/core/errors";
 import type { FeatureErrorMapper } from "@bernouy/ulvia-sdk";
 import { InstallationError } from "repository/application/installations/core/errors";
@@ -7,6 +8,7 @@ const collectionCommands = new Set([
     "get-collection-release",
     "list-site-usage",
     "install-collection",
+    "install-collections",
     "update-collection-configuration",
     "configure-collection",
     "plan-collection-upgrade",
@@ -31,6 +33,20 @@ const providerCommands = new Set([
 ]);
 /** Preserve each workflow's classification without repeating catch wrappers in executors. */
 export const mapInstallationError: FeatureErrorMapper = (cause, capability) => {
+    if (cause instanceof CollectionInstallationError) {
+        const code =
+            cause.details.reason === "REVISION_CHANGED"
+                ? "REVISION_CONFLICT"
+                : cause.details.reason === "ALREADY_INSTALLED" && Object.hasOwn(capability.errors, "INVALID_STATE")
+                  ? "INVALID_STATE"
+                  : "INVALID_INPUT";
+        if (!Object.hasOwn(capability.errors, code)) {
+            return undefined;
+        }
+        const details = { message: "The collection installation was refused.", ...cause.details };
+        const parsed = capability.errors[code]?.output?.safeParse(details);
+        return { code, output: parsed?.success ? parsed.data : { message: details.message } };
+    }
     let code: string | undefined;
     const record = cause && typeof cause === "object" ? cause : undefined;
     const status = record && "status" in record ? Number(record.status) : 0;

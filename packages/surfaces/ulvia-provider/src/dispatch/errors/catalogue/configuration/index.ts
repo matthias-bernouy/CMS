@@ -1,4 +1,6 @@
+import { installationMessages } from "./installations";
 export const configurationMessages = {
+    ...installationMessages,
     ARCHIVED: ["This email template is archived.", "Ce modèle d’email est archivé."],
     COUNTER_EXHAUSTED: [
         "The counter reached its maximum supported value.",

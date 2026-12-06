@@ -1,3 +1,4 @@
+import { CollectionInstallationError } from "repository/collections/installations/core/resourceIsolation/errors";
 import { assertResourceCounts } from "./resourceBounds";
 import type {
     InstallationServices,
@@ -42,7 +43,11 @@ export async function installCollections(
 ) {
     const before = await services.collections.listInstalled(siteId);
     if (before.revision !== input.expectedRevision) {
-        throw new InstallationError("REVISION_CONFLICT");
+        throw new CollectionInstallationError({
+            reason: "REVISION_CHANGED",
+            expectedRevision: input.expectedRevision,
+            actualRevision: before.revision,
+        });
     }
     assertResourceCounts(before.items, maximumResourceCount);
     const staged = await collectionTargets(input.targets, services.sources);
@@ -58,7 +63,10 @@ export async function installCollections(
             throw new InstallationError("INVALID_INPUT");
         }
         if (artifact && installed.has(artifact.release.collectionId)) {
-            throw new InstallationError("INVALID_STATE");
+            throw new CollectionInstallationError({
+                reason: "ALREADY_INSTALLED",
+                collectionId: artifact.release.collectionId,
+            });
         }
     }
     return projectSnapshot(await services.collections.installMany(siteId, staged, input.expectedRevision));

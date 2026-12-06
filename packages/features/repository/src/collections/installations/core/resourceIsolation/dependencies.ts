@@ -1,59 +1,19 @@
+import { collectionThemeTokenId } from "repository/collections/core/namespace";
 import { resourceRuntimeNamespace } from "@bernouy/ulvia-contracts/protocol";
-import { collectionExampleDocument } from "../../core/validation/examples/document";
-import type { CollectionRelease } from "../../interfaces/CollectionRelease";
-import { collectionThemeTokenId } from "../../core/namespace";
-import { validateCollectionStateBindings } from "repository/collections/core/validation/markup/state/index";
-import { DEFAULT_COLLECTION_LIMITS } from "../../core/limits";
-import { validateMarkup } from "../../core/validation/markup/validateMarkup";
 import { satisfiesVersionRange } from "@bernouy/ulvia-contracts/compatibility";
-import { validateExpandedPageDocument, validatePageDocument } from "@bernouy/content/page-document";
-import { collectionDocumentDefinitions } from "../../core/parsing/documents/definitions";
-import { validateInstalledCollectionSvgReferences } from "../../core/validation/markup/assets";
+import type { CollectionRelease } from "repository/collections/interfaces/CollectionRelease";
+import { validateCollectionStateBindings } from "repository/collections/core/validation/markup/state/index";
+import { validateInstalledCollectionSvgReferences } from "repository/collections/core/validation/markup/assets";
+import { CollectionInstallationError } from "./errors";
 
-export function assertCollectionResourceIsolation(releases: readonly CollectionRelease[]): void {
-    const blocTags = new Set<string>();
-    const themeTokens = new Set<string>();
-    for (const release of releases) {
-        for (const bloc of release.blocs) {
-            assertUnique(blocTags, bloc.id, "Bloc tag");
-        }
-        for (const token of release.theme?.categories.flatMap((category) =>
-            category.entries.filter((entry) => entry.type !== "font-face"),
-        ) ?? []) {
-            assertUnique(themeTokens, collectionThemeTokenId(release.collectionId, token.id), "theme token");
-        }
-    }
-    assertCollectionDependencies(releases);
-    validateInstalledExampleDocuments(releases);
-    validateMarkup(
-        releases.flatMap((release) => release.blocs),
-        DEFAULT_COLLECTION_LIMITS,
-    );
-}
-
-function validateInstalledExampleDocuments(releases: readonly CollectionRelease[]): void {
-    const blocs = releases.flatMap((release) => release.blocs);
-    const definitions = collectionDocumentDefinitions(blocs);
-    for (const release of releases) {
-        for (const example of release.examples ?? []) {
-            const path = `Collection example ${release.collectionId}.${example.id}`;
-            try {
-                const html = collectionExampleDocument(release, example.id, releases).html;
-                const document = validatePageDocument(html, blocs);
-                validateExpandedPageDocument(document.html, definitions);
-            } catch (error) {
-                reject(`${path} is invalid: ${error instanceof Error ? error.message : "invalid example document"}`);
-            }
-        }
-    }
-}
-
-function assertCollectionDependencies(releases: readonly CollectionRelease[]): void {
+export function assertCollectionDependencies(releases: readonly CollectionRelease[]): void {
     const byId = new Map(releases.map((release) => [release.collectionId, release]));
+    for (const release of releases) {
+        validateDependencies(release, byId);
+    }
     const visiting = new Set<string>();
     const visited = new Set<string>();
     for (const release of releases) {
-        validateDependencies(release, byId);
         validateCollectionStateBindings(release, byId);
         try {
             validateInstalledCollectionSvgReferences(release, byId);
@@ -70,13 +30,27 @@ function validateDependencies(release: CollectionRelease, byId: ReadonlyMap<stri
     for (const dependency of release.dependencies ?? []) {
         const target = byId.get(dependency.collectionId);
         if (!target) {
-            reject(`Collection ${release.collectionId} requires ${dependency.collectionId} to be installed`);
+            throw new CollectionInstallationError(
+                {
+                    reason: "DEPENDENCY_MISSING",
+                    collectionId: release.collectionId,
+                    dependencyCollectionId: dependency.collectionId,
+                },
+                `Collection ${release.collectionId} requires ${dependency.collectionId} to be installed`,
+            );
         }
         if (
             target.publisherId !== dependency.publisherId ||
             !satisfiesVersionRange(target.version, dependency.versionRange)
         ) {
-            reject(
+            throw new CollectionInstallationError(
+                {
+                    reason: "DEPENDENCY_VERSION_MISMATCH",
+                    collectionId: release.collectionId,
+                    dependencyCollectionId: dependency.collectionId,
+                    versionRange: dependency.versionRange,
+                    installedVersion: target.version,
+                },
                 `Collection ${release.collectionId} requires ${dependency.publisherId}/${dependency.collectionId} ${dependency.versionRange}`,
             );
         }
@@ -92,7 +66,16 @@ function validateDependencies(release: CollectionRelease, byId: ReadonlyMap<stri
                     : new Set((target[field] ?? []).map((entry) => entry.id));
             for (const imported of dependency.imports[field] ?? []) {
                 if (!exported.has(imported.id) || !available.has(imported.id)) {
-                    reject(
+                    throw new CollectionInstallationError(
+                        {
+                            reason: available.has(imported.id)
+                                ? "DEPENDENCY_NOT_EXPORTED"
+                                : "DEPENDENCY_RESOURCE_MISSING",
+                            collectionId: release.collectionId,
+                            dependencyCollectionId: dependency.collectionId,
+                            resourceKind: field,
+                            resourceId: imported.id,
+                        },
                         `Collection ${release.collectionId} imports unavailable ${field} ${dependency.collectionId}:${imported.id}`,
                     );
                 }
@@ -141,7 +124,12 @@ function visit(
     path: readonly string[],
 ): void {
     if (visiting.has(collectionId)) {
-        reject(`Collection dependency cycle: ${[...path, collectionId].join(" -> ")}`);
+        throw new CollectionInstallationError({
+            reason: "DEPENDENCY_CYCLE",
+            collectionId,
+            dependencyPath: [...path, collectionId].slice(0, 32),
+            truncated: path.length + 1 > 32,
+        });
     }
     if (visited.has(collectionId)) {
         return;
@@ -155,15 +143,6 @@ function visit(
     visited.add(collectionId);
 }
 
-function assertUnique(seen: Set<string>, value: string, kind: string): void {
-    if (seen.has(value)) {
-        throw Object.assign(new Error(`${kind} already belongs to an installed collection: ${value}`), {
-            status: 409,
-        });
-    }
-    seen.add(value);
-}
-
 function reject(message: string): never {
-    throw Object.assign(new Error(message), { status: 409 });
+    throw new CollectionInstallationError({ reason: "RESOURCE_INVALID" }, message);
 }

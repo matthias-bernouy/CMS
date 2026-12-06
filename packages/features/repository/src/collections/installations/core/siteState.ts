@@ -1,3 +1,4 @@
+import { CollectionInstallationError } from "./resourceIsolation/errors";
 import { isSha256Digest } from "@bernouy/binary-media";
 import { canonicalIJsonBytes } from "@bernouy/ulvia-contracts/protocol";
 import { validateSchemaValue } from "@bernouy/ulvia-contracts/schema";
@@ -78,12 +79,17 @@ export async function writeCollectionSiteState(
     expectedRevision: number,
     next: CollectionSiteState,
 ): Promise<void> {
-    if (
-        !Number.isSafeInteger(expectedRevision) ||
-        expectedRevision < 0 ||
-        actualRevision !== expectedRevision ||
-        !(await storage.compareAndSet(siteId, expectedRevision, parseCollectionSiteState(next)))
-    ) {
-        throw Object.assign(new Error("Collection state changed; reload before saving"), { status: 409 });
+    assertCollectionSiteRevision(actualRevision, expectedRevision);
+    if (!(await storage.compareAndSet(siteId, expectedRevision, parseCollectionSiteState(next)))) {
+        throw new CollectionInstallationError({ reason: "REVISION_CHANGED", expectedRevision });
+    }
+}
+
+export function assertCollectionSiteRevision(actualRevision: number, expectedRevision: number): void {
+    if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 0) {
+        throw new TypeError("Collection revision must be a nonnegative safe integer");
+    }
+    if (actualRevision !== expectedRevision) {
+        throw new CollectionInstallationError({ reason: "REVISION_CHANGED", expectedRevision, actualRevision });
     }
 }

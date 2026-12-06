@@ -94,3 +94,25 @@ Content 1.1 adds `localization.texts.read` and `theme.read` for catalogues up to
 8,192 entries with the same administrator authorization and filtering semantics.
 
 The `gateway.schemas.seal` capability belongs to the trusted Edge control channel. Ordinary administrator and Provider invocations do not grant its control authority. It confirms one validated resolver descriptor against an exact current target and actor; `SCHEMA_VERSION_CONFLICT` means the resource schema changed without a new version. Source identity comes from the selected installation, never from schema payload fields.
+
+## Installation refusals and operation discovery
+
+`install-collection` and `install-collections` validate the complete proposed
+collection graph before changing the installation revision. An `INVALID_INPUT`
+refusal may include a `reason`, affected collection/resource identifiers and
+version evidence. For `DEPENDENCY_NOT_EXPORTED`, correct the resource import or
+use a dependency that explicitly exports it; retrying unchanged input cannot
+succeed. `DEPENDENCY_RESOURCE_MISSING` means the target release does not contain
+the requested resource. A dependency graph cycle or resource collision also
+requires correcting the proposal. Resource errors do not imply an outage.
+
+`REVISION_CONFLICT` denotes a changed installation state. When supplied,
+`actualRevision` is the revision observed by that check, not a promise that it
+is still current. A final atomic write can conflict without a known actual
+revision. Reread the installation state and reassess before retrying. An already
+installed collection requires the reviewed upgrade workflow.
+
+`list-operations` and `get-operation` expose collection and contract upgrades.
+Find collection publications with Authoring `list-publication-operations` and
+read them with `get-publication-operation`. Initialization progress remains
+available through `initialization.status`.

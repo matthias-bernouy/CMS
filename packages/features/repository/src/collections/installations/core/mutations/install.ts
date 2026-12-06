@@ -1,5 +1,6 @@
+import { CollectionInstallationError } from "../resourceIsolation/errors";
 import { assertCollectionResourceIsolation } from "../resourceIsolation";
-import { writeCollectionSiteState } from "../siteState";
+import { assertCollectionSiteRevision, writeCollectionSiteState } from "../siteState";
 import type {
     CollectionInstallRequest,
     CollectionStorage,
@@ -29,13 +30,15 @@ export async function installCollections(
         }),
     );
     const state = await storage.readSite(siteId);
+    assertCollectionSiteRevision(state.revision, expectedRevision);
     const candidateIds = artifacts.map(({ artifact }) => artifact.release.collectionId);
     if (new Set(candidateIds).size !== candidateIds.length) {
-        throw Object.assign(new Error("Collection install plan contains duplicate collection IDs"), { status: 409 });
+        throw new CollectionInstallationError({ reason: "DUPLICATE_COLLECTION" });
     }
     if (candidateIds.some((id) => state.installations.some((item) => item.collectionId === id))) {
-        throw Object.assign(new Error("Collection is already installed; upgrades require a separate workflow"), {
-            status: 409,
+        throw new CollectionInstallationError({
+            reason: "ALREADY_INSTALLED",
+            collectionId: candidateIds.find((id) => state.installations.some((item) => item.collectionId === id))!,
         });
     }
     const installedReleases = await Promise.all(
