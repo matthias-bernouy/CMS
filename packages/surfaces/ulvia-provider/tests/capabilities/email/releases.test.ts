@@ -16,14 +16,14 @@ const releaseDigests = {
     "ulvia/cms.events": "sha256:efb8e3c17c04a2f49a8ced1afae86a4d5a8d820c45c8d6c9ecd354d0c7903c43",
     "ulvia/cms.workflows": "sha256:262ff8272e540a5ee6f641f4416a2435a77015dea6bf9ed0330f8a6edd1ba30d",
     "ulvia/cms.access": "sha256:3e8189f1023bf4be12c3385aa113bbe806022b5cf2903d88d80e27b2e394fc3c",
-    "ulvia/cms.content": "sha256:67bbdbb098558cb027bd6b7a737ad5907928d85fd03fe3112918ac2699c44b08",
-    "ulvia/cms.authoring": "sha256:954f9220ebd58e0ace663b1407f1a24afed4466d71f8653b8ef0b0972bbf158b",
+    "ulvia/cms.content": "sha256:ea03d36d405ddd0246be873dc25fee75512e0f6381a7df63f7e1175ba6fddca9",
+    "ulvia/cms.authoring": "sha256:a29d2198f2b07914107bba2a5a54fa5970059dca5af6adabc01d2a665a0ccc00",
     "ulvia/cms.secrets": "sha256:358b2e7e889f656320dd824a698c425a500211ea80695d120e5f4effe1255c08",
     "ulvia/cms.files": "sha256:f5be7d20f375d96cc97d4454bdb570fc87fabe755dff1850cbaeb26e508809a8",
     "ulvia/cms.observability": "sha256:113758c81e4cdc774bba95c8f136a3a9650be5b6d59412ef51383bd15dd2de45",
     "ulvia/provider.connections": "sha256:0cfc85a809d4078e5e95adc94d023d65fa6d626074093f1a880090ce02b8f9f2",
     "ulvia/repository": "sha256:69f613b8f633ae14d5e20f0eca8d6080b8406eaac86ea4cf4c5fcbda74a6a40f",
-    "ulvia/cms.installations": "sha256:2551e03e6d8075a0eaf42244f1bce4dba4a24f284b4acd03af007193a46c75c9",
+    "ulvia/cms.installations": "sha256:822f7d8d0f467e59b980ced5bd9697ea6d2fb4a08163a57f7c6cd740575ac843",
     "ulvia/cms.hosting": "sha256:3fff2f35423060e511f08519f0c48ee4e6413352fc04f55bbe47f15112f4d766",
     "ulvia/provider.routing": "sha256:0e312b93bdd939df59e4b837aba02be5f0b750485cf88db41fcec0411cdd9437",
     "ulvia/cluster.logs": "sha256:72097b513bf036bc8ad7192f4be59651420dd99c659be631e46b5b33eaf62132",
@@ -43,7 +43,7 @@ test("generated manifest claims the exact SDK implementation inventory", async (
     const compiled = await compileOfficialFeatures();
     await publishContractSet(catalogue, compiled.contracts);
     const manifest = await compileOfficialManifest(catalogue, compiled);
-    expect(manifest.manifest.version).toBe("1.16.0");
+    expect(manifest.manifest.version).toBe("1.17.0");
     expect(manifest.manifest.implementations).toHaveLength(18);
     expect(
         manifest.manifest.implementations
@@ -112,7 +112,7 @@ test("prior Content, Repository, Authoring and Installations releases retain exa
     }
 });
 
-test("Installations 1.7 preserves 1.6 and adds compatible artifact discovery and schema authority", async () => {
+test("Installations 1.8 preserves 1.6 and adds compatible discovery, schema authority and refusal details", async () => {
     const current = (await compileOfficialFeatures()).contracts.find(
         ({ release }) => release.contractId === "ulvia/cms.installations",
     )!;
@@ -120,7 +120,7 @@ test("Installations 1.7 preserves 1.6 and adds compatible artifact discovery and
         build.implementations.some((pin) => pin.contractId === "ulvia/cms.installations" && pin.version === "1.6.0"),
     )!.contracts[0]!;
     expect(previous.digest).toBe("sha256:d6e8e6608db7737cd0b64c2d4e47b6dfa33231e345ab798d4e7a8a351b0b73b3");
-    expect(current.release.version).toBe("1.7.0");
+    expect(current.release.version).toBe("1.8.0");
     expect(compareContractReleases(previous.release, current.release)).toMatchObject({
         validEvolution: true,
         consumerCompatible: true,

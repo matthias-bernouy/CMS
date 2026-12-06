@@ -69,6 +69,8 @@ completed browser journey or deployment.
 
 ## Images And UI Quality
 
+- [Agent feedback corrections — 2026-12-06](quality/2026-12-06-agent-feedback-corrections.md): collection refusals, publication history, Page indexing and full runtime verification.
+
 - [Files and responsive images](images/README.md).
 - [UI contracts](quality/ui-contracts.md): binding ownership, browser request
   diagnostics, source/form checks and current scanner limitations.

@@ -1,3 +1,5 @@
+import { compileOfficialFeatures, compileOfficialManifest } from "@bernouy/ulvia-provider/build";
+import { InMemoryReleaseCatalogue, publishContractSet } from "@bernouy/repository/contracts/catalogue";
 import { expect, test } from "bun:test";
 import { GatewayRouteCodec, packGatewayRoute, packGatewayContract } from "@bernouy/cms-gateway/protocol";
 import { gatewayRoute } from "../../fixtures";
@@ -96,4 +98,31 @@ test("advertised leases survive concurrent saturation; oversize admissions are u
         "unknown definition",
     );
     other.release();
+});
+
+test("current official contracts fit the complete Gateway route bound after admission", async () => {
+    const compiled = await compileOfficialFeatures();
+    const catalogue = new InMemoryReleaseCatalogue();
+    await publishContractSet(catalogue, compiled.contracts);
+    const manifest = await compileOfficialManifest(catalogue, compiled);
+    const base = await gatewayRoute();
+    for (const admission of compiled.contracts) {
+        const route = {
+            ...base,
+            release: { ...base.release, admission },
+            requestedRelease: { ...base.requestedRelease, admission },
+            manifest: { ...base.manifest, admission: manifest },
+        };
+        const codec = new GatewayRouteCodec();
+        const lease = codec.definitions.lease();
+        try {
+            const packet = await packGatewayRoute(route, lease.known);
+            expect(JSON.stringify(route).length, admission.release.contractId).toBeLessThanOrEqual(1024 ** 2);
+            const result = await codec.route(packet, lease);
+            expect(result.characters).toBe(JSON.stringify(route).length);
+            expect(result.route.release.admission.digest).toBe(admission.digest);
+        } finally {
+            lease.release();
+        }
+    }
 });
