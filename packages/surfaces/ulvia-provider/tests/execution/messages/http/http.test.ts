@@ -1,3 +1,4 @@
+import { contentFeature } from "@bernouy/content/feature";
 import { expect, test } from "bun:test";
 import { NOOP_LOGGER } from "@bernouy/logging";
 import { compileProviderRoutes } from "@bernouy/cms-gateway/provider/server";
@@ -14,7 +15,7 @@ function claims(contractId: string, capabilityId: string): ProviderInvocationCla
         requestId: crypto.randomUUID(),
         instanceId: "instance-a",
         contractId,
-        contractVersion: contractId === "ulvia/cms.content" ? "1.3.0" : "1.0.0",
+        contractVersion: contractId === "ulvia/cms.content" ? contentFeature.version : "1.0.0",
         capabilityId,
         issuedAt: 0,
         expiresAt: 9999999999,

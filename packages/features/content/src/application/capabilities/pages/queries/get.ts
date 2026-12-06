@@ -31,7 +31,7 @@ export const pagesGet = defineCapability({
             },
         },
     ],
-    docs: ["overview.md", "pages/create-and-publish.md", "pages/verify.md", "pages/revisions.md"],
+    docs: ["pages/indexing.md", "overview.md", "pages/create-and-publish.md", "pages/verify.md", "pages/revisions.md"],
     input: pageIdInputSchema,
     output: pageEditingDetailsSchema,
     errors,

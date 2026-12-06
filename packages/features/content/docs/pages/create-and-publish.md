@@ -25,3 +25,6 @@ Use [the verification guide](verify.md) and [revision guidance](revisions.md). R
 ## Publish and confirm
 
 If publication is part of the user's request, call `pages.publish` with the current values required by the selected schema. Read back state and, where available, check the public URL. Report the delivered result, checks performed and any remaining limitations. Do not treat a returned HTTP success as proof that every requested quality criterion was satisfied.
+
+For Pages that should stay published without appearing in search results, see
+[Control Page indexing](indexing.md). Publication and indexing are separate.

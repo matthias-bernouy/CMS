@@ -24,7 +24,14 @@ query capabilities with an object output containing a property named like the
 bound input. Domain validation additionally checks scalar input/identity types
 and configured projection paths. These helpers do not establish a current
 administration picker: no Page-detail UI is bundled, and `pages.*` capability
-inputs do not expose this configuration yet.
+inputs do not expose the entity resolution/discovery configuration.
+
+Content 1.4.0 exposes the effective policy through `pages.get` and an
+administrator command, `pages.update-indexing`, through HTTP and MCP. The
+command changes only `indexing.enabled` using the current Page revision. It
+preserves entity configuration and publication, and applies across languages.
+Disabled Pages emit `noindex,follow`; persisted sitemap snapshots reflect the
+change after their existing refresh. See the [agent workflow](../../packages/features/content/docs/pages/indexing.md).
 
 `content` resolves metadata through a separate server-side call to the injected
 query port. The official Content Provider adapts it to the connection-bound SDK

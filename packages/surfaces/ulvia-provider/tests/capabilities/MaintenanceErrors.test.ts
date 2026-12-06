@@ -1,3 +1,4 @@
+import { contentFeature } from "@bernouy/content/feature";
 import { expect, test } from "bun:test";
 import { MemorySiteUpgradeStorage, withSiteWriteFence } from "@bernouy/repository/upgrades";
 import { DefaultProviderCapabilityDispatcher } from "@bernouy/ulvia-provider";
@@ -26,7 +27,7 @@ test("configuration writes report the site upgrade fence through the declared wi
             { expectedRevision: 0, name: "changed" },
             {
                 requestId: crypto.randomUUID(),
-                contractVersion: "1.3.0",
+                contractVersion: contentFeature.version,
                 siteId: "default",
                 providerId: "ulvia/primary-provider",
             },

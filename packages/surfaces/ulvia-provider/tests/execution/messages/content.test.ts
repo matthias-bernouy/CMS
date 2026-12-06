@@ -1,3 +1,4 @@
+import { contentFeature } from "@bernouy/content/feature";
 import { expect, test } from "bun:test";
 import { ContentValidationError } from "@bernouy/content";
 import { validateExpandedPageDocument } from "@bernouy/content/page-document";
@@ -5,7 +6,7 @@ import { mountContentForTest } from "../../capabilities/content/mount";
 import { DefaultProviderCapabilityDispatcher, ProviderCapabilityDispatchError } from "@bernouy/ulvia-provider";
 import { officialFailure } from "../../../src/dispatch/errors/failure";
 import { context as commonContext } from "./fixtures";
-const context = (language: string) => commonContext(language, "1.3.0");
+const context = (language: string) => commonContext(language, contentFeature.version);
 
 test("the same INVALID_PAGE code reports distinct real validation reasons without writes", async () => {
     let writes = 0;

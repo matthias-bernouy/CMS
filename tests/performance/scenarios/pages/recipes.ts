@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { assertCondition } from "../queries/types";
+import { assertCondition, requireRecord } from "../queries/types";
 import { fixturePage } from "./client";
 import { verifyPageRefusals } from "./scale/verify";
 import { preparePageState } from "./scale/preparation";
@@ -14,6 +14,7 @@ export const PAGE_CAPABILITIES = [
     "pages.rename",
     "pages.update-route",
     "pages.update-seo",
+    "pages.update-indexing",
     "pages.publish",
     "pages.delete",
 ] as const;
@@ -50,6 +51,7 @@ export async function preparePage(
                     ...(capability === "pages.update" ? { description: "Updated performance description" } : {}),
                     ...(capability === "pages.rename" ? { title: "Renamed performance fixture" } : {}),
                     ...(capability === "pages.publish" ? { visible: true } : {}),
+                    ...(capability === "pages.update-indexing" ? { enabled: false } : {}),
                     ...(capability === "pages.update-route"
                         ? { language: localization!.language, path: `${path}-route` }
                         : {}),
@@ -99,6 +101,10 @@ export async function preparePage(
                 if (capability === "pages.rename") {
                     assertCondition(output.title === "Renamed performance fixture");
                 }
+                if (capability === "pages.update-indexing") {
+                    const policy = requireRecord(output.indexing);
+                    assertCondition(policy.enabled === false && policy.configured === true);
+                }
                 if (capability === "pages.publish") {
                     assertCondition(output.visible === true);
                 }
@@ -130,8 +136,16 @@ export async function preparePage(
             } else {
                 const stored = await fixturePage(client, "pages.get", { id: result.id });
                 persisted = stored;
+                if (capability === "pages.update-indexing") {
+                    assertCondition(
+                        stored.visible === page!.visible &&
+                            stored.content === page!.content &&
+                            stored.path === page!.path,
+                        "page-indexing-changed-publication-or-content",
+                    );
+                }
                 assertCondition(stored.id === result.id && stored.revision === result.revision);
-                for (const field of ["title", "path", "description", "visible", "routes", "seoEntries"]) {
+                for (const field of ["title", "path", "description", "visible", "routes", "seoEntries", "indexing"]) {
                     if (Object.hasOwn(result, field)) {
                         assertCondition(JSON.stringify(stored[field]) === JSON.stringify(result[field]));
                     }

@@ -44,8 +44,15 @@ export function pageMock(observation: Observation) {
                     }
                     output = { id, deleted: true };
                 } else {
-                    const { expectedRevision, ...changes } = input;
-                    output = { ...before, ...changes, revision: Number(expectedRevision) + 1 };
+                    const { expectedRevision, enabled, ...changes } = input;
+                    output = {
+                        ...before,
+                        ...changes,
+                        ...(capability === "pages.update-indexing"
+                            ? { indexing: { enabled, configured: true, dynamic: false } }
+                            : {}),
+                        revision: Number(expectedRevision) + 1,
+                    };
                     pages.set(id, output);
                     if (capability === "pages.update-route") {
                         routes.set(String(input.path), id);

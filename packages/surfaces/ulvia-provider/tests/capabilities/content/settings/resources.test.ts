@@ -1,3 +1,4 @@
+import { contentFeature } from "@bernouy/content/feature";
 import { CollectionStore, MemoryCollectionStorage } from "@bernouy/repository/collections/installations";
 import { InMemoryReleaseCatalogue } from "@bernouy/repository/contracts/catalogue";
 import { expect, test } from "bun:test";
@@ -57,7 +58,7 @@ test("current Content readers expose all 8,192 texts and theme tokens without we
     await mountContentForTest(dispatcher, { collections });
     const context = {
         requestId: crypto.randomUUID(),
-        contractVersion: "1.3.0",
+        contractVersion: contentFeature.version,
         siteId: "default",
         providerId: "ulvia/primary-provider",
     };

@@ -1,3 +1,4 @@
+import { contentFeature } from "@bernouy/content/feature";
 import { expect, test } from "bun:test";
 import { defaultSystem } from "@bernouy/content";
 import { DefaultProviderCapabilityDispatcher } from "@bernouy/ulvia-provider";
@@ -5,7 +6,7 @@ import { mountContentForTest } from "../mount";
 
 const context = {
     requestId: "00000000-0000-4000-8000-000000000001",
-    contractVersion: "1.3.0",
+    contractVersion: contentFeature.version,
     siteId: "default",
     providerId: "ulvia/primary-provider",
 };

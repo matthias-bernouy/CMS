@@ -1,3 +1,4 @@
+import { contentFeature } from "@bernouy/content/feature";
 import { expect, test } from "bun:test";
 import { PageReferencedError } from "@bernouy/content";
 import { DefaultProviderCapabilityDispatcher } from "@bernouy/ulvia-provider";
@@ -20,7 +21,7 @@ test("Page deletion maps incoming links to the declared PAGE_REFERENCED conflict
             { id: "target", expectedRevision: 1 },
             {
                 requestId: "test",
-                contractVersion: "1.3.0",
+                contractVersion: contentFeature.version,
                 siteId: "default",
                 providerId: "ulvia/primary-provider",
             },

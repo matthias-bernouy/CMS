@@ -131,6 +131,7 @@ const COMMANDS: Readonly<Record<string, Readonly<Record<string, "purge" | "neutr
         "pages.publish": "purge",
         "pages.update": "purge",
         "pages.update-seo": "purge",
+        "pages.update-indexing": "purge",
         "pages.delete": "purge",
         "pages.update-route": "purge",
         "pages.rename": "purge",

@@ -1,9 +1,10 @@
+import { contentFeature } from "@bernouy/content/feature";
 import { expect, test } from "bun:test";
 import { DefaultProviderCapabilityDispatcher, type ProviderCapabilityInvocationContext } from "@bernouy/ulvia-provider";
 import { mountContentForTest } from "./mount";
 const context: ProviderCapabilityInvocationContext = {
     requestId: crypto.randomUUID(),
-    contractVersion: "1.3.0",
+    contractVersion: contentFeature.version,
     siteId: "default",
     providerId: "ulvia/primary-provider",
     actorKind: "anonymous",
@@ -71,7 +72,7 @@ test("Delivery reads HTTP metadata outside input and rejects representation fiel
     const { dispatcher, calls } = await fixture();
     const modern = {
         ...context,
-        contractVersion: "1.3.0",
+        contractVersion: contentFeature.version,
         http: { headers: new Headers({ "accept-language": "fr", "if-none-match": 'W/"v1"', range: "bytes=-12" }) },
     };
     const result = (await dispatcher.invoke(

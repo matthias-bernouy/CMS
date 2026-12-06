@@ -1,3 +1,4 @@
+import { contentFeature } from "@bernouy/content/feature";
 import { expect, test } from "bun:test";
 import { DefaultProviderCapabilityDispatcher } from "@bernouy/ulvia-provider";
 import { mountContentForTest } from "../content/mount";
@@ -21,7 +22,7 @@ test("example pagination is invalid input while an invalid Page remains INVALID_
     } as never);
     const context = {
         requestId: crypto.randomUUID(),
-        contractVersion: "1.3.0",
+        contractVersion: contentFeature.version,
         siteId: "default",
         providerId: "ulvia/primary-provider",
     };

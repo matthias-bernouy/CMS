@@ -64,6 +64,7 @@ function cmsPageEditingDetails(page: TPage, system: TSystem): CmsPageEditingDeta
     const languages = system.site.language ? [system.site.language, ...system.site.additionalLanguages] : [];
     return {
         ...cmsPageDetails(page),
+        indexing: cmsPageIndexing(page),
         routes: languages.map((language) => ({
             language,
             path: page.paths?.[language] ?? (language === system.site.language ? page.path : ""),
@@ -85,4 +86,13 @@ export function cmsPageRouteDetails(page: TPage, system: TSystem): CmsPageRouteD
 export function cmsPageSeoDetails(page: TPage, system: TSystem): CmsPageSeoDetails {
     const details = cmsPageEditingDetails(page, system);
     return { id: details.id, revision: details.revision, seoEntries: details.seoEntries };
+}
+
+/** Policy for the whole Page; a dynamic base URL may still be noindex. */
+export function cmsPageIndexing(page: TPage) {
+    return {
+        enabled: page.indexing?.enabled !== false,
+        configured: page.indexing !== undefined,
+        dynamic: page.indexing?.entity !== undefined,
+    };
 }

@@ -85,3 +85,7 @@ export const pagesListInputSchema = z.strictObject({
     query: contractString({ maxLength: 120 }).optional(),
     visibility: contractString({ maxLength: 9, enum: ["all", "published", "draft"] }).optional(),
 });
+
+export const pagesUpdateIndexingInputSchema = pageRevisionInputSchema.extend({
+    enabled: z.boolean(),
+});

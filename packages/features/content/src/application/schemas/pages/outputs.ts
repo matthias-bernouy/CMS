@@ -1,6 +1,16 @@
 import { z } from "zod";
 import { contractString } from "@bernouy/ulvia-sdk";
 import { contentDiagnosticSchema } from "content/application/schemas/common";
+const pageIndexingPolicySchema = z.strictObject({
+    enabled: z.boolean(),
+    configured: z.boolean(),
+    dynamic: z.boolean(),
+});
+export const pageIndexingDetailsSchema = z.strictObject({
+    id: contractString({ maxLength: 200 }),
+    revision: z.int().min(1).max(9007199254740991),
+    indexing: pageIndexingPolicySchema,
+});
 export const pageDetailsSchema = z
     .strictObject({
         id: contractString({ maxLength: 200 }),
@@ -43,6 +53,7 @@ export const pageEditingDetailsSchema = z
             )
             .max(32)
             .readonly(),
+        indexing: pageIndexingPolicySchema.optional(),
         seoEntries: z
             .array(
                 z

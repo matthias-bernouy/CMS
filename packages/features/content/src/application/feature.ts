@@ -23,6 +23,7 @@ import { pagesDelete } from "content/application/capabilities/pages/commands/del
 import { pagesPublish } from "content/application/capabilities/pages/commands/publish";
 import { pagesRename } from "content/application/capabilities/pages/commands/rename";
 import { pagesUpdateRoute } from "content/application/capabilities/pages/commands/update-route";
+import { pagesUpdateIndexing } from "./capabilities/pages/commands/update-indexing";
 import { pagesUpdateSeo } from "content/application/capabilities/pages/commands/update-seo";
 import { pagesUpdate } from "content/application/capabilities/pages/commands/update";
 import { pagesEditorCatalogue } from "content/application/capabilities/pages/queries/editor-catalogue";
@@ -44,7 +45,7 @@ export const contentFeature = defineFeature({
     "contractId": "ulvia/cms.content",
     "name": "CMS Content",
     "description": "Manage site settings, pages, localization and themes for one provider-selected CMS instance.",
-    "version": "1.3.0",
+    "version": "1.4.0",
     "publisherId": "ulvia",
     "catalogue": { "icon": "pages", "categories": ["administration", "content"] },
     documents: new URL("../../docs/", import.meta.url),
@@ -74,6 +75,7 @@ export const contentFeature = defineFeature({
         pagesRename,
         pagesUpdateRoute,
         pagesUpdateSeo,
+        pagesUpdateIndexing,
         pagesUpdate,
         pagesEditorCatalogue,
         pagesGet,
