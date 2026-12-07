@@ -130,3 +130,32 @@ optional native Docker journey skipped. Its Node consumer verified shared public
 class identity, credential replacement and logout before network access. The
 plugin archive was rebuilt from tracked sources. Full integration verification
 is recorded in artifacts/integrate-sdk-20261207 in the integration worktree.
+
+
+### Combined integration results
+
+The combined production code at 5bee1c606 passed ten static checks, 4962 default
+tests without failures, the browser/Mongo journeys, Accounts, Forms and both TLS
+phases. The separate installed SDK journey passed 43 assertions using real Node,
+Edge, Provider and MongoDB. Its first attempt lacked the documented installed
+consumer directory; after offline tarball installation, the full journey passed.
+
+Full verification exited 1 in three diagnostic stages: two existing Docker
+address-pool allocation failures (historical upgrade and fresh shared hosting),
+and publication tests added on v1.0.26 still requesting removed OAuth/MCP routes.
+Those two publication tests were then migrated to SDK/PAT, preserving receiver
+refusals, unchanged sources/installations, keyed operations, seven failed status
+polls, restart recovery, exact retry without another build, and the 16-second
+publication budget check. Native refusal status 422 is asserted. Both scenarios
+passed on the exact candidate images from the full integration verification;
+the refusal/correction/install scenario passed 74 assertions. Static checks were
+repeated after porting the tests. The full 4962-test campaign was not repeated for
+these test-only changes. Its initial MCP-route failures remain in the retained log.
+
+The three production SDK JavaScript bundles are byte-identical to the validated
+experiment.13 distribution. Integration also preserves the historical MCP-specific
+benchmark probes for use with MCP-enabled baseline images; the current CMS
+publication journeys use native HTTP SDK calls. The main checkout's pre-existing
+documentation work is outside these integration commits. Raw integration evidence
+is retained under artifacts/integrate-sdk-20261207 in the isolated integration
+worktree. No npm release, Docker publication or new model measurement was run.

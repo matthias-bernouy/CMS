@@ -1,13 +1,13 @@
 import { expect, test } from "bun:test";
 import { mcpContainers } from "../containers";
-import { connectBrowser } from "../oauth";
-import { invoke } from "../documentation/scenarios/client";
+import { connectClient } from "../../client-sdk/connection";
+import { publicationRefusal } from "./client";
 import { sourceSnapshot } from "../../../../packages/runtimes/ulvia-provider-server/tests/stores/repository/authoring/fixture";
 import { receiverPreload } from "./receiver-preload";
 
 const enabled = process.env.ULVIA_RUN_PUBLICATION_DIAGNOSTICS === "1" ? test : test.skip;
 enabled(
-    "real MCP preserves a receiver refusal, permits source correction and installs the exact release",
+    "real HTTP SDK preserves a receiver refusal, permits source correction and installs the exact release",
     async () => {
         const images = {
             edge: process.env.ULVIA_MCP_EDGE_DOCKER_IMAGE!,
@@ -17,9 +17,9 @@ enabled(
             throw new Error("Publication diagnostics journey requires exact Edge and Provider images");
         }
         const stack = await mcpContainers(images, undefined, receiverPreload);
-        let connection: Awaited<ReturnType<typeof connectBrowser>> | undefined;
+        let connection: Awaited<ReturnType<typeof connectClient>> | undefined;
         try {
-            connection = await connectBrowser(stack.cmsUrl, stack.administrator);
+            connection = await connectClient(stack.cmsUrl, stack.administrator);
             const authoring = (capability: string, input: Record<string, unknown> = {}) =>
                 connection!.call("ulvia/cms.authoring", capability, input);
             await authoring("configure-connection", { token: stack.repository.pat.token });
@@ -31,9 +31,9 @@ enabled(
             const prepared = await authoring("prepare-collection", { sourceJson: JSON.stringify(source) });
             expect(prepared).toMatchObject({ valid: true, preflight: "complete" });
             const input = { preparationId: prepared.preparationId, expectedDigest: prepared.digest };
-            const refused = await invoke(connection, "ulvia/cms.authoring", "publish-collection", input);
-            expect(refused.isError).toBe(true);
-            const diagnostic = refused.structuredContent.error.output.publicationDiagnostic;
+            const refused = await publicationRefusal(authoring("publish-collection", input));
+            expect(refused).toMatchObject({ code: "INVALID_INPUT", status: 422 });
+            const diagnostic = refused.output.publicationDiagnostic;
             expect(diagnostic).toMatchObject({
                 code: "compilation_failed",
                 issues: [
@@ -44,14 +44,12 @@ enabled(
                     },
                 ],
             });
-            const accepted = await invoke(
-                connection,
+            const { operationId } = await connection.client.call<{ operationId: string }>(
                 "ulvia/cms.authoring",
                 "publish-collection-operation",
                 input,
-                "publication-refusal",
+                { idempotencyKey: "publication-refusal" },
             );
-            const { operationId } = accepted.structuredContent.output;
             let failed: { status: string; errorCode?: string; errorOutput?: unknown } = { status: "queued" };
             for (let attempt = 0; attempt < 80; attempt++) {
                 failed = await authoring("get-publication-operation", { ...input, operationId });
@@ -109,8 +107,11 @@ enabled(
         } catch (cause) {
             throw new Error(`${String(cause)}\n${await stack.diagnostics()}`, { cause });
         } finally {
-            await connection?.browser.close();
-            await stack.close();
+            try {
+                await connection?.close();
+            } finally {
+                await stack.close();
+            }
         }
     },
     240_000,

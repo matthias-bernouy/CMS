@@ -1,13 +1,13 @@
 import { expect, test } from "bun:test";
 import { mcpContainers, docker } from "../containers";
-import { connectBrowser } from "../oauth";
-import { invoke } from "../documentation/scenarios/client";
+import { connectClient } from "../../client-sdk/connection";
+import { publicationRefusal } from "./client";
 import { sourceSnapshot } from "../../../../packages/runtimes/ulvia-provider-server/tests/stores/repository/authoring/fixture";
 import { availabilityPreload } from "./availability-preload";
 
 const enabled = process.env.ULVIA_RUN_PUBLICATION_AVAILABILITY === "1" ? test : test.skip;
 enabled(
-    "real MCP resumes the same Repository operation after a status outage and Provider restart",
+    "real HTTP SDK resumes the same Repository operation after a status outage and Provider restart",
     async () => {
         const images = {
             edge: process.env.ULVIA_MCP_EDGE_DOCKER_IMAGE!,
@@ -17,14 +17,14 @@ enabled(
             throw new Error("Availability journey requires exact candidate images");
         }
         const stack = await mcpContainers(images, undefined, availabilityPreload);
-        let connection: Awaited<ReturnType<typeof connectBrowser>> | undefined;
+        let connection: Awaited<ReturnType<typeof connectClient>> | undefined;
         const counters = async () =>
             JSON.parse(
                 (await docker(["exec", stack.providerName, "cat", "/var/lib/cms/files/.availability-test.json"]))
                     .stdout,
             ) as { builds: number; failedPolls: number };
         try {
-            connection = await connectBrowser(stack.cmsUrl, stack.administrator);
+            connection = await connectClient(stack.cmsUrl, stack.administrator);
             const call = (capability: string, input: Record<string, unknown> = {}) =>
                 connection!.call("ulvia/cms.authoring", capability, input);
             await call("configure-connection", { token: stack.repository.pat.token });
@@ -34,9 +34,8 @@ enabled(
             });
             expect(prepared.valid).toBe(true);
             const input = { preparationId: prepared.preparationId, expectedDigest: prepared.digest };
-            const interrupted = await invoke(connection, "ulvia/cms.authoring", "publish-collection", input);
-            expect(interrupted.isError).toBe(true);
-            expect(interrupted.structuredContent.error).toMatchObject({
+            const interrupted = await publicationRefusal(call("publish-collection", input));
+            expect(interrupted).toMatchObject({
                 code: "CORE_UNAVAILABLE",
                 output: {
                     preparationId: prepared.preparationId,
@@ -78,8 +77,11 @@ enabled(
         } catch (cause) {
             throw new Error(`${String(cause)}\n${await stack.diagnostics()}`, { cause });
         } finally {
-            await connection?.browser.close();
-            await stack.close();
+            try {
+                await connection?.close();
+            } finally {
+                await stack.close();
+            }
         }
     },
     240_000,
