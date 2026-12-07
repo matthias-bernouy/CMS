@@ -178,3 +178,20 @@ that no publication ran. Read the publication detail to obtain its result or
 failure and existing recovery instructions. A failed worker with an `unknown`
 publication outcome may have published remotely: follow the returned instructions
 using the same preparation and digest, rather than inventing another version.
+
+## Interrupted Repository builds
+
+Retry an interrupted publication with the same `preparationId` and `expectedDigest`.
+The host resumes its saved Repository operation, including after a host restart;
+a transient status failure does not submit another build. The resumed result
+retains that operation's original `added` value. After the publication receipt is
+saved, further exact preparation replays return `added: false`.
+
+When the selected error schema declares `repositoryFailure`, inspect its `reason`
+(`http`, `timeout`, `network`, `cancelled` or `busy`) and `phase`. Optional `status`,
+`durationMs` and `origin` describe the dependency failure without credentials or
+upstream response bodies. Keep the error code, recovery identifiers and current
+ownership checks authoritative. Status reads retry transient failures within
+bounded budgets; they never retry a business refusal. If the saved operation or
+upload is no longer available, prepare the exact sources again against the same
+Repository and retain the same version. Never edit or repair the saved receipt.

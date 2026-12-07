@@ -94,3 +94,17 @@ Private `source-read` (`QUERY /v1/source-snapshots/read`) accepts `kind`, `id`,
 It returns source snapshots up to 8 MiB. Existing `source-get` and
 `artifact-source-get` retain their 1,048,576 UTF-16-unit output bounds and refuse
 larger snapshots without truncation. Current CLI/CMS clients use `source-read`.
+
+## Build availability and dependency errors
+
+A build-status read checks the current actor, namespace revision and exact upload
+without waiting for another publication's ownership read fence. Transfers and
+suspensions remain exclusive and invalidate stale ownership revisions. Cancelling
+a status request does not cancel the durable build. Retain the accepted operation
+identity and command idempotency key when recovering an uncertain response.
+
+Where declared by the selected schema, `CORE_UNAVAILABLE.output.repositoryFailure`
+reports `reason` and `phase`, with optional HTTP `status`, `durationMs` and `origin`.
+These facts exclude credentials, private paths and upstream bodies. A busy storage
+fence remains an availability failure; it is not an immutable-content conflict.
+Do not treat authentication, ownership or content refusals as transient failures.

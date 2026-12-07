@@ -7,7 +7,9 @@ import { CollectionPublicationRecoveryError } from "repository/repository/author
 import { NamespaceAccessError } from "repository/repository/authoring/namespaces";
 import { RepositoryRequestError } from "repository/repository/core/errors";
 import { CollectionPublicationBuildError } from "repository/repository/core/publicationDiagnostics";
+import { repositoryFailureDetails, repositoryFailureMessage } from "repository/repository-http/failure";
 export const mapAuthoringError: FeatureErrorMapper = (cause) => {
+    const dependency = repositoryFailureDetails(cause);
     if (cause instanceof CollectionPublicationBuildError) {
         return {
             code: "INVALID_INPUT",
@@ -28,11 +30,23 @@ export const mapAuthoringError: FeatureErrorMapper = (cause) => {
         return {
             code: cause.retryable ? "CORE_UNAVAILABLE" : "INVALID_INPUT",
             output: {
-                message: cause.message,
+                message: dependency ? `${repositoryFailureMessage(dependency)} ${cause.message}` : cause.message,
+                ...(dependency ? { repositoryFailure: dependency } : {}),
                 publicationState: cause.publicationState,
                 preparationId: cause.preparationId,
                 digest: cause.digest,
             },
+        };
+    }
+    if (dependency) {
+        return {
+            code:
+                dependency.reason !== "http" ||
+                (dependency.status ?? 0) >= 500 ||
+                [408, 425, 429].includes(dependency.status ?? 0)
+                    ? "CORE_UNAVAILABLE"
+                    : "INVALID_INPUT",
+            output: { message: repositoryFailureMessage(dependency), repositoryFailure: dependency },
         };
     }
     if (

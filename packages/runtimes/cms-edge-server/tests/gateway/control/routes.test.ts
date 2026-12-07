@@ -54,7 +54,7 @@ test("old ready reports negotiate their exact retained 1.4.2 control pin", async
         version: "1.4.2",
         digest: "sha256:59f764502bde4b642609b6bd4d0cf3b7d0ba58444972cb48027a8b1ddb2acdf1",
     };
-    expect(INSTALLATIONS_CONTRACT.version).toBe("1.8.0");
+    expect(INSTALLATIONS_CONTRACT.version).toBe("1.9.0");
     const report = {
         ...route.installation.observation!.report,
         implementations: [{ ...old, status: "ready" as const }],

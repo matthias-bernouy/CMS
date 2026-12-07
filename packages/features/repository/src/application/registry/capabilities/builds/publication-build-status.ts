@@ -29,7 +29,12 @@ export const publicationBuildStatus = defineCapability({
     output: publicationBuildStatusOutputSchema,
     errors,
     execute: async ({ services, input, context }) => {
-        await services.repository.publications.authorize(input, await services.resolveRepositoryAccount(context));
+        await services.repository.publications.authorize(
+            input,
+            await services.resolveRepositoryAccount(context),
+            false,
+            context.signal,
+        );
         if (!services.repositoryOperations) {
             throw new Error("Repository operation queries are unavailable");
         }

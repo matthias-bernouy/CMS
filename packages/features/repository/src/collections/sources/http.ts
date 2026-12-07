@@ -25,7 +25,7 @@ import {
 } from "repository/collections/sources/parseCatalogue";
 
 const ASSET_FETCH_CONCURRENCY = 4;
-const CATALOGUE_PAGE_SIZE = 256;
+const CATALOGUE_PAGE_SIZE = 16;
 
 export type HttpCollectionRepositoryOptions = Readonly<{
     verifier?: CollectionVerifier;

@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { withRepositoryWriteLock } from "@bernouy/repository/repository/filesystem";
+import { withRepositoryReadLock, withRepositoryWriteLock } from "@bernouy/repository/repository/filesystem";
 import type {
     RepositoryNamespaceOwnershipStore,
     RepositoryOwnedNamespace,
@@ -23,6 +23,17 @@ export class FixtureNamespaceStore implements RepositoryNamespaceOwnershipStore 
     }
     exclusiveOwners<T>(operation: () => Promise<T>) {
         return withRepositoryWriteLock(join(this.root, "owners"), operation);
+    }
+    shared<T>(
+        namespace: string,
+        operation: (current: RepositoryOwnedNamespace | null) => Promise<T>,
+        signal?: AbortSignal,
+    ) {
+        return withRepositoryReadLock(
+            join(this.root, namespace),
+            async () => operation(await this.get(namespace)),
+            signal,
+        );
     }
     exclusive<T>(
         namespace: string,

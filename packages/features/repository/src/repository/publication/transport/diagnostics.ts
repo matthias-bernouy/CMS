@@ -16,9 +16,19 @@ const REMOTE_CODES = new Set([
 ]);
 
 /** Ignore top-level remote copy; accept only declared, bounded publication diagnostics. */
-export function publicationResponseError(response: Response, body?: Uint8Array, phase?: string): Error {
+export function publicationResponseError(
+    response: Response,
+    body?: Uint8Array,
+    phase?: string,
+    startedAt?: number,
+): Error {
     if (response.status < 400 || response.status >= 500) {
-        const error = new RepositoryHttpError(response.status);
+        const error = new RepositoryHttpError(response.status, undefined, {
+            reason: "http",
+            phase: phase ?? "request",
+            status: response.status,
+            ...(startedAt === undefined ? {} : { durationMs: Math.max(0, Math.round(performance.now() - startedAt)) }),
+        });
         if (phase) {
             error.message = `Repository ${phase} failed (HTTP ${response.status}).`;
         }
@@ -91,7 +101,10 @@ export function publicationPhase(path: string): string | undefined {
     if (path === "v1/uploads/commit" || path === "v1/artifacts/commit") {
         return "publication commit";
     }
-    if (path === "v1/uploads/build" || path === "v1/uploads/build-status") {
+    if (path === "v1/uploads/build-status") {
+        return "source build status";
+    }
+    if (path === "v1/uploads/build") {
         return "source build";
     }
     return undefined;

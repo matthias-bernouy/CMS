@@ -41,9 +41,13 @@ export interface RepositoryCatalogueReader {
         refresh?: boolean,
     ): Promise<readonly RepositoryCatalogueReference[]>;
     collectionReleaseReferences?(input: CollectionReferenceScope): Promise<readonly RepositoryCatalogueReference[]>;
+    collectionCatalogueReferences?(
+        channel: "stable" | "beta" | "all",
+        refresh?: boolean,
+    ): Promise<readonly RepositoryCatalogueReference[]>;
 }
 
-type Snapshot = Readonly<Record<RepositoryCatalogueType, readonly RepositoryCatalogueEntry[]>>;
+type Snapshot = readonly RepositoryCatalogueEntry[];
 
 /** Immutable in-process read index. Mutations invalidate it; standalone readers may explicitly refresh. */
 export class FilesystemRepositoryCatalogueIndex implements RepositoryCatalogueReader {
@@ -54,9 +58,9 @@ export class FilesystemRepositoryCatalogueIndex implements RepositoryCatalogueRe
     private readonly latest: LatestCollectionCatalogue;
     private readonly recipes: RecipeCatalogue;
     private readonly yanks: LocalRepositoryYanks;
-    private snapshot?: Snapshot;
+    private readonly snapshots = new Map<RepositoryCatalogueType, Snapshot>();
     private revision = 0;
-    private refreshing?: Promise<Snapshot>;
+    private readonly refreshing = new Map<RepositoryCatalogueType, Promise<Snapshot>>();
 
     constructor(root: string, verifier?: CollectionVerifier) {
         const files = new LocalArtifactFiles(root);
@@ -73,7 +77,7 @@ export class FilesystemRepositoryCatalogueIndex implements RepositoryCatalogueRe
         this.revision++;
         this.latest.invalidate();
         this.recipes.invalidate();
-        this.snapshot = undefined;
+        this.snapshots.clear();
     }
 
     latestCollectionReferences(channel: "stable" | "beta" | "all", refresh = false) {
@@ -82,6 +86,10 @@ export class FilesystemRepositoryCatalogueIndex implements RepositoryCatalogueRe
 
     collectionReleaseReferences(input: CollectionReferenceScope) {
         return this.latest.history(input);
+    }
+
+    collectionCatalogueReferences(channel: "stable" | "beta" | "all", refresh = false) {
+        return this.latest.all(channel, refresh);
     }
 
     recipePage(input: RecipeCatalogueInput, signal?: AbortSignal) {
@@ -96,45 +104,52 @@ export class FilesystemRepositoryCatalogueIndex implements RepositoryCatalogueRe
     }
 
     async refresh(): Promise<void> {
-        await this.load(true);
+        await Promise.all(
+            (["collections", "contracts", "providers", "workflows"] as const).map((type) => this.load(type, true)),
+        );
     }
 
-    async list(type: RepositoryCatalogueType, refresh = false): Promise<readonly RepositoryCatalogueEntry[]> {
-        return (await this.load(refresh))[type];
+    async list(type: RepositoryCatalogueType, refresh = false): Promise<Snapshot> {
+        return this.load(type, refresh);
     }
 
-    private async load(refresh: boolean): Promise<Snapshot> {
-        if (!refresh && this.snapshot) {
-            return this.snapshot;
+    private async load(type: RepositoryCatalogueType, refresh: boolean): Promise<Snapshot> {
+        if (refresh) {
+            this.snapshots.delete(type);
         }
-        if (!refresh && this.refreshing) {
-            return this.refreshing;
+        const cached = this.snapshots.get(type);
+        if (cached) {
+            return cached;
         }
-        const revision = this.revision;
-        const pending = this.build();
-        this.refreshing = pending;
-        try {
-            const snapshot = await pending;
+        const running = this.refreshing.get(type);
+        if (running) {
+            return running;
+        }
+        const pending = this.current(type).finally(() => {
+            if (this.refreshing.get(type) === pending) {
+                this.refreshing.delete(type);
+            }
+        });
+        this.refreshing.set(type, pending);
+        return pending;
+    }
+
+    private async current(type: RepositoryCatalogueType): Promise<Snapshot> {
+        for (let attempt = 0; attempt < 3; attempt++) {
+            const revision = this.revision;
+            const entries = await (type === "collections"
+                ? this.collectionEntries()
+                : type === "contracts"
+                  ? this.contractEntries()
+                  : type === "providers"
+                    ? this.providerEntries()
+                    : this.workflowEntries());
             if (revision === this.revision) {
-                this.snapshot = snapshot;
-                return snapshot;
-            }
-            return this.load(true);
-        } finally {
-            if (this.refreshing === pending) {
-                this.refreshing = undefined;
+                this.snapshots.set(type, entries);
+                return entries;
             }
         }
-    }
-
-    private async build(): Promise<Snapshot> {
-        const [collections, contracts, providers, workflows] = await Promise.all([
-            this.collectionEntries(),
-            this.contractEntries(),
-            this.providerEntries(),
-            this.workflowEntries(),
-        ]);
-        return Object.freeze({ collections, contracts, providers, workflows });
+        throw new Error("Catalogue changed repeatedly during discovery");
     }
 
     private async collectionEntries(): Promise<readonly RepositoryCatalogueEntry[]> {

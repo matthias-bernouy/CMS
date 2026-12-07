@@ -12,6 +12,7 @@ import {
     FilesystemRepositoryPublicationUploadStore,
     recoverRepositoryStorage,
     withRepositoryWriteLock,
+    withRepositoryReadLock,
 } from "@bernouy/repository/repository/filesystem";
 import { FilesystemRepositorySourceStore } from "@bernouy/repository/repository/sources";
 import { RepositorySearch } from "@bernouy/repository/repository/search";
@@ -31,6 +32,12 @@ export async function createInstanceRepository(
     const root = join(filesDirectory, "repository");
     await recoverRepositoryStorage(root);
     const namespaceStore = new MongoRepositoryNamespaces(stores.db, {
+        shared: (key, operation, signal) =>
+            withRepositoryReadLock(
+                join(root, ".ownership-locks", createHash("sha256").update(key).digest("hex")),
+                operation,
+                signal,
+            ),
         exclusive: (key, operation) =>
             withRepositoryWriteLock(
                 join(root, ".ownership-locks", createHash("sha256").update(key).digest("hex")),
@@ -58,7 +65,7 @@ export async function createInstanceRepository(
         uploads,
         search,
         sources: new FilesystemRepositorySourceStore(root),
-        registry: new FilesystemRepositoryPublicationRegistry(root, index),
+        registry: new FilesystemRepositoryPublicationRegistry(root, index, verifier),
         catalogue: (input, signal) => reads.catalogue(input, signal),
         recipes: (input, signal) => reads.recipes(input, signal),
         release: (coordinate) => reads.release(coordinate),

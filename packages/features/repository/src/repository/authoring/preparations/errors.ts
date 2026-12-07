@@ -35,7 +35,8 @@ export class CollectionPublicationRecoveryError extends Error {
             `${publicationState === "sources-pending" ? "The immutable release is published; private sources are pending." : "The publication outcome is unknown."} Retry publish-${kind} with the same preparationId ${preparationId} and expectedDigest ${digest} after restoring Repository access. Do not change the version or source.`,
             options,
         );
-        this.retryable = !(options?.cause instanceof RepositoryRequestError);
+        this.retryable =
+            !(options?.cause instanceof RepositoryRequestError) || options.cause.code === "CORE_UNAVAILABLE";
         this.name = "CollectionPublicationRecoveryError";
     }
 }

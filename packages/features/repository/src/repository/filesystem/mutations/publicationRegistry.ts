@@ -1,3 +1,4 @@
+import type { CollectionVerifier } from "repository/collections/sources/verification";
 import { LocalWorkflowReleases } from "../artifacts/workflows";
 import { collectionSourceAssets } from "../../publication/sourceAssets";
 import { buildCollectionBundle, publishBuiltCollection, publishCollectionBundle } from "../builds/collections";
@@ -26,10 +27,14 @@ import type { FilesystemRepositoryCatalogueIndex } from "../catalogueIndex";
 
 /** Reference filesystem adapter for the storage-independent publication endpoint. */
 export class FilesystemRepositoryPublicationRegistry implements RepositoryPublicationRegistry {
+    private readonly collections: LocalCollectionRepository;
     constructor(
         private readonly root: string,
         private readonly index?: FilesystemRepositoryCatalogueIndex,
-    ) {}
+        private readonly verifier?: CollectionVerifier,
+    ) {
+        this.collections = new LocalCollectionRepository(root, verifier);
+    }
 
     async publish(envelope: PublicationEnvelope): Promise<RepositoryPublicationResult> {
         const published = await withRepositoryWriteLock(this.root, async () => {
@@ -76,8 +81,18 @@ export class FilesystemRepositoryPublicationRegistry implements RepositoryPublic
             ).catalogue();
         const built = await buildCollectionBundle(this.root, envelope, contracts, signal);
         const published = await finalize(() =>
-            withRepositoryWriteLock(this.root, async () =>
-                publishBuiltCollection(this.root, built, await contracts(), signal),
+            withRepositoryWriteLock(
+                this.root,
+                async () =>
+                    publishBuiltCollection(
+                        this.root,
+                        built,
+                        await contracts(),
+                        signal,
+                        this.collections,
+                        this.verifier,
+                    ),
+                signal,
             ),
         );
         this.index?.invalidate();
@@ -85,11 +100,7 @@ export class FilesystemRepositoryPublicationRegistry implements RepositoryPublic
     }
 
     async retainCollectionSources(coordinate: RemoteCoordinate, sourceJson: string, releaseDigest: string) {
-        const artifact = await new LocalCollectionRepository(this.root).get(
-            coordinate.publisherId,
-            coordinate.id,
-            coordinate.version,
-        );
+        const artifact = await this.collections.get(coordinate.publisherId, coordinate.id, coordinate.version);
         if (coordinate.kind !== "collection" || !artifact || artifact.digest !== releaseDigest) {
             throw new RepositoryRequestError("REJECTED", "Source repair requires one exact published collection");
         }
@@ -110,7 +121,7 @@ export class FilesystemRepositoryPublicationRegistry implements RepositoryPublic
             throw new RepositoryRequestError("REJECTED", "Collection is outside the owned namespace");
         }
         return withRepositoryWriteLock(this.root, async () => {
-            const repository = new LocalCollectionRepository(this.root);
+            const repository = this.collections;
             const existing = await repository.getMetadata(namespace, release.collectionId, release.version);
             if (existing && existing.canonicalJson !== canonicalJson) {
                 throw new CollectionPublicationError("immutable_conflict");

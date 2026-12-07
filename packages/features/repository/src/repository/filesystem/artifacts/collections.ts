@@ -20,9 +20,13 @@ import { pruneRepository } from "../core/recovery";
 import { assetFileName } from "../core/assetFiles";
 import { ImmutableJsonCache } from "../core/immutableJsonCache";
 import { RecipeProjections } from "./discovery/projections";
+import { readCollectionHistory } from "./collectionHistory";
+import { VerifiedCollectionDocuments } from "./discovery/verifiedDocuments";
+import type { CollectionRelease } from "repository/collections/interfaces/CollectionRelease";
 
 export class LocalCollectionRepository {
     private readonly metadataCache = new ImmutableJsonCache<VerifiedCollectionReleaseMetadata>();
+    private readonly verifiedDocuments = new VerifiedCollectionDocuments();
 
     constructor(
         private readonly root: string,
@@ -39,9 +43,7 @@ export class LocalCollectionRepository {
             await new RecipeProjections(this.root).put(artifact);
             return added;
         }
-        const history = (await this.listMetadata())
-            .filter((item) => item.release.collectionId === collectionId)
-            .map((item) => item.release);
+        const history = await readCollectionHistory(this.root, artifact.release, this);
         await verifyCollectionPublicationHistory(history, artifact.release);
         const directory = join(this.root, "releases", publisherId, resourceName(collectionId));
         await ensureDurableDirectory(directory, this.root);
@@ -149,9 +151,21 @@ export class LocalCollectionRepository {
         if (cached) {
             return cached;
         }
+        const digest = `sha256:${releaseHash(bytes)}`;
+        const verifiedDigest = this.verifiedDocuments.get(path, digest);
+        if (verifiedDigest) {
+            // These exact current bytes already passed admission in this reader. Parse a fresh
+            // independent DTO; never trust timestamps or retain all historical release graphs.
+            return {
+                kind: "admitted-collection-release",
+                release: JSON.parse(canonicalJson) as CollectionRelease,
+                canonicalJson,
+                digest: verifiedDigest,
+            };
+        }
         const artifact = this.verifier
-            ? await this.verifier.metadataJson(canonicalJson, `sha256:${releaseHash(bytes)}`, signal)
-            : await verifyStoredCollectionReleaseJson(bytes, `sha256:${releaseHash(bytes)}`);
+            ? await this.verifier.metadataJson(canonicalJson, digest, signal)
+            : await verifyStoredCollectionReleaseJson(bytes, digest);
         if (
             artifact.release.publisherId !== publisherId ||
             artifact.release.collectionId !== collectionId ||
@@ -160,7 +174,9 @@ export class LocalCollectionRepository {
         ) {
             throw new Error(`Corrupt local release: ${publisherId}/${collectionId}/${version}`);
         }
-        return this.metadataCache.set(path, canonicalJson, artifact);
+        const snapshot = this.metadataCache.set(path, canonicalJson, artifact);
+        this.verifiedDocuments.set(path, artifact.digest);
+        return snapshot;
     }
 
     async getAsset(
@@ -221,6 +237,7 @@ export class LocalCollectionRepository {
         const bytes = await readFile(path).catch((error: NodeJS.ErrnoException) => {
             if (error.code === "ENOENT") {
                 this.metadataCache.delete(path);
+                this.verifiedDocuments.delete(path);
                 return null;
             }
             throw error;

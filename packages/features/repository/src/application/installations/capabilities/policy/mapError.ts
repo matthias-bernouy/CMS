@@ -4,6 +4,7 @@ import type { FeatureErrorMapper } from "@bernouy/ulvia-sdk";
 import { InstallationError } from "repository/application/installations/core/errors";
 import { DocumentationError } from "@bernouy/documentation";
 import { RepositoryDiscoveryError } from "repository/repository/search/core/errors";
+import { repositoryFailureDetails, repositoryFailureMessage } from "repository/repository-http/failure";
 const collectionCommands = new Set([
     "get-collection-release",
     "list-site-usage",
@@ -33,6 +34,19 @@ const providerCommands = new Set([
 ]);
 /** Preserve each workflow's classification without repeating catch wrappers in executors. */
 export const mapInstallationError: FeatureErrorMapper = (cause, capability) => {
+    const dependency = repositoryFailureDetails(cause);
+    if (
+        dependency &&
+        Object.hasOwn(capability.errors, "CORE_UNAVAILABLE") &&
+        (dependency.reason !== "http" ||
+            (dependency.status ?? 0) >= 500 ||
+            [408, 425, 429].includes(dependency.status ?? 0))
+    ) {
+        return {
+            code: "CORE_UNAVAILABLE",
+            output: { message: repositoryFailureMessage(dependency), repositoryFailure: dependency },
+        };
+    }
     if (cause instanceof CollectionInstallationError) {
         const code =
             cause.details.reason === "REVISION_CHANGED"

@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { resolve } from "node:path";
 import { executeWorkspace } from "../../../infra/workspace";
 import { browserBuildStep, candidateEnvironment, candidateImageStep } from "../../../infra/images/candidate";
@@ -6,9 +7,7 @@ import { readRun } from "../reporting/history";
 import type { PerformanceOptions } from "./options";
 import type { WorkspaceStep } from "../../../infra/workspace";
 
-const VERSION = "0.1.0-perf";
-
-export function performanceSteps(targeted: boolean) {
+export function performanceSteps(targeted: boolean, version = `0.1.0-perf-${randomUUID()}`) {
     const supplementary: WorkspaceStep[] = targeted
         ? []
         : [
@@ -19,11 +18,11 @@ export function performanceSteps(targeted: boolean) {
               },
               {
                   args: ["bun", "run", "tests/performance/delivery/run.ts"],
-                  env: candidateEnvironment(VERSION),
+                  env: candidateEnvironment(version),
                   continueOnFailure: true,
               },
           ];
-    return { preparation: [browserBuildStep, candidateImageStep(VERSION)], supplementary };
+    return { version, preparation: [browserBuildStep, candidateImageStep(version)], supplementary };
 }
 
 export async function executePerformance(options: PerformanceOptions) {
@@ -45,7 +44,7 @@ export async function executePerformance(options: PerformanceOptions) {
         console.error(error instanceof Error ? error.message : "Supplementary performance journey failed");
     }
     const result = await assessCapabilities(
-        { edge: `cyaxis/ulvia-edge:${VERSION}`, provider: `cyaxis/ulvia-provider:${VERSION}` },
+        { edge: `cyaxis/ulvia-edge:${steps.version}`, provider: `cyaxis/ulvia-provider:${steps.version}` },
         referenceId,
         undefined,
         undefined,

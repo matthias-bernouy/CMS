@@ -14,6 +14,7 @@ export {
     FilesystemLeaseBusyError,
     type FilesystemLease,
     withRepositoryWriteLock,
+    withRepositoryReadLock,
 } from "repository/repository/filesystem/core/lock";
 export { pruneRepository, recoverRepositoryStorage } from "repository/repository/filesystem/core/recovery";
 export { LocalProviderReleases } from "repository/repository/filesystem/providers";

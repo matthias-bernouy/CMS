@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { RepositoryNamespaces } from "repository/repository/namespaces/accounts/RepositoryNamespaces";
 import { MongoRepositoryNamespaces } from "repository/repository/namespaces/accounts/mongo";
-import { withRepositoryWriteLock } from "repository/repository/filesystem/core/lock";
+import { withRepositoryReadLock, withRepositoryWriteLock } from "repository/repository/filesystem/core/lock";
 import { join } from "node:path";
 import { deferred, mongo, ownershipFixture } from "./fixture";
 
@@ -71,6 +71,8 @@ test.skipIf(!mongo)(
             });
             await entered.promise;
             const secondStore = new MongoRepositoryNamespaces(f.db, {
+                shared: (key, operation, signal) =>
+                    withRepositoryReadLock(join(f.directory, key.replace(":", "-")), operation, signal),
                 exclusive: (key, operation) => {
                     if (key === "namespace:uploaded") {
                         transferRequested.resolve();

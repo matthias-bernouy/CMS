@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { readFile, rename, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { acquireFilesystemLease } from "repository/repository/filesystem/core/lock";
-import { manifest, uploadFixture } from "./uploadFixtures";
+import { manifest, uploadFixture } from "../uploadFixtures";
 
 async function holdInChild(path: string) {
     const child = Bun.spawn(

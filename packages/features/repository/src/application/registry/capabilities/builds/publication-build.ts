@@ -26,7 +26,12 @@ export const publicationBuild = defineCapability({
     output: publicationCommitOutputSchema,
     errors,
     authorize: async ({ services, input, context }) => {
-        await services.repository.publications.authorize(input, await services.resolveRepositoryAccount(context), true);
+        await services.repository.publications.authorize(
+            input,
+            await services.resolveRepositoryAccount(context),
+            true,
+            context.signal,
+        );
     },
     execute: async ({ services, input, context }) =>
         services.repository.publications.build(input, await services.resolveRepositoryAccount(context), context.signal),

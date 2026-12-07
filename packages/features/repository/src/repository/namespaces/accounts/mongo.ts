@@ -46,6 +46,14 @@ export class MongoRepositoryNamespaces implements RepositoryNamespaceOwnershipSt
         return this.locks.exclusive("owners", operation);
     }
 
+    shared<T>(
+        namespace: string,
+        operation: (current: RepositoryOwnedNamespace | null) => Promise<T>,
+        signal?: AbortSignal,
+    ): Promise<T> {
+        return this.locks.shared(`namespace:${namespace}`, async () => operation(await this.get(namespace)), signal);
+    }
+
     exclusive<T>(
         namespace: string,
         operation: (

@@ -6,6 +6,7 @@ import { encodePublicationUpload, type PublicationUploadManifest } from "reposit
 import type {
     PublicationAsset,
     PublicationEnvelope,
+    RepositoryPublicationTracking,
     PublicationUploadReceipt,
     RemoteCoordinate,
 } from "repository/repository/publication/types";
@@ -28,10 +29,27 @@ export class RemoteRepositoryWriter {
             request,
         });
     }
-    async push(envelope: PublicationEnvelope): Promise<{ added: boolean; digest: string }> {
+    async push(
+        envelope: PublicationEnvelope,
+        tracking?: RepositoryPublicationTracking,
+    ): Promise<{ added: boolean; digest: string }> {
         const owner = this.owner();
         if (manifestPublisher(envelope) !== owner.namespace) {
             throw new Error("Publication is outside the configured namespace");
+        }
+        const checkpoint = envelope.sourceJson === undefined ? null : await tracking?.read();
+        if (checkpoint) {
+            const result = await publishSourceBuild(
+                this.connection,
+                { ...owner, uploadId: checkpoint.uploadId },
+                tracking,
+                checkpoint.operationId,
+                checkpoint.commandKey,
+            );
+            if (result.digest !== `sha256:${createHash("sha256").update(envelope.canonicalJson).digest("hex")}`) {
+                throw new Error("Resumed Repository build digest does not match the reviewed release");
+            }
+            return result;
         }
         const assets = envelope.assets.map(snapshotAsset);
         const manifest: PublicationUploadManifest = {
@@ -94,7 +112,7 @@ export class RemoteRepositoryWriter {
                       { ...owner, uploadId: created.uploadId },
                       true,
                   )
-                : await publishSourceBuild(this.connection, { ...owner, uploadId: created.uploadId });
+                : await publishSourceBuild(this.connection, { ...owner, uploadId: created.uploadId }, tracking);
         if (!plainRecord(result) || typeof result.added !== "boolean" || !isSha256Digest(result.digest)) {
             throw new Error("Repository returned an invalid publication result");
         }

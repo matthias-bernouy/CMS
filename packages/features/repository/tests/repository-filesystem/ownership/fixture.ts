@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { MongoClient } from "mongodb";
 import { RepositoryNamespaces } from "repository/repository/namespaces/accounts/RepositoryNamespaces";
 import { MongoRepositoryNamespaces } from "repository/repository/namespaces/accounts/mongo";
-import { withRepositoryWriteLock } from "repository/repository/filesystem/core/lock";
+import { withRepositoryReadLock, withRepositoryWriteLock } from "repository/repository/filesystem/core/lock";
 
 export const mongo = process.env.ULVIA_REPOSITORY_TEST_MONGO_URL;
 
@@ -19,6 +19,8 @@ export async function ownershipFixture() {
     try {
         await client.connect();
         const store = new MongoRepositoryNamespaces(db, {
+            shared: (key, operation, signal) =>
+                withRepositoryReadLock(join(directory, key.replace(":", "-")), operation, signal),
             exclusive: (key, operation) => withRepositoryWriteLock(join(directory, key.replace(":", "-")), operation),
         });
         await store.init();

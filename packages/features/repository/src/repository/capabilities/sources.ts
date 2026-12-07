@@ -15,24 +15,32 @@ export function repositorySources(ports: RepositoryCapabilityPorts) {
         input: SourceGetInput | ArtifactSourceGetInput,
         accountId: string | undefined,
         operation: () => Promise<T>,
+        sharedOwnership = false,
     ) =>
-        ports.namespaces.execute(repositoryAccount(accountId), input.namespace, input.namespaceRevision, async () => {
-            if (!ports.sources) {
-                throw new RepositoryRequestError("NOT_FOUND");
-            }
-            const id = "collectionId" in input ? input.collectionId : input.id;
-            if (
-                ("kind" in input &&
-                    input.kind !== "contract" &&
-                    input.kind !== "provider-manifest" &&
-                    input.kind !== "workflow") ||
-                !isResourceId(id) ||
-                resourcePublisher(id) !== input.namespace
-            ) {
-                throw new RepositoryRequestError("REJECTED", "Invalid source coordinate");
-            }
-            return operation();
-        });
+        ports.namespaces.execute(
+            repositoryAccount(accountId),
+            input.namespace,
+            input.namespaceRevision,
+            async () => {
+                if (!ports.sources) {
+                    throw new RepositoryRequestError("NOT_FOUND");
+                }
+                const id = "collectionId" in input ? input.collectionId : input.id;
+                if (
+                    ("kind" in input &&
+                        input.kind !== "contract" &&
+                        input.kind !== "provider-manifest" &&
+                        input.kind !== "workflow") ||
+                    !isResourceId(id) ||
+                    resourcePublisher(id) !== input.namespace
+                ) {
+                    throw new RepositoryRequestError("REJECTED", "Invalid source coordinate");
+                }
+                return operation();
+            },
+            undefined,
+            sharedOwnership,
+        );
     const verifyRelease = async (coordinate: RemoteCoordinate, digest: string) => {
         const release = await ports.release(coordinate);
         if (!release) {
@@ -45,22 +53,30 @@ export function repositorySources(ports: RepositoryCapabilityPorts) {
     };
     return Object.freeze({
         getCollection: (input: SourceGetInput, accountId?: string) =>
-            owned(input, accountId, async () => {
-                const release = await ports.release({
-                    kind: "collection",
-                    publisherId: input.namespace,
-                    id: input.collectionId,
-                    version: input.version,
-                });
-                if (!release) {
-                    return null;
-                }
-                await release.stream.cancel();
-                return ports.sources!.get(input.namespace, input.collectionId, input.version);
-            }),
+            owned(
+                input,
+                accountId,
+                async () => {
+                    const release = await ports.release({
+                        kind: "collection",
+                        publisherId: input.namespace,
+                        id: input.collectionId,
+                        version: input.version,
+                    });
+                    if (!release) {
+                        return null;
+                    }
+                    await release.stream.cancel();
+                    return ports.sources!.get(input.namespace, input.collectionId, input.version);
+                },
+                true,
+            ),
         getArtifact: (input: ArtifactSourceGetInput, accountId?: string) =>
-            owned(input, accountId, () =>
-                ports.sources!.getArtifact(input.kind, input.namespace, input.id, input.version),
+            owned(
+                input,
+                accountId,
+                () => ports.sources!.getArtifact(input.kind, input.namespace, input.id, input.version),
+                true,
             ),
         putCollection: (input: SourcePutInput, accountId?: string) =>
             owned(input, accountId, async () => {

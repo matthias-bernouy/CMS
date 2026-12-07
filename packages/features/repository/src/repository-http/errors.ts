@@ -3,6 +3,7 @@ export class RepositoryHttpError extends Error {
     constructor(
         readonly status: number,
         readonly body?: Uint8Array,
+        readonly failure?: RepositoryFailureDetails,
     ) {
         super(`Repository HTTP request failed (${status})`);
     }
@@ -51,3 +52,4 @@ export async function repositoryErrorBody(response: Response): Promise<Uint8Arra
         reader.releaseLock();
     }
 }
+import type { RepositoryFailureDetails } from "./failure";

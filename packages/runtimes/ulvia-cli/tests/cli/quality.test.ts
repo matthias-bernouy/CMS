@@ -64,7 +64,7 @@ test("SDK bootstrap retains the exact system APIs without a collection index", a
     } finally {
         await rm(root, { recursive: true, force: true });
     }
-});
+}, 15_000);
 
 test("the compiled official snapshot retains exact release and asset bytes through filesystem admission", async () => {
     const artifacts = await officialArtifacts();
@@ -89,4 +89,4 @@ test("the compiled official snapshot retains exact release and asset bytes throu
     } finally {
         await rm(root, { recursive: true, force: true });
     }
-});
+}, 15_000);

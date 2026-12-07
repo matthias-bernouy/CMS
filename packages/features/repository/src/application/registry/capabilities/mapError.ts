@@ -5,8 +5,16 @@ import { CollectionValidationError, CollectionPublicationError } from "repositor
 import { RepositoryRequestError } from "repository/repository/core/errors";
 import { CollectionPublicationBuildError } from "repository/repository/core/publicationDiagnostics";
 import { RepositoryDiscoveryError } from "repository/repository/search/core/errors";
+import { repositoryFailureDetails, repositoryFailureMessage } from "repository/repository-http/failure";
 
 export const mapRepositoryError: FeatureErrorMapper = (cause) => {
+    const dependency = repositoryFailureDetails(cause);
+    if (dependency && (dependency.reason !== "http" || (dependency.status ?? 0) >= 500)) {
+        return {
+            code: "CORE_UNAVAILABLE",
+            output: { message: repositoryFailureMessage(dependency), repositoryFailure: dependency },
+        };
+    }
     if (cause instanceof CollectionPublicationBuildError) {
         return {
             code: "REJECTED",

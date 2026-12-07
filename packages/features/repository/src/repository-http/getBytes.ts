@@ -1,59 +1,108 @@
-import {
-    repositoryErrorBody,
-    RepositoryHttpError,
-    RepositoryResponseTooLargeError,
-} from "repository/repository-http/errors";
+import { repositoryErrorBody, RepositoryHttpError, RepositoryResponseTooLargeError } from "./errors";
+import { repositoryTransportFailure, retryableRepositoryFailure } from "./failure";
 export const MAX_REPOSITORY_RESPONSE_BYTES = 8 * 1024 * 1024;
-
 export type RepositoryFetch = (url: URL, init: RequestInit) => Promise<Response>;
 
-/** Read a bounded repository response without following redirects. */
+type ReadOptions = Readonly<{
+    maxBytes?: number;
+    accept?: string;
+    request?: RepositoryFetch;
+    signal?: AbortSignal;
+    query?: Readonly<Record<string, unknown>>;
+}>;
+
+/** Safe reads share one ten-second budget, including bounded transient retries and response bodies. */
 export async function getRepositoryBytes(
     base: URL,
     path: string,
     kind: string,
-    options: {
-        maxBytes?: number;
-        accept?: string;
-        request?: RepositoryFetch;
-        signal?: AbortSignal;
-        query?: Readonly<Record<string, unknown>>;
-    } = {},
+    options: ReadOptions = {},
+): Promise<Uint8Array> {
+    options.signal?.throwIfAborted();
+    const deadline = Date.now() + 10_000;
+    for (let attempt = 0; ; attempt++) {
+        try {
+            return await readAttempt(base, path, kind, options, Math.max(1, deadline - Date.now()));
+        } catch (error) {
+            if (
+                options.signal?.aborted ||
+                attempt >= 2 ||
+                !retryableRepositoryFailure(error) ||
+                Date.now() + 100 * 2 ** attempt >= deadline
+            ) {
+                throw error;
+            }
+            await new Promise((resolve) => setTimeout(resolve, 100 * 2 ** attempt));
+        }
+    }
+}
+
+async function readAttempt(
+    base: URL,
+    path: string,
+    kind: string,
+    options: ReadOptions,
+    timeoutMs: number,
 ): Promise<Uint8Array> {
     options.signal?.throwIfAborted();
     const maxBytes = options.maxBytes ?? MAX_REPOSITORY_RESPONSE_BYTES;
-    const request = options.request ?? defaultRepositoryFetch;
-    const response = await request(new URL(path, base), {
-        signal: options.signal
-            ? AbortSignal.any([options.signal, AbortSignal.timeout(10_000)])
-            : AbortSignal.timeout(10_000),
-        redirect: "error",
-        headers: {
-            Accept: options.accept ?? "application/json",
-            ...(options.query ? { "content-type": "application/json" } : {}),
-        },
-        ...(options.query ? { method: "QUERY", body: JSON.stringify(options.query) } : {}),
-    });
+    const startedAt = performance.now();
+    const timeout = AbortSignal.timeout(timeoutMs);
+    const signal = options.signal ? AbortSignal.any([options.signal, timeout]) : timeout;
+    const phase = `${kind} read`;
+    const url = new URL(path, base);
+    let response: Response;
+    try {
+        response = await (options.request ?? defaultRepositoryFetch)(url, {
+            signal,
+            redirect: "error",
+            headers: {
+                Accept: options.accept ?? "application/json",
+                ...(options.query ? { "content-type": "application/json" } : {}),
+            },
+            ...(options.query ? { method: "QUERY", body: JSON.stringify(options.query) } : {}),
+        });
+    } catch (error) {
+        throw repositoryTransportFailure(error, phase, url.origin, startedAt, signal);
+    }
     if (!response.ok || !response.body) {
-        throw new RepositoryHttpError(response.status, await repositoryErrorBody(response));
+        throw new RepositoryHttpError(response.status, await repositoryErrorBody(response), {
+            reason: "http",
+            phase,
+            origin: url.origin,
+            status: response.status,
+            durationMs: Math.max(0, Math.round(performance.now() - startedAt)),
+        });
     }
     const reader = response.body.getReader();
+    const abort = () => {
+        void reader.cancel(signal.reason).catch(() => undefined);
+    };
+    signal.addEventListener("abort", abort, { once: true });
     const chunks: Uint8Array[] = [];
     let length = 0;
     try {
         for (;;) {
+            signal.throwIfAborted();
             const part = await reader.read();
+            signal.throwIfAborted();
             if (part.done) {
                 break;
             }
             length += part.value.byteLength;
             if (length > maxBytes) {
-                await reader.cancel();
                 throw new RepositoryResponseTooLargeError(`${kind} repository response too large`);
             }
             chunks.push(part.value);
         }
+    } catch (error) {
+        await reader.cancel(error).catch(() => undefined);
+        if (error instanceof RepositoryResponseTooLargeError) {
+            throw error;
+        }
+        throw repositoryTransportFailure(error, phase, url.origin, startedAt, signal);
     } finally {
+        signal.removeEventListener("abort", abort);
         reader.releaseLock();
     }
     const bytes = new Uint8Array(length);

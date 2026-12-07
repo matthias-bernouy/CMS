@@ -1,14 +1,17 @@
 import { publicationResponseError, publicationPhase } from "./diagnostics";
 import type { RepositoryFetch } from "repository/repository-http/getBytes";
 import { RepositoryRequestError } from "../../core/errors";
-import { repositoryErrorBody } from "repository/repository-http/errors";
+import { repositoryErrorBody, RepositoryResponseTooLargeError } from "repository/repository-http/errors";
 import { parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
 import { boundedResponseBytes, repositoryUrl } from "./index";
 import type { RepositoryConnectionCredential } from "./credentials";
+import { repositoryTransportFailure } from "repository/repository-http/failure";
 
 export class RepositoryConnection {
     readonly base: URL;
     private readonly fetcher: RepositoryFetch;
+    private readonly responseStarts = new WeakMap<Response, number>();
+    private readonly responseSignals = new WeakMap<Response, AbortSignal>();
     constructor(
         origin: string,
         private readonly credential?: RepositoryConnectionCredential,
@@ -21,8 +24,11 @@ export class RepositoryConnection {
         }
     }
 
-    async identity(): Promise<string> {
-        const value = (await this.json("v1/info", "GET")) as { repositoryId?: unknown; protocol?: unknown };
+    async identity(signal?: AbortSignal): Promise<string> {
+        const value = (await this.json("v1/info", "GET", undefined, false, 1024 * 1024, signal)) as {
+            repositoryId?: unknown;
+            protocol?: unknown;
+        };
         if (
             value.protocol !== "ulvia-repository/v1" ||
             typeof value.repositoryId !== "string" ||
@@ -39,11 +45,13 @@ export class RepositoryConnection {
         input?: unknown,
         authenticated = false,
         maximum = 1024 * 1024,
+        signal?: AbortSignal,
     ): Promise<unknown> {
         const response = await this.request(
             path,
             {
                 method,
+                signal,
                 ...(input === undefined
                     ? {}
                     : { body: JSON.stringify(input), headers: { "content-type": "application/json" } }),
@@ -56,14 +64,32 @@ export class RepositoryConnection {
     async readJson(response: Response, maximum = 1024 * 1024, phase?: string): Promise<unknown> {
         if (!response.ok) {
             const body = await repositoryErrorBody(response);
-            throw publicationResponseError(response, body, phase);
+            throw publicationResponseError(response, body, phase, this.responseStarts.get(response));
         }
-        return response.status === 204
-            ? null
-            : parseStrictJson(await boundedResponseBytes(response, maximum), maximum, 64);
+        if (response.status === 204) {
+            return null;
+        }
+        let bytes: Uint8Array;
+        const signal = this.responseSignals.get(response);
+        try {
+            bytes = await boundedResponseBytes(response, maximum, signal);
+        } catch (error) {
+            if (error instanceof RepositoryResponseTooLargeError) {
+                throw error;
+            }
+            throw repositoryTransportFailure(
+                error,
+                phase ?? "response",
+                this.base.origin,
+                this.responseStarts.get(response) ?? performance.now(),
+                signal,
+            );
+        }
+        return parseStrictJson(bytes, maximum, 64);
     }
 
     async request(path: string, init: RequestInit = {}, authenticated = false): Promise<Response> {
+        const signal = init.signal ?? AbortSignal.timeout(120_000);
         const url = new URL(path, this.base);
         if (
             url.origin !== this.base.origin ||
@@ -76,7 +102,7 @@ export class RepositoryConnection {
         const headers = new Headers(init.headers);
         headers.set("accept", "application/json");
         if (authenticated) {
-            if (!this.credential || (await this.identity()) !== this.credential.repositoryId) {
+            if (!this.credential || (await this.identity(signal)) !== this.credential.repositoryId) {
                 throw new RepositoryRequestError(
                     "REJECTED",
                     "Repository identity changed or credentials are unavailable",
@@ -88,11 +114,19 @@ export class RepositoryConnection {
             }
             headers.set("authorization", `Bearer ${token}`);
         }
-        return this.fetcher(url, {
-            ...init,
-            headers,
-            redirect: "error",
-            signal: init.signal ?? AbortSignal.timeout(120_000),
-        });
+        const startedAt = performance.now();
+        try {
+            const response = await this.fetcher(url, {
+                ...init,
+                headers,
+                redirect: "error",
+                signal,
+            });
+            this.responseStarts.set(response, startedAt);
+            this.responseSignals.set(response, signal);
+            return response;
+        } catch (error) {
+            throw repositoryTransportFailure(error, publicationPhase(path) ?? "request", url.origin, startedAt, signal);
+        }
     }
 }

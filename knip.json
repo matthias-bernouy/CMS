@@ -73,6 +73,7 @@
                 "quality/ci/check-all/index.ts",
                 "tests/performance/benchmarks/run.ts",
                 "tests/performance/benchmarks/collections/repository/run.ts",
+                "tests/performance/benchmarks/collections/repository/availability.ts",
                 "tests/performance/assessment/probe.ts",
                 "tests/performance/assessment/run.ts",
                 "tests/performance/compatibility/run.ts",

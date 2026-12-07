@@ -9,6 +9,7 @@ import { MAX_REPOSITORY_RESPONSE_BYTES } from "repository/repository-http/getByt
 import { boundedResponseBytes, repositoryUrl } from "repository/repository/publication/transport/index";
 import type {
     PublicationEnvelope,
+    RepositoryPublicationTracking,
     RemoteCoordinate,
     RepositoryArtifactKind,
     RepositoryDownloadAsset,
@@ -53,8 +54,11 @@ export class RemoteRepositoryClient {
         return { kind: coordinate.kind, canonicalJson, assets, expectedDigest: response.digest };
     }
 
-    async push(envelope: PublicationEnvelope): Promise<{ added: boolean; digest: string }> {
-        return this.writer.push(envelope);
+    async push(
+        envelope: PublicationEnvelope,
+        tracking?: RepositoryPublicationTracking,
+    ): Promise<{ added: boolean; digest: string }> {
+        return this.writer.push(envelope, tracking);
     }
 
     async pullContractAsset(coordinate: RemoteCoordinate, expectedDigest: string, assetId: string) {

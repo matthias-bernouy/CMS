@@ -1,9 +1,11 @@
 import { z } from "zod";
 import { contractString } from "@bernouy/ulvia-sdk";
 import { publicationDiagnosticSchema } from "repository/application/schemas/publicationDiagnostic";
+import { repositoryFailureSchema } from "repository/application/schemas/repositoryFailure";
 export const namespaceClaimRejectedErrorSchema = z
     .strictObject({
         message: contractString({ minLength: 1, maxLength: 2048 }),
+        repositoryFailure: repositoryFailureSchema.optional(),
     })
     .readonly();
 

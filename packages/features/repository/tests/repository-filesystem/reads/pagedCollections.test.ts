@@ -77,6 +77,12 @@ test("cold latest and history pages read only requested documents, and exact loo
         expect(history.releases.map((item) => item.version)).toEqual(["1.0.0", "1.0.1"]);
         expect(history.nextCursor).toBeDefined();
         expect(validations).toBe(7);
+        const global = await reads.catalogue({ kind: "collection", limit: 2 });
+        expect(global.releases.map((item) => item.version)).toEqual(["1.0.0", "1.0.1"]);
+        expect(global.nextCursor).toBeDefined();
+        expect(validations).toBe(7);
+        // Contract discovery must not parse any of the deliberately corrupt collection history.
+        expect(await index.list("contracts")).toEqual([]);
         const yanks = new LocalRepositoryYanks(root);
         await yanks.set("collection", "test", "test/item-0", "1.0.40", "Review pending");
         index.invalidate();

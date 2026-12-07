@@ -1,3 +1,4 @@
+import { repositoryUnavailableErrorSchema } from "repository/application/installations/schemas/common/errors";
 import { z } from "zod";
 import { contractString } from "@bernouy/ulvia-sdk";
 import { gatewayAuditAppendInvalidinputErrorSchema } from "repository/application/installations/schemas/common/errors";
@@ -67,7 +68,7 @@ export const listCollectionReleasesOutputSchema = z.strictObject({
 });
 export const listCollectionReleasesErrors = {
     INVALID_INPUT: { retryable: false, output: gatewayAuditAppendInvalidinputErrorSchema },
-    CORE_UNAVAILABLE: { retryable: true, output: gatewayAuditAppendInvalidinputErrorSchema },
+    CORE_UNAVAILABLE: { retryable: true, output: repositoryUnavailableErrorSchema },
     NOT_FOUND: { retryable: false, output: gatewayAuditAppendInvalidinputErrorSchema },
     RELEASE_MISMATCH: { retryable: false, output: gatewayAuditAppendInvalidinputErrorSchema },
 };

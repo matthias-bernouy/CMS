@@ -1,5 +1,4 @@
 import { CollectionDiscovery } from "./discovery";
-import { releaseChannel } from "@bernouy/ulvia-contracts/compatibility";
 import type { CollectionRepositoryEntry, CollectionRepositorySource } from "@bernouy/repository/collections/sources";
 import {
     collectionBrowserRisk,
@@ -12,11 +11,8 @@ import { CollectionSourceCaches } from "./cache";
 export { CollectionSourceCaches } from "./cache";
 import { inlineCollectionVerifier } from "@bernouy/repository/collections/sources";
 import type { CollectionVerifier } from "@bernouy/repository/collections/sources";
-import { verifiedCatalogueEntry, releaseAction } from "./catalogue";
+import { availableCollections } from "./availability";
 import { parseReference, sameRelease } from "./references";
-
-const MAX_CATALOGUE_RELEASES = 1024;
-type CatalogueEntry = ReturnType<typeof verifiedCatalogueEntry>;
 
 export class CollectionSources {
     readonly discovery: CollectionDiscovery;
@@ -41,59 +37,7 @@ export class CollectionSources {
     }
 
     async catalogue(siteId: string, channel: "stable" | "beta" | "all" = "stable", signal?: AbortSignal) {
-        const [snapshot, listedReleases] = await Promise.all([
-            this.store.listInstalled(siteId),
-            Promise.all([...this.byId.values()].map((source) => source.list())).then((items) => items.flat()),
-        ]);
-        if (listedReleases.length > MAX_CATALOGUE_RELEASES) {
-            throw new ProviderCapabilityDispatchError("CATALOGUE_TOO_LARGE", 422);
-        }
-        const releases: CatalogueEntry[] = [];
-        for (const listed of listedReleases) {
-            if (channel !== "all" && releaseChannel(listed.version) !== channel) {
-                continue;
-            }
-            const source = this.byId.get(listed.repositoryId);
-            if (!source) {
-                throw new ProviderCapabilityDispatchError("RELEASE_MISMATCH", 409);
-            }
-            releases.push(
-                await this.caches.metadata.load(
-                    releaseKey(source, listed),
-                    async (sharedSignal) => {
-                        const input = await source.getMetadata(listed, sharedSignal);
-                        let artifact;
-                        try {
-                            artifact = await this.verifier.metadata(input, listed.digest, sharedSignal);
-                        } catch {
-                            throw new ProviderCapabilityDispatchError("RELEASE_MISMATCH", 409);
-                        }
-                        assertSameRelease(artifact, listed);
-                        return verifiedCatalogueEntry(source.id, artifact);
-                    },
-                    signal,
-                ),
-            );
-        }
-        const installed = new Map(snapshot.items.map((item) => [item.collectionId, item]));
-        return {
-            revision: snapshot.revision,
-            repositories: [...this.byId.keys()],
-            releases: releases.map((release) => ({
-                ...structuredClone(release),
-                action: releaseAction(release, installed.get(release.collectionId)),
-            })),
-            installed: snapshot.items.map(
-                ({ collectionId, digest, repositoryId, publisherId, version, configurable }) => ({
-                    collectionId,
-                    publisherId,
-                    version,
-                    digest,
-                    configurable,
-                    ...(repositoryId ? { repositoryId } : {}),
-                }),
-            ),
-        };
+        return availableCollections(this.store, this.byId, this.verifier, this.caches, siteId, channel, signal);
     }
 
     async stage(value: unknown): Promise<readonly { digest: string; repositoryId: string }[]> {

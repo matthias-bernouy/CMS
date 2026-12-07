@@ -2,6 +2,7 @@ import { CollectionPublicationError } from "@bernouy/repository/collections";
 import { CollectionPublicationRecoveryError, NamespaceAccessError } from "@bernouy/repository/repository/authoring";
 import { AuthoringInputError } from "@bernouy/repository/features/authoring";
 import { RepositoryRequestError, CollectionPublicationBuildError } from "@bernouy/repository/repository/publication";
+import { repositoryFailureDetails } from "@bernouy/repository/repository/publication";
 import { CmsFilesError } from "@bernouy/files";
 import type { CapabilityFailure } from "@bernouy/ulvia-sdk";
 import type { CapabilityFailurePresentation, CapabilityFailurePresentationContext } from "@bernouy/ulvia-sdk/provider";
@@ -13,6 +14,14 @@ export function formatOfficialCapabilityFailure(
     failure: CapabilityFailure,
     { contractId, status, invocation }: CapabilityFailurePresentationContext,
 ): CapabilityFailurePresentation {
+    const dependency = repositoryFailureDetails(failure.cause);
+    if (
+        dependency &&
+        failure.code === "CORE_UNAVAILABLE" &&
+        ["ulvia/repository", "ulvia/cms.authoring", "ulvia/cms.installations"].includes(contractId)
+    ) {
+        return { output: failure.output, reason: `repository.${dependency.reason}` };
+    }
     if (
         ["ulvia/repository", "ulvia/cms.authoring"].includes(contractId) &&
         failure.cause instanceof CollectionPublicationBuildError

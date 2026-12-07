@@ -81,7 +81,9 @@ export async function cataloguePage(
                     channel: filters.channel ?? "all",
                     version: filters.version,
                 })
-              : await index.list(type, refresh);
+              : type === "collections" && index.collectionCatalogueReferences
+                ? await index.collectionCatalogueReferences(filters.channel ?? "all", refresh)
+                : await index.list(type, refresh);
     if (filters.latestPerResource && !index.latestCollectionReferences) {
         entries = latestCollections(entries, filters.channel ?? "all");
     }

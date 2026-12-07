@@ -116,3 +116,16 @@ installed collection requires the reviewed upgrade workflow.
 Find collection publications with Authoring `list-publication-operations` and
 read them with `get-publication-operation`. Initialization progress remains
 available through `initialization.status`.
+
+## Repository availability
+
+A declared `CORE_UNAVAILABLE` output may include `repositoryFailure`: `reason`
+distinguishes HTTP failure, timeout, network failure, caller cancellation and
+busy storage; `phase` names the affected read. Optional `status`, `durationMs`
+and `origin` provide safe dependency facts. Check the selected schema before
+using these fields, and never parse `message`. Safe reads have bounded transient
+retries; authorization refusals, malformed metadata and digest mismatches are
+not retried. Catalogue cancellation releases its readers without installing or
+changing a release. The legacy available-collections query still returns all
+eligible historical versions; use the paged discovery capabilities for bounded
+interactive exploration.

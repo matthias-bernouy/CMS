@@ -1,3 +1,4 @@
+import { repositoryFailureDetails } from "repository/repository-http/failure";
 import { expect, test } from "bun:test";
 import { initializationList } from "repository/application/installations/capabilities/initialization/list";
 import { mapInstallationError } from "repository/application/installations/capabilities/policy/mapError";
@@ -29,7 +30,8 @@ for (const phase of ["headers", "body"] as const) {
             },
             (error: unknown) => error,
         );
-        expect(failure).toBe(timeout);
+        expect(failure).toMatchObject({ cause: timeout });
+        expect(repositoryFailureDetails(failure)).toMatchObject({ reason: "timeout", phase: "Bootstrap recipes read" });
         expect(mapInstallationError(failure, initializationList)).toMatchObject({ code: "CORE_UNAVAILABLE" });
         expect(f.observed.verifications).toBe(0);
         expect(await f.businessState()).toEqual(before);

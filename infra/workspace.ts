@@ -1,4 +1,5 @@
 import { command } from "./process";
+import { randomUUID } from "node:crypto";
 import { testArguments } from "./test-arguments";
 import { browserBuildStep, candidateEnvironment, candidateImageStep } from "./images/candidate";
 
@@ -6,8 +7,6 @@ export type WorkspaceStep = { args: string[]; env?: Record<string, string | unde
 const bootstrap = { args: ["bun", "run", "infra/bootstrap.ts"] };
 const browser = browserBuildStep;
 const tests = ["./quality", "./tests", "./packages"];
-const candidateVersion = "0.1.0-verify";
-const candidateImages = candidateEnvironment(candidateVersion);
 
 /** Each public command owns preparation once; nested stages consume its outputs. */
 export function workspaceSteps(action: string | undefined, args: string[]): WorkspaceStep[] {
@@ -26,6 +25,9 @@ export function workspaceSteps(action: string | undefined, args: string[]): Work
     if (action !== "verify" || args.length) {
         throw new Error("Usage: bun run <check | test | perf | ulvia> [arguments], or bun run verify");
     }
+    // Candidate tags belong to this invocation, including concurrent worktrees.
+    const candidateVersion = `0.1.0-verify-${randomUUID()}`;
+    const candidateImages = candidateEnvironment(candidateVersion);
     return [
         bootstrap,
         { args: ["bun", "run", "quality/ci/check-all/index.ts"] },
@@ -120,6 +122,20 @@ export function workspaceSteps(action: string | undefined, args: string[]): Work
         {
             args: ["bun", "test", "tests/integration/instance/forms/journey.test.ts"],
             env: { ...candidateImages, ULVIA_RUN_FORMS_JOURNEY: "1" },
+            continueOnFailure: true,
+        },
+        {
+            args: [
+                "bun",
+                "test",
+                "tests/integration/instance/publication/journey.docker.test.ts",
+                "tests/integration/instance/publication/availability.docker.test.ts",
+            ],
+            env: {
+                ...candidateImages,
+                ULVIA_RUN_PUBLICATION_DIAGNOSTICS: "1",
+                ULVIA_RUN_PUBLICATION_AVAILABILITY: "1",
+            },
             continueOnFailure: true,
         },
         {

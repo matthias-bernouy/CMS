@@ -1,6 +1,8 @@
+import type { CollectionVerifier } from "repository/collections/sources/verification";
+import { admitCollectionReleaseJson } from "repository/collections/core/admission/admitCollectionRelease";
 import { withRepositoryWriteLock } from "../core/lock";
 import { reserveCollectionBuild } from "./admission";
-import { admitCollectionReleaseJson } from "repository/collections/core/admission/admitCollectionRelease";
+import { verifyCollectionRequirements } from "repository/collections/core/admission/requirements/index";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
 import type { ReleaseCatalogue } from "repository/contracts/interfaces/ReleaseCatalogue";
@@ -88,14 +90,25 @@ export async function publishBuiltCollection(
     built: Awaited<ReturnType<typeof buildCollectionBundle>>,
     contracts: ReleaseCatalogue,
     signal?: AbortSignal,
+    repository = new LocalCollectionRepository(root),
+    verifier?: CollectionVerifier,
 ): Promise<RepositoryPublicationResult> {
     signal?.throwIfAborted();
-    const artifact = await admitCollectionReleaseJson(built.admission.canonicalJson, built.admission.assets, {
-        contracts,
-    }).catch((error: unknown) => {
+    const artifact = await (async () => {
+        if (!verifier) {
+            return admitCollectionReleaseJson(built.admission.canonicalJson, built.admission.assets, { contracts });
+        }
+        const artifact = await verifier.artifact(
+            JSON.parse(built.admission.canonicalJson),
+            built.admission.assets,
+            built.admission.digest,
+            signal,
+        );
+        await verifyCollectionRequirements(artifact.release, contracts);
+        return artifact;
+    })().catch((error: unknown) => {
         throw sourceCompilationFailure(error, root) ?? error;
     });
-    const repository = new LocalCollectionRepository(root);
     // Evolution and immutable conflicts are checked before the source write; the release marker is last.
     const added = await repository.store(artifact, async () => {
         signal?.throwIfAborted();

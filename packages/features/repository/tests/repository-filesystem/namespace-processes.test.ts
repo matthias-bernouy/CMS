@@ -13,11 +13,12 @@ import { MongoClient } from "mongodb";
 import { join } from "node:path";
 import { RepositoryNamespaces } from "@bernouy/repository/repository/namespaces";
 import { MongoRepositoryNamespaces } from "@bernouy/repository/repository/namespaces/mongo";
-import { withRepositoryWriteLock } from "@bernouy/repository/repository/filesystem";
+import { withRepositoryReadLock, withRepositoryWriteLock } from "@bernouy/repository/repository/filesystem";
 const client = new MongoClient(process.env.ULVIA_TEST_MONGO_URL);
 try {
     await client.connect();
     const store = new MongoRepositoryNamespaces(client.db(), {
+        shared: (key, operation, signal) => withRepositoryReadLock(join(process.env.ULVIA_TEST_NAMESPACE_ROOT, key.replace(":", "-")), operation, signal),
         exclusive: (key, operation) => withRepositoryWriteLock(join(process.env.ULVIA_TEST_NAMESPACE_ROOT, key.replace(":", "-")), operation),
     });
     const service = new RepositoryNamespaces(store, { exists: async (id) => ["account-a", "account-b"].includes(id) });

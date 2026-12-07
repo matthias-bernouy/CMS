@@ -22,6 +22,12 @@ export interface RepositoryNamespaceOwnershipStore {
     countOwned(accountId: string, maximum: number): Promise<number>;
     /** Serializes claims, transfers and account deletion within this Repository instance. */
     exclusiveOwners<T>(operation: () => Promise<T>): Promise<T>;
+    /** Concurrent publication/status readers exclude ownership changes until they finish. */
+    shared<T>(
+        namespace: string,
+        operation: (current: RepositoryOwnedNamespace | null) => Promise<T>,
+        signal?: AbortSignal,
+    ): Promise<T>;
     /** Held through publication; transfers acquire this same namespace fence. */
     exclusive<T>(
         namespace: string,
@@ -34,5 +40,6 @@ export interface RepositoryNamespaceOwnershipStore {
 
 /** Runtime-selected cross-process lock, scoped to one Repository instance. */
 export interface RepositoryNamespaceLocks {
+    shared<T>(key: string, operation: () => Promise<T>, signal?: AbortSignal): Promise<T>;
     exclusive<T>(key: string, operation: () => Promise<T>): Promise<T>;
 }

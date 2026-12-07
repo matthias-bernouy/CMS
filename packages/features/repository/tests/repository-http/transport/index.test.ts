@@ -2,8 +2,8 @@ import { repositoryUrl } from "repository/repository/publication/transport/index
 import { RemoteRepositoryClient } from "repository/repository/publication/client";
 import { RepositoryNamespaceClient } from "repository/repository/namespaces/transport/client";
 import { expect, test } from "bun:test";
-import { repositoryBaseUrl } from "../../src/repository-http/baseUrl";
-import { getRepositoryBytes, MAX_REPOSITORY_RESPONSE_BYTES } from "../../src/repository-http/getBytes";
+import { repositoryBaseUrl } from "../../../src/repository-http/baseUrl";
+import { getRepositoryBytes, MAX_REPOSITORY_RESPONSE_BYTES } from "../../../src/repository-http/getBytes";
 
 test("repository transport rejects redirects and oversized responses", async () => {
     const server = Bun.serve({

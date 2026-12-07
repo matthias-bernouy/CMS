@@ -11,11 +11,14 @@ export class RepositoryDiscoveryError extends Error {
     constructor(
         readonly code: RepositoryDiscoveryErrorCode,
         message: string = code,
+        options?: ErrorOptions,
     ) {
-        super(message);
+        super(message, options);
         this.name = "RepositoryDiscoveryError";
     }
 }
 export function discoveryFailure(error: unknown): RepositoryDiscoveryError {
-    return error instanceof RepositoryDiscoveryError ? error : new RepositoryDiscoveryError("CORE_UNAVAILABLE");
+    return error instanceof RepositoryDiscoveryError
+        ? error
+        : new RepositoryDiscoveryError("CORE_UNAVAILABLE", "The Repository is unavailable.", { cause: error });
 }

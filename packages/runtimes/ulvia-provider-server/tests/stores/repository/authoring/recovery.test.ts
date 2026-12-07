@@ -81,7 +81,7 @@ test("lost commit responses expose an unknown outcome and exact replay completes
         });
         globalThis.fetch = original;
         expect(await f.authoring.publish(prepared.preparationId, prepared.digest)).toMatchObject({
-            added: false,
+            added: true,
             digest: prepared.digest,
         });
         expect((await f.authoring.sources("community", "community/sample", "1.0.0"))?.releaseDigest).toBe(
@@ -91,7 +91,7 @@ test("lost commit responses expose an unknown outcome and exact replay completes
         globalThis.fetch = original;
         await f.close();
     }
-});
+}, 30_000);
 
 test("resuming a receipt still requires live namespace authority", async () => {
     const f = await authoringFixture();

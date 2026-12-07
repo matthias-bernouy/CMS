@@ -17,55 +17,81 @@ export function repositoryPublications(ports: RepositoryCapabilityPorts) {
         input: PublicationStatusInput,
         account: string | undefined,
         operation: (manifest: Awaited<ReturnType<typeof ports.uploads.describe>>) => Promise<T>,
+        signal?: AbortSignal,
+        sharedOwnership = false,
     ) => {
         const accountId = repositoryAccount(account);
-        return ports.namespaces.execute(accountId, input.namespace, input.namespaceRevision, async () => {
-            const manifest = await ports.uploads.describe(input.uploadId);
-            if (
-                manifest.owner.accountId !== accountId ||
-                manifest.owner.namespace !== input.namespace ||
-                manifest.owner.namespaceRevision !== input.namespaceRevision ||
-                manifestPublisher(manifest) !== input.namespace
-            ) {
-                throw new RepositoryRequestError(
-                    "REJECTED",
-                    "Upload belongs to a different account or ownership revision",
-                );
-            }
-            return operation(manifest);
-        });
+        return ports.namespaces.execute(
+            accountId,
+            input.namespace,
+            input.namespaceRevision,
+            async () => {
+                const manifest = await ports.uploads.describe(input.uploadId);
+                if (
+                    manifest.owner.accountId !== accountId ||
+                    manifest.owner.namespace !== input.namespace ||
+                    manifest.owner.namespaceRevision !== input.namespaceRevision ||
+                    manifestPublisher(manifest) !== input.namespace
+                ) {
+                    throw new RepositoryRequestError(
+                        "REJECTED",
+                        "Upload belongs to a different account or ownership revision",
+                    );
+                }
+                return operation(manifest);
+            },
+            signal,
+            sharedOwnership,
+        );
     };
     return Object.freeze({
-        authorize: (input: PublicationStatusInput, accountId?: string, sourceBuild = false) =>
-            owned(input, accountId, async (manifest) => {
-                if (sourceBuild && (manifest.kind !== "collection" || manifest.sourceJson === undefined)) {
-                    throw new RepositoryRequestError("REJECTED", "A collection build requires editable sources");
-                }
-                return null;
-            }),
+        authorize: (input: PublicationStatusInput, accountId?: string, sourceBuild = false, signal?: AbortSignal) =>
+            owned(
+                input,
+                accountId,
+                async (manifest) => {
+                    if (sourceBuild && (manifest.kind !== "collection" || manifest.sourceJson === undefined)) {
+                        throw new RepositoryRequestError("REJECTED", "A collection build requires editable sources");
+                    }
+                    return null;
+                },
+                signal,
+                true,
+            ),
         async begin(input: PublicationBeginInput, account: string | undefined, binary?: RepositoryBinaryInput) {
             const accountId = repositoryAccount(account);
-            return ports.namespaces.execute(accountId, input.namespace, input.namespaceRevision, async () => {
-                if (!binary) {
-                    throw new RepositoryRequestError("REJECTED", "Publication metadata bytes are required");
-                }
-                const manifest = parsePublicationUpload(
-                    await readPublicationMetadata(binary.stream, undefined, binary.contentLength),
-                );
-                if (manifestPublisher(manifest) !== input.namespace) {
-                    throw new RepositoryRequestError("REJECTED", "Publication is outside the owned namespace");
-                }
-                return ports.uploads.create(
-                    {
-                        ...manifest,
-                        owner: { accountId, namespace: input.namespace, namespaceRevision: input.namespaceRevision },
-                    },
-                    new Date(Date.now() + 60 * 60_000),
-                );
-            });
+            return ports.namespaces.execute(
+                accountId,
+                input.namespace,
+                input.namespaceRevision,
+                async () => {
+                    if (!binary) {
+                        throw new RepositoryRequestError("REJECTED", "Publication metadata bytes are required");
+                    }
+                    const manifest = parsePublicationUpload(
+                        await readPublicationMetadata(binary.stream, undefined, binary.contentLength),
+                    );
+                    if (manifestPublisher(manifest) !== input.namespace) {
+                        throw new RepositoryRequestError("REJECTED", "Publication is outside the owned namespace");
+                    }
+                    return ports.uploads.create(
+                        {
+                            ...manifest,
+                            owner: {
+                                accountId,
+                                namespace: input.namespace,
+                                namespaceRevision: input.namespaceRevision,
+                            },
+                        },
+                        new Date(Date.now() + 60 * 60_000),
+                    );
+                },
+                undefined,
+                true,
+            );
         },
         status: (input: PublicationStatusInput, accountId?: string) =>
-            owned(input, accountId, () => ports.uploads.status(input.uploadId)),
+            owned(input, accountId, () => ports.uploads.status(input.uploadId), undefined, true),
         asset: (input: PublicationAssetInput, accountId: string | undefined, binary?: RepositoryBinaryInput) =>
             owned(input, accountId, async () => {
                 if (!binary || !isSha256Digest(input.contentDigest)) {
@@ -82,17 +108,27 @@ export function repositoryPublications(ports: RepositoryCapabilityPorts) {
             }),
         async build(input: PublicationStatusInput, accountId?: string, signal?: AbortSignal) {
             signal?.throwIfAborted();
-            await owned(input, accountId, async (manifest) => {
-                if (
-                    manifest.kind !== "collection" ||
-                    manifest.sourceJson === undefined ||
-                    !ports.registry.buildCollection
-                ) {
-                    throw new RepositoryRequestError("REJECTED", "Repository source builds are unavailable");
-                }
-            });
+            await owned(
+                input,
+                accountId,
+                async (manifest) => {
+                    if (
+                        manifest.kind !== "collection" ||
+                        manifest.sourceJson === undefined ||
+                        !ports.registry.buildCollection
+                    ) {
+                        throw new RepositoryRequestError("REJECTED", "Repository source builds are unavailable");
+                    }
+                },
+                signal,
+                true,
+            );
             const result = await ports.uploads.commit(input.uploadId, (envelope) =>
-                ports.registry.buildCollection!(envelope, (publish) => owned(input, accountId, publish), signal),
+                ports.registry.buildCollection!(
+                    envelope,
+                    (publish) => owned(input, accountId, publish, signal, true),
+                    signal,
+                ),
             );
             if (result.kind !== "collection") {
                 throw new RepositoryRequestError("REJECTED", "A source build returned a different artifact kind");

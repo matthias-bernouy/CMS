@@ -100,13 +100,21 @@ export class RepositoryNamespaces {
         namespace: string,
         expectedRevision: number,
         operation: () => Promise<T>,
+        signal?: AbortSignal,
+        sharedOwnership = false,
     ): Promise<T> {
         assertRepositoryNamespace(namespace);
         namespaceRevision(expectedRevision);
-        return this.store.exclusive(namespace, async (current) => {
+        const authorized = async (current: RepositoryOwnedNamespace | null) => {
             await this.owner(accountId, current, expectedRevision);
+            signal?.throwIfAborted();
             return operation();
-        });
+        };
+        // Selected staging/build stages share a stable ownership fence. Their storage
+        // adapters still serialize data; other stages retain exclusive serialization.
+        return sharedOwnership
+            ? this.store.shared(namespace, authorized, signal)
+            : this.store.exclusive(namespace, authorized);
     }
 
     /** Hold the ownership fence before any credential, token or membership deletion takes place. */

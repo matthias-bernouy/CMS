@@ -28,7 +28,7 @@ class PausedFinalization extends FilesystemRepositoryPublicationRegistry {
     }
 }
 
-test("reproduces build-status waiting behind finalization and continuing after its caller aborts", async () => {
+test("build-status remains available behind an active publication ownership fence", async () => {
     const f = await sourceFixture();
     const root = join(f.root, "status-deadline");
     const registry = new PausedFinalization(root);
@@ -58,7 +58,6 @@ test("reproduces build-status waiting behind finalization and continuing after i
         await app.handle(new Request("https://repository.example/.cms/call/ulvia/repository/v1/info"));
         building = app.service.publications.build(input, owner.accountId);
         await registry.entered.promise;
-        let settled = false;
         status = app.handle(
             new Request(
                 jsonRequest(
@@ -70,30 +69,61 @@ test("reproduces build-status waiting behind finalization and continuing after i
                 { signal: cancellation.signal },
             ),
         );
-        void status.then(
-            () => {
-                settled = true;
-            },
-            () => {
-                settled = true;
-            },
-        );
-        await Bun.sleep(50);
-        cancellation.abort(new Error("caller deadline expired"));
-        await Bun.sleep(50);
-        expect(settled).toBe(false);
+        const response = await Promise.race([
+            status,
+            Bun.sleep(500).then(() => {
+                throw new Error("Status blocked by finalization");
+            }),
+        ]);
+        expect(response.status).toBe(404);
         expect(await new LocalCollectionRepository(root).getMetadata("publisher", "publisher/kit", "1.0.0")).toBeNull();
         registry.resume.resolve();
         await building;
-        // Authorization still completes and reaches operation lookup despite the aborted request.
+        // The nonexistent operation is refused without waiting for publication completion.
         expect((await status).status).toBe(404);
-        expect(cancellation.signal.aborted).toBe(true);
         expect(
             (await new LocalCollectionRepository(root).getMetadata("publisher", "publisher/kit", "1.0.0"))?.digest,
         ).toBe(f.admission.digest);
     } finally {
         registry.resume.resolve();
         await Promise.allSettled([building, status]);
+        await app.close();
+        await f.close();
+    }
+}, 10_000);
+
+test("private immutable source reads coexist with a stable ownership fence and still refuse other actors", async () => {
+    const f = await sourceFixture();
+    const { application: app, owner } = await ownerFixture(join(f.root, "source-read"));
+    const entered = Promise.withResolvers<void>();
+    const resume = Promise.withResolvers<void>();
+    let held: Promise<void> | undefined;
+    let reading: ReturnType<typeof app.service.sources.getCollection> | undefined;
+    try {
+        await app.registry.publish(f.envelope);
+        const input = { namespace: "publisher", namespaceRevision: 1, collectionId: "publisher/kit", version: "1.0.0" };
+        const other = await app.account("other");
+        await expect(app.service.sources.getCollection(input, other.accountId)).rejects.toMatchObject({
+            code: "REJECTED",
+        });
+        held = app.namespaces.execute(
+            owner.accountId,
+            "publisher",
+            1,
+            async () => {
+                entered.resolve();
+                await resume.promise;
+            },
+            undefined,
+            true,
+        );
+        await entered.promise;
+        reading = app.service.sources.getCollection(input, owner.accountId);
+        expect(await Promise.race([reading.then(() => true), Bun.sleep(500).then(() => false)])).toBe(true);
+        expect(await reading).toMatchObject({ releaseDigest: f.admission.digest });
+    } finally {
+        resume.resolve();
+        await Promise.allSettled([held, reading]);
         await app.close();
         await f.close();
     }

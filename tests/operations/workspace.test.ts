@@ -46,8 +46,16 @@ test("verify retains functional acceptance and static performance guards without
     expect(steps.find(({ env }) => env?.ULVIA_RUN_ACCESS_EVENTS_JOURNEY === "1")?.args).toContain(
         "tests/integration/instance/accounts/journey.test.ts",
     );
+    expect(steps.find(({ env }) => env?.ULVIA_RUN_PUBLICATION_AVAILABILITY === "1")?.args).toContain(
+        "tests/integration/instance/publication/availability.docker.test.ts",
+    );
     expect(steps.filter(({ args }) => args.includes("infra/images/build.ts"))).toHaveLength(1);
-    expect(steps.at(-1)?.env?.ULVIA_TLS_TEST_IMAGE).toBe("docker.io/cyaxis/ulvia-provider:0.1.0-verify");
+    const version = steps.find(({ args }) => args.includes("infra/images/build.ts"))!.args.at(-1)!;
+    expect(version).toMatch(/^0\.1\.0-verify-[a-f0-9-]{36}$/u);
+    expect(steps.at(-1)?.env?.ULVIA_TLS_TEST_IMAGE).toBe(`docker.io/cyaxis/ulvia-provider:${version}`);
+    expect(workspaceSteps("verify", []).at(-1)?.env?.ULVIA_TLS_TEST_IMAGE).not.toBe(
+        steps.at(-1)?.env?.ULVIA_TLS_TEST_IMAGE,
+    );
     expect(steps.some(({ args }) => args.includes("tests/performance/command/check.ts"))).toBe(true);
     expect(steps.filter(({ args }) => args.includes("tests/performance/compatibility/run.ts"))).toHaveLength(1);
     for (const removed of [

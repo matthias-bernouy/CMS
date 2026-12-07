@@ -51,11 +51,7 @@ export class FilesystemRegistryReads {
             const hydrated = [];
             for (const entry of page.releases) {
                 signal?.throwIfAborted();
-                hydrated.push(
-                    input.kind === "collection" && (input.latestPerResource || input.id !== undefined)
-                        ? await this.hydrateCollection(entry, signal)
-                        : entry,
-                );
+                hydrated.push(input.kind === "collection" ? await this.hydrateCollection(entry, signal) : entry);
             }
             return catalogueListOutputSchema.parse({
                 releases: hydrated.map((entry) => {

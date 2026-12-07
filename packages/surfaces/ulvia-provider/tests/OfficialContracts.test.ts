@@ -179,7 +179,15 @@ function report(contracts: Awaited<ReturnType<typeof loadOfficialContract>>[]) {
     };
 }
 
+let officialCatalogue: ReturnType<typeof loadOfficialCatalogue> | undefined;
 async function loadOfficialContract(contractId: string) {
+    // All cases consume the same immutable kit; dispatchers and services remain per-test.
+    const { admissions, catalogue } = await (officialCatalogue ??= loadOfficialCatalogue());
+    const admission = admissions.find(({ release }) => release.contractId === contractId)!;
+    return { ...admission, resolved: await resolveContract(catalogue, admission) };
+}
+
+async function loadOfficialCatalogue() {
     const root = resolve(import.meta.dir, "../../../runtimes/ulvia-cli/dist/bootstrap");
     const index = JSON.parse(await readFile(resolve(root, "index.json"), "utf8")) as { contracts: string[] };
     const admissions = await Promise.all(
@@ -197,10 +205,9 @@ async function loadOfficialContract(contractId: string) {
             );
         }),
     );
-    const admission = admissions.find(({ release }) => release.contractId === contractId)!;
     const catalogue = new InMemoryReleaseCatalogue();
     await publishContractSet(catalogue, admissions);
-    return { ...admission, resolved: await resolveContract(catalogue, admission) };
+    return { admissions, catalogue };
 }
 
 function requestHeaders(

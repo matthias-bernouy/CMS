@@ -30,7 +30,7 @@ test("the exact 1.9 upgrade adds mandatory Templates and Events, offers optional
         expect(review.source.contracts.some(({ contractId }) => contractId === "ulvia/cms.email-templates")).toBe(
             false,
         );
-        expect(review.target.manifest.version).toBe("1.17.0");
+        expect(review.target.manifest.version).toBe("1.18.0");
         expect(review.target.contracts.find(({ contractId }) => contractId === "ulvia/cms.access")?.version).toBe(
             "1.2.0",
         );

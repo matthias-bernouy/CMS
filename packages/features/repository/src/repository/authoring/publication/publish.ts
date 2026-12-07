@@ -13,6 +13,7 @@ import {
 import { CollectionPublicationRecoveryError } from "../preparations/errors";
 import { readReceipt } from "./receipt";
 import type { PublicationReceipt } from "./receipt";
+import { publicationBuildTracking } from "./buildReceipt";
 
 export async function publishPreparedCollection(
     host: AuthoringHost,
@@ -42,12 +43,15 @@ export async function publishPreparedCollection(
             bytes: Bun.file(join(path, prepared.directory, asset.path)),
         }));
         try {
-            const published = await new RemoteRepositoryClient(publisher.repositoryUrl, credential, publisher).push({
-                kind: "collection",
-                canonicalJson: prepared.canonicalJson,
-                sourceJson: prepared.sourceJson,
-                assets,
-            });
+            const published = await new RemoteRepositoryClient(publisher.repositoryUrl, credential, publisher).push(
+                {
+                    kind: "collection",
+                    canonicalJson: prepared.canonicalJson,
+                    sourceJson: prepared.sourceJson,
+                    assets,
+                },
+                publicationBuildTracking(path, expectedDigest, credential),
+            );
             if (published.digest !== expectedDigest) {
                 throw new Error("Publication digest mismatch");
             }
@@ -62,7 +66,7 @@ export async function publishPreparedCollection(
                 sourcesStored: true,
             } satisfies PublicationReceipt;
         } catch (error) {
-            if (error instanceof RepositoryRequestError) {
+            if (error instanceof RepositoryRequestError && error.code !== "CORE_UNAVAILABLE") {
                 throw error;
             }
             throw new CollectionPublicationRecoveryError(id, expectedDigest, "unknown", { cause: error });

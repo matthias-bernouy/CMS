@@ -5,6 +5,35 @@ import { verifyCollectionPublicationHistory } from "repository/collections/core/
 import type { CollectionRelease } from "repository/collections/interfaces/CollectionRelease";
 import type { LocalCollectionRepository } from "./collections";
 
+/** Publication inspects its complete lineage, never unrelated collections or their assets. */
+export async function readCollectionHistory(
+    root: string,
+    next: CollectionRelease,
+    repository: LocalCollectionRepository,
+) {
+    const path = join(root, "releases", next.publisherId, resourceName(next.collectionId));
+    const directory = await opendir(path).catch((error: NodeJS.ErrnoException) => {
+        if (error.code === "ENOENT") {
+            return null;
+        }
+        throw error;
+    });
+    const history: CollectionRelease[] = [];
+    if (directory) {
+        for await (const entry of directory) {
+            if (!entry.isFile() || !entry.name.endsWith(".json")) {
+                continue;
+            }
+            const metadata = await repository.getMetadata(next.publisherId, next.collectionId, entry.name.slice(0, -5));
+            if (!metadata) {
+                throw new Error("Publication history changed during finalization");
+            }
+            history.push(metadata.release);
+        }
+    }
+    return history;
+}
+
 /** Preflight inspects one lineage, including yanked releases; incomplete evidence never means compatible. */
 export async function checkCollectionHistory(
     root: string,

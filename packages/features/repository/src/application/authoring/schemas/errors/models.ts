@@ -1,9 +1,11 @@
 import { z } from "zod";
 import { contractString } from "@bernouy/ulvia-sdk";
 import { publicationDiagnosticSchema } from "repository/application/schemas/publicationDiagnostic";
+import { repositoryFailureSchema } from "repository/application/schemas/repositoryFailure";
 export const messageErrorSchema = z
     .strictObject({
         message: contractString({ minLength: 1, maxLength: 2048 }),
+        repositoryFailure: repositoryFailureSchema.optional(),
     })
     .readonly();
 
@@ -11,6 +13,7 @@ export const publicationRefusalSchema = z
     .strictObject({
         message: contractString({ minLength: 1, maxLength: 2048 }),
         publicationDiagnostic: publicationDiagnosticSchema.optional(),
+        repositoryFailure: repositoryFailureSchema.optional(),
         publicationCode: contractString({
             maxLength: 32,
             enum: [
@@ -41,6 +44,7 @@ export const publicationRefusalSchema = z
 export const publicationRecoverySchema = z
     .strictObject({
         message: contractString({ minLength: 1, maxLength: 2048 }),
+        repositoryFailure: repositoryFailureSchema.optional(),
         publicationState: contractString({ maxLength: 15, enum: ["sources-pending", "unknown"] }).optional(),
         preparationId: contractString({ maxLength: 36 }).optional(),
         digest: contractString({ maxLength: 71 }).optional(),

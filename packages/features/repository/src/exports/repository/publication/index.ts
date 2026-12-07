@@ -1,4 +1,10 @@
 export { collectionSourceAssets } from "repository/repository/publication/sourceAssets";
+export {
+    RepositoryUnavailableError,
+    repositoryFailureDetails,
+    repositoryFailureMessage,
+} from "repository/repository-http/failure";
+export type { RepositoryFailureDetails } from "repository/repository-http/failure";
 export { RemoteRepositoryClient, type RepositoryAssetDownloadSink } from "repository/repository/publication/client";
 export {
     encodePublicationUpload,
@@ -12,6 +18,8 @@ export { boundedResponseBytes, repositoryUrl } from "repository/repository/publi
 export type {
     PublicationAsset,
     PublicationEnvelope,
+    RepositoryBuildReference,
+    RepositoryPublicationTracking,
     PublicationUploadAsset,
     PublicationUploadManifest,
     PublicationUploadReceipt,

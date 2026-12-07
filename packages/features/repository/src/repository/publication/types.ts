@@ -23,6 +23,14 @@ export type PublicationEnvelope = Readonly<{
     assets: readonly PublicationAsset[];
 }>;
 
+export type RepositoryBuildReference = Readonly<{ uploadId: string; operationId: string | null; commandKey: string }>;
+
+/** Host-owned durable checkpoint. It stores identities only, never credentials or source bytes. */
+export interface RepositoryPublicationTracking {
+    read(): Promise<RepositoryBuildReference | null>;
+    write(reference: RepositoryBuildReference): Promise<void>;
+}
+
 export type RepositoryPublicationResult = Readonly<{
     kind: RepositoryArtifactKind;
     added: boolean;

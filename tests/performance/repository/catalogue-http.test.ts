@@ -10,6 +10,7 @@ for (const kind of ["collections", "contracts", "providers"] as const) {
     for (const count of [1, 256, 1_200]) {
         test(`${kind}: ${count} releases require only one HTTP request per catalogue page`, async () => {
             const requests: string[] = [];
+            const pageSize = kind === "collections" ? 16 : 256;
             const entries = Array.from({ length: count }, (_, index) => catalogueEntry(kind, index));
             const server = Bun.serve({
                 hostname: "127.0.0.1",
@@ -26,6 +27,7 @@ for (const kind of ["collections", "contracts", "providers"] as const) {
                     );
                     const start = Number(input.cursor ?? 0);
                     const limit = input.limit;
+                    expect(limit).toBe(pageSize);
                     const next = start + limit;
                     return Response.json({
                         releases: entries.slice(start, next),
@@ -41,7 +43,7 @@ for (const kind of ["collections", "contracts", "providers"] as const) {
                               kind === "contracts" ? "contract" : "provider-manifest",
                           );
                 expect(listed).toHaveLength(count);
-                expect(requests).toHaveLength(Math.ceil(count / 256));
+                expect(requests).toHaveLength(Math.ceil(count / pageSize));
                 expect(new Set(requests)).toEqual(new Set(["/.cms/call/ulvia/repository/v1/catalogue"]));
             } finally {
                 await server.stop(true);
