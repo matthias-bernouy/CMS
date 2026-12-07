@@ -14,7 +14,7 @@ import { chromium } from "playwright";
 import { runCli } from "../../src/cli";
 import { bootstrapOfficialRepository } from "../../src/commands/bootstrap";
 import { cleanupSmokeRuntime } from "./fixtures/runtimeCleanup";
-import { prepareSmokeRuntimeImages } from "./fixtures/runtimeImages";
+import { prepareSmokeNetworks, prepareSmokeRuntimeImages } from "./fixtures/runtimeImages";
 import { prepareSmokeCollectionRelease } from "./fixtures/collectionReleases";
 import { runEdgeSmoke, verifyEdgeStateAfterRestart } from "./edgeSmoke/flows";
 import { verifySecondInstanceIsolation } from "./edgeSmoke/providerAccess";
@@ -46,6 +46,7 @@ smoke(
             ULVIA_PROVIDER_PORT: String(PORTS.provider),
         };
         const smokeCollection = resolve(import.meta.dir, "fixtures/smoke-kit");
+        let cleanupNetworks: (() => Promise<void>) | undefined;
         let output = "";
         let browser: Awaited<ReturnType<typeof chromium.launch>> | undefined;
         let browserErrors: string[] = [];
@@ -60,6 +61,7 @@ smoke(
         try {
             console.info("[edge-smoke] prepare immutable resources and fresh shared services");
             const version = await prepareSmokeRuntimeImages(environment);
+            cleanupNetworks = await prepareSmokeNetworks(environment);
             captureWorker = await startNativeSmokeWorker();
             await runCli(
                 [
@@ -146,9 +148,13 @@ smoke(
             );
         } finally {
             await browser?.close();
-            await cleanupSmokeRuntime(environment);
-            await captureWorker?.close();
-            await rm(data, { recursive: true, force: true });
+            try {
+                await cleanupSmokeRuntime(environment);
+            } finally {
+                await cleanupNetworks?.();
+                await captureWorker?.close();
+                await rm(data, { recursive: true, force: true });
+            }
         }
     },
     900_000,

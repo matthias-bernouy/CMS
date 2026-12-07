@@ -1,3 +1,4 @@
+import { prepareSmokeNetworks } from "../../fixtures/runtimeImages";
 import { runCommand } from "../../../../src/runtime/process";
 import { localServicesIdentity } from "../../../../src/runtime/stack/orchestration/state";
 import { ownedContainers } from "./containers";
@@ -6,8 +7,8 @@ import { mkdtemp, mkdir, cp, chmod, open, rm, symlink } from "node:fs/promises";
 import { join } from "node:path";
 import { resolveUlviaPaths } from "../../../../src/runtime/paths";
 import { sourceStackRelease } from "../../../../src/runtime/stack/releases/local";
-import { historicalSource, historicalVersion, workspace } from "./historical";
-export async function upgradeFixture() {
+import { compatibleCommit, compatibleVersion, historicalSource, historicalVersion, workspace } from "./historical";
+export async function upgradeFixture(compatible = false) {
     const root = await mkdtemp(join(workspace, "artifacts/upgrade-crash-"));
     const bin = join(root, "bin");
     await mkdir(bin);
@@ -21,7 +22,7 @@ export async function upgradeFixture() {
     for (const port of ports) {
         port.stop(true);
     }
-    const targetVersion = process.env.ULVIA_SMOKE_IMAGE_VERSION ?? "0.1.0-verify";
+    const targetVersion = compatible ? compatibleVersion : (process.env.ULVIA_SMOKE_IMAGE_VERSION ?? "0.1.0-verify");
     const environment = {
         ...process.env,
         PATH: `${bin}:${process.env.PATH}`,
@@ -101,12 +102,19 @@ export async function upgradeFixture() {
     const run = async (name: "old" | "new", args: string[], extra: Record<string, string> = {}) =>
         (await start(name, args, extra)).result;
     const paths = resolveUlviaPaths(environment);
-    const runtime = ownedContainers(paths, environment.ULVIA_UPGRADE_REAL_DOCKER, targetVersion);
+    const runtime = ownedContainers(
+        paths,
+        environment.ULVIA_UPGRADE_REAL_DOCKER,
+        targetVersion,
+        compatible ? compatibleCommit : undefined,
+    );
+    const cleanupNetworks = await prepareSmokeNetworks(environment);
     return {
         root,
         paths,
         environment,
         targetVersion,
+        currentFormsVersion: compatible ? "2.0.0" : "3.0.0",
         origin: `http://control.localhost:${http}`,
         run,
         start,
@@ -126,7 +134,11 @@ export async function upgradeFixture() {
                 ],
                 { allowFailure: true },
             );
-            await runtime.remove();
+            try {
+                await runtime.remove();
+            } finally {
+                await cleanupNetworks();
+            }
             // Retain logs and checkpoints as crash evidence; discard disposable live data only.
             await rm(paths.data, { recursive: true, force: true });
         },

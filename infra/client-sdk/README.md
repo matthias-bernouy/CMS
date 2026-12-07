@@ -21,6 +21,8 @@ recursive archive. No credentials or saved connection are packaged. Plugin
 catalogue submission and updates to installed plugins remain separate operations.
 No dedicated Claude package is currently generated.
 
+For setup without a plugin, use the [copy-and-paste installation text](../../docs/development/agent-installation.md).
+
 ## Build and test only the clients
 
 This command avoids building Docker images and does not create a complete

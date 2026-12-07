@@ -1,3 +1,4 @@
+import { UnsupportedExecutionReleaseError } from "../runtime/instances/system/execution/support";
 import { open, mkdir } from "node:fs/promises";
 import { join, isAbsolute } from "node:path";
 import { MongoClient } from "mongodb";
@@ -59,7 +60,10 @@ try {
     await Bun.write(
         Bun.stderr,
         JSON.stringify({
-            error: known?.[1] ?? "MAINTENANCE_PREFLIGHT_FAILED",
+            error:
+                error instanceof UnsupportedExecutionReleaseError
+                    ? "PROVIDER_RELEASE_UNSUPPORTED"
+                    : (known?.[1] ?? "MAINTENANCE_PREFLIGHT_FAILED"),
             ...(detail ? { detail } : {}),
         }) + "\n",
     );

@@ -9,7 +9,46 @@ export async function createTestNetwork(name: string, internal: boolean, run: Ru
     if (!/^ulvia-lab-[a-f0-9]{8}(?:-ingress)?$/u.test(name)) {
         throw new Error("Disposable network ownership refused");
     }
-    const base = ["network", "create", "--label", `io.ulvia.test.network=${name}`, ...(internal ? ["--internal"] : [])];
+    await createNetwork(name, internal, [], run, routes);
+}
+
+/** Pre-create only a disposable CLI fixture's exact networks, with Compose ownership labels. */
+export async function createComposeTestNetwork(
+    project: string,
+    network: "private" | "instances",
+    run: Run = docker,
+    routes = hostRoutes,
+) {
+    if (!/^ulvia-services-[a-f0-9]{12}$/u.test(project) || !["private", "instances"].includes(network)) {
+        throw new Error("Disposable Compose network ownership refused");
+    }
+    const suffix = project.slice("ulvia-services-".length);
+    const name = network === "private" ? `ulvia-services-private-${suffix}` : `ulvia-instances-${suffix}`;
+    await createNetwork(
+        name,
+        network === "private",
+        ["--label", `com.docker.compose.project=${project}`, "--label", `com.docker.compose.network=${network}`],
+        run,
+        routes,
+    );
+    return name;
+}
+
+async function createNetwork(
+    name: string,
+    internal: boolean,
+    labels: string[],
+    run: Run,
+    routes: () => Promise<string[]>,
+) {
+    const base = [
+        "network",
+        "create",
+        "--label",
+        `io.ulvia.test.network=${name}`,
+        ...labels,
+        ...(internal ? ["--internal"] : []),
+    ];
     const first = await run([...base, name], true);
     if (first.code === 0) {
         return;

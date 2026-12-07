@@ -2,7 +2,10 @@ import type { InstanceTransitionRecord } from "@bernouy/ulvia-provider";
 import { expect, test } from "bun:test";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { ProviderExecutionSupport } from "../../../../src/runtime/instances/system/execution/support";
+import {
+    ProviderExecutionSupport,
+    UnsupportedExecutionReleaseError,
+} from "../../../../src/runtime/instances/system/execution/support";
 import { assertHostedReleaseRetention } from "../../../../src/runtime/instances/system/retention";
 import { installedFixture } from "../installedFixture";
 import { retentionRecords } from "../../../hosting/persistence/retentionFixture";
@@ -63,7 +66,7 @@ test("the official manifest only claims exact implementations supported by this 
         expect(() => support.assert(pin, "official manifest")).not.toThrow();
     }
     expect(() => support.assert({ ...support.releases[0]!, version: "99.0.0" }, "unreviewed release")).toThrow(
-        "does not support",
+        UnsupportedExecutionReleaseError,
     );
 });
 

@@ -7,6 +7,9 @@ export type ExecutionPlan = Readonly<{
     contracts: readonly ExecutionRelease[];
 }>;
 
+/** A safe machine-readable refusal for an exact release absent from the implementation matrix. */
+export class UnsupportedExecutionReleaseError extends Error {}
+
 /** Explicit implementation evidence; recipes and installed state cannot expand this set. */
 export class ProviderExecutionSupport {
     readonly providerId: string;
@@ -27,7 +30,7 @@ export class ProviderExecutionSupport {
 
     assert(release: ExecutionRelease, location: string): void {
         if (!this.keys.has(releaseKey(release))) {
-            throw new Error(
+            throw new UnsupportedExecutionReleaseError(
                 `Provider build does not support ${release.contractId}@${release.version} required by ${location}`,
             );
         }

@@ -1,3 +1,6 @@
+import { createComposeTestNetwork } from "../../../../../../tests/integration/instance/containers/networks";
+import { resolveUlviaPaths } from "../../../src/runtime/paths";
+import { localServicesIdentity } from "../../../src/runtime/stack/orchestration/state";
 import { resolve } from "node:path";
 import { runCommand } from "../../../src/runtime/process";
 import {
@@ -25,4 +28,23 @@ export async function prepareSmokeRuntimeImages(environment: Record<string, stri
     };
     await Promise.all([inspect("provider"), inspect("edge")]);
     return version;
+}
+
+/** Only test-owned network allocation changes; installation state and Compose startup remain fresh. */
+export async function prepareSmokeNetworks(environment: Record<string, string | undefined>) {
+    const identity = localServicesIdentity(resolveUlviaPaths(environment));
+    const created: string[] = [];
+    try {
+        for (const network of ["private", "instances"] as const) {
+            created.push(await createComposeTestNetwork(identity.projectName, network));
+        }
+        return async () => {
+            await runCommand(["docker", "network", "rm", ...created], { allowFailure: true });
+        };
+    } catch (cause) {
+        if (created.length) {
+            await runCommand(["docker", "network", "rm", ...created], { allowFailure: true });
+        }
+        throw cause;
+    }
 }

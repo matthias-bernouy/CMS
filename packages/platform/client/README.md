@@ -4,6 +4,22 @@ The client discovers selected capability schemas and invokes their admitted HTTP
 bindings with an existing personal access token. Scripts run in the agent's own
 JavaScript environment. The client starts no CMS service and runs no remote code.
 
+## Copy into your agent
+
+After this SDK version has been published, paste:
+
+```text
+Install @cyaxis/ulvia-sdk@latest with npm --ignore-scripts in a persistent directory
+outside my current project. Read and follow the installed package's SKILL.md;
+keep its bundled runtime files together. Reuse an existing valid connection,
+or ask for my Ulvia site's address and open the local browser form for my PAT.
+Never ask for the PAT in chat. Report readiness after connection succeeds.
+```
+
+Before npm publication, supply the agent with the release's local SDK `.tgz`
+path and ask it to install that archive instead. Node.js 22 or newer and local
+execution on the browser's computer are required for interactive connection.
+
 ## Skill onboarding
 
 The complete distribution can be installed as one local agent skill: SKILL.md,

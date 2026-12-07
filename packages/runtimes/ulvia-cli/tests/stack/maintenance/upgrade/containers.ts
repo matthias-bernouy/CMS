@@ -4,7 +4,7 @@ import { localServicesIdentity } from "../../../../src/runtime/stack/orchestrati
 import type { UlviaPaths } from "../../../../src/runtime/paths";
 import { historicalCommit, historicalVersion } from "./historical";
 /** Live Docker inventory; disappearing --rm one-shot containers are an ordinary observation race. */
-export function ownedContainers(paths: UlviaPaths, docker: string, targetVersion: string) {
+export function ownedContainers(paths: UlviaPaths, docker: string, targetVersion: string, targetRevision?: string) {
     const identity = localServicesIdentity(paths);
     const list = async () => {
         const result = await runCommand([
@@ -43,8 +43,10 @@ export function ownedContainers(paths: UlviaPaths, docker: string, targetVersion
                 expect(image.Config.Labels["org.opencontainers.image.version"]).toBe(
                     name === "old" ? historicalVersion : targetVersion,
                 );
-                if (name === "old") {
-                    expect(image.Config.Labels["org.opencontainers.image.revision"]).toBe(historicalCommit);
+                if (name === "old" || targetRevision) {
+                    expect(image.Config.Labels["org.opencontainers.image.revision"]).toBe(
+                        name === "old" ? historicalCommit : targetRevision,
+                    );
                 }
             }
         },

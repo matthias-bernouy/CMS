@@ -6,6 +6,10 @@ See [optional Forms](forms.md) for explicit selection, persistence, Event recove
 
 See [visual captures](visual-captures.md) for SDK image downloads and isolated browser prerequisites.
 
+See [agent installation](agent-installation.md) for the copy-and-paste SDK setup.
+The [historical MCP and Code Mode proposal](code-mode-benchmark.md) links to the
+completed agent benchmarks and their measurement limits.
+
 Run workspace commands from the repository root. `package.json` pins Bun 1.4.5.
 In a fresh checkout or worktree, install the locked dependencies:
 

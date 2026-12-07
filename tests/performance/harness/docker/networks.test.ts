@@ -1,5 +1,9 @@
 import { expect, test } from "bun:test";
-import { createTestNetwork, unusedTestSubnets } from "../../../integration/instance/containers/networks";
+import {
+    createComposeTestNetwork,
+    createTestNetwork,
+    unusedTestSubnets,
+} from "../../../integration/instance/containers/networks";
 
 const name = "ulvia-lab-1234abcd";
 const exhausted = { code: 1, stdout: "", stderr: "all predefined address pools have been fully subnetted" };
@@ -111,4 +115,29 @@ test("fallback allocation stops after four atomic collisions", async () => {
     };
     await expect(createTestNetwork(name, true, run, async () => [])).rejects.toThrow("No uncontested");
     expect(explicit).toBe(4);
+});
+
+test("Compose fixtures allocate only exact project networks and preserve ownership and isolation during fallback", async () => {
+    const commands: string[][] = [];
+    const run = async (args: string[]) => {
+        commands.push(args);
+        if (args[1] === "ls") {
+            return ok();
+        }
+        return args.includes("--subnet") ? ok() : exhausted;
+    };
+    const project = "ulvia-services-123456abcdef";
+    for (const network of ["private", "instances"] as const) {
+        const created = await createComposeTestNetwork(project, network, run, async () => []);
+        const command = commands.at(-1)!;
+        expect(command).toContain(`io.ulvia.test.network=${created}`);
+        expect(command).toContain(`com.docker.compose.project=${project}`);
+        expect(command).toContain(`com.docker.compose.network=${network}`);
+        expect(command.includes("--internal")).toBe(network === "private");
+        expect(command).toContain("--subnet");
+    }
+    const before = commands.length;
+    await expect(createComposeTestNetwork("production", "private", run)).rejects.toThrow("ownership");
+    expect(commands).toHaveLength(before);
+    expect(commands.some((args) => ["prune", "rm", "disconnect"].some((value) => args.includes(value)))).toBe(false);
 });
