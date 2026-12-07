@@ -8,6 +8,7 @@ export default class EdgeCms {
     readonly resolveActor;
     readonly resourceHandler;
     readonly sessionCookie;
+    readonly clientHandler;
     readonly mcpHandler;
     readonly capabilityGateway;
     readonly capabilityHandler;
@@ -20,6 +21,7 @@ export default class EdgeCms {
         this.resolveActor = config.resolveActor;
         this.resourceHandler = config.resourceHandler;
         this.sessionCookie = config.sessionCookie;
+        this.clientHandler = config.clientHandler;
         this.mcpHandler = config.mcpHandler;
         this.capabilityGateway = config.capabilityGateway;
         this.capabilityHandler = config.capabilityHandler;

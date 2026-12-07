@@ -1,0 +1,16 @@
+{
+    "name": "@bernouy/ulvia-client-cli",
+    "version": "1.0.0",
+    "private": true,
+    "license": "MIT",
+    "type": "module",
+    "bin": {
+        "ulvia-client": "./src/index.ts"
+    },
+    "dependencies": {
+        "@bernouy/ulvia-client": "workspace:*"
+    },
+    "exports": {
+        "./node": "./src/node.ts"
+    }
+}

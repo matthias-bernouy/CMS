@@ -79,6 +79,8 @@ describe("production Edge mounting", () => {
                 resolveCapability: options.gateway.resolveCapability,
             },
         });
+        expect(edgeConfig).toHaveProperty("clientHandler", expect.any(Function));
+        expect(edgeConfig).not.toHaveProperty("mcpHandler");
         expect(edgeConfig).not.toHaveProperty("capabilityHandler");
         expect(edgeConfig).not.toHaveProperty("queryHandler");
         expect(edgeConfig).not.toHaveProperty("content");

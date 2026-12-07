@@ -1,6 +1,6 @@
 import type { ResponseCache } from "./resources/cache/ResponseCache";
 import type { RuntimeEnv } from "../runtimeEnv";
-import { createCmsMcpHandler } from "@bernouy/cms-edge";
+import { createCmsClientHandler } from "@bernouy/cms-edge";
 import { PRODUCTION_EDGE_RUNTIME, type ProductionEdgeRuntime } from "./edgeRuntime";
 import type { Logger } from "@bernouy/logging";
 import type { createEdgeGateway } from "./gateway/createEdgeGateway";
@@ -23,13 +23,7 @@ export function createTenantEdge(
     new runtime.Edge({
         runner,
         logger,
-        mcpHandler: createCmsMcpHandler({
-            publicUrl: env.CMS_PUBLIC_URL,
-            invoker: gateway.invoker,
-            resolveActor: gateway.resolveActor,
-            contracts: gateway.contracts,
-            resolveToolContract: gateway.resolveToolContract,
-        }),
+        clientHandler: createCmsClientHandler({ contracts: gateway.contracts, resolveActor: gateway.resolveActor }),
         resolveActor: gateway.resolveActor,
         resourceHandler: createPublicResourceHandler(
             gateway.invoker,

@@ -64,6 +64,7 @@
         "@bernouy/email-templates": "workspace:*",
         "@bernouy/workflows": "workspace:*",
         "@bernouy/forms": "workspace:*",
-        "@bernouy/official-workflows": "workspace:*"
+        "@bernouy/official-workflows": "workspace:*",
+        "@bernouy/ulvia-client": "workspace:*"
     }
 }

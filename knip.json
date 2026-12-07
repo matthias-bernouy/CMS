@@ -93,7 +93,23 @@
                 "tests/integration/instance/documentation/evaluation/client.ts",
                 "tests/performance/command/run.ts",
                 "tests/performance/command/check.ts",
-                "tests/integration/content/worker.ts"
+                "tests/integration/content/worker.ts",
+                "infra/client-sdk/*.ts",
+                "infra/client-sdk/consumer.mjs",
+                "infra/client-agent/run.ts",
+                "infra/client-agent/launch.ts",
+                "infra/client-agent/validation.ts",
+                "infra/client-agent/fixtureSelftest.ts",
+                "infra/client-agent/fixture/host.ts",
+                "infra/client-agent/runner/stdio.mjs",
+                "infra/client-agent/novel/host.ts",
+                "infra/client-agent/novel/run.ts",
+                "infra/client-agent/continuation/run.ts",
+                "infra/client-agent/runner/sandbox/preflight.ts",
+                "infra/client-agent/workflows/campaign.ts",
+                "infra/client-agent/workflows/selftest.ts",
+                "infra/client-agent/optimization/run.ts",
+                "infra/client-agent/optimization/mechanical.ts"
             ]
         },
         "packages/foundation/browser-capture": {

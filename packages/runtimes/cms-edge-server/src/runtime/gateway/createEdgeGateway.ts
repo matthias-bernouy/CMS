@@ -1,12 +1,12 @@
 import { logicalInvocationScope } from "./dispatch/logicalScope";
-import { ControlMcpCatalogue } from "./control/catalogue";
+import { ControlClientCatalogue } from "./control/catalogue";
 import { machineInvocation } from "./dispatch/machineInvocation";
 import type { CapabilityGatewayOptions } from "@bernouy/cms-gateway";
 import { preparedEdgeDispatch } from "./dispatch/preparedDispatch";
 import { isPublicContentAsset } from "../resources/publicContentAssets";
 import { gatewayObservability } from "@bernouy/cms-gateway/observability/node";
 import { NOOP_LOGGER, type Logger } from "@bernouy/logging";
-import type { McpInvocationContext } from "@bernouy/cms-gateway/mcp";
+import type { ClientContext } from "@bernouy/cms-gateway/client";
 import { CapabilityGateway, GatewayDispatchRejected, type GatewayActor } from "@bernouy/cms-gateway";
 
 import { HttpGatewayTransport, invocationAuthority, type GatewayHttpExchange } from "@bernouy/cms-gateway/http";
@@ -89,15 +89,9 @@ export function createEdgeGateway(
               }
             : null;
     };
-    const mcpCatalogue = new ControlMcpCatalogue(gateway, control);
+    const clientCatalogue = new ControlClientCatalogue(gateway);
     return {
-        contracts: (context: McpInvocationContext) => mcpCatalogue.list(context),
-        ...(control.supportsCompactGateway
-            ? {
-                  resolveToolContract: (name: string, context: McpInvocationContext) =>
-                      mcpCatalogue.resolve(name, context),
-              }
-            : {}),
+        contracts: (context: ClientContext, contractId?: string) => clientCatalogue.list(context, contractId),
         invoker: gateway,
         invokeProvider: machineInvocation(control, routes, gatewayOptions, makeTransport),
         authenticateProvider: (token: string) => control.authenticateProvider(token),

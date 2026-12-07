@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Browser } from "playwright";
 import { repositoryApi } from "../../../../../../tests/integration/instance/repository/client";
-import { connectBrowser } from "../../../../../../tests/integration/instance/oauth";
+import { connectClient } from "../../../../../../tests/integration/client-sdk/connection";
 import { assertEmptySite, selectEmptySite, signInForSetup } from "./setup";
 import type { HostedSite } from "./setup";
 
@@ -26,7 +26,7 @@ export async function prepareHostedSites(browser: Browser, data: string, proxyPo
     const { api, actor } = await assertEmptySite(control);
     const create = async (
         name: string,
-        connection?: Awaited<ReturnType<typeof connectBrowser>>,
+        connection?: Awaited<ReturnType<typeof connectClient>>,
     ): Promise<HostedSite> => {
         const input = {
             requestId: crypto.randomUUID(),
@@ -60,14 +60,14 @@ export async function prepareHostedSites(browser: Browser, data: string, proxyPo
         }
     };
     const registry = await create("registry");
-    const connection = await connectBrowser(control.origin, administrator);
+    const connection = await connectClient(control.origin, administrator);
     let primary: HostedSite;
     try {
         primary = await create("default", connection);
-        const throughMcp = await connection.call("ulvia/cms.hosting", "instances.list", { after: null, limit: 50 });
-        expect(throughMcp.items).toHaveLength(3);
+        const throughSdk = await connection.call("ulvia/cms.hosting", "instances.list", { after: null, limit: 50 });
+        expect(throughSdk.items).toHaveLength(3);
     } finally {
-        await connection.browser.close();
+        await connection.close();
     }
     expect(registry.id).not.toBe(primary.id);
     const listed = await api.request(

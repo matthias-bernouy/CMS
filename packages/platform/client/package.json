@@ -1,0 +1,13 @@
+{
+    "name": "@bernouy/ulvia-client",
+    "version": "1.0.0",
+    "description": "HTTP client for selected Ulvia capabilities and versioned documentation.",
+    "license": "MIT",
+    "type": "module",
+    "exports": {
+        ".": "./src/exports/index.ts"
+    },
+    "dependencies": {
+        "@bernouy/ulvia-contracts": "workspace:*"
+    }
+}

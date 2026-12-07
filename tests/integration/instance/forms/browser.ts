@@ -2,12 +2,12 @@ import { expect } from "bun:test";
 import { answers } from "../../../../packages/features/forms/tests/fixtures";
 import { buildCollection, installCollection } from "./collection";
 import { blocId } from "./markup";
-import type { connectBrowser } from "../oauth";
+import type { connectClientBrowser } from "../../client-sdk/connection";
 import type { mcpContainers } from "../containers";
 
 export async function submitInBrowser(
     f: Awaited<ReturnType<typeof mcpContainers>>,
-    connection: Awaited<ReturnType<typeof connectBrowser>>,
+    connection: Awaited<ReturnType<typeof connectClientBrowser>>,
     formId: string,
 ) {
     const collection = await buildCollection();

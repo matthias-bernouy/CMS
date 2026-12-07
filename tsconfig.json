@@ -114,6 +114,12 @@
         },
         {
             "path": "packages/features/workflow-library"
+        },
+        {
+            "path": "packages/platform/client"
+        },
+        {
+            "path": "packages/runtimes/ulvia-client"
         }
     ]
 }

@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createHash } from "node:crypto";
 import { chromium } from "playwright";
-import { connectBrowser } from "../../../../../../tests/integration/instance/oauth";
+import { connectClient } from "../../../../../../tests/integration/client-sdk/connection";
 import { repositoryApi } from "../../../../../../tests/integration/instance/repository/client";
 import type { HostedSite } from "./setup";
 
@@ -53,8 +53,8 @@ export async function startNativeSmokeWorker() {
     }
 }
 
-export async function verifyNativeMcpCaptures(site: HostedSite, foreign: HostedSite) {
-    const connection = await connectBrowser(site.origin, site.administrator);
+export async function verifyNativeClientCaptures(site: HostedSite, foreign: HostedSite) {
+    const connection = await connectClient(site.origin, site.administrator);
     let draft: { id: string; revision: number } | undefined;
     try {
         const listed = await connection.call("ulvia/cms.content", "pages.list", { limit: 25 });
@@ -71,19 +71,12 @@ export async function verifyNativeMcpCaptures(site: HostedSite, foreign: HostedS
                 locale: "en",
                 options: { width, height: 600, mode: "viewport", themeMode: "light" },
             });
-            const tool = connection.tools.find(
-                (tool) =>
-                    tool._meta["io.ulvia/contract"] === "ulvia/cms.content" &&
-                    tool._meta["io.ulvia/capability"] === "captures.image",
-            )!;
-            const response = await connection.rpc("tools/call", {
-                name: tool.name,
-                arguments: { input: { captureId: metadata.captureId } },
-            });
-            expect(response.isError).not.toBeTrue();
-            const image = response.content.find((item: { type: string }) => item.type === "image");
-            expect(image.mimeType).toBe("image/png");
-            const bytes = Buffer.from(image.data, "base64");
+            const image = await connection.client.download(
+                await connection.client.describe("ulvia/cms.content", "captures.image"),
+                { captureId: metadata.captureId },
+            );
+            expect(image.headers.get("content-type")).toBe("image/png");
+            const bytes = Buffer.from(await image.arrayBuffer());
             expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([width, 600]);
             expect(`sha256:${createHash("sha256").update(bytes).digest("hex")}`).toBe(metadata.digest);
             const other = repositoryApi(foreign.origin);
@@ -110,7 +103,7 @@ export async function verifyNativeMcpCaptures(site: HostedSite, foreign: HostedS
                 });
             }
         } finally {
-            await connection.browser.close();
+            await connection.close();
         }
     }
 }

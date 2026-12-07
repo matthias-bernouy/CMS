@@ -1,0 +1,1 @@
+{"type":"object","properties":{"status":{"type":"string","enum":["completed","refused","failed"]},"resultJson":{"type":"string"},"summary":{"type":"string"}},"required":["status","resultJson","summary"],"additionalProperties":false}

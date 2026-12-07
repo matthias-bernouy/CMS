@@ -99,3 +99,15 @@ completed browser journey or deployment.
 
 - [Reviewed Release Upgrades](architecture/release-upgrades.md): resource identity,
   usage inventories, reviewed switches, grants and Provider retention.
+
+- [HTTP client and Code Mode experiment — 2026-12-06](quality/2026-12-06-http-client-experiment.md): isolated SDK/CLI prototype, native PAT journey, discovery-size measurements and migration limits.
+
+- [Real-agent MCP, Code Mode and SDK benchmark — 2026-12-06](quality/2026-12-06-agent-integration-benchmark.md): 90 real model trials, token/latency measurements, scoring review and catalogue-pagination limits.
+
+- [SDK economy and context validation — 2026-12-07](quality/2026-12-07-sdk-economy-validation.md): same-model SDK/MCP comparison, 1,000-Page aggregation, fresh-context recovery, unfamiliar APIs and final verification.
+
+- [Multi-workflow agent benchmark — 2026-12-07](quality/2026-12-07-multi-workflow-agent-benchmark.md): 21 trials across seven workflows, token/latency measurements, tool-call counting limits and Docker verification failures.
+
+- [SDK optimization experiments — 2026-12-07](quality/2026-12-07-sdk-optimization-experiments.md): 42 incremental agent attempts/phases, rich discovery, optional cache/helpers, checkpoint recovery and final validation limits.
+
+- [Matched-panel MCP and SDK benchmark — 2026-12-07](quality/2026-12-07-matched-panel-agent-benchmark.md): 42 trials, identical workloads for classic MCP and both SDK versions, preserved failures, token/cost/latency measurements and green verification.

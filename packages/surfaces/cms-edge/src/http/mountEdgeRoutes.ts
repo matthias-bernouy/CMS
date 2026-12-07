@@ -17,6 +17,10 @@ import { mountSetupRoutes, setupEntryResponse } from "./setup/routes";
 export function mountEdgeRoutes(edge: EdgeCms): void {
     const runner = edge.runner;
     mountSetupRoutes(edge);
+    if (edge.clientHandler) {
+        runner.addEndpoint("GET", "/.cms/client/capabilities", edge.clientHandler);
+        runner.addEndpoint("GET", "/.cms/client/contracts", edge.clientHandler);
+    }
     if (edge.mcpHandler) {
         mountCmsMcpRoutes(runner, edge.mcpHandler);
     }

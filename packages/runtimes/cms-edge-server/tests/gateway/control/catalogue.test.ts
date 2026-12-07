@@ -1,41 +1,42 @@
 import { expect, test } from "bun:test";
-import { ControlMcpCatalogue } from "../../../src/runtime/gateway/control/catalogue";
-import type { ControlProviderClient } from "../../../src/runtime/gateway/ControlProviderClient";
+import { ControlClientCatalogue } from "../../../src/runtime/gateway/control/catalogue";
 import type { GatewayInvocation } from "@bernouy/cms-gateway";
 import { gatewayRoute } from "../../../../../../tests/integration/gateway/fixtures";
 
-test("every targeted call obtains its selected IDs through the actor's Gateway before trusted control lookup", async () => {
+test("HTTP catalogue reauthorizes every listing and deduplicates selected contracts before resolution", async () => {
     const route = await gatewayRoute();
     const calls: GatewayInvocation[] = [];
     let denied = false;
-    const events: string[] = [];
-    const gateway = {
-        invoke: async (invocation: GatewayInvocation) => {
+    let reads = 0;
+    const catalogue = new ControlClientCatalogue({
+        invoke: async (invocation) => {
             calls.push(invocation);
-            events.push("gateway");
-            if (denied) {
-                throw new Error("refused");
-            }
-            return {
-                kind: "success" as const,
-                requestId: "catalogue",
-                output: { selections: [{ contractId: "ulvia/catalog" }, { contractId: "ulvia/catalog" }] },
-            };
+            return denied
+                ? {
+                      kind: "declared-error" as const,
+                      requestId: "catalogue",
+                      errorCode: "not_authorized",
+                      retryable: false,
+                  }
+                : {
+                      kind: "success",
+                      requestId: "catalogue",
+                      output: { selections: [{ contractId: "ulvia/catalog" }, { contractId: "ulvia/catalog" }] },
+                  };
         },
-        resolveContract: async () => route.requestedRelease.admission,
-    };
-    const control = {
-        resolveToolContract: async (ids: string[], name: string) => {
-            events.push("control");
-            expect(ids).toEqual(["ulvia/catalog"]);
-            expect(name).toBe("requested-tool");
+        resolveContract: async (input) => {
+            expect(input).toEqual({ siteId: "site-a", contractId: "ulvia/catalog" });
+            reads++;
             return route.requestedRelease.admission;
         },
-    } as unknown as ControlProviderClient;
-    const catalogue = new ControlMcpCatalogue(gateway, control);
-    const scope = { siteId: "site-a", actor: { kind: "user" as const, subjectId: "user-a", authorizationRevision: 2 } };
-    await catalogue.resolve("requested-tool", scope);
-    await catalogue.resolve("requested-tool", scope);
+    });
+    const scope = {
+        siteId: "site-a",
+        actor: { kind: "administrator" as const, subjectId: "user-a", authorizationRevision: 2 },
+    };
+    expect(await catalogue.list(scope)).toHaveLength(1);
+    expect(await catalogue.list(scope)).toHaveLength(1);
+    expect(reads).toBe(2);
     expect(calls).toEqual(
         [0, 1].map(() => ({
             ...scope,
@@ -44,37 +45,25 @@ test("every targeted call obtains its selected IDs through the actor's Gateway b
             input: {},
         })),
     );
-    expect(events).toEqual(["gateway", "control", "gateway", "control"]);
     denied = true;
-    await expect(catalogue.resolve("requested-tool", scope)).rejects.toThrow("refused");
-    expect(events.at(-1)).toBe("gateway");
+    await expect(catalogue.list(scope)).rejects.toThrow("unavailable");
+    expect(reads).toBe(2);
 });
 
-test("1.5 targeted lookup sends only current actor and tool name, never a full installation listing", async () => {
-    const actor = { kind: "administrator", subjectId: "admin", authorizationRevision: 7 } as const;
-    const calls: unknown[] = [];
-    const catalogue = new ControlMcpCatalogue(
-        {
-            invoke: async () => {
-                throw new Error("Full catalogue must not be invoked");
-            },
-            resolveContract: async () => {
-                throw new Error("No broad route listing");
-            },
+test("targeted description resolves one directly selected contract rather than the whole inventory", async () => {
+    const route = await gatewayRoute();
+    const resolved: string[] = [];
+    const catalogue = new ControlClientCatalogue({
+        invoke: async () => ({
+            kind: "success",
+            requestId: "catalogue",
+            output: { selections: [{ contractId: "ulvia/catalog" }, { contractId: "example/unrelated" }] },
+        }),
+        resolveContract: async ({ contractId }) => {
+            resolved.push(contractId);
+            return route.requestedRelease.admission;
         },
-        {
-            supportsCompactCatalogue: true,
-            resolveToolContract: async (...args: unknown[]) => {
-                calls.push(args);
-                return null;
-            },
-        } as unknown as ControlProviderClient,
-    );
-    await catalogue.resolve("selected_tool", { siteId: "default", actor });
-    expect(calls).toEqual([[actor, "selected_tool"]]);
-    await expect(
-        catalogue.resolve("selected_tool", { siteId: "default", actor: { kind: "anonymous" } }),
-    ).rejects.toThrow();
-    await expect(catalogue.resolve("selected_tool", { siteId: "another-site", actor })).rejects.toThrow();
-    expect(calls).toHaveLength(1);
+    });
+    await catalogue.list({ siteId: "site-a", actor: { kind: "administrator", subjectId: "owner" } }, "ulvia/catalog");
+    expect(resolved).toEqual(["ulvia/catalog"]);
 });

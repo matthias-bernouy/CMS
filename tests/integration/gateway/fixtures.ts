@@ -8,6 +8,8 @@ export const NOW = "2026-09-29T08:00:00.000Z";
 
 export async function gatewayRoute(
     overrides: {
+        input?: Record<string, unknown>;
+        description?: string;
         output?: Record<string, unknown>;
         errorOutput?: Record<string, unknown>;
         endpoint?: string;
@@ -38,37 +40,39 @@ export async function gatewayRoute(
         capabilities: [
             {
                 id: overrides.capabilityId ?? "item.list",
-
+                ...(overrides.description ? { description: overrides.description } : {}),
                 access: overrides.access ?? "public",
                 behavior:
                     overrides.behavior ??
                     (overrides.binaryInput
                         ? { sensitive: false, effect: "command", execution: "sync", idempotency: "natural" }
                         : { sensitive: false, effect: "query", execution: "sync" }),
-                input: overrides.binary
-                    ? {
-                          type: "object",
-                          properties: {
-                              fileId: { type: "string", maxLength: 256 },
-                              ...(overrides.rawRange
-                                  ? {
-                                        range: { type: "string" as const, maxLength: 128 },
-                                        ifRange: { type: "string" as const, maxLength: 160 },
-                                    }
-                                  : {}),
-                          },
-                          required: ["fileId"],
-                      }
-                    : overrides.binaryInput
-                      ? {
-                            type: "object",
-                            properties: {
-                                uploadId: { type: "string", maxLength: 256 },
-                                bytes: { type: "binary", maxBytes: 8 },
-                            },
-                            required: ["uploadId", "bytes"],
-                        }
-                      : { type: "object", properties: { term: { type: "string", maxLength: 50 } }, required: [] },
+                input:
+                    overrides.input ??
+                    (overrides.binary
+                        ? {
+                              type: "object",
+                              properties: {
+                                  fileId: { type: "string", maxLength: 256 },
+                                  ...(overrides.rawRange
+                                      ? {
+                                            range: { type: "string" as const, maxLength: 128 },
+                                            ifRange: { type: "string" as const, maxLength: 160 },
+                                        }
+                                      : {}),
+                              },
+                              required: ["fileId"],
+                          }
+                        : overrides.binaryInput
+                          ? {
+                                type: "object",
+                                properties: {
+                                    uploadId: { type: "string", maxLength: 256 },
+                                    bytes: { type: "binary", maxBytes: 8 },
+                                },
+                                required: ["uploadId", "bytes"],
+                            }
+                          : { type: "object", properties: { term: { type: "string", maxLength: 50 } }, required: [] }),
                 output:
                     overrides.output ??
                     (overrides.binary

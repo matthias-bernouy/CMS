@@ -27,6 +27,7 @@
         "@bernouy/secret-store": "workspace:*",
         "@bernouy/secrets": "workspace:*",
         "@bernouy/ulvia-cli": "workspace:*",
+        "@bernouy/ulvia-client": "workspace:*",
         "@bernouy/ulvia-contracts": "workspace:*",
         "@bernouy/ulvia-provider": "workspace:*",
         "@bernouy/ulvia-providers": "workspace:*",
@@ -394,6 +395,13 @@
         "typescript": "^7.0.2",
       },
     },
+    "packages/platform/client": {
+      "name": "@bernouy/ulvia-client",
+      "version": "1.0.0",
+      "dependencies": {
+        "@bernouy/ulvia-contracts": "workspace:*",
+      },
+    },
     "packages/platform/contracts": {
       "name": "@bernouy/ulvia-contracts",
       "version": "1.0.0",
@@ -484,6 +492,16 @@
       },
       "peerDependencies": {
         "typescript": "^7.0.2",
+      },
+    },
+    "packages/runtimes/ulvia-client": {
+      "name": "@bernouy/ulvia-client-cli",
+      "version": "1.0.0",
+      "bin": {
+        "ulvia-client": "./src/index.ts",
+      },
+      "dependencies": {
+        "@bernouy/ulvia-client": "workspace:*",
       },
     },
     "packages/runtimes/ulvia-provider-server": {
@@ -636,6 +654,10 @@
     "@bernouy/text-search": ["@bernouy/text-search@workspace:packages/foundation/text-search"],
 
     "@bernouy/ulvia-cli": ["@bernouy/ulvia-cli@workspace:packages/runtimes/ulvia-cli"],
+
+    "@bernouy/ulvia-client": ["@bernouy/ulvia-client@workspace:packages/platform/client"],
+
+    "@bernouy/ulvia-client-cli": ["@bernouy/ulvia-client-cli@workspace:packages/runtimes/ulvia-client"],
 
     "@bernouy/ulvia-contracts": ["@bernouy/ulvia-contracts@workspace:packages/platform/contracts"],
 

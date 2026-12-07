@@ -2,7 +2,7 @@ import { initiatorWorkflow } from "./initiator";
 import { prepareContactWorkflow } from "./workflow";
 import { expect, test } from "bun:test";
 import { mcpContainers } from "../containers";
-import { connectBrowser } from "../oauth";
+import { connectClientBrowser } from "../../client-sdk/connection";
 import { repositoryApi } from "../repository/client";
 import { formsCandidate, selectForms } from "./selection";
 import { submitInBrowser } from "./browser";
@@ -25,10 +25,10 @@ integration(
             smtp = await startSmtpService(cluster, images.provider, program);
             return [];
         });
-        let connection: Awaited<ReturnType<typeof connectBrowser>> | undefined;
+        let connection: Awaited<ReturnType<typeof connectClientBrowser>> | undefined;
         try {
-            connection = await connectBrowser(f.cmsUrl, f.administrator);
-            expect(connection.tools.some((tool) => tool._meta["io.ulvia/contract"] === "ulvia/cms.forms")).toBe(false);
+            connection = await connectClientBrowser(f.cmsUrl, f.administrator);
+            expect((await connection.client.discover({ contractId: "ulvia/cms.forms" })).items).toHaveLength(0);
             const api = repositoryApi(f.cmsUrl);
             const actor = await api.session(f.administrator.email, f.administrator.password);
             const call = async (path: string, input?: unknown, method = "POST", contract = "ulvia/cms.forms") => {
@@ -52,10 +52,10 @@ integration(
             expect(selected.selected.some((pin: { contractId: string }) => pin.contractId === "ulvia/cms.forms")).toBe(
                 true,
             );
-            await connection.refreshTools();
-            expect(
-                connection.tools.filter((tool) => tool._meta["io.ulvia/contract"] === "ulvia/cms.forms"),
-            ).toHaveLength(11);
+            // HTTP includes five public/authenticated capabilities that were not MCP tools.
+            expect((await connection.client.discover({ contractId: "ulvia/cms.forms", limit: 50 })).items).toHaveLength(
+                16,
+            );
             const control = await repositoryApi(f.control.origin).session(
                 f.control.administrator.email,
                 f.control.administrator.password,
@@ -223,7 +223,7 @@ integration(
         } catch (error) {
             throw new Error(`${String(error)}\n${await f.diagnostics()}`, { cause: error });
         } finally {
-            await connection?.browser.close();
+            await connection?.close();
             await f.close();
         }
     },

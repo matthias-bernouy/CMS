@@ -22,7 +22,7 @@ import { initializeSmokeRegistry, prepareHostedSites, siteCredentials } from "./
 import { assertEmptySite } from "./edgeSmoke/setup";
 import { verifyPublishedAcrossEdges } from "./edgeSmoke/lifecycle";
 import { assertPortAvailable, writeFailureArtifacts } from "./edgeSmoke/diagnostics";
-import { startNativeSmokeWorker, verifyNativeMcpCaptures } from "./edgeSmoke/captures";
+import { startNativeSmokeWorker, verifyNativeClientCaptures } from "./edgeSmoke/captures";
 
 const smoke = process.env.ULVIA_RUN_EDGE_SMOKE === "1" ? test : test.skip;
 const portBase = Number(process.env.ULVIA_EDGE_SMOKE_PORT_BASE ?? "15100");
@@ -99,9 +99,9 @@ smoke(
             );
             await verifyAccountEmailDelivery(primary, environment, templateAdministrator);
             console.info(
-                "[edge-smoke] Docker Provider uses native worker through OAuth MCP with private image isolation",
+                "[edge-smoke] Docker Provider uses native worker through the HTTP SDK with private image isolation",
             );
-            await verifyNativeMcpCaptures(primary, registry);
+            await verifyNativeClientCaptures(primary, registry);
             await verifySecondInstanceIsolation(primary, registry);
             await assertEmptySite(control);
             expect(browserErrors).toEqual([]);
