@@ -69,6 +69,8 @@ completed browser journey or deployment.
 
 ## Images And UI Quality
 
+- [Ulvia SDK review fixes — 2026-12-07](quality/2026-12-07-ulvia-sdk-review-fixes.md): private browser connection, cancellation, stream cleanup and HTTP error evidence.
+
 - [Repository availability — 2026-12-07](quality/2026-12-07-repository-availability-implementation.md): measured corrections, durable publication recovery and validation limits; [incident diagnosis](quality/2026-12-07-repository-availability-root-cause.md).
 - [Complete incident build replay — 2026-12-07](quality/2026-12-07-repository-full-build-replay.md): exact incident sources, published history, matched full builds and complete CMS publication measurements.
 

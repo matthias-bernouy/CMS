@@ -95,6 +95,7 @@
                 "tests/performance/command/check.ts",
                 "tests/integration/content/worker.ts",
                 "infra/client-sdk/*.ts",
+                "infra/client-sdk/plugin/build.ts",
                 "infra/client-sdk/consumer.mjs",
                 "infra/client-agent/run.ts",
                 "infra/client-agent/launch.ts",

@@ -1,7 +1,7 @@
 import { cp, mkdir, readFile, readdir, writeFile, rm } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 
-const version = Bun.argv.find((argument) => argument.startsWith("--version="))?.slice(10) ?? "1.0.0-experiment.8";
+const version = Bun.argv.find((argument) => argument.startsWith("--version="))?.slice(10) ?? "1.0.0-experiment.13";
 if (!/^1\.0\.0-experiment\.[0-9]{1,3}$/u.test(version)) {
     throw new Error("An explicit experimental SDK version is required");
 }
