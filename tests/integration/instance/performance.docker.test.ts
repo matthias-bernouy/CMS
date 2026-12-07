@@ -7,8 +7,8 @@ import { tmpdir } from "node:os";
 import { networkPreloadSource } from "./performance/network-preload";
 import { expect, test } from "bun:test";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
-import { mcpContainers } from "./containers";
-import { connectBrowser } from "./oauth";
+import { instanceContainers } from "./containers";
+import { connectClient } from "./client";
 import { measureResource, publishPerformancePages, measureCached } from "./performance/journey";
 import { beginSupplementary, writeSupplementary } from "../../performance/reporting/storage/supplementary";
 import { exerciseLoad, assertDeliveryLoad } from "../../performance/delivery/load";
@@ -22,8 +22,8 @@ integration(
     "public delivery stays inside work budgets and image-capable Pages sustain 200 views/minute",
     async () => {
         const images = {
-            edge: process.env.ULVIA_MCP_EDGE_DOCKER_IMAGE,
-            provider: process.env.ULVIA_MCP_PROVIDER_DOCKER_IMAGE,
+            edge: process.env.ULVIA_INSTANCE_EDGE_DOCKER_IMAGE,
+            provider: process.env.ULVIA_INSTANCE_PROVIDER_DOCKER_IMAGE,
         };
         if (!images.edge || !images.provider) {
             throw new Error("Delivery performance requires the candidate Edge and Provider Docker images");
@@ -36,7 +36,7 @@ integration(
         });
         const cleanup = new Cleanup();
         const report: Record<string, unknown> = {};
-        let connection: Awaited<ReturnType<typeof connectBrowser>> | undefined;
+        let connection: Awaited<ReturnType<typeof connectClient>> | undefined;
         try {
             report.images = await Promise.all(
                 (["edge", "provider"] as const).map(async (component) =>
@@ -52,10 +52,15 @@ integration(
             cleanup.add("delivery instrumentation", () => rm(instrumentation, { recursive: true, force: true }));
             const preload = join(instrumentation, "fetch.ts");
             await writeFile(preload, source);
-            const stack = await mcpContainers(images as Record<keyof typeof images, string>, undefined, preload, false);
+            const stack = await instanceContainers(
+                images as Record<keyof typeof images, string>,
+                undefined,
+                preload,
+                false,
+            );
             cleanup.add("delivery Docker stack", stack.close);
             try {
-                connection = await connectBrowser(stack.cmsUrl, stack.administrator);
+                connection = await connectClient(stack.cmsUrl, stack.administrator);
                 const browser = connection.browser;
                 cleanup.add("delivery authentication browser", () => browser.close());
                 await connection.call("ulvia/cms.authoring", "configure-connection", {

@@ -21,15 +21,6 @@ export const signWorkspaceFile = defineCapability({
                 errorStatuses: { INVALID_INPUT: 422, NOT_FOUND: 404, CORE_UNAVAILABLE: 503 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "files_workspace_files_sign",
-                description:
-                    "Create an expiring download URL for one exact file generation. This does not make a private file public.",
-            },
-        },
     ],
     docs: ["overview.md", "site-files.md"],
     input: signWorkspaceFileInputSchema,

@@ -24,15 +24,6 @@ export const listPreparations = defineCapability({
                 errorStatuses: { INVALID_INPUT: 422, CORE_UNAVAILABLE: 503 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "authoring_list_preparations",
-                description:
-                    "List local preparation IDs, resources, expiry and publication state. Follow nextCursor and explicitly select an ID for discard-preparation to free quota.",
-            },
-        },
     ],
     docs: ["overview.md", "collection-authoring.md", "artifact-authoring.md"],
     input: preparationInventoryInputSchema,

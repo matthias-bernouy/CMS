@@ -20,15 +20,6 @@ export const queryLogs = defineCapability({
                 errorStatuses: { INVALID_INPUT: 422, CORE_UNAVAILABLE: 503, INVALID_CURSOR: 422 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "observability_logs_query",
-                description:
-                    "Search this instance’s retained application logs. Narrow the time window, level, service, event or trace before reading. Follow nextCursor with the same filters; use observability_logs_get for entry details.",
-            },
-        },
     ],
     docs: ["overview.md"],
     input: queryLogsInputSchema,

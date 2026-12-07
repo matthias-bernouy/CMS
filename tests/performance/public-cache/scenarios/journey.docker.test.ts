@@ -6,8 +6,8 @@ integration(
     "public pages retain real cache, cold-start, revision and stylesheet evidence",
     async () => {
         const images = {
-            edge: process.env.ULVIA_MCP_EDGE_DOCKER_IMAGE,
-            provider: process.env.ULVIA_MCP_PROVIDER_DOCKER_IMAGE,
+            edge: process.env.ULVIA_INSTANCE_EDGE_DOCKER_IMAGE,
+            provider: process.env.ULVIA_INSTANCE_PROVIDER_DOCKER_IMAGE,
         };
         if (!images.edge || !images.provider) {
             throw new Error("Both candidate Docker images are required");

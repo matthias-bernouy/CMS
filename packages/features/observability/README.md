@@ -17,14 +17,14 @@ journal, not a durable business audit.
 
 `src/feature.ts` owns the contract identity/version, four capability definitions,
 ordinary Markdown documents and default error classification. Reusable Zod
-models live under `src/schemas/`; capabilities own their HTTP/MCP bindings and
+models live under `src/schemas/`; capabilities own their HTTP bindings and
 execute injected service calls. Build generates the contract and manifest claim.
 The Provider selects the complete implementation and injects the service.
 
 The runtime binds the journal to its authenticated instance. Inputs cannot select
 an instance or service identity. Ingestion additionally requires trusted machine
 context; a browser or untrusted header cannot choose the producer identity.
-Administrator reads retain their admitted access and HTTP/MCP declarations.
+Administrator reads retain their admitted access and HTTP declarations.
 
 Journal stores filter, paginate and aggregate. One query requests one bounded
 page with at most one extra row for continuation; service code does not load a

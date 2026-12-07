@@ -550,7 +550,6 @@
         "@bernouy/cms-gateway": "workspace:*",
         "@bernouy/http-runner": "workspace:*",
         "@bernouy/logging": "workspace:*",
-        "@bernouy/ulvia-contracts": "workspace:*",
       },
       "devDependencies": {
         "@types/bun": "1.4.5",

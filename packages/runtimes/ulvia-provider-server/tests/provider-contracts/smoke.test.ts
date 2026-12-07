@@ -46,7 +46,6 @@ test("all administration capability areas dispatch outputs matching their offici
         authentication: {},
         accountLifecycle: {},
         accountEmailTemplates: { get: unused, update: unused },
-        mcpAuthorization: {},
         users: {
             list: async () => ({
                 users: [{ sub: "local:user-1", email: "admin@example.test", createdAt: now, lastSeenAt: now }],

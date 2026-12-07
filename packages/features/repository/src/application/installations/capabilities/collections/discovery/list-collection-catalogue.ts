@@ -22,15 +22,6 @@ export const listCollectionCatalogue = defineCapability({
                 "errorStatuses": { "INVALID_INPUT": 422, "CORE_UNAVAILABLE": 503, "RELEASE_MISMATCH": 409 },
             },
         },
-        {
-            "id": "mcp",
-            "transport": "mcp",
-            "tool": {
-                "name": "installations_list_collection_catalogue",
-                "description":
-                    "List one bounded page of verified collection summaries, hydrating only that page and reusing immutable evidence. Select only the latest non-yanked release of each collection in the requested channel.",
-            },
-        },
     ],
     "docs": ["collection-discovery.md"],
     "description":

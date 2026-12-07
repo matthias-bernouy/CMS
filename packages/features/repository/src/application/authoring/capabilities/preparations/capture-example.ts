@@ -21,15 +21,6 @@ export const capturePreparedExample = defineCapability({
                 errorStatuses: { INVALID_INPUT: 422, NOT_FOUND: 404, REVISION_CONFLICT: 409, CORE_UNAVAILABLE: 503 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "authoring_capture_example",
-                description:
-                    "Capture a prepared collection example by preparationId and expectedDigest. Supply exact dependency releases. Then inspect its PNG using content_captures_image.",
-            },
-        },
     ],
     docs: ["collection-authoring.md"],
     input: preparationCaptureSchema,

@@ -1,7 +1,7 @@
 import { assertCandidateImage } from "./images";
 import { resolve } from "node:path";
 const root = resolve(import.meta.dir, "../../..");
-const variables = ["ULVIA_MCP_EDGE_DOCKER_IMAGE", "ULVIA_MCP_PROVIDER_DOCKER_IMAGE"] as const;
+const variables = ["ULVIA_INSTANCE_EDGE_DOCKER_IMAGE", "ULVIA_INSTANCE_PROVIDER_DOCKER_IMAGE"] as const;
 const supplied = variables.filter((key) => process.env[key]);
 if (supplied.length !== 0 && supplied.length !== 2) {
     throw new Error("Supply both delivery performance images, or none to build the candidate locally");
@@ -16,8 +16,8 @@ async function run(args: string[]) {
 if (!supplied.length) {
     const version = "0.1.0-guardrails";
     await run(["run", "infra/images/build.ts", "build", "--version", version, "all"]);
-    env.ULVIA_MCP_EDGE_DOCKER_IMAGE = `docker.io/cyaxis/ulvia-edge:${version}`;
-    env.ULVIA_MCP_PROVIDER_DOCKER_IMAGE = `docker.io/cyaxis/ulvia-provider:${version}`;
+    env.ULVIA_INSTANCE_EDGE_DOCKER_IMAGE = `docker.io/cyaxis/ulvia-edge:${version}`;
+    env.ULVIA_INSTANCE_PROVIDER_DOCKER_IMAGE = `docker.io/cyaxis/ulvia-provider:${version}`;
 }
 const git = Bun.spawn(["git", "rev-parse", "HEAD"], { cwd: root, stdout: "pipe", stderr: "pipe" });
 const revision = (await new Response(git.stdout).text()).trim();

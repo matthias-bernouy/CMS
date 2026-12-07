@@ -8,17 +8,17 @@ Call `workspace.upload.create` with `filename`, the byte `size`, and optional me
 
 The official Provider currently accepts a bare media type such as `text/plain`, and refuses parameterized forms such as `text/plain; charset=utf-8`. Stored media type can be inferred or normalized independently of that hint; inspect the returned file metadata when a specific type matters. Successful byte preservation does not guarantee the requested download media type.
 
-For the official Edge MCP transport, send the file bytes to the returned `uploadUrl`:
+Send the file bytes to the returned HTTP `uploadUrl`:
 
 ```http
 PUT <returned-uploadUrl>
-Authorization: Bearer <current-MCP-access-token>
+Authorization: Bearer <current-PAT>
 Upload-Token: <returned-uploadToken>
 
 <raw file bytes>
 ```
 
-Use the returned URL exactly. This is an HTTP transfer outside `tools/call`, not a JSON/base64 tool argument. An authenticated client may supply the MCP bearer automatically; it still needs the returned `Upload-Token`. A successful transfer returns HTTP 204. Do not forward either credential to another origin or instance. If the client cannot send bytes through HTTP, report that limitation before claiming an upload.
+Use the returned URL exactly and supply both credentials. A successful transfer returns HTTP 204. The SDK can also upload through `upload.write` with `uploadId`, `uploadToken` and a binary Blob in the call options. Do not forward either credential to another origin or instance. If the client cannot send bytes through HTTP, report that limitation before claiming an upload.
 
 ## Complete and inspect
 

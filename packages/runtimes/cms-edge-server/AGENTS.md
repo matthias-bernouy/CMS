@@ -26,11 +26,11 @@ Production composition root for a shared, stateless CMS Edge listener.
 - Validate the instance identity and exact supported Installations pin in each
   fetched report. Never accept an arbitrary instance header or a changed origin
   during lease renewal. Failed routing/renewal cannot reuse previous authority.
-- Keep Gateways, credentials, route caches, public resource caches, OAuth/MCP,
+- Keep Gateways, credentials, route caches, public resource caches,
   cookie policy, CSP and journal sinks inside the tenant context. Host diagnostics
   stay operator-owned. Signed subject resolution remains behind contracts.
-- Preserve one canonical public CMS origin. Registered aliases redirect Pages,
-  OAuth and MCP there before constructing a context. Admitted `/.cms/call/`
+- Preserve one canonical public CMS origin. Registered aliases redirect Pages
+  and SDK discovery there before constructing a context. Admitted `/.cms/call/`
   endpoints retain their registered logical origin for existing authenticated
   callbacks and Repository credentials, with normal tenant authorization.
   Ignore caller-supplied forwarding headers for routing;

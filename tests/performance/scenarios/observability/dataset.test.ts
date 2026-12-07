@@ -12,7 +12,7 @@ test("real-ingestion recipes bound batches and fully traverse signed cursors wit
     await dataset.initialize("large");
     expect(mock.batches).toEqual([50, 50, 28]);
     expect(dataset.rows()).toHaveLength(128);
-    const cursor = await dataset.walk("mcp");
+    const cursor = await dataset.walk("http");
     expect(typeof cursor).toBe("string");
     expect(mock.events.filter((event) => event === "logs.query")).toHaveLength(8);
     const aggregate = { ...dataset.filters, groupBy: "event" };
@@ -25,7 +25,7 @@ test("real-ingestion recipes bound batches and fully traverse signed cursors wit
     const sample = await prepareLogRead(
         dataset,
         "logs.query",
-        "mcp",
+        "http",
         "large",
         async () => ({ output: undefined, observation: { ...fixture.measurement, validated: false, status: 401 } }),
         other.ports.call,
@@ -72,7 +72,7 @@ test("query, aggregation and detail invalidation prime before append and enforce
         const sample = await prepareLogRead(
             dataset,
             capability,
-            "mcp",
+            "http",
             "invalidation",
             foreign,
             other.ports.call,

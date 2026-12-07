@@ -9,7 +9,7 @@ import { recoveryWorkerConfiguration, RECOVERY_WORKER_LIMITS } from "./workerCon
 /** Heavy fixture composition has its own cgroup and is removed before target measurement starts. */
 export async function runRecoveryWorker(stack: Readonly<{ id: string; providerName: string }>, program: string) {
     if (
-        !/^ulvia-mcp-[a-f0-9]{8}$/u.test(stack.id) ||
+        !/^ulvia-lab-[a-f0-9]{8}$/u.test(stack.id) ||
         stack.providerName !== `${stack.id}-provider` ||
         Buffer.byteLength(program) > 96 * 1024
     ) {

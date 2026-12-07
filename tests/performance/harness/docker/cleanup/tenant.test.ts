@@ -3,7 +3,7 @@ import { runInNewContext } from "node:vm";
 import { assertOwnedTenantCleanup, assertDisabledTenantRecord } from "./tenant";
 
 test("tenant retention refuses production stacks, shared sites, foreign identities and credential-bearing origins", () => {
-    const stack = { id: "ulvia-mcp-aabbccdd", providerName: "ulvia-mcp-aabbccdd-provider" };
+    const stack = { id: "ulvia-lab-aabbccdd", providerName: "ulvia-lab-aabbccdd-provider" };
     const tenant = {
         instanceId: "instance:00000000-0000-4000-8000-000000000001",
         origin: "http://performance-00000000-0000-4000-8000-000000000002.localhost:3000",

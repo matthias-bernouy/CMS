@@ -1,5 +1,5 @@
 import { exercisePageDelivery, exerciseBasicPage } from "./page-delivery";
-import { exerciseObservabilityMcp } from "./observability-mcp";
+import { exerciseObservabilityClient } from "./observability-client";
 import { exerciseRenderingResources } from "./providers/rendering-resources";
 import { exerciseNamedSecretResolution } from "./providers/secret-resolution";
 import { exerciseAuthenticationMaterial } from "./providers/authentication";
@@ -8,25 +8,25 @@ import { exerciseDelegationStore } from "./providers/delegation";
 import { exerciseProviders } from "./providers/flow";
 import { expect, test } from "bun:test";
 import { exerciseObservability, verifyObservabilityPersistence } from "./observability";
-import { docker, mcpContainers } from "./containers";
-import { connectBrowser } from "./oauth";
+import { docker, instanceContainers } from "./containers";
+import { connectClient } from "./client";
 import { exerciseCollections, exerciseContent, exerciseFiles } from "./collections";
 import { exerciseDocumentation } from "./documentation/flow";
 
 const images = {
-    edge: process.env.ULVIA_MCP_EDGE_DOCKER_IMAGE,
-    provider: process.env.ULVIA_MCP_PROVIDER_DOCKER_IMAGE,
+    edge: process.env.ULVIA_INSTANCE_EDGE_DOCKER_IMAGE,
+    provider: process.env.ULVIA_INSTANCE_PROVIDER_DOCKER_IMAGE,
 };
 const integration = Object.values(images).every(Boolean) ? test : test.skip;
 
 integration(
-    "real CMS owns MCP V1, authorizes a browser client, publishes collections and files, and persists revocation",
+    "real CMS authorizes a native SDK client with a PAT, publishes collections and files, and persists revocation",
     async () => {
-        const f = await mcpContainers(images as Record<keyof typeof images, string>);
-        let connection: Awaited<ReturnType<typeof connectBrowser>> | undefined;
+        const f = await instanceContainers(images as Record<keyof typeof images, string>);
+        let connection: Awaited<ReturnType<typeof connectClient>> | undefined;
         try {
             expect((await fetch(`${f.repositoryUrl}/mcp`, { method: "POST", body: "{}" })).status).toBe(404);
-            expect((await fetch(`${f.cmsUrl}/.cms/mcp`, { method: "POST", body: "{}" })).status).toBe(401);
+            expect((await fetch(`${f.cmsUrl}/.cms/mcp`, { method: "POST", body: "{}" })).status).toBe(404);
             expect(f.namedStatus).toBe("ready");
             await docker([
                 "exec",
@@ -36,15 +36,13 @@ integration(
                 "run",
                 "packages/runtimes/ulvia-provider-server/src/checkRetention.ts",
             ]);
-            connection = await connectBrowser(f.cmsUrl, f.administrator);
+            connection = await connectClient(f.cmsUrl, f.administrator);
             expect(
-                connection.tools.some(
-                    (tool) =>
-                        tool._meta["io.ulvia/contract"] === "ulvia/cms.installations" &&
-                        tool._meta["io.ulvia/capability"] === "select-contract",
+                connection.capabilities.some(
+                    (tool) => tool.contractId === "ulvia/cms.installations" && tool.id === "select-contract",
                 ),
             ).toBe(true);
-            expect(connection.tools.some((tool) => tool._meta["io.ulvia/contract"] === "ulvia/cms.forms")).toBe(false);
+            expect(connection.capabilities.some((tool) => tool.contractId === "ulvia/cms.forms")).toBe(false);
             await exerciseDocumentation(connection, f.cmsUrl);
             await exercisePageDelivery(connection, f.cmsUrl);
             await exerciseBasicPage(connection, f.cmsUrl);
@@ -60,9 +58,9 @@ integration(
             const namespaces = await connection.call("ulvia/cms.authoring", "list-namespaces");
             expect(namespaces.items).toContainEqual(expect.objectContaining({ namespace, access: "owned" }));
             await exerciseContent(connection.call, f.cmsUrl);
-            await exerciseFiles(connection.call, f.cmsUrl, connection.token.access_token);
+            await exerciseFiles(connection.call, f.cmsUrl, connection.token);
             const logId = await exerciseObservability(await f.providerUrl(), f.instanceToken, f.namedToken, f.cmsUrl);
-            await exerciseObservabilityMcp(connection, logId);
+            await exerciseObservabilityClient(connection, logId);
             await f.restartProvider();
             await verifyObservabilityPersistence(await f.providerUrl(), f.instanceToken, logId);
             expect(await connection.call("ulvia/cms.authoring", "get-connection")).toEqual(repositoryConnection);
@@ -73,30 +71,25 @@ integration(
             await f.restartProvider();
             expect(
                 (
-                    await fetch(`${f.cmsUrl}/.cms/mcp`, {
-                        method: "POST",
-                        headers: { Authorization: `Bearer ${connection.token.access_token}` },
-                        body: "{}",
+                    await fetch(`${f.cmsUrl}/.cms/client/capabilities`, {
+                        headers: { Authorization: `Bearer ${connection.token}` },
                     })
                 ).status,
             ).toBe(401);
-            const registrations = await Promise.all(
-                Array.from({ length: 96 }, () =>
-                    fetch(`${f.cmsUrl}/.cms/oauth/register`, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ redirect_uris: ["https://client.example/callback"] }),
-                    }).then(async (response) => {
-                        const { error } = await response.json();
-                        return { status: response.status, error };
-                    }),
-                ),
-            );
-            expect(
-                registrations.map((item) => item.status),
-                JSON.stringify(registrations),
-            ).toContain(429);
-            expect(registrations.every(({ status }) => status === 201 || status === 429)).toBe(true);
+            for (const path of [
+                "/.cms/mcp",
+                "/.cms/oauth/register",
+                "/.cms/oauth/token",
+                "/.well-known/oauth-authorization-server",
+            ]) {
+                const response = await fetch(`${f.cmsUrl}${path}`, {
+                    method: "POST",
+                    headers: { Authorization: `Bearer ${connection.token}` },
+                    body: "{}",
+                });
+                expect(response.status).toBe(404);
+                await response.body?.cancel();
+            }
         } catch (error) {
             throw new Error(`${String(error)}\n${await f.diagnostics()}`);
         } finally {

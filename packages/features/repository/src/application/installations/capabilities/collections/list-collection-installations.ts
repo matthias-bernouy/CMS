@@ -19,15 +19,6 @@ export const listCollectionInstallations = defineCapability({
                 errorStatuses: { CORE_UNAVAILABLE: 503 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "installations_list_collection_installations",
-                description:
-                    "Read this site’s installed collection versions and current installation revision before installing or upgrading.",
-            },
-        },
     ],
     docs: ["overview.md"],
     input: emptyInputSchema,

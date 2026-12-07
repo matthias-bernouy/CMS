@@ -1,15 +1,18 @@
 import { expect, test } from "bun:test";
 import { RemoteRepositoryClient } from "@bernouy/repository/repository/publication";
-import { mcpContainers } from "../../integration/instance/containers";
+import { instanceContainers } from "../../integration/instance/containers";
 import { repositoryApi } from "../../integration/instance/repository/client";
 import { sampleContract } from "../../integration/instance/repository/publication/resource";
 
-const images = { edge: process.env.ULVIA_MCP_EDGE_DOCKER_IMAGE, provider: process.env.ULVIA_MCP_PROVIDER_DOCKER_IMAGE };
+const images = {
+    edge: process.env.ULVIA_INSTANCE_EDGE_DOCKER_IMAGE,
+    provider: process.env.ULVIA_INSTANCE_PROVIDER_DOCKER_IMAGE,
+};
 
 test.skipIf(!images.edge || !images.provider)(
     "the shipped Repository API supports ordinary publishing accounts, refusal isolation and persistent authored Pages",
     async () => {
-        const f = await mcpContainers(images as Record<keyof typeof images, string>);
+        const f = await instanceContainers(images as Record<keyof typeof images, string>);
         try {
             const api = repositoryApi(f.repositoryUrl);
             const email = "website-owner@example.test";

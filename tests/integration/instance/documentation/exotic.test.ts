@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { documentationProcesses } from "./native";
-import { connectBrowser } from "../oauth";
+import { connectClient } from "../client";
 import { collectionJourney } from "./scenarios/collection";
 import { collectionUpgrade } from "./scenarios/upgrade";
 import { concurrentEditing } from "./scenarios/editing";
@@ -11,13 +11,13 @@ import { stage } from "./scenarios/client";
 const integration = process.env.ULVIA_RUN_DOCUMENTATION_NATIVE === "1" ? test : test.skip;
 
 integration(
-    "complex MCP workflows recover from interruptions, conflicts and targeted revocation",
+    "complex SDK workflows recover from interruptions, conflicts and targeted revocation",
     async () => {
         const f = await documentationProcesses();
-        const connections: Awaited<ReturnType<typeof connectBrowser>>[] = [];
+        const connections: Awaited<ReturnType<typeof connectClient>>[] = [];
         try {
             const options = { executablePath: process.env.ULVIA_DOCUMENTATION_CHROMIUM };
-            const primary = await connectBrowser(f.cmsUrl, f.administrator, options);
+            const primary = await connectClient(f.cmsUrl, f.administrator, options);
             connections.push(primary);
             await stage("Collection sources → private asset → restart → publication → installation → browser", () =>
                 collectionJourney(primary, f.cmsUrl, f.restartProvider),
@@ -29,24 +29,22 @@ integration(
                 "Concurrent authors → conflict → refusal without mutation → merge → publication → withdrawal",
                 () => concurrentEditing(primary, f.cmsUrl),
             );
-            await stage("Multilingual discovery → direct reads → malformed paths → legacy resources", () =>
+            await stage("Multilingual discovery → direct reads → malformed paths → native catalogue", () =>
                 f.waitForDocumentation().then(() => discoveryJourney(primary)),
             );
             const neighbourInstance = await f.createNeighbour();
-            const neighbour = await connectBrowser(neighbourInstance.cmsUrl, neighbourInstance.administrator, options);
+            const neighbour = await connectClient(neighbourInstance.cmsUrl, neighbourInstance.administrator, options);
             connections.push(neighbour);
-            await stage("Separate instance → foreign page, OAuth token, upload and file-signing refusals", () =>
+            await stage("Separate instance → foreign page, PAT, upload and file-signing refusals", () =>
                 instanceIsolation(primary, neighbour, f.cmsUrl, neighbourInstance.cmsUrl),
             );
-            const secondary = await connectBrowser(f.cmsUrl, f.administrator, options);
+            const secondary = await connectClient(f.cmsUrl, f.administrator, options);
             connections.push(secondary);
             await secondary.revoke();
             expect(
                 (
-                    await fetch(`${f.cmsUrl}/.cms/mcp`, {
-                        method: "POST",
-                        headers: { Authorization: `Bearer ${secondary.token.access_token}` },
-                        body: "{}",
+                    await fetch(`${f.cmsUrl}/.cms/client/capabilities`, {
+                        headers: { Authorization: `Bearer ${secondary.token}` },
                     })
                 ).status,
             ).toBe(401);

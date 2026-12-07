@@ -52,5 +52,5 @@ bun test tests/images/models/offline.docker.test.ts
 Registry is an optional CMS feature in this Provider and shares its embedding model.
 The Edge image has no model. To additionally exercise the real Repository API
 on an internal Docker network without Internet access, supply
-`ULVIA_MCP_EDGE_DOCKER_IMAGE` alongside `ULVIA_MODEL_PROVIDER_IMAGE` and run
+`ULVIA_INSTANCE_EDGE_DOCKER_IMAGE` alongside `ULVIA_MODEL_PROVIDER_IMAGE` and run
 `bun test tests/images/models/runtime.docker.test.ts`.

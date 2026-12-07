@@ -22,15 +22,6 @@ export const getOperation = defineCapability({
                 errorStatuses: { NOT_FOUND: 404, INVALID_INPUT: 422, CORE_UNAVAILABLE: 503 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "installations_get_operation",
-                description:
-                    "Read one asynchronous operation until it succeeds or fails. Use this after a site upgrade command.",
-            },
-        },
     ],
     docs: ["overview.md"],
     input: getOperationInputSchema,

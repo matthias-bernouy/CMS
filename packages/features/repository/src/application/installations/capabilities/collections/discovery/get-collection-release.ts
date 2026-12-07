@@ -27,15 +27,6 @@ export const getCollectionRelease = defineCapability({
                 },
             },
         },
-        {
-            "id": "mcp",
-            "transport": "mcp",
-            "tool": {
-                "name": "installations_get_collection_release",
-                "description":
-                    "Verify one exact release and return its browser-authority review. Does not install or grant execution.",
-            },
-        },
     ],
     "docs": ["collection-discovery.md"],
     "description":

@@ -37,14 +37,14 @@ test("large and history preparation perform bounded real-command schedules with 
     }
 });
 
-test("all sixteen mutable reader cases share bounded tracked state without reusing immutable coordinates or provisioning another tenant", async () => {
+test("all eight mutable reader cases share bounded tracked state without reusing immutable coordinates or provisioning another tenant", async () => {
     const inventory = await performanceCapabilityInventory();
     const { state } = await collectionStateModel(inventory);
     await prepareCollectionCorpus(state, "invalidation");
     const cases = collectionReaderScenarios(inventory, "unit-plan").filter(
         (row) => row.definition.obligations[0]!.variant === "invalidation",
     );
-    expect(cases).toHaveLength(16);
+    expect(cases).toHaveLength(8);
     for (const scenario of cases) {
         const capability = inventory.targets.find((row) => row.key === scenario.definition.obligations[0]!.target)!
             .definition.id;
@@ -64,13 +64,13 @@ test("all sixteen mutable reader cases share bounded tracked state without reusi
             }
         }
     }
-    expect(state.resources).toHaveLength(121);
-    expect(new Set(state.resources.map((row) => `${row.id}@${row.version}`)).size).toBe(121);
-    expect(state.installed.size).toBe(41);
-    expect(state.upgrades).toHaveLength(20);
-    expect(state.revision()).toBe(101);
-    expect(Math.max(...state.resources.map((row) => row.index))).toBe(40);
-    expect(Math.max(...state.resources.map((row) => row.patch))).toBe(80);
+    expect(state.resources).toHaveLength(61);
+    expect(new Set(state.resources.map((row) => `${row.id}@${row.version}`)).size).toBe(61);
+    expect(state.installed.size).toBe(21);
+    expect(state.upgrades).toHaveLength(10);
+    expect(state.revision()).toBe(51);
+    expect(Math.max(...state.resources.map((row) => row.index))).toBe(20);
+    expect(Math.max(...state.resources.map((row) => row.patch))).toBe(40);
 });
 
 test("configuration invalidation retains its independent expected value without warming the reader before timing", async () => {

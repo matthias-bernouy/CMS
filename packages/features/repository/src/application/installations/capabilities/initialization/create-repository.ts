@@ -43,14 +43,6 @@ export const createRepository = defineCapability({
                 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "installations_createRepository",
-                description: "Create or resume this instance’s Repository.",
-            },
-        },
     ],
     authorize: authorizeRepositorySettings,
     execute: async ({ services, context, input }) =>

@@ -4,7 +4,7 @@ import { assertCondition } from "../../queries/types";
 
 /** Seed a valid unverified/no-active-challenge state through the public test-composed token adapter. */
 export async function removeSignupChallenge(provider: string, token: string) {
-    assertCondition(/^ulvia-mcp-[a-f0-9]{8}-provider$/u.test(provider) && /^auth_[a-zA-Z0-9_-]{43}$/u.test(token));
+    assertCondition(/^ulvia-lab-[a-f0-9]{8}-provider$/u.test(provider) && /^auth_[a-zA-Z0-9_-]{43}$/u.test(token));
     const hash = createHash("sha256").update(token).digest("hex");
     // Only the one-way digest crosses the Docker command boundary; the plaintext challenge stays in memory.
     const script = `

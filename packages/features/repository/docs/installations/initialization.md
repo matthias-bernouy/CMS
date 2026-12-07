@@ -6,7 +6,7 @@ without that record report `unavailable`; reads never infer state from an empty 
 
 The public `initialization.entry` query exposes only a pending flag. Every other initialization
 capability requires an administrator. The system HTML assistant uses the same Gateway capabilities
-as API and MCP clients; it owns no authentication session or persistence of its own.
+as SDK clients; it owns no authentication session or persistence of its own.
 
 Use `initialization.list` to browse recipes. Discovery requests at most four indexed recipe summaries per page from Repository 1.3.
 It does not enumerate release history, download collection releases or validate executable bundles.

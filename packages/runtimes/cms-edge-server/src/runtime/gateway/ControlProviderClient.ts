@@ -3,7 +3,6 @@ import { schemaDescriptorWire, SchemaResolutionError } from "@bernouy/ulvia-cont
 import { decodeCommandPreparation, rejectUnstartedCommand } from "./control/commandPreparation";
 import { ControlProviderError } from "./control/errors";
 import type { ProviderCommandStart } from "@bernouy/cms-gateway/protocol";
-import type { GatewayActor } from "@bernouy/cms-gateway";
 import { ControlRouteClient } from "./control/routes";
 import type { GatewayRouteSource } from "@bernouy/cms-gateway/protocol";
 import { TrackedDelegationRoots } from "./dispatch/TrackedDelegationRoots";
@@ -160,12 +159,6 @@ export class ControlProviderClient {
     async readGatewayRoute(contractId: string): Promise<string | GatewayRouteSource | null> {
         return this.routeClient.supported ? this.routeClient.route(contractId) : this.getGatewayRoute(contractId);
     }
-    resolveToolContract(contractIds: readonly string[] | GatewayActor, name: string) {
-        if (!this.routeClient.supported) {
-            throw new TypeError("The negotiated control contract does not expose targeted MCP lookup");
-        }
-        return this.routeClient.tool(contractIds, name);
-    }
 
     async getGatewayRoute(contractId: string): Promise<string | null> {
         const response = await this.invoke("gateway.route.get", "QUERY", "/gateway/route", { contractId }, true);
@@ -240,12 +233,7 @@ export class ControlProviderClient {
                 method,
                 headers: {
                     accept: "application/json",
-                    ...([
-                        "gateway.route.get",
-                        "gateway.route.snapshot",
-                        "gateway.mcp.resolve",
-                        "gateway.mcp.authorized",
-                    ].includes(capabilityId)
+                    ...(["gateway.route.get", "gateway.route.snapshot"].includes(capabilityId)
                         ? { "accept-encoding": "gzip" }
                         : {}),
                     "content-type": "application/json",

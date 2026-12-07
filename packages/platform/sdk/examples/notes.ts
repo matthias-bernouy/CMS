@@ -1,7 +1,7 @@
 import { noteMocks } from "./mocks/notes";
 import { contractString, defineFeature, defineCapability, capabilityError, z } from "@bernouy/ulvia-sdk";
 import type { CapabilityHandler } from "@bernouy/ulvia-sdk";
-// Feature-owned API declaration, including its HTTP/MCP bindings; dependencies are injected.
+// Feature-owned API declaration, including its HTTP bindings; dependencies are injected.
 export const readNote = defineCapability({
     id: "notes.read",
     access: "authenticated",
@@ -15,7 +15,6 @@ export const readNote = defineCapability({
             input: { path: { id: "id" } },
             response: { successStatuses: [200], contentTypes: ["application/json"], errorStatuses: { NOT_FOUND: 404 } },
         },
-        { id: "mcp", transport: "mcp", tool: { name: "notes_read" } },
     ],
     description: "Read one note by its stable identifier.",
     input: z.strictObject({ id: contractString({ minLength: 1, maxLength: 64 }) }),

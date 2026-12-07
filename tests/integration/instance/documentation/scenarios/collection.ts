@@ -33,7 +33,7 @@ export async function collectionJourney(connection: Connection, cmsUrl: string, 
         contentType: "text/plain",
         visibility: "private",
     });
-    const headers = { Authorization: `Bearer ${connection.token.access_token}`, "Upload-Token": upload.uploadToken };
+    const headers = { Authorization: `Bearer ${connection.token}`, "Upload-Token": upload.uploadToken };
     expect((await fetch(upload.uploadUrl, { method: "PUT", headers, body: bytes })).status).toBe(204);
     await call("ulvia/cms.files", "workspace.upload.complete", { uploadId: upload.uploadId });
     const workspace = await call("ulvia/cms.files", "workspace.get");
@@ -42,8 +42,8 @@ export async function collectionJourney(connection: Connection, cmsUrl: string, 
     source.assets = [{ path: "assets/notice.txt", fileId: file.fileId, generation: file.generation }];
     const example = source.files.find((item: { path: string }) => item.path === "examples/panel/document.html");
     example.content = example.content.replace(
-        "Created through MCP",
-        'Created through MCP <a href="{{ cms.asset.ulvia/mcp-kit.notice.txt }}">Download notice</a>',
+        "Created through SDK",
+        'Created through SDK <a href="{{ cms.asset.ulvia/sdk-kit.notice.txt }}">Download notice</a>',
     );
     const prepared = await call("ulvia/cms.authoring", "prepare-collection", { sourceJson: JSON.stringify(source) });
     expect(prepared.diagnostics).toEqual([]);
@@ -57,7 +57,7 @@ export async function collectionJourney(connection: Connection, cmsUrl: string, 
     await exerciseCollectionCatalogue(call, prepared.digest, false);
     const sources = await call("ulvia/cms.authoring", "get-collection-sources", {
         namespace,
-        collectionId: "ulvia/mcp-kit",
+        collectionId: "ulvia/sdk-kit",
         version: "1.0.0",
     });
     const retained = JSON.parse(sources.sourceJson);
@@ -69,7 +69,7 @@ export async function collectionJourney(connection: Connection, cmsUrl: string, 
     const target = {
         repositoryId: prepared.repositoryId,
         publisherId: namespace,
-        collectionId: "ulvia/mcp-kit",
+        collectionId: "ulvia/sdk-kit",
         version: "1.0.0",
         digest: prepared.digest,
         approvedBrowserRiskDigest: prepared.approvedBrowserRiskDigest,
@@ -98,7 +98,7 @@ export async function collectionJourney(connection: Connection, cmsUrl: string, 
     await exerciseContent(call, cmsUrl);
     const page = await connection.browser.newPage();
     try {
-        await page.goto(`${cmsUrl}/mcp-regression`);
+        await page.goto(`${cmsUrl}/sdk-regression`);
         const href = await page.getByRole("link", { name: "Download notice" }).getAttribute("href");
         expect(href).toBeString();
         const asset = await fetch(new URL(href!, cmsUrl));
@@ -109,7 +109,7 @@ export async function collectionJourney(connection: Connection, cmsUrl: string, 
     }
     await restart();
     expect(await call("ulvia/cms.installations", "list-collection-installations")).toEqual(installed);
-    expect((await fetch(`${cmsUrl}/mcp-regression`)).status).toBe(200);
+    expect((await fetch(`${cmsUrl}/sdk-regression`)).status).toBe(200);
     await call("ulvia/cms.authoring", "discard-preparation", { preparationId: reproduced.preparationId });
     await call("ulvia/cms.authoring", "discard-preparation", { preparationId: prepared.preparationId });
 }

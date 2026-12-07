@@ -31,15 +31,6 @@ export const initializationEntry = defineCapability({
                 },
             },
         },
-        {
-            "id": "mcp",
-            "transport": "mcp",
-            "tool": {
-                "name": "installations_initialization_entry",
-                "description":
-                    "Entry site initialization through the ordinary Gateway. Read the review and approve its exact digest before applying.",
-            },
-        },
     ],
     "docs": ["initialization.md"],
     input: initializationEntryInputSchema,

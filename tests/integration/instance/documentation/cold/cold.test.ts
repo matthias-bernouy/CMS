@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { documentationProcesses } from "../native";
-import { connectBrowser } from "../../oauth";
+import { connectClient } from "../../client";
 import { clearDerivedVectors, searchProbe } from "./requests";
 import { invoke, operation } from "../scenarios/client";
 
@@ -10,13 +10,13 @@ integration(
     "background documentation preparation removes passage inference from filtered and restarted lookups",
     async () => {
         const f = await documentationProcesses();
-        let connection: Awaited<ReturnType<typeof connectBrowser>> | undefined;
+        let connection: Awaited<ReturnType<typeof connectClient>> | undefined;
         const phases: Record<string, unknown>[] = [];
         try {
             const first = await f.waitForDocumentation();
             expect(first.embedded).toBe(first.chunks);
             expect(first.chunks).toBeGreaterThan(0);
-            connection = await connectBrowser(f.cmsUrl, f.administrator, {
+            connection = await connectClient(f.cmsUrl, f.administrator, {
                 executablePath: process.env.ULVIA_DOCUMENTATION_CHROMIUM,
             });
             const probe = (filtered: boolean) =>
@@ -85,8 +85,8 @@ integration(
                 },
                 "documentation-preparation-selection",
             );
-            expect(reply.isError).not.toBe(true);
-            const accepted = reply.structuredContent.output;
+            expect(reply.kind).toBe("success");
+            const accepted = reply.output;
             expect((await operation(connection, accepted.operationId)).status).toBe("succeeded");
             const committed = await f.waitForDocumentation(beforeCommit, String(plan.expectedRevision + 1));
             expect(committed).toMatchObject({

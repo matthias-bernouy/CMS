@@ -31,15 +31,6 @@ export const initializationStatus = defineCapability({
                 },
             },
         },
-        {
-            "id": "mcp",
-            "transport": "mcp",
-            "tool": {
-                "name": "installations_initialization_status",
-                "description":
-                    "Status site initialization through the ordinary Gateway. Read the review and approve its exact digest before applying.",
-            },
-        },
     ],
     "docs": ["initialization.md"],
     input: initializationStatusInputSchema,

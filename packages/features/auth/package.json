@@ -9,7 +9,6 @@
         ".": "./src/exports/index.ts",
         "./management": "./src/exports/management.ts",
         "./mongo": "./src/exports/mongo.ts",
-        "./oauth": "./src/exports/oauth.ts",
         "./feature": "./src/application/feature.ts",
         "./email-templates": "./src/exports/email-templates.ts"
     },

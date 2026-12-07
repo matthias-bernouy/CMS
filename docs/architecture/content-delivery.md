@@ -37,7 +37,7 @@ resource output opts into signed actor context: actor class and, for a member,
 a Provider-scoped alias. The invocation issuer rechecks Access state and the
 selected route before signing. Content rejects missing signed context.
 
-`/.cms/*`, `/healthz`, `/readyz` and MCP OAuth discovery remain Edge protocol
+`/.cms/*`, `/healthz` and `/readyz` remain Edge protocol
 routes. Content-owned technical resources use `/_content/*`: styles, Bloc
 bundles, browser runtimes, published Page snapshots and installed collection
 assets. These paths have no compatibility aliases under `/.cms`.

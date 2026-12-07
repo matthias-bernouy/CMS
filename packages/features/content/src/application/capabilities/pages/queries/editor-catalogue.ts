@@ -21,15 +21,6 @@ export const pagesEditorCatalogue = defineCapability({
                 errorStatuses: { CORE_UNAVAILABLE: 503 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "content_pages_editor_catalogue",
-                description:
-                    "Read installed Blocs, settings and composition rules before writing Page content. Consult the Page design guide for new layouts.",
-            },
-        },
     ],
     docs: ["overview.md", "pages/create-and-publish.md", "pages/verify.md", "pages/revisions.md", "pages/design.md"],
     input: emptyInputSchema,

@@ -1,13 +1,13 @@
 import { expect, test } from "bun:test";
 import { resolve } from "node:path";
 import { CmsDocumentation } from "@bernouy/documentation";
-import { CapabilityMcpBinding, capabilityToolName } from "@bernouy/cms-gateway/mcp";
+import { CapabilityClientCatalogue } from "@bernouy/cms-gateway/client";
 import { resourceName } from "@bernouy/ulvia-contracts/protocol";
 import { DefaultProviderCapabilityDispatcher } from "@bernouy/ulvia-provider";
 import { mountInstallations } from "../execution/installations/mount";
-import { officialContract, context, bootstrap } from "../execution/messages/fixtures";
+import { officialContract, resolvedContract, invokeHttp, bootstrap } from "../execution/messages/fixtures";
 
-test("a fresh MCP client can discover the reproduction workflow and its exact selected guide", async () => {
+test("a fresh HTTP client can discover the reproduction workflow and its exact selected guide", async () => {
     const authoring = await officialContract("ulvia/cms.authoring");
     const installations = await officialContract("ulvia/cms.installations");
     const documentation = new CmsDocumentation({
@@ -18,69 +18,30 @@ test("a fresh MCP client can discover the reproduction workflow and its exact se
     });
     const dispatcher = new DefaultProviderCapabilityDispatcher();
     await mountInstallations(dispatcher, { documentation });
-    const binding = new CapabilityMcpBinding({
-        contracts: async () => [authoring, installations],
-        invoker: {
-            invoke: async (call) => ({
-                kind: "success",
-                requestId: "reproduction-docs",
-                output: await dispatcher.invoke(
-                    call.contractId,
-                    call.capabilityId,
-                    call.input as Record<string, unknown>,
-                    context("en", installations.release.version),
-                ),
-            }),
-        },
-    });
+    const catalogue = new CapabilityClientCatalogue({ contracts: async () => [authoring, installations] });
+    const contract = await resolvedContract(installations.release.contractId);
     const actor = { siteId: "default", actor: { kind: "administrator" as const, subjectId: "admin" } };
-    const prepare = (await binding.list(actor)).tools.find(
-        (tool) =>
-            tool.name ===
-            capabilityToolName(
-                authoring.release.contractId,
-                "prepare-collection",
-                "mcp",
-                "authoring_prepare_collection",
-            ),
-    );
-    expect(prepare?.description).toContain("site-reproduction.md");
-    expect(JSON.stringify(prepare?._meta)).toContain("site-reproduction.md");
+    const prepare = (
+        await catalogue.read({ contractId: authoring.release.contractId, capabilityId: "prepare-collection" }, actor)
+    ).items[0]!;
+    expect(JSON.stringify(prepare.docs)).toContain("site-reproduction.md");
     const reference = {
         contractId: authoring.release.contractId,
         releaseDigest: authoring.digest,
         path: "site-reproduction.md",
     };
     for (const query of ["reproduce this website", "clone this site", "recopier ce site"]) {
-        const result = await binding.call(
-            capabilityToolName(
-                installations.release.contractId,
-                "documentation.search",
-                "mcp",
-                "installations_documentation_search",
-            ),
-            { input: { query, limit: 5 } },
-            actor,
-        );
-        expect(result.structuredContent).toMatchObject({
-            output: { results: expect.arrayContaining([expect.objectContaining({ reference })]) },
+        const result = await invokeHttp(contract, dispatcher, "documentation.search", { query, limit: 5 });
+        expect(result.status).toBe(200);
+        expect(await result.json()).toMatchObject({
+            results: expect.arrayContaining([expect.objectContaining({ reference })]),
         });
     }
-    const result = await binding.call(
-        capabilityToolName(
-            installations.release.contractId,
-            "documentation.get",
-            "mcp",
-            "installations_documentation_get",
-        ),
-        { input: { reference } },
-        actor,
-    );
-    expect(result.structuredContent).toMatchObject({
-        output: {
-            reference,
-            content: expect.stringContaining("# Reproduce an existing site"),
-            nextOffset: null,
-        },
+    const result = await invokeHttp(contract, dispatcher, "documentation.get", { reference });
+    expect(result.status).toBe(200);
+    expect(await result.json()).toMatchObject({
+        reference,
+        content: expect.stringContaining("# Reproduce an existing site"),
+        nextOffset: null,
     });
 });

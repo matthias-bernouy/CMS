@@ -24,14 +24,6 @@ export const getProviderManifestSources = defineCapability({
                 errorStatuses: { INVALID_INPUT: 422, CORE_UNAVAILABLE: 503 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "authoring_get_provider_manifest_sources",
-                description: "Read private provider-manifest sources owned by the connected Repository account.",
-            },
-        },
     ],
     docs: ["overview.md", "artifact-authoring.md", "sources/provider-manifest-source.md"],
     input: getProviderManifestSourcesInputSchema,

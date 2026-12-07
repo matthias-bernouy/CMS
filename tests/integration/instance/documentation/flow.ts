@@ -1,14 +1,11 @@
 import { expect } from "bun:test";
-import type { connectBrowser } from "../oauth";
+import type { connectClient } from "../client";
 
-export async function exerciseDocumentation(connection: Awaited<ReturnType<typeof connectBrowser>>, cmsUrl: string) {
-    const tool = connection.tools.find((entry) => entry._meta["io.ulvia/capability"] === "pages.create")!;
-    const links = tool._meta["io.ulvia/docs"] as {
-        reference: { contractId: string; releaseDigest: string; path: string };
-        title: string;
-    }[];
+export async function exerciseDocumentation(connection: Awaited<ReturnType<typeof connectClient>>, cmsUrl: string) {
+    const capability = connection.capabilities.find((entry) => entry.id === "pages.create")!;
+    const links = capability.docs;
     expect(links).toHaveLength(4);
-    const reference = links.find((entry) => entry.reference.path.endsWith("create-and-publish.md"))!.reference;
+    const reference = links.find((entry) => entry.path.endsWith("create-and-publish.md"))!;
     const search = await connection.call("ulvia/cms.installations", "documentation.search", {
         query: "Comment créer et vérifier une page avant publication ?",
         contractId: "ulvia/cms.content",
@@ -27,20 +24,19 @@ export async function exerciseDocumentation(connection: Awaited<ReturnType<typeo
     expect(document.content).toContain("## Verify and improve");
     expect(document.content).toContain("pages.get");
     expect(document.nextOffset).toBeNull();
-    const resources = await connection.rpc("resources/read", { uri: "ulvia://cms/site-files" });
-    expect(resources.contents[0].text).toContain("upload");
-    const getTool = connection.tools.find((entry) => entry._meta["io.ulvia/capability"] === "documentation.get")!;
-    const stale = await connection.rpc("tools/call", {
-        name: getTool.name,
-        arguments: { input: { reference: { ...reference, releaseDigest: `sha256:${"0".repeat(64)}` } } },
+    const guide = await connection.call("ulvia/cms.installations", "documentation.search", {
+        query: "upload",
+        contractId: "ulvia/cms.files",
     });
-    expect(stale.isError).toBe(true);
-    expect(stale.structuredContent.error.code).toBe("REVISION_CONFLICT");
-    const forged = await connection.rpc("tools/call", {
-        name: getTool.name,
-        arguments: { input: { reference, siteId: "another-instance" } },
+    expect(guide.results.length).toBeGreaterThan(0);
+    const stale = await connection.attempt("ulvia/cms.installations", "documentation.get", {
+        reference: { ...reference, releaseDigest: `sha256:${"0".repeat(64)}` },
     });
-    expect(forged.isError).toBe(true);
+    expect(stale.kind).toBe("refusal");
+    expect(stale.kind === "refusal" && stale.error.code).toBe("REVISION_CONFLICT");
+    await expect(
+        connection.call("ulvia/cms.installations", "documentation.get", { reference, siteId: "another-instance" }),
+    ).rejects.toThrow();
     const created = await connection.call("ulvia/cms.content", "pages.create", {
         path: "/documentation-review",
         title: "Documentation review",
@@ -53,13 +49,13 @@ export async function exerciseDocumentation(connection: Awaited<ReturnType<typeo
     const saved = await connection.call("ulvia/cms.content", "pages.get", { id: created.id });
     expect(saved.title).toBe(updated.title);
     expect(saved.visible).toBe(false);
-    const updateTool = connection.tools.find((entry) => entry._meta["io.ulvia/capability"] === "pages.update")!;
-    const conflict = await connection.rpc("tools/call", {
-        name: updateTool.name,
-        arguments: { input: { id: created.id, expectedRevision: created.revision, title: "Stale write" } },
+    const conflict = await connection.attempt("ulvia/cms.content", "pages.update", {
+        id: created.id,
+        expectedRevision: created.revision,
+        title: "Stale write",
     });
-    expect(conflict.isError).toBe(true);
-    expect(conflict.structuredContent.error.code).toBe("REVISION_CONFLICT");
+    expect(conflict.kind).toBe("refusal");
+    expect(conflict.kind === "refusal" && conflict.error.code).toBe("REVISION_CONFLICT");
     expect((await connection.call("ulvia/cms.content", "pages.get", { id: created.id })).title).toBe(updated.title);
     const content = await connection.call("ulvia/cms.content", "pages.update", {
         id: created.id,

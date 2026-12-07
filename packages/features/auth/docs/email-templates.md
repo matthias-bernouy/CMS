@@ -16,4 +16,4 @@ Supported variables are siteName, recipientEmail, recipientName (text), actionUr
 (url) and expiresAt (date-time). Required actionUrl must appear in the plain-text
 body and, when HTML is provided, as the complete href of an action link.
 Access constructs the URL and expiry; templates never choose tokens or recipients.
-Preview with fictitious URLs and identities; never send real reset links to MCP.
+Preview with fictitious URLs and identities; never expose real reset links to an agent.

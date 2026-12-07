@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { mcpContainers } from "../../integration/instance/containers";
+import { instanceContainers } from "../../integration/instance/containers";
 import { repositoryApi } from "../../integration/instance/repository/client";
 import { officialCapabilityInventory } from "../capabilities/inventory";
 import { buildProbe, readProbe } from "../harness/docker/probe";
@@ -11,9 +11,9 @@ import { RESOURCE_LIMITS } from "../harness/measurements/provenance";
 /** A disposable real-stack check of the test instrumentation, never a coverage claim. */
 export async function probeAssessment() {
     const probe = await buildProbe();
-    let stack: Awaited<ReturnType<typeof mcpContainers>> | undefined;
+    let stack: Awaited<ReturnType<typeof instanceContainers>> | undefined;
     try {
-        stack = await mcpContainers(
+        stack = await instanceContainers(
             {
                 edge: "cyaxis/ulvia-edge:0.1.0-capability-assessment",
                 provider: "cyaxis/ulvia-provider:0.1.0-capability-assessment",

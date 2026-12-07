@@ -41,48 +41,26 @@ export async function searchProbe(
         ["Comment transmettre les octets d'un fichier privé ?", "ulvia/cms.files"],
     ];
     const [query, contractId] = queries[index % queries.length]!;
-    const tool = connection.tools.find((entry) => entry._meta["io.ulvia/capability"] === "documentation.search")!;
     const started = performance.now();
     try {
-        const response = await fetch(`${cmsUrl}/.cms/mcp`, {
-            method: "POST",
+        const response = await fetch(`${cmsUrl}/.cms/call/ulvia/cms.installations/documentation/search`, {
+            method: "QUERY",
             headers: {
-                Authorization: `Bearer ${connection.token.access_token}`,
+                Authorization: `Bearer ${connection.token}`,
                 "Content-Type": "application/json",
-                Accept: "application/json, text/event-stream",
-                "MCP-Protocol-Version": "2025-11-25",
             },
-            body: JSON.stringify({
-                jsonrpc: "2.0",
-                id: index + 1,
-                method: "tools/call",
-                params: {
-                    name: tool.name,
-                    arguments: { input: { query, limit: 3, ...(filtered ? { contractId } : {}) } },
-                },
-            }),
+            body: JSON.stringify({ query, limit: 3, ...(filtered ? { contractId } : {}) }),
             signal: AbortSignal.timeout(60_000),
         });
         const body = await response.json();
-        const result = body.result;
-        let error = body.error ?? result?.structuredContent?.error;
-        if (!error && result?.isError) {
-            try {
-                error = JSON.parse(
-                    result.content?.find((item: { type: string }) => item.type === "text")?.text ?? "{}",
-                ).error;
-            } catch {
-                error = { code: "unparseable_error" };
-            }
-        }
         return {
             status: response.status,
             ms: Math.round(performance.now() - started),
-            error: error ?? null,
-            isError: result?.isError === true,
-            mode: result?.structuredContent?.output?.mode,
-            degraded: result?.structuredContent?.output?.degraded,
-            results: result?.structuredContent?.output?.results?.length ?? 0,
+            error: body.error ?? null,
+            isError: !response.ok,
+            mode: body?.mode,
+            degraded: body?.degraded,
+            results: body?.results?.length ?? 0,
             ...(response.ok ? {} : { responseBody: body }),
         };
     } catch (error) {

@@ -1,5 +1,5 @@
 import { admitProviderManifest } from "@bernouy/ulvia-providers";
-import { compileRetainedFeatures } from "@bernouy/ulvia-provider/build";
+import { readHistoricalContracts } from "@bernouy/ulvia-provider/build";
 import type { ProviderInstanceRecord } from "@bernouy/ulvia-provider";
 import { repositoryFixture } from "../../../provider-contracts/official/fixture";
 import { SystemBootstrap } from "../../../../src/runtime/instances/system/execution/SystemBootstrap";
@@ -7,10 +7,31 @@ import { ProviderExecutionSupport } from "../../../../src/runtime/instances/syst
 import type { reviewSystemUpgrade } from "../../../../src/runtime/instances/system/execution/upgrades";
 import previousManifest from "./primary-provider-1.9.0.json";
 
-/** Exact pre-Templates/Forms manifest emitted at 7496cce8e; resolve its retained contract pins. */
+/** Archived pre-Templates/Forms state; reading it grants no implementation support. */
 export async function previousInstance(control = false) {
     const resources = await repositoryFixture();
-    const retained = (await compileRetainedFeatures()).flatMap((build) => build.contracts);
+    const retained = await readHistoricalContracts();
+    const historical = new Map<string, (typeof retained)[number]>();
+    const pending = [...previousManifest.implementations];
+    while (pending.length) {
+        const pin = pending.shift()!;
+        if (historical.has(pin.digest)) {
+            continue;
+        }
+        const contract = retained.find(
+            (entry) =>
+                entry.digest === pin.digest &&
+                entry.release.contractId === pin.contractId &&
+                entry.release.version === pin.version,
+        );
+        if (!contract) {
+            throw new Error(`Missing exact archived contract: ${pin.contractId}@${pin.version}`);
+        }
+        historical.set(pin.digest, contract);
+        if (contract.release.extends) {
+            pending.push({ ...pin, ...contract.release.extends });
+        }
+    }
     const catalogue = {
         get: async (id: string, version: string) => {
             const pin = previousManifest.implementations.find(
@@ -22,9 +43,27 @@ export async function previousInstance(control = false) {
             );
             return previous
                 ? { admission: previous, publishedAt: "2026-11-20T00:00:00Z" }
-                : resources.catalogue.get(id, version);
+                : [...historical.values()].find(
+                        (entry) => entry.release.contractId === id && entry.release.version === version,
+                    )
+                  ? {
+                        admission: [...historical.values()].find(
+                            (entry) => entry.release.contractId === id && entry.release.version === version,
+                        )!,
+                        publishedAt: "2026-11-20T00:00:00Z",
+                    }
+                  : resources.catalogue.get(id, version);
         },
-        list: (id: string) => resources.catalogue.list(id),
+        list: async (id: string) => [
+            ...new Map(
+                [
+                    ...(await resources.catalogue.list(id)),
+                    ...[...historical.values()]
+                        .filter((entry) => entry.release.contractId === id)
+                        .map((admission) => ({ admission, publishedAt: "2026-11-20T00:00:00Z" })),
+                ].map((entry) => [entry.admission.digest, entry]),
+            ).values(),
+        ],
     };
     const admission = await admitProviderManifest(previousManifest, catalogue);
     const system = new SystemBootstrap(resources);
@@ -79,5 +118,6 @@ export async function previousInstance(control = false) {
             }),
         },
     } as unknown as Parameters<typeof reviewSystemUpgrade>[2];
-    return { instance, stores, system, installed, support: new ProviderExecutionSupport(), resources };
+    const source = { manifest: { providerId: admission.manifest.providerId, ...coordinate }, contracts: pins };
+    return { instance, stores, system, installed, source, support: new ProviderExecutionSupport(), resources };
 }

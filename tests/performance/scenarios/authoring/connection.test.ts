@@ -8,7 +8,7 @@ test("disconnect samples restore the original publication credential after their
     const fixture = await inventoryFixture();
     const token = "test-only-publication-token";
     const origin = "http://registry.localhost:5101";
-    const emptySession = { origin, cookie: "test-cookie", token: "test-token", subjectId: "test-subject", tools: [] };
+    const emptySession = { origin, cookie: "test-cookie", token: "test-token", subjectId: "test-subject" };
     const environment: QueryEnvironment = {
         stack: {
             id: "unit",
@@ -49,13 +49,13 @@ test("disconnect samples restore the original publication credential after their
 
 test("connection reader invalidation requires a fresh disconnected DTO and restores the exact test credential on all exits", async () => {
     const fixture = await inventoryFixture();
-    for (const binding of ["http", "mcp"]) {
+    for (const binding of ["http"]) {
         let configured = true;
         let restoreCount = 0;
         let primingFails = false;
         let leak = false;
         const origin = "http://registry.localhost:5101";
-        const session = { origin, cookie: "owned-main", token: "owned-mcp", subjectId: "owned", tools: [] };
+        const session = { origin, cookie: "owned-main", token: "owned-pat", subjectId: "owned" };
         const environment: QueryEnvironment = {
             stack: {
                 id: "unit",

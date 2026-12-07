@@ -21,11 +21,6 @@ export const getCollectionUpgrade = defineCapability({
                 errorStatuses: { CORE_UNAVAILABLE: 503, NOT_FOUND: 404, INVALID_INPUT: 422, REVISION_CONFLICT: 409 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: { name: "installations_get_collection_upgrade", description: "get collection upgrade" },
-        },
     ],
     docs: ["overview.md"],
     input: resumeCollectionUpgradeInputSchema,

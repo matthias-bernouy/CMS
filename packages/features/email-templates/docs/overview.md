@@ -28,5 +28,5 @@ HTML allows p, br, h1-h3, strong, em, b, i, u, a, ul, ol, li, blockquote, hr, sp
 and div. Only `a[href]` attributes are allowed; no CSS, scripts, images or forms.
 A dynamic href must consist of one required URL variable. Literal URLs must be HTTP(S).
 Preview HTML in an isolated document, never insert it into an administrative DOM.
-Queries and natural CAS commands have explicit HTTP and administrator MCP bindings.
+Queries and natural CAS commands have explicit HTTP bindings and retain their admitted access rules.
 After a revision conflict, read again; do not overwrite another author's work.

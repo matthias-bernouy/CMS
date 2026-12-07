@@ -110,7 +110,7 @@ export async function seedHistorical(f: UpgradeFixture) {
         },
         async current() {
             await f.assertImage("new");
-            expect((await formsCandidate(f.origin, actor.cookie)).version).toBe("2.0.0");
+            expect((await formsCandidate(f.origin, actor.cookie)).version).toBe("3.0.0");
             expect((await call("/forms/v2/get", { formId }, "QUERY")).draft).not.toHaveProperty("notification");
             const next = await call("/submissions/v2/get", { receiptId: attemptId }, "QUERY");
             expect(next).toMatchObject({

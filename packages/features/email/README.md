@@ -16,7 +16,7 @@ Nodemailer is available only through `@bernouy/email-smtp/nodemailer`.
 Each `src/feature.ts` declares one `defineFeature` source: contract identity, version,
 parent and capability list. The build generates its declarative contract release.
 SMTP explicitly extends the Emailer feature; the build generates the exact parent
-pin. Capabilities declare IDs, access, behavior and HTTP/MCP bindings. The Provider
+pin. Capabilities declare IDs, access, behavior and HTTP bindings. The Provider
 imports the feature definition and selects its implementation. Folder grouping
 grants no inheritance.
 

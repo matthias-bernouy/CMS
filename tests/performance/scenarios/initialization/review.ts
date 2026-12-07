@@ -41,7 +41,7 @@ export function assertInitializationReview(
     for (const page of review.plan.pages) {
         const expected = dataset.pages?.find(({ path }) => path === page.path);
         assertCondition(
-            page.title === (expected?.title ?? "MCP kit") &&
+            page.title === (expected?.title ?? "SDK kit") &&
                 page.description === (expected?.description ?? "Panel") &&
                 page.visible === (expected?.visible ?? true) &&
                 page.indexing === (expected?.indexing ?? false) &&

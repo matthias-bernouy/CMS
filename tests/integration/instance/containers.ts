@@ -12,7 +12,7 @@ import type { ContainerResourceLimits } from "./containers/cluster";
 import type { DeploymentSetup } from "./containers/deployment";
 export { docker, waitForHttp } from "./docker";
 
-export async function mcpContainers(
+export async function instanceContainers(
     images: { edge: string; provider: string },
     prepareRepository?: (url: string, token: string) => Promise<void>,
     fetchPreload?: string,

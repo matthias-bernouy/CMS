@@ -38,7 +38,7 @@ test("upgrade grant fixtures preserve required diagnostic consumers with real of
 });
 
 test("contract planning expects its declared semantic refusal and then verifies foreign authority and unchanged state", async () => {
-    for (const binding of ["http", "mcp"]) {
+    for (const binding of ["http"]) {
         const events: string[] = [];
         const selections: readonly unknown[] = [];
         const grants = { default: "allow-selected", denied: [DENIED_READ] };

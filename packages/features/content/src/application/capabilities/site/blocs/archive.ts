@@ -25,14 +25,6 @@ export const siteBlocsArchive = defineCapability({
                 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "content_site_blocs_archive",
-                description: "Archive a site-local content Bloc using its current revision.",
-            },
-        },
     ],
     docs: ["overview.md"],
     input: siteBlocRevisionInputSchema,

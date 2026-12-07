@@ -36,7 +36,7 @@ test("pairing requires its signed connection authority before any service mutati
     }
     expect((await call(connectionInput, {}, { authenticated: false })).status).toBe(401);
     expect((await call(connectionInput, { instanceId: "instance-b" })).status).toBe(401);
-    expect((await call(connectionInput, { contractVersion: "1.1.0" })).status).toBeGreaterThanOrEqual(400);
+    expect((await call(connectionInput, { contractVersion: "9.0.0" })).status).toBeGreaterThanOrEqual(400);
     expect(configured).toEqual([]);
     const response = await call();
     expect(response.status).toBe(200);

@@ -116,7 +116,7 @@ behavior.
 - `ulvia/cluster.logs` is operator-only. Never register or advertise it in a CMS
   instance runtime, including Control. Its isolated runtime requires the fixed
   cluster scope; only the operator transport may construct that authority after
-  credential verification. Do not expose it through tenant MCP or delegation.
+  credential verification. Do not expose it through tenant APIs or delegation.
 
 - `mountPublicCapabilities` mounts only exact admitted static public GET queries
   in an injected technical runtime. Strip caller transport/identity headers and

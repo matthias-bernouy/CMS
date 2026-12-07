@@ -56,10 +56,10 @@ test("example page and document oracles reject stale revisions, translations, tr
     ).toThrow();
 });
 
-test("both native Example readers have every current HTTP/MCP variant and omitted cases remain blocking", async () => {
+test("both native Example readers have every current HTTP variant and omitted cases remain blocking", async () => {
     const inventory = await performanceCapabilityInventory();
     const advanced = exampleReadScenarios(inventory, "unit");
-    expect(advanced).toHaveLength(8);
+    expect(advanced).toHaveLength(4);
     const keys = new Set(advanced.flatMap((row) => row.definition.obligations.map((item) => item.target)));
     const targets = inventory.targets.filter((target) => keys.has(target.key));
     const plan = assessmentScenarios(inventory, "unit")

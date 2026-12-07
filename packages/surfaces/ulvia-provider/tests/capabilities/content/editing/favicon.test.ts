@@ -5,7 +5,7 @@ import { InMemoryCache } from "@bernouy/http-runner";
 import { NOOP_LOGGER } from "@bernouy/logging";
 import { editingFixture } from "./fixture";
 
-test("favicon HTTP/MCP updates preserve settings, detect stale revisions and reach anonymous Page and manifest output", async () => {
+test("favicon HTTP/Gateway updates preserve settings, detect stale revisions and reach anonymous Page and manifest output", async () => {
     const f = await editingFixture();
     const icon = "/.cms/call/ulvia/cms.files/files/file_icon/" + "a".repeat(64);
     await f.call("site-blocs.create", {
@@ -20,7 +20,7 @@ test("favicon HTTP/MCP updates preserve settings, detect stale revisions and rea
     await f.repository.updatePage({ id: page.id, visible: true }, page.revision);
     const before = await f.repository.getSystem();
     const set = await f.call("site.favicon.update", { expectedRevision: 0, favicon: icon });
-    expect(set.structuredContent).toMatchObject({ output: { revision: 1, favicon: icon } });
+    expect(set.body).toMatchObject({ output: { revision: 1, favicon: icon } });
     expect(await f.repository.getSystem()).toEqual({ ...before, site: { ...before.site, favicon: icon } });
     const conflict = await f.request("/site/favicon", { expectedRevision: 0, favicon: "/stale.svg" });
     expect(conflict.status).toBe(409);
@@ -43,7 +43,7 @@ test("favicon HTTP/MCP updates preserve settings, detect stale revisions and rea
     expect(cleared.status).toBe(200);
     expect(await cleared.json()).toEqual({ revision: 2, favicon: "" });
     expect(await (await render("/manifest.webmanifest")).json()).toMatchObject({ icons: [{ src: "/favicon.ico" }] });
-    expect((await f.call("site.favicon.get")).structuredContent).toMatchObject({
+    expect((await f.call("site.favicon.get")).body).toMatchObject({
         output: { revision: 2, favicon: "" },
     });
     expect((await (await render("/")).text()).match(/<link[^>]*rel="icon"[^>]*>/)?.[0]).toContain("/favicon.ico");

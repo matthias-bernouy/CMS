@@ -23,15 +23,6 @@ export const siteGet = defineCapability({
                 errorStatuses: { CORE_UNAVAILABLE: 503 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "content_site_get",
-                description:
-                    "Read this instance’s site identity, visibility, 404, forbidden, server-error and login Page references, and current revision before updating them.",
-            },
-        },
     ],
     docs: ["site/system-pages.md", "overview.md"],
     input: emptyInputSchema,

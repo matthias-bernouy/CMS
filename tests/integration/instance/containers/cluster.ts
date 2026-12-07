@@ -6,7 +6,7 @@ export type ContainerResourceLimits = Readonly<Record<string, Readonly<{ cpus: n
 
 /** Applications have only an internal network. Fixed TCP ingress relays expose loopback test ports. */
 export async function containerCluster(relayImage: string, fetchPreload?: string, resources?: ContainerResourceLimits) {
-    const id = `ulvia-mcp-${randomUUID().slice(0, 8)}`;
+    const id = `ulvia-lab-${randomUUID().slice(0, 8)}`;
     const ingress = `${id}-ingress`;
     const names: string[] = [];
     await createTestNetwork(id, true);

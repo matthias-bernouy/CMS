@@ -1,8 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { repositoryApi } from "../../../integration/instance/repository/client";
-import { connectBrowser } from "../../../integration/instance/oauth";
+import { connectClient } from "../../../integration/instance/client";
 import { scenarioClient } from "../../harness/clients/session";
-import { mcpTokenRefresh } from "../../harness/clients/refresh";
 import { ClientFailure } from "../../harness/clients/failure";
 import { assertCondition, requireRecord } from "../queries/types";
 import type { CapabilityInventory } from "../../capabilities/types";
@@ -28,16 +27,14 @@ export async function hostingContext(inventory: CapabilityInventory, environment
         control.administrator.email,
         control.administrator.password,
     );
-    const connection = await connectBrowser(control.origin, control.administrator);
+    const connection = await connectClient(control.origin, control.administrator);
     await connection.browser.close();
-    const refresh = mcpTokenRefresh({ origin: control.origin, clientId: connection.clientId, token: connection.token });
     const client = scenarioClient(inventory, {
         origin: control.origin,
         cookie: actor.cookie,
         get token() {
-            return connection.token.access_token;
+            return connection.token;
         },
-        tools: connection.tools,
     });
     const call = (
         capability: string,
@@ -71,9 +68,7 @@ export async function hostingContext(inventory: CapabilityInventory, environment
         seeds,
         anchor: () => (anchor ??= create()),
         async prepare(binding: string) {
-            if (binding === "mcp") {
-                await refresh(10 * 60_000);
-            }
+            assertCondition(binding === "http", "hosting-binding-withdrawn");
         },
         async foreign(capability: string, input: Readonly<Record<string, unknown>>) {
             const refused = await call(capability, "http", input, undefined, {

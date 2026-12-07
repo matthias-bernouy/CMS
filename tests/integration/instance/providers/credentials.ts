@@ -7,7 +7,7 @@ export async function readProviderCredential(
     connectionId?: string,
     expectedInstanceId?: string,
 ) {
-    const stack = /^ulvia-mcp-[a-f0-9]{8}-provider$/u.test(providerName)
+    const stack = /^ulvia-lab-[a-f0-9]{8}-provider$/u.test(providerName)
         ? providerName.slice(0, -"-provider".length)
         : undefined;
     if (!stack || (key !== stack && !key.startsWith(`${stack}-`))) {

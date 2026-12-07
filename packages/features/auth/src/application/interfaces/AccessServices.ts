@@ -6,7 +6,6 @@ import type { PatRepository } from "auth/tokens/personal-access/interfaces/PatRe
 import type { LocalAuthenticationActions } from "auth/application/interfaces/LocalAuthenticationActions";
 import type { PublicAuthActions } from "auth/application/interfaces/PublicAuthActions";
 import type { UserDeletionStores } from "auth/application/core/account-lifecycle/deleteUserCompletely";
-import type { McpAuthorization } from "auth/oauth/core/McpAuthorization";
 import type { AccessGovernance } from "auth/application/interfaces/AccessGovernance";
 
 export interface AccessServices {
@@ -17,11 +16,6 @@ export interface AccessServices {
     readonly pats: PatRepository;
     readonly authentication: LocalAuthenticationActions;
     readonly accountLifecycle: PublicAuthActions;
-    readonly mcpAuthorization: Pick<
-        McpAuthorization,
-        "deny" | "register" | "prepare" | "exchange" | "resolve" | "authorize" | "list" | "revoke"
-    > &
-        Partial<Pick<McpAuthorization, "resolveWithAuthority">>;
     readonly governance: AccessGovernance;
     readonly withUserDeletion?: UserDeletionStores["withUserDeletion"];
 }

@@ -44,7 +44,7 @@ test("partial signup cleanup resolves only previously attempted owned emails and
             instanceId: "unit-instance",
             restartProvider: async () => {},
         },
-        main: { origin: server.url.origin, subjectId: "unit-root", cookie: "unit-root-cookie", token: "", tools: [] },
+        main: { origin: server.url.origin, subjectId: "unit-root", cookie: "unit-root-cookie", token: "" },
         registry: { origin: "http://registry.localhost:1", subjectId: "foreign", cookie: "foreign-cookie" },
     };
     let signups = 0;

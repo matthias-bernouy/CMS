@@ -149,7 +149,7 @@ test("invalidation prepares the mutation before timing, checks refusals without 
     expect(released).toBe(2);
 });
 
-test("all six settings readers have complete current HTTP/MCP variants in the assessment plan", async () => {
+test("all six settings readers have complete current HTTP variants in the assessment plan", async () => {
     const inventory = await performanceCapabilityInventory();
     const targets = inventory.targets.filter(
         (target) =>
@@ -162,7 +162,7 @@ test("all six settings readers have complete current HTTP/MCP variants in the as
         .map((scenario) => scenario.definition)
         .filter((scenario) => scenario.obligations.every((row) => keys.has(row.target)));
     const added = scenarios.filter((scenario) => scenario.id.startsWith("content-settings-read."));
-    expect(added).toHaveLength(12);
+    expect(added).toHaveLength(6);
     expect(auditPlan({ ...inventory, targets }, scenarios)).toEqual([]);
     expect(
         auditPlan(

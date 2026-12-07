@@ -74,7 +74,7 @@ export async function buildCollection() {
                 requires: ["forms.submit-v2", "forms.get-public-definition-v2"].map((capabilityId) => ({
                     contractId: "ulvia/cms.forms",
                     capabilityId,
-                    versionRange: "^2.0.0",
+                    versionRange: "^3.0.0",
                 })),
             }),
             json(join(directory, "translations", "en", "base.json"), {

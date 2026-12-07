@@ -93,7 +93,7 @@ export async function prepareHostingDomain(
                         complete: after.requests > before.requests,
                     };
                 } catch {
-                    // Preserve the actual HTTP/MCP attempt even when its auxiliary counters are unavailable.
+                    // Preserve the actual HTTP attempt even when its auxiliary counters are unavailable.
                     return {
                         ...result.observation,
                         validated: false,

@@ -24,15 +24,6 @@ export const discardPreparation = defineCapability({
                 errorStatuses: { INVALID_INPUT: 422, CORE_UNAVAILABLE: 503 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "authoring_discard_preparation",
-                description:
-                    "Discard one explicitly selected local preparation, including a completed publication receipt. Remote published releases and retained sources are preserved. Keep preparations needed for publication recovery.",
-            },
-        },
     ],
     docs: ["overview.md", "collection-authoring.md", "artifact-authoring.md"],
     input: discardPreparationInputSchema,

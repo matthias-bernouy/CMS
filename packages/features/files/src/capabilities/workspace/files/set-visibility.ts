@@ -21,14 +21,6 @@ export const setWorkspaceFileVisibility = defineCapability({
                 errorStatuses: { INVALID_INPUT: 422, NOT_FOUND: 404, CORE_UNAVAILABLE: 503 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "files_workspace_files_set_visibility",
-                description: "Make one site file public or private without replacing its bytes.",
-            },
-        },
     ],
     docs: ["overview.md", "site-files.md"],
     input: setWorkspaceFileVisibilityInputSchema,

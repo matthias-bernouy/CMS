@@ -22,7 +22,7 @@ test("journal growth cannot replace an addressed completed job with another resu
     }
 });
 
-test("all eight recovery/status/job reader invalidations are registered with exact bindings and remain uncovered before real measurements", async () => {
+test("all four recovery/status/job reader invalidations are registered with exact bindings and remain uncovered before real measurements", async () => {
     const inventory = await performanceCapabilityInventory();
     const capabilities = ["get-contract-upgrade", "get-collection-upgrade", "get-site-upgrade-status", "get-operation"];
     const targets = inventory.targets.filter(
@@ -37,8 +37,8 @@ test("all eight recovery/status/job reader invalidations are registered with exa
         .filter((row) =>
             row.obligations.some((obligation) => keys.has(obligation.target) && obligation.variant === "invalidation"),
         );
-    expect(definitions).toHaveLength(8);
-    expect(new Set(definitions.flatMap((row) => row.obligations.map(obligationKey))).size).toBe(8);
+    expect(definitions).toHaveLength(4);
+    expect(new Set(definitions.flatMap((row) => row.obligations.map(obligationKey))).size).toBe(4);
     const selected = { ...inventory, targets };
     expect(auditPlan(selected, definitions).filter((row) => row.obligation?.variant === "invalidation")).toEqual([]);
     expect(

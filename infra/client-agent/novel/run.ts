@@ -13,10 +13,10 @@ const output = resolve(Bun.argv[2] ?? "artifacts/client-agent/iterations/novel-l
 await mkdir(output, { recursive: true, mode: 0o700 });
 await writeFile(join(output, ".lock"), String(process.pid), { flag: "wx", mode: 0o600 });
 const settings = { model: "gpt-6-luna", reasoning: "medium" };
-const variants: Variant[] = ["mcp", "mcp-code", "sdk"];
+const variants: Variant[] = ["sdk"];
 const plan = {
     ...settings,
-    trials: 6,
+    trials: 2,
     repetitions: 2,
     variants,
     integrationProtocol: "random-admitted-contract/v1",

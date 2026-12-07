@@ -35,7 +35,7 @@ disabled zone rotates its proof. See the [zone workflow](../../packages/features
 
 ## Contract boundaries
 
-`ulvia/cms.hosting` has thirteen HTTP/MCP instance, domain and zone operations. Creation
+`ulvia/cms.hosting` has thirteen HTTP instance, domain and zone operations. Creation
 reserves the primary hostname and a unique request identity before provisioning,
 so a conflict does not leave an orphan tenant. Exact retries reuse one persisted
 identity; returned instance status distinguishes pending from ready. Lists use
@@ -51,7 +51,7 @@ the target domain revision and releases its reservation. Interrupted retries
 fence the previous instance writer before releasing coordination state. This
 works on standalone Mongo without requiring a cross-collection transaction.
 
-Public Pages and OAuth/MCP discovery on active aliases redirect to the elected
+Public Pages on active aliases redirect to the elected
 origin. Admitted `/.cms/call/` endpoints remain scoped to their registered alias
 and normal Gateway authorization, preserving existing logical Provider callback
 and Repository origins without forwarding credentials across origins. Instance
@@ -68,9 +68,9 @@ reconciliation and administrator recovery; it does not activate that domain's ro
 Election changes runtime-generated public origins, not editorial data. Content's
 explicit `site.host` still owns SEO canonicals and sitemap snapshots; update it
 through the existing Content workflow when migrating those URLs. Absolute links
-already authored in Pages, old signed URLs and external OAuth clients are not
-rewritten. Keep active callback/Repository domains available and reconnect
-browser/MCP sessions at the new public origin when necessary.
+already authored in Pages and old signed URLs are not rewritten. Keep active
+callback/Repository domains available and reconnect browser sessions or SDK
+profiles at the new public origin when necessary.
 
 Instance records persist immutable creation provenance: an operator entry point
 or the original Control administrator actor. The creation fingerprint binds this
@@ -114,8 +114,8 @@ entries and eight concurrent cache fills.
 Each ingress resolves the hostname before using a context or resource cache.
 A context key includes hostname, canonical/public origins, instance identity and
 domain/instance revisions. Loads coalesce and failed loads release capacity.
-Contexts hold separate Gateways, route caches, public caches, OAuth/MCP origins,
-cookie policies and bounded diagnostic sinks. Public Pages and OAuth/MCP on aliases
+Contexts hold separate Gateways, route caches, public caches, SDK public origins,
+cookie policies and bounded diagnostic sinks. Public Pages on aliases
 redirect to the canonical CMS origin; admitted contract calls retain their
 registered logical origin. Forwarding headers do not select a tenant.
 
@@ -298,13 +298,13 @@ have their own explicit image/environment requirements; skipped tests are not
 runtime evidence.
 
 The native shared-stack smoke authenticates and configures empty Control, creates
-Registry and a site through an authorized OAuth/MCP client, and explicitly
+Registry and a site through an authorized SDK client using a PAT, and explicitly
 publishes test resources into that isolated Registry. Only the test site installs
 a collection and publishes a Page. The smoke checks ordinary-admin Hosting
 refusal, foreign Page/cookie refusal, empty Control/Registry, a full services
 restart without the removed bootstrap credential file, and two warmed shared
 Edges. Both Edge caches must HIT before Page deletion, then return 410 immediately
-after the acknowledged mutation. Separate real-process tests cover OAuth resource
+after the acknowledged mutation. Separate real-process tests cover PAT resource
 isolation, fresh domain admission and disabled warmed routes on both Edges.
 
 The real upload/isolation fixture checks foreign administrator and owner-token

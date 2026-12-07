@@ -12,7 +12,7 @@ export function createProviderContractRelay(...args: Parameters<typeof createGen
         transform = (request, response, claims, control) =>
             control &&
             claims.contractId === "ulvia/cms.installations" &&
-            ["gateway.route.get", "gateway.route.snapshot", "gateway.mcp.resolve"].includes(claims.capabilityId)
+            ["gateway.route.get", "gateway.route.snapshot"].includes(claims.capabilityId)
                 ? routeResponse(request, response)
                 : Promise.resolve(response),
         schemaVersions,

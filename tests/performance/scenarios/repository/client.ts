@@ -6,7 +6,7 @@ import type { CapabilityInventory } from "../../capabilities/types";
 import type { QueryEnvironment } from "../queries/execute";
 
 export function registryClient(inventory: CapabilityInventory, environment: QueryEnvironment) {
-    return scenarioClient(inventory, { ...environment.registry, token: "", tools: [] });
+    return scenarioClient(inventory, { ...environment.registry, token: "" });
 }
 
 export function registryCalls(client: ScenarioClient) {
@@ -30,5 +30,5 @@ export function registryCalls(client: ScenarioClient) {
 }
 
 export function registrySession(origin: string, cookie: string): ScenarioSession {
-    return { origin, cookie, token: "", tools: [] };
+    return { origin, cookie, token: "" };
 }

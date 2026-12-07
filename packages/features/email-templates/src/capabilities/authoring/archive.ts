@@ -19,14 +19,6 @@ export const archiveTemplate = defineCapability({
             input: { body: true },
             response,
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "email_templates_archive",
-                description: "Archive a template without breaking existing publication references.",
-            },
-        },
     ],
     execute: ({ input, services }) => services.emailTemplates.archive(input),
 });

@@ -22,14 +22,6 @@ export const siteFaviconGet = defineCapability({
                 errorStatuses: { CORE_UNAVAILABLE: 503 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "content_site_favicon_get",
-                description: "Read this instance's favicon and settings revision before replacement or removal.",
-            },
-        },
     ],
     docs: ["site/favicon.md", "overview.md"],
     input: emptyInputSchema,

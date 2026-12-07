@@ -30,15 +30,6 @@ export const installCollection = defineCapability({
                 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "installations_install_collection",
-                description:
-                    "Install exact collection releases on this site. Supply their digests, approved browser-risk digests and current installation expectedRevision.",
-            },
-        },
     ],
     docs: ["overview.md"],
     input: installCollectionInputSchema,

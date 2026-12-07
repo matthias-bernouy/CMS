@@ -8,7 +8,15 @@ const marker = defineCapability({
     id: "test.capability",
     access: "public",
     behavior: { effect: "query", execution: "sync", sensitive: false },
-    bindings: [{ id: "mcp", transport: "mcp" }],
+    bindings: [
+        {
+            id: "http",
+            transport: "http",
+            method: "GET",
+            path: "/test-capability",
+            response: { successStatuses: [200], contentTypes: ["application/json"], errorStatuses: {} },
+        },
+    ],
     input: z.strictObject({}),
     output: z.boolean(),
     errors: {},
@@ -25,13 +33,21 @@ function derived(id: string, parent: FeatureDefinition, capabilityId = "notes.av
                 ...marker,
                 access: "public",
                 behavior: { effect: "query", execution: "sync", sensitive: false },
-                bindings: [{ id: "mcp", transport: "mcp" }],
+                bindings: [
+                    {
+                        id: "http",
+                        transport: "http",
+                        method: "GET",
+                        path: `/${capabilityId}`,
+                        response: { successStatuses: [200], contentTypes: ["application/json"], errorStatuses: {} },
+                    },
+                ],
                 id: capabilityId,
             },
         ],
     });
 }
-test("the fictitious feature compiles to a normal admitted HTTP/MCP contract with verified docs and mocks", async () => {
+test("the fictitious feature compiles to a normal admitted HTTP contract with verified docs and mocks", async () => {
     const compiled = await compileContract(notesFeature);
     expect(compiled.release).toMatchObject({
         contractId: "example/notes",
@@ -41,7 +57,7 @@ test("the fictitious feature compiles to a normal admitted HTTP/MCP contract wit
     });
     const capability = compiled.release.capabilities[0]!;
     expect(capability.id).toBe("notes.read");
-    expect(capability.bindings.map((binding) => binding.transport)).toEqual(["http", "mcp"]);
+    expect(capability.bindings.map((binding) => binding.transport)).toEqual(["http"]);
     expect(capability.mocks).toHaveLength(2);
     expect(capability.errors[0]!.code).toBe("NOT_FOUND");
     expect(compiled.documentationAssets).toHaveLength(1);

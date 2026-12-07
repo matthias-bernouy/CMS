@@ -38,46 +38,33 @@ export function evaluationBridge(
             const started = performance.now();
             try {
                 if (command === "catalogue") {
-                    return connection.tools.map((tool) => ({
-                        name: tool.name,
-                        description: (tool as Record<string, unknown>).description,
-                        contractId: tool._meta["io.ulvia/contract"],
-                        capabilityId: tool._meta["io.ulvia/capability"],
+                    return connection.capabilities.map(({ contractId, id, description }) => ({
+                        contractId,
+                        capabilityId: id,
+                        description,
                     }));
                 }
                 if (command === "describe") {
-                    return connection.tools.find((tool) => tool.name === input.name) ?? null;
+                    return connection.client.describe(input.contractId, input.capabilityId);
                 }
-                if (command === "rpc") {
-                    if (!["tools/list", "tools/call", "resources/list", "resources/read"].includes(input.method)) {
-                        throw new Error("Unsupported MCP method");
-                    }
-                    const tool = connection.tools.find((tool) => tool.name === input.params?.name);
-                    event.method = input.method;
-                    event.capability = tool?._meta["io.ulvia/capability"];
-                    event.contract = tool?._meta["io.ulvia/contract"];
-                    const args = input.params?.arguments?.input;
-                    event.query = args?.query;
-                    event.reference = args?.reference;
-                    const result = await connection.rpc(input.method, input.params);
-                    event.isError = result.isError === true;
-                    event.errorCode = result.structuredContent?.error?.code;
-                    if (event.isError && !event.errorCode) {
-                        try {
-                            event.errorCode = JSON.parse(
-                                result.content?.find((item: { type: string }) => item.type === "text")?.text ?? "{}",
-                            ).error?.code;
-                        } catch {
-                            event.errorCode = "unparseable_error";
-                        }
-                    }
-                    event.valid = result.structuredContent?.output?.valid;
-                    event.mode = result.structuredContent?.output?.mode;
+                if (command === "call") {
+                    const args = input.input ?? {};
+                    event.capability = input.capabilityId;
+                    event.contract = input.contractId;
+                    event.query = args.query;
+                    event.reference = args.reference;
+                    const result = await connection.attempt(input.contractId, input.capabilityId, args, {
+                        idempotencyKey: input.idempotencyKey,
+                    });
+                    event.isError = result.kind === "refusal";
+                    event.errorCode = result.kind === "refusal" ? result.error.code : undefined;
+                    event.valid = result.kind === "success" ? result.output?.valid : undefined;
+                    event.mode = result.kind === "success" ? result.output?.mode : undefined;
                     if (
                         options.loseCompletionResponse &&
                         lane === "upload" &&
                         event.capability === "workspace.upload.complete" &&
-                        !result.isError &&
+                        result.kind === "success" &&
                         !completionResponseLost
                     ) {
                         completionResponseLost = true;
@@ -87,13 +74,14 @@ export function evaluationBridge(
                     if (
                         lane === "revision" &&
                         !interrupted &&
+                        result.kind === "success" &&
                         event.capability === "pages.get" &&
                         args?.id === pageId
                     ) {
                         interrupted = true;
                         await connection.call("ulvia/cms.content", "pages.update", {
                             id: pageId,
-                            expectedRevision: result.structuredContent.output.revision,
+                            expectedRevision: result.output.revision,
                             title: "Colleague revision",
                             content:
                                 '<div cms-bloc="ulvia-dtest--smoke-kit--card"><h1 slot="content">Colleague reviewed heading</h1></div>',
@@ -108,7 +96,7 @@ export function evaluationBridge(
                     }
                     const url = scopedUrl(input.url);
                     const headers = new Headers(input.headers);
-                    headers.set("Authorization", `Bearer ${connection.token.access_token}`);
+                    headers.set("Authorization", `Bearer ${connection.token}`);
                     const response = await fetch(url, {
                         method: input.method,
                         headers,

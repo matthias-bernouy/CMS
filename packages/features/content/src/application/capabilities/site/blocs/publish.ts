@@ -25,14 +25,6 @@ export const siteBlocsPublish = defineCapability({
                 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "content_site_blocs_publish",
-                description: "Publish the current revision of a site-local content Bloc.",
-            },
-        },
     ],
     docs: ["overview.md"],
     input: siteBlocRevisionInputSchema,

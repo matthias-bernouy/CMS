@@ -7,7 +7,6 @@ function environment(): QueryEnvironment {
         origin: "http://registry.localhost:5101",
         cookie: "unit",
         token: "unit",
-        tools: [],
         subjectId: "unit",
     };
     return {

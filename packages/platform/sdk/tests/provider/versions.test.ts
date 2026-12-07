@@ -8,7 +8,16 @@ const status = defineCapability({
     id: "test.capability",
     access: "public",
     behavior: { effect: "query", execution: "sync", sensitive: false },
-    bindings: [{ id: "mcp", transport: "mcp" }],
+    bindings: [
+        {
+            id: "http",
+            transport: "http",
+            method: "QUERY",
+            path: "/test-capability",
+            input: { body: true },
+            response: { successStatuses: [200], contentTypes: ["application/json"], errorStatuses: {} },
+        },
+    ],
     input: z.strictObject({}),
     output: z.boolean(),
     errors: {},

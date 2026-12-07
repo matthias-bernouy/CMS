@@ -30,14 +30,6 @@ export const resumeContractUpgrade = defineCapability({
                 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "installations_resume_contract_upgrade",
-                description: "Resume one durable site contract release switch.",
-            },
-        },
     ],
     docs: ["overview.md"],
     input: resumeContractUpgradeInputSchema,

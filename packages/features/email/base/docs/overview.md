@@ -4,7 +4,7 @@ Send email through the selected implementation. Sender configuration is implemen
 
 ## Before using this contract
 
-Use the exact contract selected on the site. Discover the available tool schemas before calling capabilities; a documentation link does not grant execution rights. Capabilities without an MCP binding are not MCP tools. Inherited capabilities retain their declaring contract and exact parent release.
+Use the exact contract selected on the site. Discover capability IDs and schemas through the SDK before calling them; a documentation link does not grant execution rights. Inherited capabilities retain their declaring contract and exact parent release.
 
 ## Capabilities
 

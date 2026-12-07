@@ -21,7 +21,7 @@ const fullSteps = [
             "--model=gpt-6-luna",
             "--reasoning=medium",
             "--repetitions=1",
-            "--variants=mcp,sdk",
+            "--variants=sdk",
         ],
     },
     {
@@ -47,7 +47,7 @@ const fullSteps = [
             "--model=gpt-6-luna",
             "--reasoning=medium",
             "--repetitions=1",
-            "--variants=mcp-code",
+            "--variants=sdk",
             "--missions=edit,bulk,conflict",
         ],
     },

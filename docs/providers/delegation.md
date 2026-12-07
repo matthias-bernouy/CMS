@@ -91,7 +91,7 @@ existing tickets. An already dispatched operation cannot be recalled.
 
 The return credential, opaque delegation ticket and signed target invocation
 are distinct credentials with distinct purposes. Control-only issue/check/close
-capabilities have no MCP binding and reject ordinary Provider/user authority.
+capabilities require signed control authority and reject ordinary Provider/user authority.
 
 ## Explicit SDK authority
 

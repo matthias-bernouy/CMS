@@ -38,7 +38,7 @@ test("connection mounting rejects missing services and wrong pins before project
             throw new Error("No service projection before exact admission");
         },
     };
-    for (const pins of [[{ ...pin, version: "1.1.0" }], [{ ...pin, digest: `sha256:${"0".repeat(64)}` }], [pin, pin]]) {
+    for (const pins of [[{ ...pin, version: "9.0.0" }], [{ ...pin, digest: `sha256:${"0".repeat(64)}` }], [pin, pin]]) {
         const dispatcher = new DefaultProviderCapabilityDispatcher();
         await expect(registerOfficialFeatures(dispatcher, services, pins, options)).rejects.toThrow();
         dispatcher.seal([]);

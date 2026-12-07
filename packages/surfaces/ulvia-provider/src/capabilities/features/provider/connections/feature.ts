@@ -46,7 +46,7 @@ export const providerConnectionsFeature = defineFeature({
     contractId: "ulvia/provider.connections",
     name: "Provider connections",
     description: "Authenticated CMS-to-Provider pairing for one Provider account.",
-    version: "1.0.0",
+    version: "1.1.0",
     publisherId: "ulvia",
     catalogue: { icon: "activity", categories: ["administration", "observability"] },
     documents: new URL("../../../../../docs/provider/connections/", import.meta.url),

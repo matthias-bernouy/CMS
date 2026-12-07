@@ -21,15 +21,6 @@ export const pagesList = defineCapability({
                 errorStatuses: { CORE_UNAVAILABLE: 503 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "content_pages_list",
-                description:
-                    "Find this site’s Pages by text or visibility. Follow the returned cursor and read a Page before changing it.",
-            },
-        },
     ],
     docs: ["overview.md", "pages/create-and-publish.md", "pages/verify.md", "pages/revisions.md"],
     input: pagesListInputSchema,

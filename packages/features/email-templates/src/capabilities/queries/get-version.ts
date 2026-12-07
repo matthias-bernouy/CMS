@@ -19,14 +19,6 @@ export const getVersionTemplate = defineCapability({
             input: { body: true },
             response,
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "email_templates_get_version",
-                description: "Read one exact immutable publication, including archived templates.",
-            },
-        },
     ],
     execute: ({ input, services }) => services.emailTemplates.getVersion(input),
 });

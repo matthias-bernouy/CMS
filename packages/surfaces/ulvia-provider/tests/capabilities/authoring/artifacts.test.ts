@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { CapabilityMcpBinding, capabilityToolName } from "@bernouy/cms-gateway/mcp";
+import { authoringTransport } from "./transport";
 import type { RepositoryAuthoring } from "@bernouy/repository/repository/authoring";
 import { CollectionPublicationRecoveryError } from "@bernouy/repository/repository/authoring";
 import { DefaultProviderCapabilityDispatcher } from "@bernouy/ulvia-provider";
@@ -9,7 +9,7 @@ import { officialContract, resolvedContract, invokeHttp } from "../../execution/
 const preparationId = "c9ddc861-4e76-48cb-8188-7cfa4a94a11d";
 const digest = `sha256:${"a".repeat(64)}`;
 test.each(["contract", "provider-manifest"] as const)(
-    "%s authoring round trips through admitted HTTP schemas and exposes corresponding MCP tools",
+    "%s authoring round trips through admitted HTTP schemas and enforces signed administrator authority",
     async (kind) => {
         const contract = await resolvedContract("ulvia/cms.authoring");
         const field = kind === "contract" ? "contractId" : "providerId";
@@ -48,39 +48,23 @@ test.each(["contract", "provider-manifest"] as const)(
         });
         expect(source.status).toBe(200);
         expect(await source.json()).toMatchObject({ releaseDigest: digest });
-        const invocations: unknown[] = [];
-        const context = { siteId: "instance-a", actor: { kind: "administrator" as const, subjectId: "local:admin" } };
-        const binding = new CapabilityMcpBinding({
-            contracts: async () => [await officialContract("ulvia/cms.authoring")],
-            invoker: {
-                invoke: async (input) => {
-                    invocations.push(input);
-                    return { kind: "success", requestId: crypto.randomUUID(), output: {} };
-                },
-            },
-        });
-        const { tools } = await binding.list(context);
+        const admission = await officialContract("ulvia/cms.authoring");
+        const signed = await authoringTransport(fake);
         for (const capabilityId of [`prepare-${kind}`, `publish-${kind}`, `get-${kind}-sources`]) {
-            const name = capabilityToolName(
-                "ulvia/cms.authoring",
-                capabilityId,
-                "mcp",
-                `authoring_${capabilityId.replaceAll("-", "_")}`,
-            );
-            expect(tools.find((tool) => tool.name === name)?._meta["io.ulvia/access"]).toBe("admin");
+            const capability = admission.release.capabilities.find(({ id }) => id === capabilityId)!;
+            expect(capability.access).toBe("admin");
+            expect(capability.bindings.every(({ transport }) => transport === "http")).toBe(true);
             const input = capabilityId.startsWith("prepare-")
                 ? { sourceJson: "{}" }
                 : capabilityId.startsWith("publish-")
                   ? { preparationId, expectedDigest: digest }
                   : { namespace: "community", [field]: "community/notes", version: "1.0.0" };
-            await binding.call(name, { input }, context);
-            expect(invocations.at(-1)).toMatchObject({
-                ...context,
-                contractId: "ulvia/cms.authoring",
-                capabilityId,
-                bindingTransport: "mcp",
-            });
-            await expect(binding.call(name, { input: {}, actor: { kind: "system" } }, context)).rejects.toThrow();
+            const accepted = await signed.call(capabilityId, input);
+            expect(accepted.status).toBe(200);
+            await accepted.body?.cancel();
+            expect((await signed.call(capabilityId, input, { authenticated: false })).status).toBe(401);
+            expect((await signed.call(capabilityId, input, { claims: { actorKind: "user" } })).status).toBe(403);
+            expect((await signed.call(capabilityId, input, { claims: { instanceId: "foreign" } })).status).toBe(401);
         }
     },
 );

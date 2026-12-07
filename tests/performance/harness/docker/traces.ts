@@ -34,7 +34,7 @@ export function clearTraceDirectory(directory: string, io: TraceIo = fs) {
 /** Only call at a quiescent boundary, after preparation/restart and before any measured request. */
 export async function clearPreparationTraces(stack: MeasuredStack) {
     if (
-        !/^ulvia-mcp-[a-f0-9]{8}$/u.test(stack.id) ||
+        !/^ulvia-lab-[a-f0-9]{8}$/u.test(stack.id) ||
         stack.providerName !== `${stack.id}-provider` ||
         stack.edgeName !== `${stack.id}-edge`
     ) {

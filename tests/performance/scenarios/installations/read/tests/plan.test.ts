@@ -10,7 +10,7 @@ test("installation state readers declare exactly their current invalidation bind
     const scenarios = installationReadScenarios(inventory, "planning", settingsTenants(inventory)).map(
         (row) => row.definition,
     );
-    expect(scenarios).toHaveLength(8);
+    expect(scenarios).toHaveLength(5);
     expect(scenarios.filter((row) => row.version === 3).map((row) => row.id)).toEqual([
         "installation-read.lifecycle.get-provider-access.http.invalidation",
     ]);

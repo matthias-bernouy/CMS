@@ -12,7 +12,7 @@ export type NamespaceCleanupRequest = Readonly<{
 
 export function assertOwnedNamespaceCleanup(stack: OwnedStack, credentials: Namespace, name: string): void {
     if (
-        !/^ulvia-mcp-[a-f0-9]{8}$/u.test(stack.id) ||
+        !/^ulvia-lab-[a-f0-9]{8}$/u.test(stack.id) ||
         stack.providerName !== `${stack.id}-provider` ||
         !/^instance:[a-f0-9-]{36}$/u.test(stack.instanceId) ||
         !name.startsWith("performance-") ||

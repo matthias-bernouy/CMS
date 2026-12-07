@@ -61,7 +61,7 @@ test("Page list volume has command-backed exact pagination and scoped cleanup", 
     const sample = await preparePageList(
         mock.client,
         dataset,
-        "mcp",
+        "http",
         "large",
         2,
         async () => {

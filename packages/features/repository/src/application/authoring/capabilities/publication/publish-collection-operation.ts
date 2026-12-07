@@ -25,15 +25,6 @@ export const publishCollectionOperation = defineCapability({
                 errorStatuses: { INVALID_INPUT: 422, CORE_UNAVAILABLE: 503, FORBIDDEN: 403 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "authoring_publish_collection_operation",
-                description:
-                    "Publish the exact prepared collection digest and retain its private sources in the Repository. This does not install the release on the site.",
-            },
-        },
     ],
     docs: ["overview.md", "collection-authoring.md"],
     input: publishInputSchema,

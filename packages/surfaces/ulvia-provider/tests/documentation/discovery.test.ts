@@ -1,15 +1,14 @@
 import { mountInstallations } from "../execution/installations/mount";
-import { capabilityToolName } from "@bernouy/cms-gateway/mcp";
 import { expect, test } from "bun:test";
-import { CapabilityMcpBinding } from "@bernouy/cms-gateway/mcp";
+import { CapabilityClientCatalogue } from "@bernouy/cms-gateway/client";
 import { compileProviderRoutes } from "@bernouy/cms-gateway/provider/server";
 import { RepositoryDiscovery } from "@bernouy/repository/repository/search";
 import { NOOP_LOGGER } from "@bernouy/logging";
 import { DefaultProviderCapabilityDispatcher } from "@bernouy/ulvia-provider";
 import { createProviderContractRelay } from "../../src/transport/relay";
-import { officialContract, resolvedContract, invokeHttp, context } from "../execution/messages/fixtures";
+import { officialContract, resolvedContract, invokeHttp } from "../execution/messages/fixtures";
 
-test("MCP discovers repository tools and reads a verified uninstalled contract through its HTTP bindings", async () => {
+test("HTTP discovers repository capabilities and reads a verified uninstalled contract", async () => {
     const admission = await officialContract("ulvia/cms.installations");
     const reference = {
         kind: "contract" as const,
@@ -41,50 +40,16 @@ test("MCP discovers repository tools and reads a verified uninstalled contract t
     const dispatcher = new DefaultProviderCapabilityDispatcher();
     await mountInstallations(dispatcher, { discovery: discovery });
     const contract = await resolvedContract(admission.release.contractId);
-    const binding = new CapabilityMcpBinding({
-        contracts: async () => [admission],
-        invoker: {
-            invoke: async (call) => ({
-                kind: "success",
-                requestId: "discovery",
-                output: await dispatcher.invoke(
-                    call.contractId,
-                    call.capabilityId,
-                    call.input as Record<string, unknown>,
-                    context("en", admission.release.version),
-                ),
-            }),
-        },
-    });
+    const catalogue = new CapabilityClientCatalogue({ contracts: async () => [admission] });
     const actor = { siteId: "default", actor: { kind: "administrator" as const, subjectId: "admin" } };
-    const tools = (await binding.list(actor)).tools;
-    expect(
-        tools.some(
-            (tool) =>
-                tool.name ===
-                capabilityToolName(
-                    "ulvia/cms.installations",
-                    "repository.search",
-                    "mcp",
-                    "installations_repository_search",
-                ),
-        ),
-    ).toBe(true);
-    expect(
-        tools.some(
-            (tool) =>
-                tool.name ===
-                capabilityToolName("ulvia/cms.installations", "repository.get", "mcp", "installations_repository_get"),
-        ),
-    ).toBe(true);
-    const search = await binding.call(
-        capabilityToolName("ulvia/cms.installations", "repository.search", "mcp", "installations_repository_search"),
-        { input: { query: "installations" } },
-        actor,
-    );
-    expect(search.structuredContent).toMatchObject({
-        output: { partial: false, results: [{ repositoryId: "configured", reference }] },
-    });
+    for (const id of ["repository.search", "repository.get"]) {
+        expect(
+            (await catalogue.read({ contractId: admission.release.contractId, capabilityId: id }, actor)).items[0]?.id,
+        ).toBe(id);
+    }
+    const search = await invokeHttp(contract, dispatcher, "repository.search", { query: "installations" });
+    expect(search.status).toBe(200);
+    expect(await search.json()).toMatchObject({ partial: false, results: [{ repositoryId: "configured", reference }] });
     const read = await invokeHttp(contract, dispatcher, "repository.get", {
         repositoryId: "configured",
         reference,

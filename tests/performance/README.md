@@ -16,8 +16,7 @@ For a focused `initialization.plan` campaign, see
 [2026-11-17 measurements](../../docs/development/initialization-plan-performance-2026-11-17.md).
 This scope does not resume or certify the exhaustive assessment.
 
-For 30 sequential cold Mossa invocations (15 HTTP and 15 MCP), using retained
-local images without changing application code:
+For 15 sequential cold Mossa invocations over HTTP, using matching local images:
 
 ```sh
 bun run tests/performance/assessment/stability.ts 0.1.0-initialization-cold-2
@@ -123,9 +122,8 @@ trace cannot satisfy the required sample count.
 
 The test-only preload observes the actual Provider dispatcher, Gateway binding,
 Mongo commands and internal HTTP bodies. Mongo's profiler records documents
-and keys examined. A successful MCP witness requires both the Gateway's MCP
-representation and the actual exact Provider invocation; its internal HTTP
-transport alone is insufficient. Inputs, response bodies and credentials are
+and keys examined. Coverage requires the actual exact Provider invocation;
+Gateway binding rows alone cannot satisfy it. Inputs, response bodies and credentials are
 not written into measurement records.
 
 Budgets are provisional diagnostic ceilings declared before measurement.
@@ -255,7 +253,7 @@ on DELETE calls. The independent transport test in
 POST delivers 45 expected bytes; DELETE delivers zero. This application defect
 is deliberately left unfixed and the test remains enabled and failing.
 
-## Current 1.0.21 integration
+## Historical 1.0.21 integration — 2026-11-18
 
 The 2026-11-18 integration adds detailed composition reads, identity reads,
 draft updates, permanent deletion and favicon reads/updates. Both HTTP and MCP

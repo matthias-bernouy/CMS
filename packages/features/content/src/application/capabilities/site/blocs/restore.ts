@@ -25,14 +25,6 @@ export const siteBlocsRestore = defineCapability({
                 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "content_site_blocs_restore",
-                description: "Restore an archived site-local content Bloc using its current revision.",
-            },
-        },
     ],
     docs: ["overview.md"],
     input: siteBlocRevisionInputSchema,

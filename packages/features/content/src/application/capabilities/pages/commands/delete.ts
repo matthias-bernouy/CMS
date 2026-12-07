@@ -27,15 +27,6 @@ export const pagesDelete = defineCapability({
                 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "content_pages_delete",
-                description:
-                    "Delete a Page using its current expectedRevision. Read the Page first to verify the target.",
-            },
-        },
     ],
     docs: ["overview.md", "pages/create-and-publish.md", "pages/verify.md", "pages/revisions.md"],
     input: pageRevisionInputSchema,

@@ -39,12 +39,14 @@ export interface CapabilityMock<Input extends z.ZodObject, Output extends z.ZodT
     readonly outcome: { readonly kind: "success"; readonly output: MockValue<z.input<Output>> } | ErrorOutcome<Errors>;
 }
 
-/** Public contract exposure authored once alongside the capability's data schemas. */
+export type HttpCapabilityBinding = Extract<CapabilityBinding, { transport: "http" }>;
+
+/** Public HTTP exposure authored once alongside the capability's data schemas. */
 export interface CapabilityExposure {
     readonly id: string;
     readonly access: CapabilityAccess;
     readonly behavior: CapabilityBehavior;
-    readonly bindings: readonly CapabilityBinding[];
+    readonly bindings: readonly HttpCapabilityBinding[];
     readonly deprecation?: CapabilityDeprecation;
     readonly responseEffects?: readonly CapabilityResponseEffect[];
     readonly schemaResolver?: { readonly selector: z.ZodObject };
@@ -63,7 +65,9 @@ export interface CapabilityDefinition<
     readonly mocks?: readonly CapabilityMock<Input, Output, Errors>[];
 }
 
-export interface CapabilitySource extends Omit<CapabilityDefinition, "mocks"> {
+export interface CapabilitySource extends Omit<CapabilityDefinition, "mocks" | "bindings"> {
+    /** Verified immutable release metadata may contain withdrawn, non-executable exposures. */
+    readonly bindings: readonly CapabilityBinding[];
     readonly mocks?: readonly CapabilityMockDefinition[];
 }
 

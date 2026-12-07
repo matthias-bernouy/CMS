@@ -5,6 +5,12 @@ import { SdkDefinitionError } from "ulvia-sdk/schema/errors";
 
 export function compileCapability(capability: CapabilitySource): CapabilityDefinition {
     const { id, access, behavior, bindings, deprecation, responseEffects } = capability;
+    if (bindings.some((binding) => binding.transport !== "http")) {
+        throw new SdkDefinitionError(
+            "Only HTTP capability bindings can be authored",
+            `$.capabilities[${JSON.stringify(id)}].bindings`,
+        );
+    }
     const input = compileSchema(capability.input, `$.capabilities[${JSON.stringify(id)}].input`);
     if (input.type !== "object" || input.nullable) {
         throw new SdkDefinitionError(

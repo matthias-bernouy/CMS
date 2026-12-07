@@ -2,10 +2,8 @@ import { gatewaySchemaSeal } from "./capabilities/gateway/resolution/gateway.sch
 import { repositoryArtifactsSearch } from "./capabilities/discovery/artifacts/repository.search";
 import { repositoryArtifactsGet } from "./capabilities/discovery/artifacts/repository.get";
 import { selectContract } from "repository/application/installations/capabilities/providers/reads/select-contract";
-import { gatewayMcpAuthorized } from "repository/application/installations/capabilities/gateway/routing/gateway.mcp.authorized";
 import { gatewayCommandPrepare } from "repository/application/installations/capabilities/gateway/invocation/gateway.command.prepare";
 import { gatewayRouteSnapshot } from "repository/application/installations/capabilities/gateway/routing/gateway.route.snapshot";
-import { gatewayMcpResolve } from "repository/application/installations/capabilities/gateway/routing/gateway.mcp.resolve";
 import { listInstalledCollections } from "./capabilities/collections/resources/list-installed-collections";
 import { configureCollection } from "./capabilities/collections/resources/configure-collection";
 import { installCollections } from "./capabilities/collections/resources/install-collections";
@@ -70,7 +68,7 @@ export const installationsFeature = defineFeature({
     name: "CMS Installations",
     description:
         "Inspect and administer the collection installations, provider installations and contract selections of one CMS instance.",
-    version: "1.9.0",
+    version: "2.0.0",
     publisherId: "ulvia",
     catalogue: { icon: "installations", categories: ["administration", "content", "infrastructure"] },
     documents: new URL("../../../docs/installations/", import.meta.url),
@@ -126,8 +124,6 @@ export const installationsFeature = defineFeature({
         getContractUpgrade,
         gatewayRouteGet,
         gatewayRouteSnapshot,
-        gatewayMcpAuthorized,
-        gatewayMcpResolve,
         getOperation,
         getProviderAccess,
         getProviderInstallation,

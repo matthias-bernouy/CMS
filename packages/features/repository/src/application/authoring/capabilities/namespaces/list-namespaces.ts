@@ -23,15 +23,6 @@ export const listNamespaces = defineCapability({
                 errorStatuses: { INVALID_INPUT: 422, CORE_UNAVAILABLE: 503 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "authoring_list_namespaces",
-                description:
-                    "Read the configured Repository account namespace inventory live. Follow nextCursor; only active owned namespaces permit publication.",
-            },
-        },
     ],
     docs: ["overview.md", "collection-authoring.md"],
     input: namespaceInventoryInputSchema,

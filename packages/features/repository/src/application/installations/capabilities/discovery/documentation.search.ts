@@ -25,15 +25,6 @@ export const documentationSearch = defineCapability({
                 errorStatuses: { INVALID_INPUT: 422, REVISION_CONFLICT: 409, CORE_UNAVAILABLE: 503 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "installations_documentation_search",
-                description:
-                    "Ask a natural-language question about the selected contracts. Search their versioned documentation before unfamiliar, multi-step or ambiguous work. Results include document references for documentation.get. A lexical-only result explicitly reports degraded semantic retrieval.",
-            },
-        },
     ],
     input: documentationSearchInputSchema,
     output: documentationSearchOutputSchema,

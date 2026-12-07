@@ -13,8 +13,6 @@ import type { CapabilityInventory } from "../../capabilities/types";
 const GATEWAY_CAPABILITIES = [
     "gateway.route.get",
     "gateway.route.snapshot",
-    "gateway.mcp.resolve",
-    "gateway.mcp.authorized",
     "gateway.command.prepare",
     "gateway.schemas.seal",
     "gateway.identity.resolve",
@@ -43,11 +41,7 @@ export function gatewayScenarios(inventory: CapabilityInventory, fixture: string
             if (capability === "gateway.command.prepare") {
                 return prepareGatewayCommand(context);
             }
-            if (
-                capability === "gateway.route.snapshot" ||
-                capability === "gateway.mcp.resolve" ||
-                capability === "gateway.mcp.authorized"
-            ) {
+            if (capability === "gateway.route.snapshot") {
                 return prepareCompactGateway(context, capability);
             }
             return capability === "gateway.invocation.issue" || capability === "gateway.dispatch.prepare"

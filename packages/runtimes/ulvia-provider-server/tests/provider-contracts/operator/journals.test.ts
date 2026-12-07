@@ -41,11 +41,19 @@ test("operator journal resolution reads disabled and failed histories without co
             record = { ...record!, status };
             expect(await directory.open(record.id)).toBeInstanceOf(MongoClusterJournalReader);
         }
+        const valid = record!;
+        for (const invalid of [
+            { ...pin, digest: `sha256:${"f".repeat(64)}` },
+            { ...pin, version: "3.0.0" },
+        ]) {
+            record = { ...valid, systemPlan: { ...valid.systemPlan!, contracts: [invalid] } };
+            await expect(directory.open(record.id)).rejects.toMatchObject({ status: "unsupported" });
+        }
         record = { ...record!, systemPlan: undefined };
         await expect(directory.open(record.id)).rejects.toMatchObject({ status: "unsupported" });
         record = null;
         await expect(directory.open("instance:missing")).rejects.toMatchObject({ status: "unavailable" });
-        expect(reads).toBe(6);
+        expect(reads).toBe(8);
     } finally {
         await client.close();
     }

@@ -21,15 +21,6 @@ export const pagesGet = defineCapability({
                 errorStatuses: { NOT_FOUND: 404, CORE_UNAVAILABLE: 503 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "content_pages_get",
-                description:
-                    "Read a Page, its editable content and current revision. Use that revision for subsequent mutations.",
-            },
-        },
     ],
     docs: ["pages/indexing.md", "overview.md", "pages/create-and-publish.md", "pages/verify.md", "pages/revisions.md"],
     input: pageIdInputSchema,

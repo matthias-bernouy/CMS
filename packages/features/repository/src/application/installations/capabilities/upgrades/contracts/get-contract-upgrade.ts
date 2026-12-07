@@ -28,14 +28,6 @@ export const getContractUpgrade = defineCapability({
                 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "installations_get_contract_upgrade",
-                description: "Read the state of one site contract release switch.",
-            },
-        },
     ],
     docs: ["overview.md"],
     input: resumeContractUpgradeInputSchema,

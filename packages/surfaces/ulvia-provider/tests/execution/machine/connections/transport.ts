@@ -60,7 +60,7 @@ export async function connectionTransport(providerConnections: Pick<ProviderConn
             requestId: crypto.randomUUID(),
             instanceId: "instance-a",
             contractId: "ulvia/provider.connections",
-            contractVersion: "1.0.0",
+            contractVersion: "1.1.0",
             capabilityId: "connections.configure",
             connectionId: "connection-a",
             issuedAt: Math.floor(Date.now() / 1000),

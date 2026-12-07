@@ -34,7 +34,7 @@ instance services stop. Active persisted vectors approaching expiry are renewed;
 preparation revisits a retained corpus's cache at most daily.
 
 See [contract documentation](../../../docs/architecture/contract-documentation.md)
-for authoring, HTTP/MCP behavior, operational limits and the model cache.
+for authoring, HTTP behavior, operational limits and the model cache.
 
 Evaluate the actual pinned model against the generated official bootstrap:
 

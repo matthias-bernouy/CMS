@@ -20,14 +20,6 @@ export const renderTemplate = defineCapability({
             input: { body: true },
             response,
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "email_templates_render",
-                description: "Render one exact publication with bounded sensitive values; does not send mail.",
-            },
-        },
     ],
     execute: ({ input, services }) => services.emailTemplates.render(input),
 });

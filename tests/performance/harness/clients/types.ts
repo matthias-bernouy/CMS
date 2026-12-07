@@ -33,5 +33,3 @@ export type ClientCall = Readonly<{
     timeoutMs?: number;
     idempotencyKey?: string;
 }>;
-
-export type McpTool = Readonly<{ name: string; _meta: Readonly<Record<string, unknown>> }>;

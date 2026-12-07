@@ -24,14 +24,6 @@ export const themeGet = defineCapability({
                 errorStatuses: { CORE_UNAVAILABLE: 503 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "content_theme_get",
-                description: "Read an installed collection’s theme, available modes, tokens and current site values.",
-            },
-        },
     ],
     docs: ["overview.md"],
     input: themeGetInputSchema,

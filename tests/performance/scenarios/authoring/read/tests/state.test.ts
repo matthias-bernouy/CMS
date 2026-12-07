@@ -39,14 +39,14 @@ test("invalidation primes the exact missing immutable version before publication
             state,
             model.context,
             "get-collection-sources",
-            "mcp",
+            "http",
             "invalidation",
             0,
             ["collection"],
             model.client,
             async () => {},
         );
-        expect(model.events.indexOf("read:get-collection-sources:mcp")).toBeLessThan(
+        expect(model.events.indexOf("read:get-collection-sources:http")).toBeLessThan(
             model.events.indexOf("publish-collection"),
         );
         if (stale) {
@@ -64,12 +64,12 @@ test("durable publication status invalidation proves pending then terminal state
         state,
         model.context,
         model.client,
-        "mcp",
+        "http",
         0,
         model.client,
         async () => {},
     );
-    expect(model.events).toContain("read:get-publication-operation:mcp");
+    expect(model.events).toContain("read:get-publication-operation:http");
     expect(model.events).toContain("read:get-publication-operation:http");
     expect((await sample.send()).validated).toBe(true);
     expect(state.published).toHaveLength(1);

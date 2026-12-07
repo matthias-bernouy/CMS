@@ -14,7 +14,6 @@ import { MongoReleaseCatalogue } from "@bernouy/repository/contracts/mongo";
 import { withInstalledCollections } from "@bernouy/repository/collections/content";
 import { CollectionUpgradeService } from "@bernouy/repository/collections/installations";
 import {
-    MongoOAuthStore,
     MongoSessionRepository,
     MongoAuthTokenStore,
     MongoLocalCredentialStore,
@@ -204,14 +203,6 @@ export async function createProviderStores(
     await credentials.init();
     const pats = new MongoPatRepository(db);
     await pats.init();
-    const oauthPublicLimiter = new MongoRateLimiter(
-        db,
-        { limit: 32, windowSeconds: 60 },
-        { collectionPrefix: "cms_oauth_public_" },
-    );
-    await oauthPublicLimiter.init();
-    const oauthStore = new MongoOAuthStore(db);
-    await oauthStore.init();
     const sessions = new MongoSessionRepository(db);
     await sessions.init();
     const authTokens = new MongoAuthTokenStore(db);
@@ -282,8 +273,6 @@ export async function createProviderStores(
         pats,
         sessions,
         authTokens,
-        oauthStore,
-        oauthPublicLimiter,
         rateLimit,
         cmsSecrets,
         contractSecrets,

@@ -24,15 +24,6 @@ export const publishProviderManifest = defineCapability({
                 errorStatuses: { INVALID_INPUT: 422, CORE_UNAVAILABLE: 503 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "authoring_publish_provider_manifest",
-                description:
-                    "Publish the exact prepared provider-manifest digest and retain its private sources. This does not install or deploy it.",
-            },
-        },
     ],
     docs: ["overview.md", "artifact-authoring.md", "sources/provider-manifest-source.md"],
     input: publishInputSchema,

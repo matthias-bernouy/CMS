@@ -23,7 +23,7 @@ test("trace metrics account for consumed internal bodies and actual profiler exa
             kind: "capability",
             traceId: "a",
             target: "contract#digest:read",
-            binding: "mcp",
+            binding: "http",
             success: true,
             durationMs: 4,
         },
@@ -49,7 +49,7 @@ test("trace metrics account for consumed internal bodies and actual profiler exa
         internalResponseBytes: 123,
         instrumentationComplete: true,
     });
-    expect(result.invocations[0]?.binding).toBe("mcp");
+    expect(result.invocations[0]?.binding).toBe("http");
     expect(result.invocations[0]?.traceId).toBe("a");
     for (const broken of [
         collectMetrics("a", rows, [], true),
@@ -96,7 +96,7 @@ test("internal network evidence retains per-route counts and fully consumed byte
     expect(result.work.internalResponseBytes).toBe(3072);
 });
 
-test("MCP coverage requires matching successful Gateway representation and actual Provider execution", () => {
+test("coverage counts actual Provider execution and never synthetic binding rows", () => {
     const execution = {
         kind: "capability",
         traceId: "a",
@@ -113,15 +113,12 @@ test("MCP coverage requires matching successful Gateway representation and actua
         traceId: "a",
         contractId: "test/contract",
         capabilityId: "read",
-        binding: "mcp",
-        transport: "mcp",
+        binding: "http",
+        transport: "untrusted",
         success: true,
     };
     expect(collectMetrics("a", [execution], [], true).invocations.map((row) => row.binding)).toEqual(["http"]);
-    expect(collectMetrics("a", [execution, binding], [], true).invocations.map((row) => row.binding)).toEqual([
-        "http",
-        "mcp",
-    ]);
+    expect(collectMetrics("a", [execution, binding], [], true).invocations.map((row) => row.binding)).toEqual(["http"]);
     for (const invalid of [
         { ...binding, success: false },
         { ...binding, traceId: "b" },

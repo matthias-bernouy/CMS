@@ -40,7 +40,6 @@ export const selectContract = defineCapability({
                 },
             },
         },
-        { id: "mcp", transport: "mcp" },
     ],
     docs: ["overview.md"],
     execute: ({ input, services, context }) => {

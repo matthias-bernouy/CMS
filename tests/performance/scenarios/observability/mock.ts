@@ -9,13 +9,13 @@ export function logMock(observation: Observation, instanceId = "owned-instance")
     const batches: number[] = [];
     const events: string[] = [];
     let mutateDuplicate = false;
-    const failure = (status: number, binding: string, code: string) => ({
+    const failure = (status: number) => ({
         output: undefined,
         observation: {
             ...observation,
-            status: binding === "mcp" ? 200 : status,
+            status,
             validated: false,
-            failure: binding === "mcp" ? `mcp-declared-${code}` : `http-status-${status}`,
+            failure: `http-status-${status}`,
         },
     });
     const call: LogCall = async (capability, binding, input, assert = () => {}) => {
@@ -24,7 +24,7 @@ export function logMock(observation: Observation, instanceId = "owned-instance")
         if (capability === "logs.get") {
             output = rows.get(String(input.id));
             if (!output) {
-                return failure(404, binding, "NOT_FOUND");
+                return failure(404);
             }
         } else {
             const matches = [...rows.values()]
@@ -58,7 +58,7 @@ export function logMock(observation: Observation, instanceId = "owned-instance")
                 const scope = canonicalizeIJson(query);
                 const saved = cursor ? cursors.get(String(cursor)) : null;
                 if (cursor && (!saved || saved.scope !== scope)) {
-                    return failure(422, binding, "INVALID_CURSOR");
+                    return failure(422);
                 }
                 const offset = saved?.offset ?? 0;
                 const limit = Number(input.limit);

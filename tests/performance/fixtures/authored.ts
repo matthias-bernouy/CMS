@@ -18,9 +18,9 @@ export function authoredFixture(
     if (kind === "collection") {
         const tag = `${resourceRuntimeNamespace(id)}--panel`;
         const sourceJson = collectionSnapshot(namespace)
-            .replaceAll("ulvia/mcp-kit", id)
-            .replaceAll("ulvia--mcp-kit--panel", tag)
-            .replaceAll("blocs/mcp-kit-panel/", `blocs/${tag}/`);
+            .replaceAll("ulvia/sdk-kit", id)
+            .replaceAll("ulvia--sdk-kit--panel", tag)
+            .replaceAll("blocs/sdk-kit-panel/", `blocs/${tag}/`);
         return { kind, namespace, id, version, sourceJson };
     }
     const definition =

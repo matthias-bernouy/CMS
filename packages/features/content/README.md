@@ -24,7 +24,7 @@ delivery and rendering ports. Edge has no Content repository or rendering
 dependency and forwards the selected contract's native resources.
 
 `application/feature.ts` is the source for `ulvia/cms.content`. Grouped capabilities
-own schemas, HTTP/MCP bindings and execution; package Markdown documents are
+own schemas, HTTP bindings and execution; package Markdown documents are
 scanned at build time. Public Page, Bloc, catalogue and diagnostic DTOs derive
 from the schemas. Persistence and rendering records keep their separate types.
 

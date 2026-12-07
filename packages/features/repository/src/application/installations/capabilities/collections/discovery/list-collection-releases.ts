@@ -27,15 +27,6 @@ export const listCollectionReleases = defineCapability({
                 },
             },
         },
-        {
-            "id": "mcp",
-            "transport": "mcp",
-            "tool": {
-                "name": "installations_list_collection_releases",
-                "description":
-                    "List one bounded page of verified collection summaries, hydrating only that page and reusing immutable evidence. Scope release history to one Repository and collection.",
-            },
-        },
     ],
     "docs": ["collection-discovery.md"],
     "description":

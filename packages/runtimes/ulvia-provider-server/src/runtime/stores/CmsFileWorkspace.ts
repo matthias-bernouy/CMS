@@ -46,8 +46,10 @@ export class CmsFileWorkspace implements CmsFileWorkspacePort {
             ...upload,
             ...(this.publicUrl
                 ? {
-                      uploadUrl: new URL(`/.cms/mcp/uploads/${encodeURIComponent(upload.uploadId)}`, this.publicUrl)
-                          .href,
+                      uploadUrl: new URL(
+                          `/.cms/call/ulvia/cms.files/uploads/${encodeURIComponent(upload.uploadId)}`,
+                          this.publicUrl,
+                      ).href,
                   }
                 : {}),
         };

@@ -7,9 +7,5 @@ export const themeRead = defineCapability({
     id: "theme.read",
     output: themeReadOutputSchema,
     execute: ({ services, input, context }) => readThemeWorkspace(services, context.siteId, input),
-    bindings: themeGet.bindings.map((binding) =>
-        binding.transport === "http"
-            ? { ...binding, path: "/theme/read" }
-            : { ...binding, tool: { ...binding.tool, name: "content_theme_read" } },
-    ),
+    bindings: themeGet.bindings.map((binding) => ({ ...binding, path: "/theme/read" })),
 });

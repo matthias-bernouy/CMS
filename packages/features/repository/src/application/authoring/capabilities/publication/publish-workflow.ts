@@ -21,15 +21,6 @@ export const publishWorkflow = defineCapability({
                 errorStatuses: { INVALID_INPUT: 422, CORE_UNAVAILABLE: 503 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "authoring_publish_workflow",
-                description:
-                    "Publish the exact prepared workflow digest and retain its private sources. This does not install or deploy it.",
-            },
-        },
     ],
     docs: ["overview.md", "artifact-authoring.md", "sources/workflow-source.md"],
     input: publishInputSchema,

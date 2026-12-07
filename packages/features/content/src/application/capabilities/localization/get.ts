@@ -22,14 +22,6 @@ export const localizationGet = defineCapability({
                 errorStatuses: { CORE_UNAVAILABLE: 503 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "content_localization_get",
-                description: "Read the site’s language configuration and current revision.",
-            },
-        },
     ],
     docs: ["overview.md"],
     input: emptyInputSchema,

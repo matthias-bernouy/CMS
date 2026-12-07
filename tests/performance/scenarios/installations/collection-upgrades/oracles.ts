@@ -44,9 +44,9 @@ export function assertCollectionReplayConflict(observation: Observation, binding
     assertCondition(
         !observation.validated &&
             observation.streamConsumed &&
-            (binding === "mcp"
-                ? observation.status === 200 && observation.failure === "mcp-declared-IDEMPOTENCY_CONFLICT"
-                : observation.status === 409 && observation.failure === "http-status-409"),
+            binding === "http" &&
+            observation.status === 409 &&
+            observation.failure === "http-status-409",
         "collection-recovery-conflicting-replay",
     );
 }

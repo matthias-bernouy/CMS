@@ -10,7 +10,7 @@ export const emptyInput = { type: "object", properties: {}, required: [] } as co
 export const emailRequirements: WorkflowManifest["requirements"] = [
     {
         contractId: "ulvia/cms.email-templates",
-        versionRange: "^1.0.0",
+        versionRange: "^2.0.0",
         capabilityIds: ["templates.render"],
         eventIds: [],
     },

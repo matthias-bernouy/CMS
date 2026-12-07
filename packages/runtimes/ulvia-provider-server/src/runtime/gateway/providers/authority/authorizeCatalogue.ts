@@ -8,7 +8,7 @@ export async function authorizeCatalogue(
     actor: GatewayActor,
 ): Promise<void> {
     if (actor.kind !== "user" && actor.kind !== "administrator") {
-        throw Object.assign(new Error("MCP catalogue requires a current user"), { status: 403 });
+        throw Object.assign(new Error("Capability catalogue requires a current user"), { status: 403 });
     }
     const current = await inspectDelegationActor(invoker, siteId, actor);
     if (
@@ -18,7 +18,7 @@ export async function authorizeCatalogue(
         current.subjectId !== actor.subjectId ||
         (actor.authorizationRevision !== undefined && current.authorizationRevision !== actor.authorizationRevision)
     ) {
-        throw Object.assign(new Error("MCP catalogue actor changed"), { status: 403 });
+        throw Object.assign(new Error("Capability catalogue actor changed"), { status: 403 });
     }
     await invoker.assertAuthorized({
         siteId,

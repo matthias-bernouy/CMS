@@ -19,11 +19,6 @@ export const getTemplate = defineCapability({
             input: { body: true },
             response,
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: { name: "email_templates_get", description: "Read one email template and its current draft." },
-        },
     ],
     execute: ({ input, services }) => services.emailTemplates.get(input),
 });

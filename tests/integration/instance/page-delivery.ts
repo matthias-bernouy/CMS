@@ -1,8 +1,8 @@
 import { expect } from "bun:test";
-import type { connectBrowser } from "./oauth";
+import type { connectClient } from "./client";
 
 /** Cookie-bearing asset requests must remain public; the administrator document never does. */
-export async function exercisePageDelivery(connection: Awaited<ReturnType<typeof connectBrowser>>, cmsUrl: string) {
+export async function exercisePageDelivery(connection: Awaited<ReturnType<typeof connectClient>>, cmsUrl: string) {
     const page = connection.page;
     const draft = await connection.call("ulvia/cms.content", "pages.create", {
         path: "/private-delivery",
@@ -52,7 +52,7 @@ export async function exercisePageDelivery(connection: Awaited<ReturnType<typeof
 }
 
 /** Warmed rendering must still observe publication changes on the next anonymous request. */
-export async function exerciseBasicPage(connection: Awaited<ReturnType<typeof connectBrowser>>, cmsUrl: string) {
+export async function exerciseBasicPage(connection: Awaited<ReturnType<typeof connectClient>>, cmsUrl: string) {
     const created = await connection.call("ulvia/cms.content", "pages.create", {
         path: "/basic-delivery-regression",
         title: "Basic delivery regression",

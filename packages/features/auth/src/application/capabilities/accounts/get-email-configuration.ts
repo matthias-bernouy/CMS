@@ -24,14 +24,6 @@ export const getEmailConfiguration = defineCapability({
                 errorStatuses: { INVALID_INPUT: 422, CORE_UNAVAILABLE: 503 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "accounts_get_email_configuration",
-                description: "Manage the account email-template publication associations.",
-            },
-        },
     ],
     execute: ({ services }) => services.accountEmailTemplates.get(),
 });

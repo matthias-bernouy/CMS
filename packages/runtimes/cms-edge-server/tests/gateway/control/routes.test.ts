@@ -47,29 +47,23 @@ test("negotiated compact routes share exact definitions while reading mutable au
     expect(calls[3]!.known).toHaveLength(2);
 });
 
-test("old ready reports negotiate their exact retained 1.4.2 control pin", async () => {
+test("ready reports with a withdrawn control pin refuse negotiation", async () => {
     const route = await gatewayRoute();
     const old = {
         contractId: "ulvia/cms.installations",
         version: "1.4.2",
         digest: "sha256:59f764502bde4b642609b6bd4d0cf3b7d0ba58444972cb48027a8b1ddb2acdf1",
     };
-    expect(INSTALLATIONS_CONTRACT.version).toBe("1.9.0");
+    expect(INSTALLATIONS_CONTRACT.version).toBe("2.0.0");
     const report = {
         ...route.installation.observation!.report,
         implementations: [{ ...old, status: "ready" as const }],
     };
-    expect(installationsControlContract(report)).toEqual(old);
-    const transport = new InstallationsProviderTransport(
-        "http://control.test:5103",
-        "control-token-" + "t".repeat(40),
-        (async (url) => {
-            expect(new URL(url.toString()).pathname).toBe("/gateway/route");
-            return Response.json({ route: JSON.stringify(route) });
-        }) as typeof fetch,
-    );
-    const client = new ControlProviderClient(transport, undefined, old);
-    expect(client.supportsCompactGateway).toBe(false);
-    expect(client.supportsCompactCatalogue).toBe(false);
-    expect(await client.readGatewayRoute("ulvia/catalog")).toBe(JSON.stringify(route));
+    expect(() => installationsControlContract(report)).toThrow("does not expose the required control contract");
+    expect(
+        installationsControlContract({
+            ...report,
+            implementations: [...report.implementations, { ...INSTALLATIONS_CONTRACT, status: "ready" }],
+        }),
+    ).toEqual(INSTALLATIONS_CONTRACT);
 });

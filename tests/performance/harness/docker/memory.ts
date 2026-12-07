@@ -40,7 +40,7 @@ export function parseMemoryEvidence(text: string) {
 
 /** One small read-only cat process is used only after Docker already reported an OOM event. */
 export async function memoryEvidence(name: string, run = docker) {
-    if (!/^ulvia-mcp-[a-f0-9]{8}-(?:provider|edge|mongo)$/u.test(name)) {
+    if (!/^ulvia-lab-[a-f0-9]{8}-(?:provider|edge|mongo)$/u.test(name)) {
         throw Error("Memory evidence requires an owned performance container scope");
     }
     try {

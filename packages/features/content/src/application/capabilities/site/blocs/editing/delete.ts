@@ -31,15 +31,6 @@ export const siteBlocsDelete = defineCapability({
                 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "content_site_blocs_delete",
-                description:
-                    "Permanently delete one unreferenced site-owned composition using its current revision. Draft and published consumers block deletion; collection resources cannot be deleted.",
-            },
-        },
     ],
     docs: ["site/compositions.md", "overview.md"],
     input: siteBlocDeleteInputSchema,

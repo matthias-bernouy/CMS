@@ -13,7 +13,7 @@ export function collectionSnapshot(namespace: string, macroMarker?: string) {
                 protocol: "ulvia-collection/v1",
                 schemaDialect: "ulvia-schema/v1",
                 publisherId: namespace,
-                collectionId: "ulvia/mcp-kit",
+                collectionId: "ulvia/sdk-kit",
                 version: "1.0.0",
                 name: "collection.name",
                 locale: "en",
@@ -21,13 +21,13 @@ export function collectionSnapshot(namespace: string, macroMarker?: string) {
         },
         {
             path: "translations/en/base.json",
-            content: JSON.stringify({ "collection.name": "MCP kit", "bloc.label": "Panel" }),
+            content: JSON.stringify({ "collection.name": "SDK kit", "bloc.label": "Panel" }),
         },
         {
-            path: "blocs/mcp-kit-panel/definition.json",
+            path: "blocs/sdk-kit-panel/definition.json",
             content: JSON.stringify({
                 kind: "component",
-                id: "ulvia--mcp-kit--panel",
+                id: "ulvia--sdk-kit--panel",
                 label: "bloc.label",
                 description: "bloc.label",
                 categories: ["bloc.label"],
@@ -50,18 +50,18 @@ export function collectionSnapshot(namespace: string, macroMarker?: string) {
         },
         {
             path: "examples/panel/document.html",
-            content: '<div cms-bloc="ulvia--mcp-kit--panel"><p slot="body">Created through MCP</p></div>',
+            content: '<div cms-bloc="ulvia--sdk-kit--panel"><p slot="body">Created through SDK</p></div>',
         },
-        { path: "blocs/mcp-kit-panel/markup.html", content: '<section><slot name="body"></slot></section>' },
+        { path: "blocs/sdk-kit-panel/markup.html", content: '<section><slot name="body"></slot></section>' },
     ];
     if (macroMarker) {
         files.push({
-            path: "blocs/mcp-kit-panel/bloc.ts",
+            path: "blocs/sdk-kit-panel/bloc.ts",
             content:
                 'import { compute } from "./runtime/macro.ts" with { type: "macro" }; const value = compute(); export function mount(root: HTMLElement) { root.dataset.value = String(value); }',
         });
         files.push({
-            path: "blocs/mcp-kit-panel/runtime/macro.ts",
+            path: "blocs/sdk-kit-panel/runtime/macro.ts",
             content: `export async function compute() { await Bun.write(${JSON.stringify(macroMarker)}, "unexpected"); return "macro"; }`,
         });
     }
@@ -103,11 +103,11 @@ export async function exerciseCollections(invoke: Call, namespace: string, provi
             },
         ],
     });
-    expect(installed.items.some((item: { collectionId: string }) => item.collectionId === "ulvia/mcp-kit")).toBe(true);
+    expect(installed.items.some((item: { collectionId: string }) => item.collectionId === "ulvia/sdk-kit")).toBe(true);
     await exerciseCollectionCatalogue(call, published.digest, true);
     const sources = await call("ulvia/cms.authoring", "get-collection-sources", {
         namespace,
-        collectionId: "ulvia/mcp-kit",
+        collectionId: "ulvia/sdk-kit",
         version: "1.0.0",
     });
     expect(sources.releaseDigest).toBe(prepared.digest);
@@ -116,47 +116,47 @@ export async function exerciseCollections(invoke: Call, namespace: string, provi
 
 export async function exerciseContent(call: Call, cmsUrl: string) {
     const examples = await call("ulvia/cms.content", "examples.list", {
-        collectionId: "ulvia/mcp-kit",
+        collectionId: "ulvia/sdk-kit",
         locale: "en",
         limit: 1,
     });
     expect(examples.items[0]?.id).toBe("panel");
     const example = await call("ulvia/cms.content", "examples.get", {
-        collectionId: "ulvia/mcp-kit",
+        collectionId: "ulvia/sdk-kit",
         exampleId: "panel",
     });
     const page = await call("ulvia/cms.content", "pages.create", {
         content: example.document.html,
-        path: "/mcp-regression",
-        title: "MCP regression",
+        path: "/sdk-regression",
+        title: "SDK regression",
     });
-    expect(page.content).toContain("Created through MCP");
+    expect(page.content).toContain("Created through SDK");
     const replaced = await call("ulvia/cms.content", "pages.update", {
         id: page.id,
         expectedRevision: page.revision,
         content: example.document.html,
     });
     expect(replaced.id).toBe(page.id);
-    expect(replaced.path).toBe("/mcp-regression");
+    expect(replaced.path).toBe("/sdk-regression");
     await call("ulvia/cms.content", "pages.publish", {
         id: page.id,
         expectedRevision: replaced.revision,
         visible: true,
     });
-    const response = await fetch(`${cmsUrl}/mcp-regression`);
+    const response = await fetch(`${cmsUrl}/sdk-regression`);
     expect(response.status).toBe(200);
-    expect(await response.text()).toContain("Created through MCP");
+    expect(await response.text()).toContain("Created through SDK");
 }
 
 export async function exerciseFiles(call: Call, cmsUrl: string, accessToken: string) {
-    const bytes = new TextEncoder().encode("Local MCP file upload");
+    const bytes = new TextEncoder().encode("Local SDK file upload");
     const upload = await call("ulvia/cms.files", "workspace.upload.create", {
-        filename: "mcp.txt",
+        filename: "sdk.txt",
         size: bytes.byteLength,
         contentType: "text/plain",
         visibility: "private",
     });
-    expect(upload.uploadUrl.startsWith(`${cmsUrl}/.cms/mcp/uploads/`)).toBe(true);
+    expect(upload.uploadUrl.startsWith(`${cmsUrl}/.cms/call/ulvia/cms.files/uploads/`)).toBe(true);
     expect(
         (
             await fetch(upload.uploadUrl, {
@@ -168,7 +168,7 @@ export async function exerciseFiles(call: Call, cmsUrl: string, accessToken: str
     ).toBe(204);
     await call("ulvia/cms.files", "workspace.upload.complete", { uploadId: upload.uploadId });
     const workspace = await call("ulvia/cms.files", "workspace.get");
-    const file = workspace.items.find((item: { name: string }) => item.name === "mcp.txt");
+    const file = workspace.items.find((item: { name: string }) => item.name === "sdk.txt");
     expect(file).toBeDefined();
     const signed = await call("ulvia/cms.files", "workspace.files.sign", {
         fileId: file.fileId,
@@ -177,5 +177,5 @@ export async function exerciseFiles(call: Call, cmsUrl: string, accessToken: str
     });
     const downloaded = await fetch(signed.url);
     expect(downloaded.status).toBe(200);
-    expect(await downloaded.text()).toBe("Local MCP file upload");
+    expect(await downloaded.text()).toBe("Local SDK file upload");
 }

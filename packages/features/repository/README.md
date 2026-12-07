@@ -26,7 +26,7 @@ boundaries. Reports remain observations, never authority to approve new releases
 | `@bernouy/repository` | Repository-owned collection release type |
 | `@bernouy/ulvia-contracts` | Release parsing, admission, canonicalization, digests and mocks |
 | `@bernouy/ulvia-contracts/schema` | Bounded schema vocabulary, parsing and value validation |
-| `@bernouy/ulvia-contracts/bindings` | Explicit HTTP/MCP binding types, exposure selection, HTTP plans and pure scalar codecs |
+| `@bernouy/ulvia-contracts/bindings` | Explicit HTTP binding types, exposure selection, HTTP plans and pure scalar codecs |
 | `@bernouy/ulvia-contracts/compatibility` | Release evolution and consumer-compatibility checks |
 | `@bernouy/repository/features/installations` | `installationsFeature`, default synchronous/durable execution and structural host ports |
 | `@bernouy/repository/features/authoring` | `authoringFeature`, default execution and structural service ports |

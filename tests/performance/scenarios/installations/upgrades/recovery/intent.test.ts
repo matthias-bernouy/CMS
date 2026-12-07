@@ -44,8 +44,8 @@ test("recovery fixtures pin the exact prepared source, target, grants and logica
 
 test("recovery seeding refuses production, shared and foreign fixture scopes before opening storage", () => {
     const args = [
-        "ulvia-mcp-aabbccdd",
-        "ulvia-mcp-aabbccdd-provider",
+        "ulvia-lab-aabbccdd",
+        "ulvia-lab-aabbccdd-provider",
         "instance:00000000-0000-4000-8000-000000000001",
         "http://perf-settings-0.localhost:3000",
     ] as const;

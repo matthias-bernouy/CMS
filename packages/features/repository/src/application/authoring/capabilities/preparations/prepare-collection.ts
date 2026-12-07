@@ -25,15 +25,6 @@ export const prepareCollection = defineCapability({
                 errorStatuses: { INVALID_INPUT: 422, CORE_UNAVAILABLE: 503 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "authoring_prepare_collection",
-                description:
-                    "Validate and build a complete collection source snapshot. Read the source and Bloc design guides; for a reference website also read site-reproduction.md. Preparation does not publish or establish visual quality.",
-            },
-        },
     ],
     docs: [
         "overview.md",

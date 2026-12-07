@@ -19,14 +19,6 @@ export const createTemplate = defineCapability({
             input: { body: true },
             response,
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "email_templates_create",
-                description: "Create an instance-scoped email template using a caller-generated UUID.",
-            },
-        },
     ],
     execute: ({ input, services }) => services.emailTemplates.create(input),
 });

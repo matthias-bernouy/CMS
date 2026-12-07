@@ -1,18 +1,21 @@
 import { expect, test } from "bun:test";
-import { mcpContainers } from "./containers";
-import { connectBrowser } from "./oauth";
+import { instanceContainers } from "./containers";
+import { connectClient } from "./client";
 import { sourceSnapshot } from "../../../packages/runtimes/ulvia-provider-server/tests/stores/repository/authoring/fixture";
 
-const images = { edge: process.env.ULVIA_MCP_EDGE_DOCKER_IMAGE, provider: process.env.ULVIA_MCP_PROVIDER_DOCKER_IMAGE };
+const images = {
+    edge: process.env.ULVIA_INSTANCE_EDGE_DOCKER_IMAGE,
+    provider: process.env.ULVIA_INSTANCE_PROVIDER_DOCKER_IMAGE,
+};
 const integration = Object.values(images).every(Boolean) ? test : test.skip;
 
 integration(
-    "real MCP preparation diagnoses invalid evolution and preserves a racing publication refusal",
+    "real SDK preparation diagnoses invalid evolution and preserves a racing publication refusal",
     async () => {
-        const stack = await mcpContainers(images as Record<keyof typeof images, string>);
-        let connection: Awaited<ReturnType<typeof connectBrowser>> | undefined;
+        const stack = await instanceContainers(images as Record<keyof typeof images, string>);
+        let connection: Awaited<ReturnType<typeof connectClient>> | undefined;
         try {
-            connection = await connectBrowser(stack.cmsUrl, stack.administrator);
+            connection = await connectClient(stack.cmsUrl, stack.administrator);
             const authoring = (capability: string, input: Record<string, unknown> = {}) =>
                 connection!.call("ulvia/cms.authoring", capability, input);
             await authoring("configure-connection", { token: stack.repository.pat.token });
@@ -51,17 +54,12 @@ integration(
             expect(left.preflight).toBe("complete");
             expect(right.preflight).toBe("complete");
             await authoring("publish-collection", { preparationId: right.preparationId, expectedDigest: right.digest });
-            const tool = connection.tools.find(
-                (item) =>
-                    item._meta["io.ulvia/contract"] === "ulvia/cms.authoring" &&
-                    item._meta["io.ulvia/capability"] === "publish-collection",
-            )!;
-            const refused = await connection.rpc("tools/call", {
-                name: tool.name,
-                arguments: { input: { preparationId: left.preparationId, expectedDigest: left.digest } },
+            const refused = await connection.attempt("ulvia/cms.authoring", "publish-collection", {
+                preparationId: left.preparationId,
+                expectedDigest: left.digest,
             });
-            expect(refused.isError).toBe(true);
-            expect(refused.structuredContent.error).toMatchObject({
+            expect(refused.kind).toBe("refusal");
+            expect(refused.kind === "refusal" && refused.error).toMatchObject({
                 code: "INVALID_INPUT",
                 output: { publicationCode: "immutable_conflict" },
             });

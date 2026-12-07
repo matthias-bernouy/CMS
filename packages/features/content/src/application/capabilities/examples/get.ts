@@ -20,15 +20,6 @@ export const examplesGet = defineCapability({
                 errorStatuses: { INVALID_INPUT: 422 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "content_examples_get",
-                description:
-                    "Read a generic example document. Its HTML can be edited and submitted as ordinary Page content; no link to the example is stored.",
-            },
-        },
     ],
     docs: ["overview.md"],
     input: examplesGetInputSchema,

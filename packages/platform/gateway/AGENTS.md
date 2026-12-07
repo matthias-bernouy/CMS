@@ -41,9 +41,6 @@ publish releases or choose providers.
   requiring HTTP bindings or statuses. HTTP routing and wire validation belong
   in the HTTP adapter; protocol adapters pass the selected binding ID/protocol
   so the exact selected release can enforce exposure before dispatch.
-- `./mcp` projects explicitly declared MCP bindings into tools and delegates execution to
-  the existing Gateway invoker. Host context supplies actor/site authority;
-  tool arguments never do. Binary resource resolution is an injected host policy.
 
 Use `cms-gateway/...` aliases inside this package and declared
 `@bernouy/cms-gateway/...` exports outside it.

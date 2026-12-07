@@ -21,14 +21,6 @@ export const prepareWorkflow = defineCapability({
                 errorStatuses: { INVALID_INPUT: 422, CORE_UNAVAILABLE: 503 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "authoring_prepare_workflow",
-                description: "Validate and prepare workflow source files without publication or installation.",
-            },
-        },
     ],
     docs: ["overview.md", "artifact-authoring.md", "sources/workflow-source.md"],
     input: prepareInputSchema,

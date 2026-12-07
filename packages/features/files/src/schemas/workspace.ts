@@ -26,7 +26,7 @@ export const createWorkspaceUploadOutputSchema = z
         uploadUrl: contractString({
             format: "uri",
             maxLength: 4096,
-            description: "Send raw bytes with PUT to this URL using the MCP bearer and the returned Upload-Token.",
+            description: "Send raw bytes with PUT to this URL using the PAT bearer and the returned Upload-Token.",
         }).optional(),
     })
     .readonly();

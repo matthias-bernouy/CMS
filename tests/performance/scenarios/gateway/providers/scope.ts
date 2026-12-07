@@ -9,7 +9,7 @@ export function settingsCredentialKey(
     const url = new URL(isolatedOrigin(site.url));
     const parent = new URL(isolatedOrigin(ingress));
     if (
-        !/^ulvia-mcp-[a-f0-9]{8}$/u.test(stack.id) ||
+        !/^ulvia-lab-[a-f0-9]{8}$/u.test(stack.id) ||
         stack.providerName !== `${stack.id}-provider` ||
         !/^perf-settings-\d+\.localhost$/u.test(url.hostname) ||
         url.protocol !== "http:" ||

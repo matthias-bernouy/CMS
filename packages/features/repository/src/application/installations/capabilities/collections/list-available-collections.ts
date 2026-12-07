@@ -22,15 +22,6 @@ export const listAvailableCollections = defineCapability({
                 errorStatuses: { CATALOGUE_TOO_LARGE: 422, CORE_UNAVAILABLE: 503 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "installations_list_available_collections",
-                description:
-                    "List releases from the configured Repositories, their browser-risk digests and whether they can be installed or upgraded.",
-            },
-        },
     ],
     docs: ["overview.md"],
     input: listAvailableCollectionsInputSchema,

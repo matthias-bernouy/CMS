@@ -28,11 +28,6 @@ export const resumeCollectionUpgrade = defineCapability({
                 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: { name: "installations_resume_collection_upgrade", description: "resume collection upgrade" },
-        },
     ],
     docs: ["overview.md"],
     input: resumeCollectionUpgradeInputSchema,

@@ -21,10 +21,8 @@ export async function instanceIsolation(
     expect((await primary.call("ulvia/cms.content", "pages.get", { id: draft.id })).title).toBe(draft.title);
     expect(
         (
-            await fetch(`${neighbourUrl}/.cms/mcp`, {
-                method: "POST",
-                headers: { Authorization: `Bearer ${primary.token.access_token}` },
-                body: "{}",
+            await fetch(`${neighbourUrl}/.cms/client/capabilities`, {
+                headers: { Authorization: `Bearer ${primary.token}` },
             })
         ).status,
     ).toBe(401);
@@ -39,7 +37,7 @@ export async function instanceIsolation(
     const foreignUrl = upload.uploadUrl.replace(primaryUrl, neighbourUrl);
     const refused = await fetch(foreignUrl, {
         method: "PUT",
-        headers: { Authorization: `Bearer ${neighbour.token.access_token}`, "Upload-Token": upload.uploadToken },
+        headers: { Authorization: `Bearer ${neighbour.token}`, "Upload-Token": upload.uploadToken },
         body: bytes,
     });
     expect([401, 403, 404]).toContain(refused.status);
@@ -49,7 +47,7 @@ export async function instanceIsolation(
         (
             await fetch(upload.uploadUrl, {
                 method: "PUT",
-                headers: { Authorization: `Bearer ${primary.token.access_token}`, "Upload-Token": upload.uploadToken },
+                headers: { Authorization: `Bearer ${primary.token}`, "Upload-Token": upload.uploadToken },
                 body: bytes,
             })
         ).status,

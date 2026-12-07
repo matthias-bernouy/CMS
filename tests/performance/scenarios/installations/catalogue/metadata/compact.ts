@@ -1,6 +1,5 @@
 import { GatewayRouteCodec } from "@bernouy/cms-gateway/protocol";
-import type { GatewayRoutePacket, GatewayContractPacket } from "@bernouy/cms-gateway/protocol";
-import { capabilityToolName } from "@bernouy/cms-gateway/mcp";
+import type { GatewayRoutePacket } from "@bernouy/cms-gateway/protocol";
 import { readProviderCredential } from "../../../../../integration/instance/providers/credentials";
 import { gatewayContext } from "../../../gateway/context";
 import { metadataFixtureScope } from "../state/scope";
@@ -38,32 +37,8 @@ export async function prepareCompactMetadata(
     });
     await state.refreshSelectedObservation();
     const codec = new GatewayRouteCodec();
-    const tool = gateway.content.definition.bindings.find((binding) => binding.transport === "mcp");
-    assertCondition(tool?.transport === "mcp");
-    const selectedIds = () => {
-        const selections = state.connections.selections;
-        assertCondition(Array.isArray(selections));
-        return selections.map((pin) => {
-            const id = requireRecord(pin).contractId;
-            assertCondition(typeof id === "string");
-            return id;
-        });
-    };
-    const input = () =>
-        capability === "gateway.route.snapshot"
-            ? { contractId: state.resources.latestContract().id, known: [] as readonly string[] }
-            : {
-                  ...(capability === "gateway.mcp.authorized"
-                      ? { actor: { kind: "administrator", subjectId: state.tenant.session.subjectId } }
-                      : { contractIds: selectedIds() }),
-                  toolName: capabilityToolName(
-                      gateway.content.release.contractId,
-                      gateway.content.definition.id,
-                      tool.id,
-                      tool.tool?.name,
-                  ),
-                  known: [] as readonly string[],
-              };
+    assertCondition(capability === "gateway.route.snapshot");
+    const input = () => ({ contractId: state.resources.latestContract().id, known: [] as readonly string[] });
     const decode = async (output: unknown) => {
         const lease = codec.definitions.lease();
         try {
@@ -80,9 +55,6 @@ export async function prepareCompactMetadata(
                         route.installation.revision === connection.revision,
                 );
                 assertCondition(route.installation.observation?.report.instanceId === connection.instanceId);
-            } else {
-                const contract = await codec.contract(output as GatewayContractPacket, lease);
-                assertCondition(contract?.digest === gateway.content.release.digest);
             }
         } finally {
             lease.release();

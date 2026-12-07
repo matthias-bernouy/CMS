@@ -26,15 +26,6 @@ export const createWorkspaceUpload = defineCapability({
                 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "files_workspace_upload_create",
-                description:
-                    "Start a file upload in this instance. Send the raw bytes to the returned uploadUrl with the MCP bearer and Upload-Token, then complete the upload.",
-            },
-        },
     ],
     docs: ["overview.md", "site-files.md"],
     input: createWorkspaceUploadInputSchema,

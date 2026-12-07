@@ -16,7 +16,7 @@ assertOwnedNamespaceCleanup(
 const url = new URL(process.env.MONGO_URL!);
 if (
     url.hostname !== "mongo" ||
-    url.pathname !== "/mcp_provider_control" ||
+    url.pathname !== "/lab_provider_control" ||
     process.env.CMS_FILES_DIR !== "/var/lib/cms/files"
 ) {
     throw new Error("Not a disposable performance deployment");

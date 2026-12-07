@@ -19,11 +19,6 @@ export const updateDraftTemplate = defineCapability({
             input: { body: true },
             response,
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: { name: "email_templates_update_draft", description: "Replace a draft using its expected revision." },
-        },
     ],
     execute: ({ input, services }) => services.emailTemplates.updateDraft(input),
 });

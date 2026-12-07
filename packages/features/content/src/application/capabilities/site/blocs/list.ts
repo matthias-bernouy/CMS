@@ -21,15 +21,6 @@ export const siteBlocsList = defineCapability({
                 errorStatuses: { CORE_UNAVAILABLE: 503 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "content_site_blocs_list",
-                description:
-                    "List this site’s local reusable content Blocs. Use Repository tools to author distributable collection Blocs.",
-            },
-        },
     ],
     docs: ["overview.md"],
     input: emptyInputSchema,

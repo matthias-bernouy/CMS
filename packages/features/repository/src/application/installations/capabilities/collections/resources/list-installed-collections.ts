@@ -6,9 +6,8 @@ export const listInstalledCollections = defineCapability({
     ...listCollectionInstallations,
     id: "list-installed-collections",
     output: installCollectionsOutputSchema,
-    bindings: listCollectionInstallations.bindings.map((binding) =>
-        binding.transport === "http"
-            ? { ...binding, path: "/list-installed-collections" }
-            : { ...binding, tool: { ...binding.tool, name: "installations_list_installed_collections" } },
-    ),
+    bindings: listCollectionInstallations.bindings.map((binding) => ({
+        ...binding,
+        path: "/list-installed-collections",
+    })),
 });

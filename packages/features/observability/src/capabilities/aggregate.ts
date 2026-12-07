@@ -20,15 +20,6 @@ export const aggregateLogs = defineCapability({
                 errorStatuses: { INVALID_INPUT: 422, CORE_UNAVAILABLE: 503 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "observability_logs_aggregate",
-                description:
-                    "Count this instance’s retained logs by one supported dimension and bounded filters. Use for diagnostic summaries; these counts are not request rates or latency metrics.",
-            },
-        },
     ],
     docs: ["overview.md"],
     input: aggregateLogsInputSchema,

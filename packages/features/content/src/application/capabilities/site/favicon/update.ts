@@ -25,15 +25,6 @@ export const siteFaviconUpdate = defineCapability({
                 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "content_site_favicon_update",
-                description:
-                    "Set a permanent public favicon URL using expectedRevision. Null or an empty string restores the default. This does not make a private file public.",
-            },
-        },
     ],
     docs: ["site/favicon.md", "overview.md"],
     input: faviconUpdateInputSchema,

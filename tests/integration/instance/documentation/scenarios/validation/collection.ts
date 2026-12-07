@@ -22,19 +22,19 @@ export async function validationCollection(connection: Connection) {
         },
         { path: "texts/locales/en/content.json", content: JSON.stringify({ link: "Target" }) },
     );
-    const panelPath = "blocs/mcp-kit-panel/definition.json";
+    const panelPath = "blocs/sdk-kit-panel/definition.json";
     const definition = JSON.parse(source.files.find((file) => file.path === panelPath)!.content);
     definition.root.accepts = ["div", "main"];
     setSource(source, panelPath, JSON.stringify(definition));
     const markup =
-        '<section><a href="/validation-target#destination">{{ cms.i18n.ulvia/mcp-kit.link }}</a><slot name="body"></slot></section>';
-    setSource(source, "blocs/mcp-kit-panel/markup.html", markup);
+        '<section><a href="/validation-target#destination">{{ cms.i18n.ulvia/sdk-kit.link }}</a><slot name="body"></slot></section>';
+    setSource(source, "blocs/sdk-kit-panel/markup.html", markup);
     for (const [suffix, html] of [
         ["clone", markup],
         ["reference", '<div id="label"></div><div aria-labelledby="label"></div><slot name="body"></slot>'],
         ["broken-reference", '<div aria-labelledby="missing"></div><slot name="body"></slot>'],
     ]) {
-        const id = `mcp-kit-${suffix}`;
+        const id = `sdk-kit-${suffix}`;
         const exampleId = `validation-${suffix}`;
         source.files.push(
             {
@@ -61,7 +61,7 @@ export async function validationCollection(connection: Connection) {
         );
     }
     const invalidSource = structuredClone(source);
-    setSource(invalidSource, "blocs/mcp-kit-panel/markup.html", '<main><main><slot name="body"></slot></main></main>');
+    setSource(invalidSource, "blocs/sdk-kit-panel/markup.html", '<main><main><slot name="body"></slot></main></main>');
     const invalid = await call("ulvia/cms.authoring", "prepare-collection", {
         sourceJson: JSON.stringify(invalidSource),
     });

@@ -1,13 +1,13 @@
 import { expect, test } from "bun:test";
-import { mcpContainers } from "../../integration/instance/containers";
+import { instanceContainers } from "../../integration/instance/containers";
 import { repositoryApi } from "../../integration/instance/repository/client";
 
-const images = { edge: process.env.ULVIA_MCP_EDGE_DOCKER_IMAGE, provider: process.env.ULVIA_MODEL_PROVIDER_IMAGE };
+const images = { edge: process.env.ULVIA_INSTANCE_EDGE_DOCKER_IMAGE, provider: process.env.ULVIA_MODEL_PROVIDER_IMAGE };
 
 test.skipIf(!images.edge || !images.provider)(
     "the production CMS Repository starts and serves hybrid search on an internal network without Internet access",
     async () => {
-        const f = await mcpContainers(images as Record<keyof typeof images, string>);
+        const f = await instanceContainers(images as Record<keyof typeof images, string>);
         try {
             const api = repositoryApi(f.repositoryUrl);
             let body: { mode: string; degraded: boolean; results: unknown[] } | undefined;

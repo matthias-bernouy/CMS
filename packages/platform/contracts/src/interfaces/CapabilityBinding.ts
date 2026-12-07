@@ -1,9 +1,10 @@
 import type { HttpBindingDefinition } from "./HttpBinding";
 
-export interface McpBindingDefinition {
+/** Closed historical v1 metadata; no runtime adapter or authoring API exposes this protocol. */
+interface ArchivedBindingDefinition {
     readonly transport: "mcp";
     readonly tool?: Readonly<{ name?: string; title?: string; description?: string }>;
 }
 
 /** Stable IDs distinguish alternate exposures of the same domain operation. */
-export type CapabilityBinding = (HttpBindingDefinition | McpBindingDefinition) & { readonly id: string };
+export type CapabilityBinding = (HttpBindingDefinition | ArchivedBindingDefinition) & { readonly id: string };

@@ -10,7 +10,6 @@
         "./access/mongo": "./src/exports/access/mongo.ts",
         "./audit": "./src/exports/audit/index.ts",
         "./audit/mongo": "./src/exports/audit/mongo.ts",
-        "./mcp": "./src/exports/protocol/mcp.ts",
         "./http": "./src/exports/http/index.ts",
         "./http/handlers": "./src/exports/http/handlers.ts",
         "./http/node": "./src/exports/http/node.ts",

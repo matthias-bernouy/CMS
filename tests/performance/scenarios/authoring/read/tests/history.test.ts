@@ -31,7 +31,7 @@ test.each(["large", "history"] as const)(
         let invalidChecks = 0;
         const sample = await preparePublicationHistory(
             model.client,
-            "mcp",
+            "http",
             implementation,
             variant,
             denied,

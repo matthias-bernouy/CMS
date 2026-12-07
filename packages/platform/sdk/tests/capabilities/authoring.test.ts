@@ -5,6 +5,14 @@ import { compileContract, compileProvider } from "@bernouy/ulvia-sdk/build";
 import { notesFeature, readNote } from "../../examples/notes";
 import { notesProviderDefinition } from "../../examples/provider";
 
+test("withdrawn protocols cannot be authored through typed definers or raw feature objects", async () => {
+    const retired = { ...readNote, bindings: [{ id: "retired", transport: "mcp" }] as never };
+    expect(() => defineCapability(retired)).toThrow("Only HTTP capability bindings");
+    await expect(compileContract(defineFeature({ ...notesFeature, capabilities: [retired] }))).rejects.toThrow(
+        "Only HTTP capability bindings",
+    );
+});
+
 test("one operation retains multiple named mocks, including different outcomes for the same input", async () => {
     const capability = defineCapability({
         ...readNote,
@@ -31,7 +39,7 @@ test("one operation retains multiple named mocks, including different outcomes f
     expect(mocks.map(({ id }) => id)).toEqual(["first", "second", "missing"]);
     expect(mocks.map(({ input }) => input)).toEqual(Array(3).fill({ id: "welcome" }));
     expect(mocks.map(({ outcome }) => outcome.kind)).toEqual(["success", "success", "error"]);
-    expect(built.release.capabilities[0]!.bindings.map(({ transport }) => transport)).toEqual(["http", "mcp"]);
+    expect(built.release.capabilities[0]!.bindings.map(({ transport }) => transport)).toEqual(["http"]);
 });
 
 test("mock admission checks inputs, success/error payloads, declared error codes and local IDs", async () => {

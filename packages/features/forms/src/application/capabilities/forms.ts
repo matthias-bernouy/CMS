@@ -1,4 +1,4 @@
-import { defineCapability, errors, query, command, http, mcp } from "forms/application/capabilities/define";
+import { defineCapability, errors, query, command, http } from "forms/application/capabilities/define";
 import {
     createInputSchema,
     createAckSchema,
@@ -22,7 +22,7 @@ export const create = defineCapability({
     input: createInputSchema,
     output: createAckSchema,
     errors,
-    bindings: [http("POST", "/forms/v2/create"), mcp],
+    bindings: [http("POST", "/forms/v2/create")],
     execute: ({ input, services, context }) => services.forms.create(input, services.principal(context)),
 });
 export const get = defineCapability({
@@ -33,7 +33,7 @@ export const get = defineCapability({
     input: getInputSchema,
     output: getOutputSchema,
     errors,
-    bindings: [http("QUERY", "/forms/v2/get"), mcp],
+    bindings: [http("QUERY", "/forms/v2/get")],
     execute: async ({ input, services }) => ({
         ...(await services.forms.get(input.formId)),
         ...(input.version ? { publishedVersion: await services.forms.version(input.formId, input.version) } : {}),
@@ -47,7 +47,7 @@ export const list = defineCapability({
     input: listInputSchema,
     output: listOutputSchema,
     errors,
-    bindings: [http("QUERY", "/forms/v2/list"), mcp],
+    bindings: [http("QUERY", "/forms/v2/list")],
     execute: ({ input, services }) => services.forms.list(input),
 });
 export const update = defineCapability({
@@ -58,7 +58,7 @@ export const update = defineCapability({
     input: updateInputSchema,
     output: formSchema,
     errors,
-    bindings: [http("PUT", "/forms/v2/draft"), mcp],
+    bindings: [http("PUT", "/forms/v2/draft")],
     execute: ({ input, services }) => services.forms.update(input),
 });
 export const publish = defineCapability({
@@ -69,7 +69,7 @@ export const publish = defineCapability({
     input: casInputSchema,
     output: publishAckSchema,
     errors,
-    bindings: [http("POST", "/forms/v2/publish"), mcp],
+    bindings: [http("POST", "/forms/v2/publish")],
     execute: ({ input, services }) => services.forms.publish(input),
 });
 export const availability = defineCapability({
@@ -80,7 +80,7 @@ export const availability = defineCapability({
     input: availabilityInputSchema,
     output: formSchema,
     errors,
-    bindings: [http("PUT", "/forms/v2/availability"), mcp],
+    bindings: [http("PUT", "/forms/v2/availability")],
     execute: ({ input, services }) => services.forms.availability(input),
 });
 export const archive = defineCapability({
@@ -91,7 +91,7 @@ export const archive = defineCapability({
     input: casInputSchema,
     output: formSchema,
     errors,
-    bindings: [http("POST", "/forms/v2/archive"), mcp],
+    bindings: [http("POST", "/forms/v2/archive")],
     execute: ({ input, services }) => services.forms.archive(input),
 });
 export const publicDefinition = defineCapability({

@@ -8,7 +8,7 @@ test("operation lists define all six current large/history/invalidation bindings
     const scenarios = operationReaderScenarios(inventory, "planning")
         .filter((row) => row.definition.id.includes(".list-operations."))
         .map((row) => row.definition);
-    expect(scenarios).toHaveLength(6);
+    expect(scenarios).toHaveLength(3);
     const target = scenarios[0]!.obligations[0]!.target;
     const selected = { ...inventory, targets: inventory.targets.filter((row) => row.key === target) };
     const relevant = (variant: string) => ["large", "history", "invalidation"].includes(variant);

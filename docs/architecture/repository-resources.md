@@ -36,8 +36,8 @@ remain local IDs.
 Native calls use `/.cms/call/ulvia/cms.content/<binding-path>`; logical calls use
 `/.cms/query/ulvia/cms.content/pages.list` or the corresponding mutation route.
 Resource identities used as one binding parameter are URI-component encoded,
-for example `ulvia%2Fcms.content`. Authored MCP names are also scoped by complete
-contract identity and binding ID; clients must discover the emitted tool name.
+for example `ulvia%2Fcms.content`. SDK calls identify a contract and capability;
+clients discover their current schemas through the native capability catalogue.
 
 ## Stable And Beta
 

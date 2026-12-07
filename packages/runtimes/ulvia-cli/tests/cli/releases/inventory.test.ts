@@ -30,7 +30,7 @@ test("official releases require only the SDK inventory without scanning an autho
             "ulvia/form-submission-email",
         ]);
         const forms = features.implementations.find(({ contractId }) => contractId === "ulvia/cms.forms")!;
-        expect(forms.version).toBe("2.0.0");
+        expect(forms.version).toBe("3.0.0");
         expect(forms.requires.some(({ contractId }) => contractId === "ulvia/cms.emailer")).toBe(false);
     } finally {
         read.mockRestore();

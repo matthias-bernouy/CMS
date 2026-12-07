@@ -12,7 +12,6 @@ export const accessImplementation = implementFeature(accessFeature, {
             pats,
             authentication,
             accountLifecycle,
-            mcpAuthorization,
             governance,
             withUserDeletion,
         } = dependencies;
@@ -23,10 +22,9 @@ export const accessImplementation = implementFeature(accessFeature, {
             !pats ||
             !authentication ||
             !accountLifecycle ||
-            !mcpAuthorization ||
             !governance
         ) {
-            throw new TypeError("Access requires injected account, authentication, MCP and governance services");
+            throw new TypeError("Access requires injected account, authentication and governance services");
         }
         return {
             accountEventProfiles,
@@ -36,7 +34,6 @@ export const accessImplementation = implementFeature(accessFeature, {
             pats,
             authentication,
             accountLifecycle,
-            mcpAuthorization,
             governance,
             withUserDeletion,
         };
@@ -45,13 +42,13 @@ export const accessImplementation = implementFeature(accessFeature, {
         { contractId: "ulvia/cms.events", versionRange: "^1.0.0", capabilityId: "events.publish", optional: false },
         {
             contractId: "ulvia/cms.email-templates",
-            versionRange: "^1.0.0",
+            versionRange: "^2.0.0",
             capabilityId: "templates.render",
             optional: false,
         },
         {
             contractId: "ulvia/cms.email-templates",
-            versionRange: "^1.0.0",
+            versionRange: "^2.0.0",
             capabilityId: "templates.get-version",
             optional: false,
         },

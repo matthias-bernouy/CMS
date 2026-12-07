@@ -20,15 +20,6 @@ export const updateCollectionConfiguration = defineCapability({
                 errorStatuses: { INVALID_INPUT: 422, NOT_FOUND: 404, REVISION_CONFLICT: 409, CORE_UNAVAILABLE: 503 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "installations_update_collection_configuration",
-                description:
-                    "Update site-owned configuration for an installed collection using the current installation expectedRevision.",
-            },
-        },
     ],
     docs: ["overview.md"],
     input: updateCollectionConfigurationInputSchema,

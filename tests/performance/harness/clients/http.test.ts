@@ -1,7 +1,6 @@
 import { expect, test } from "bun:test";
 import { inventoryFixture } from "../../fixtures/inventory";
 import { observeHttp } from "./http";
-import { observeMcp } from "./mcp";
 import type { CapabilityTarget } from "../../capabilities/types";
 import { ClientFailure } from "./failure";
 
@@ -52,7 +51,7 @@ test("a declared null output with an empty HTTP body remains a valid fully consu
     }
 });
 
-test("HTTP and MCP send the fixture-owned replay key without retaining it in observations", async () => {
+test("HTTP retries send the fixture-owned replay key without retaining it in observations", async () => {
     const { target: original } = await inventoryFixture();
     const target: CapabilityTarget = {
         ...original,
@@ -69,15 +68,6 @@ test("HTTP and MCP send the fixture-owned replay key without retaining it in obs
         hostname: "127.0.0.1",
         port: 0,
         async fetch(request) {
-            if (new URL(request.url).pathname === "/.cms/mcp") {
-                const message = await request.json();
-                keys.push(message.params.arguments.idempotencyKey);
-                return Response.json({
-                    jsonrpc: "2.0",
-                    id: message.id,
-                    result: { structuredContent: { output: { ok: true } } },
-                });
-            }
             keys.push(request.headers.get("idempotency-key"));
             return Response.json({ ok: true });
         },
@@ -94,20 +84,10 @@ test("HTTP and MCP send the fixture-owned replay key without retaining it in obs
     };
     try {
         const http = await observeHttp(call);
-        const mcp = await observeMcp({ ...call, binding: "mcp" }, [
-            {
-                name: "fixture",
-                _meta: {
-                    "io.ulvia/contract": target.release.contractId,
-                    "io.ulvia/digest": target.release.digest,
-                    "io.ulvia/capability": target.definition.id,
-                    "io.ulvia/binding": "mcp",
-                },
-            },
-        ]);
-        expect(http.validated && mcp.validated).toBe(true);
+        const replay = await observeHttp(call);
+        expect(http.validated && replay.validated).toBe(true);
         expect(keys).toEqual([idempotencyKey, idempotencyKey]);
-        expect(JSON.stringify([http, mcp])).not.toContain(idempotencyKey);
+        expect(JSON.stringify([http, replay])).not.toContain(idempotencyKey);
     } finally {
         await server.stop(true);
     }

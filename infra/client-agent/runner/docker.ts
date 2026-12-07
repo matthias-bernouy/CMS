@@ -18,7 +18,7 @@ export async function docker(args: string[]) {
 }
 export async function startFixture(directory: string, entrypoint = "infra/client-agent/fixture/host.ts") {
     await mkdir(directory, { recursive: true, mode: 0o700 });
-    const network = `ulvia-mcp-${randomUUID().replaceAll("-", "").slice(0, 8)}`;
+    const network = `ulvia-lab-${randomUUID().replaceAll("-", "").slice(0, 8)}`;
     await createTestNetwork(network, false);
     const name = `${network}-fixture`;
     const secret = randomUUID() + randomUUID();

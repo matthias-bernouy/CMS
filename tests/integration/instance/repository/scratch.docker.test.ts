@@ -10,7 +10,7 @@ import { repositoryApi } from "./client";
 import { publishBundledReleases } from "./bootstrap";
 
 const provider = process.env.ULVIA_SCRATCH_PROVIDER_DOCKER_IMAGE;
-const edge = process.env.ULVIA_MCP_EDGE_DOCKER_IMAGE;
+const edge = process.env.ULVIA_INSTANCE_EDGE_DOCKER_IMAGE;
 const integration = provider && edge ? test : test.skip;
 
 integration(

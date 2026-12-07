@@ -23,7 +23,7 @@ test("maintenance permits authenticated recovery transports while ordinary write
         ["/.cms/mutation/ulvia/cms.installations/resume-contract-upgrade", 200],
         ["/.cms/mutation/ulvia/cms.installations/resume-collection-upgrade", 200],
         ["/.cms/call/ulvia/cms.installations/get-site-upgrade-status", 200],
-        ["/.cms/mcp", 200],
+        ["/.cms/mcp", 503],
         ["/.cms/mutation/ulvia/cms.content/page.update", 423],
         ["/article", 503],
     ] as const) {

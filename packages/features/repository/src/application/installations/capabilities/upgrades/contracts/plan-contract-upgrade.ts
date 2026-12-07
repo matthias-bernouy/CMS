@@ -31,15 +31,6 @@ export const planContractUpgrade = defineCapability({
                 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "installations_plan_contract_upgrade",
-                description:
-                    "Review exact site contract selections and capability grants against actual consumers and currently served releases. An optional single selection is merged with the current graph; full selections support coordinated changes.",
-            },
-        },
     ],
     docs: ["overview.md"],
     input: planContractUpgradeInputSchema,

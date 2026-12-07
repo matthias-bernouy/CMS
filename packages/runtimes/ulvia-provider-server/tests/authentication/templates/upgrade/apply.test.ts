@@ -4,25 +4,14 @@ import { MemoryTemplateStore } from "@bernouy/email-templates/memory";
 import { AccountEmailTemplates, MemoryAccountEmailConfigurationStore } from "@bernouy/auth/email-templates";
 import { createInstanceProvisioningTarget } from "../../../../src/runtime/instances/instanceProvisioning";
 import { initializeAccountTemplates } from "../../../../src/runtime/authentication/templates/initialize";
-import { reviewSystemUpgrade } from "../../../../src/runtime/instances/system/execution/upgrades";
 import type { InstanceComposition } from "../../../../src/runtime/instances/composition/ProviderInstanceHost";
 import type { ProviderRuntimeEnv } from "../../../../src/runtimeEnv";
 import { previousInstance } from "./fixture";
 
-test("the upgrade contracts step initializes account publications after selection/pairing and resumes without resetting setup", async () => {
+test("the explicit provisioning contracts stage initializes account publications and resumes without resetting setup", async () => {
     const f = await previousInstance();
-    const review = await reviewSystemUpgrade(
-        f.instance,
-        {
-            expectedRevision: 1,
-            administratorSub: "local:admin",
-            manifestDigest: (await f.system.available()).manifest.digest,
-        },
-        f.stores,
-        f.support,
-        f.system,
-        f.installed.installation.endpoint,
-    );
+    // Test the post-approval provisioning stage independently. Normal review refuses this retired source.
+    const review = { source: f.source, target: await f.system.upgrade(f.source) };
     let configuration = new MemoryAccountEmailConfigurationStore();
     const templates = new EmailTemplates(new MemoryTemplateStore());
     let selected = review.source.contracts;

@@ -1,5 +1,5 @@
 import { z, contractString } from "@bernouy/ulvia-sdk";
-import { defineCapability, errors, query, command, http, mcp } from "forms/application/capabilities/define";
+import { defineCapability, errors, query, command, http } from "forms/application/capabilities/define";
 import { submissionInputSchema, submissionAckSchema, answerSchema } from "forms/application/schemas/public";
 import { uuidSchema, revisionSchema } from "forms/application/schemas/authoring";
 import {
@@ -66,7 +66,7 @@ export const get = defineCapability({
     input: submissionDeleteInputSchema,
     output,
     errors,
-    bindings: [http("QUERY", "/submissions/v2/get"), mcp],
+    bindings: [http("QUERY", "/submissions/v2/get")],
     execute: ({ input, services }) => services.submissions.get(input.receiptId),
 });
 export const list = defineCapability({
@@ -77,7 +77,7 @@ export const list = defineCapability({
     input: submissionListInputSchema,
     output: submissionListOutputSchema,
     errors,
-    bindings: [http("QUERY", "/submissions/v2/list"), mcp],
+    bindings: [http("QUERY", "/submissions/v2/list")],
     execute: ({ input, services }) => services.submissions.list(input),
 });
 export const status = defineCapability({
@@ -88,7 +88,7 @@ export const status = defineCapability({
     input: submissionStatusInputSchema,
     output: submissionChangeAckSchema,
     errors,
-    bindings: [http("PUT", "/submissions/v2/status"), mcp],
+    bindings: [http("PUT", "/submissions/v2/status")],
     execute: ({ input, services }) => services.submissions.status(input),
 });
 export const remove = defineCapability({
@@ -100,6 +100,6 @@ export const remove = defineCapability({
     input: submissionDeleteInputSchema,
     output: submissionDeleteAckSchema,
     errors,
-    bindings: [http("DELETE", "/submissions/v2"), mcp],
+    bindings: [http("DELETE", "/submissions/v2")],
     execute: ({ input, services }) => services.submissions.delete(input.receiptId),
 });

@@ -19,15 +19,6 @@ export const disconnectConnection = defineCapability({
                 errorStatuses: { INVALID_INPUT: 422, CORE_UNAVAILABLE: 503 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "authoring_disconnect_connection",
-                description:
-                    "Delete the stored publication connection. This does not revoke the PAT on the Repository.",
-            },
-        },
     ],
     docs: ["overview.md", "collection-authoring.md"],
     input: emptyInputSchema,

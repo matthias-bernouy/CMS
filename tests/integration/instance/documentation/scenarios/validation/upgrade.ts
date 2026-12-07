@@ -10,8 +10,8 @@ export async function incompatibleUpgrade(connection: Connection, source: Source
     setSource(next, "definition.json", JSON.stringify({ ...definition, version: "1.1.0" }));
     setSource(
         next,
-        "blocs/mcp-kit-panel/markup.html",
-        '<main><a href="/validation-target#destination">{{ cms.i18n.ulvia/mcp-kit.link }}</a><slot name="body"></slot></main>',
+        "blocs/sdk-kit-panel/markup.html",
+        '<main><a href="/validation-target#destination">{{ cms.i18n.ulvia/sdk-kit.link }}</a><slot name="body"></slot></main>',
     );
     const prepared = await call("ulvia/cms.authoring", "prepare-collection", { sourceJson: JSON.stringify(next) });
     expect(prepared.valid).toBe(true);

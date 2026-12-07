@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { mcpContainers } from "../containers";
+import { instanceContainers } from "../containers";
 import { connectClient } from "../../client-sdk/connection";
 import { publicationRefusal } from "./client";
 import { sourceSnapshot } from "../../../../packages/runtimes/ulvia-provider-server/tests/stores/repository/authoring/fixture";
@@ -10,13 +10,13 @@ enabled(
     "real HTTP SDK preserves a receiver refusal, permits source correction and installs the exact release",
     async () => {
         const images = {
-            edge: process.env.ULVIA_MCP_EDGE_DOCKER_IMAGE!,
-            provider: process.env.ULVIA_MCP_PROVIDER_DOCKER_IMAGE!,
+            edge: process.env.ULVIA_INSTANCE_EDGE_DOCKER_IMAGE!,
+            provider: process.env.ULVIA_INSTANCE_PROVIDER_DOCKER_IMAGE!,
         };
         if (!images.edge || !images.provider) {
             throw new Error("Publication diagnostics journey requires exact Edge and Provider images");
         }
-        const stack = await mcpContainers(images, undefined, receiverPreload);
+        const stack = await instanceContainers(images, undefined, receiverPreload);
         let connection: Awaited<ReturnType<typeof connectClient>> | undefined;
         try {
             connection = await connectClient(stack.cmsUrl, stack.administrator);

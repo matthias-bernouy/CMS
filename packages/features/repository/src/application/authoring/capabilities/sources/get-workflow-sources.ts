@@ -23,14 +23,6 @@ export const getWorkflowSources = defineCapability({
                 errorStatuses: { INVALID_INPUT: 422, CORE_UNAVAILABLE: 503 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "authoring_get_workflow_sources",
-                description: "Read private workflow sources owned by the connected Repository account.",
-            },
-        },
     ],
     docs: ["overview.md", "artifact-authoring.md", "sources/workflow-source.md"],
     input: getWorkflowSourcesInputSchema,

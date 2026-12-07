@@ -9,7 +9,6 @@ import {
     createCapabilityQueryHandler,
 } from "@bernouy/cms-gateway/http/handlers";
 import { resolveRequestActor } from "cms-edge/http/auth/resolveRequestActor";
-import { mountCmsMcpRoutes } from "cms-edge/http/mcp/routes";
 import { applySessionEffect } from "cms-edge/http/session/applySessionEffect";
 import { isEdgeReservedPath } from "./reservedPaths";
 import { mountSetupRoutes, setupEntryResponse } from "./setup/routes";
@@ -20,9 +19,6 @@ export function mountEdgeRoutes(edge: EdgeCms): void {
     if (edge.clientHandler) {
         runner.addEndpoint("GET", "/.cms/client/capabilities", edge.clientHandler);
         runner.addEndpoint("GET", "/.cms/client/contracts", edge.clientHandler);
-    }
-    if (edge.mcpHandler) {
-        mountCmsMcpRoutes(runner, edge.mcpHandler);
     }
     if (edge.capabilityGateway || edge.capabilityHandler) {
         const capabilityHandler =

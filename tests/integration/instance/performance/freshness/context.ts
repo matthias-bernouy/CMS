@@ -1,6 +1,6 @@
 import { expect } from "bun:test";
-import type { connectBrowser } from "../../oauth";
-export type Connection = Awaited<ReturnType<typeof connectBrowser>>;
+import type { connectClient } from "../../client";
+export type Connection = Awaited<ReturnType<typeof connectClient>>;
 export function cachedPage(cmsUrl: string, path: string) {
     const read = async (outcome?: string) => {
         const response = await fetch(`${cmsUrl}${path}`, { redirect: "manual" });

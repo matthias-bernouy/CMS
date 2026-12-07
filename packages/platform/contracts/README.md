@@ -7,7 +7,7 @@ provider-neutral capabilities without importing any CMS feature or choosing stor
 | --- | --- |
 | `.` | Release definitions, parsing, admission, canonicalization and exact lineage resolution. |
 | `./schema` | Bounded schemas, value validation and release-specific output projection. |
-| `./bindings` | Explicit HTTP/MCP exposure, HTTP plans and scalar codecs. |
+| `./bindings` | Explicit HTTP exposure, HTTP plans and scalar codecs. |
 | `./compatibility` | Versions, directional compatibility and evolution comparison. |
 | `./catalogue` | Read ports, exact lineage resolution and bounded immutable-artifact cache. |
 | `./protocol` | Strict JSON, I-JSON, canonical bytes and protocol primitives. |

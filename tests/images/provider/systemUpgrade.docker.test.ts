@@ -1,17 +1,17 @@
 import { expect, test } from "bun:test";
-import { mcpContainers, docker, waitForHttp } from "../../integration/instance/containers";
+import { instanceContainers, docker, waitForHttp } from "../../integration/instance/containers";
 import { repositoryApi } from "../../integration/instance/repository/client";
 
 const baseline = process.env.ULVIA_UPGRADE_BASELINE_PROVIDER_IMAGE;
-const candidate = process.env.ULVIA_MCP_PROVIDER_DOCKER_IMAGE;
-const edge = process.env.ULVIA_MCP_EDGE_DOCKER_IMAGE;
+const candidate = process.env.ULVIA_INSTANCE_PROVIDER_DOCKER_IMAGE;
+const edge = process.env.ULVIA_INSTANCE_EDGE_DOCKER_IMAGE;
 
 test.skipIf(!baseline || !candidate || !edge)(
     "explicit system upgrade preserves old site data and enables bounded collection discovery",
     async () => {
-        let stack: Awaited<ReturnType<typeof mcpContainers>> | undefined;
+        let stack: Awaited<ReturnType<typeof instanceContainers>> | undefined;
         try {
-            stack = await mcpContainers(
+            stack = await instanceContainers(
                 { provider: baseline!, edge: edge! },
                 async () => undefined,
                 undefined,

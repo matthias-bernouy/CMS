@@ -33,11 +33,6 @@ export const applyCollectionUpgrade = defineCapability({
                 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: { name: "installations_apply_collection_upgrade", description: "apply collection upgrade" },
-        },
     ],
     docs: ["overview.md"],
     input: applyCollectionUpgradeInputSchema,

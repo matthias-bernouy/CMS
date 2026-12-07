@@ -1,4 +1,3 @@
-import { connectBrowser } from "../../../integration/instance/oauth";
 import { formsCandidate, selectForms } from "../../../integration/instance/forms/selection";
 import { scenarioClient } from "../../harness/clients/session";
 import { assertCondition, requireRecord } from "../queries/types";
@@ -10,13 +9,8 @@ export async function formsTenant(inventory: CapabilityInventory, fresh: FreshTe
     if (select) {
         await selectForms(fresh.site.url, fresh.session.cookie);
     }
-    const connection = binding === "mcp" ? await connectBrowser(fresh.site.url, fresh.site.administrator) : undefined;
-    await connection?.browser.close();
-    const client = scenarioClient(inventory, {
-        ...fresh.session,
-        token: connection?.token.access_token ?? "",
-        tools: connection?.tools ?? [],
-    });
+    assertCondition(binding === "http", "forms-binding-withdrawn");
+    const client = scenarioClient(inventory, fresh.session);
     const call = async (capability: string, input: Readonly<Record<string, unknown>>, contract = "ulvia/cms.forms") => {
         const result = await client(contract, capability, "http", input);
         assertCondition(result.observation.validated, `forms-fixture-${capability}-${result.observation.status}`);

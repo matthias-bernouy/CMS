@@ -49,24 +49,18 @@ though metadata-only admission is available for discovery and stored records.
 
 ## Agent discovery and use
 
-The CMS Edge supplies English `instructions` in the authenticated MCP
-`initialize` response. They explain when to search and how to read guides.
-When the selected `ulvia/cms.installations` release contains
-`working-with-ulvia.md` and an MCP binding for `documentation.get`, the response
-includes the actual reading tool name and arguments with that release's digest.
-Initialization resolves only contract metadata; it does not read or index the
-guide. Missing guides omit the direct reference. Clients decide how to present
-server instructions to their agent; tool-linked references remain available.
-The generic Gateway transport accepts host instructions without Ulvia-specific
-content. Simple operations with clear schemas do not require repeated searches.
+The packaged `SKILL.md` explains connection, capability discovery and documentation
+retrieval. The plugin bootstraps that package; it does not preload every schema.
+The SDK queries `/.cms/client/contracts` and `/.cms/client/capabilities` with a
+PAT. These bounded catalogues contain selected exact release metadata and links;
+document bodies are loaded only when requested.
 
 `ulvia/cms.installations` exposes administrator capabilities
 `documentation.search` and `documentation.get`, with HTTP QUERY bindings at
-`/documentation/search` and `/documentation/get`. Their authored MCP names are
-`installations_documentation_search` and `installations_documentation_get`; the
-Gateway emits a truncated name prefix plus an identity hash. Always use the
-actual name returned by `tools/list` or initialization instructions.
-They use the same live invocation authorization as other selected capabilities.
+`/documentation/search` and `/documentation/get`. Invoke them with their contract
+and capability identities through the SDK. They use the same live invocation
+authorization as other selected capabilities. Simple operations with clear
+schemas do not require repeated searches.
 
 Search accepts `query`, optional `contractId`, `capabilityId` and `limit` (1–10,
 default 5). The instance owns the scope: all currently selected exact contracts
@@ -89,12 +83,10 @@ null. Follow offsets until null. A deselected release returns
 revision before returning. Instance-bound stores never reuse another
 instance's corpus or query results.
 
-MCP tools remain discoverable through `tools/list`. Their descriptions include
-up to three linked document titles and paths; `_meta["io.ulvia/docs"]` carries
-all exact references and titles. Discovery reads metadata only, without loading
-document bodies or invoking a model. The existing site-files and
-collection-authoring resource URIs resolve selected release documents through
-`documentation.get`; inventory resources retain their existing behavior.
+Capability summaries expose exact document references in `docs`. `describe()`
+loads a capability definition and those links. Discovery reads metadata only,
+without loading document bodies or invoking a model. Read the selected documents
+through `documentation.get`; no separate resource transport is needed.
 
 An agent should search before unfamiliar or complex work, read the relevant
 documents, clarify material ambiguity, discover current tool schemas, execute

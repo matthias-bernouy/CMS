@@ -21,15 +21,6 @@ export const claimNamespace = defineCapability({
                 errorStatuses: { INVALID_INPUT: 422, CORE_UNAVAILABLE: 503 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "authoring_claim_namespace",
-                description:
-                    "Claim a namespace for the Repository account authenticated by the configured PAT. Existing ownership is preserved.",
-            },
-        },
     ],
     docs: ["overview.md", "collection-authoring.md"],
     input: claimNamespaceInputSchema,

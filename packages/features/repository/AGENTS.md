@@ -37,10 +37,10 @@ models and validation for CMS-owned installations and site selections.
 
 ## Contract rules
 
-- New capabilities declare `bindings[]` with unique IDs and explicit `http` or
-  `mcp` variants. MCP exposure is opt-in; HTTP aliases compile independently.
-  The fresh v1 format rejects single `binding` declarations. Never infer MCP
-  exposure from HTTP-only bindings.
+- New capabilities declare `bindings[]` with unique IDs and explicit `http`
+  exposures. HTTP aliases compile independently. The fresh v1 format rejects
+  single `binding` declarations. Archived protocol descriptors remain immutable
+  release data and never grant executable support.
 - A contract release owns the only SemVer; capability IDs are stable and have
   no independent versions. Releases are provider-neutral: HTTP bindings are
   allowed, provider endpoints, credentials and installation state are not.

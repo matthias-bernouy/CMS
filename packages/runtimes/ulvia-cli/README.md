@@ -45,7 +45,7 @@ The default public URL is `http://control.localhost:5100/.cms/setup`. Initial
 administrator credentials are in the private file announced at startup, never
 printed. Control uses native setup and can explicitly remain without collections
 or Pages. Create other logical sites through its admitted `ulvia/cms.hosting`
-HTTP/MCP capabilities; no CLI instance lifecycle commands remain.
+HTTP capabilities; no CLI instance lifecycle commands remain.
 
 `configure --edges 2` followed by `apply` scales the pool. Site creation
 does not create containers. Reducing the configured count removes obsolete shared

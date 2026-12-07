@@ -24,15 +24,6 @@ export const configureConnection = defineCapability({
             },
             input: { body: true },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "authoring_configure_connection",
-                description:
-                    "Verify and store a personal access token for the configured Repository in the encrypted authoring secret namespace.",
-            },
-        },
     ],
     docs: ["overview.md", "collection-authoring.md"],
     input: configureConnectionInputSchema,

@@ -2,7 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { resolve, join } from "node:path";
 import { randomBytes } from "node:crypto";
 import { documentationProcesses } from "../native";
-import { connectBrowser } from "../../oauth";
+import { connectClient } from "../../client";
 import { evaluationBridge } from "./bridge";
 import type { EvaluationLane } from "./bridge";
 import { scoreEvaluation } from "./score";
@@ -11,7 +11,7 @@ const root = resolve(Bun.argv[2] ?? "artifacts/documentation-agent");
 const secondRound = Bun.argv.includes("--round2");
 await mkdir(root, { recursive: true, mode: 0o700 });
 const processes = await documentationProcesses();
-const connection = await connectBrowser(processes.cmsUrl, processes.administrator, {
+const connection = await connectClient(processes.cmsUrl, processes.administrator, {
     executablePath: process.env.ULVIA_DOCUMENTATION_CHROMIUM,
 }).catch(async (error) => {
     await processes.close();

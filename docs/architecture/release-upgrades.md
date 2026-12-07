@@ -67,7 +67,7 @@ The instance exposes these administration capabilities:
   `get-contract-upgrade`, `resume-contract-upgrade`.
 - `get-site-upgrade-status` for the shared maintenance state.
 
-HTTP and explicit MCP bindings expose the same domain operations. Apply/resume
+HTTP bindings expose the domain operations. Apply/resume
 commands are durable keyed operations; their operation handles are inspected
 through `get-operation`. Collection targets may supply `configurationJson` and
 `textOverridesJson`. Target configuration is bounded by the admitted API schema.

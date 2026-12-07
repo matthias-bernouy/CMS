@@ -72,7 +72,7 @@ test("collection recovery defines both exact bindings and every baseline variant
             row.obligations.every((entry) => scoped.targets.some((target) => target.key === entry.target)),
         );
     expect(scoped.targets).toHaveLength(1);
-    expect(scenarios).toHaveLength(8);
+    expect(scenarios).toHaveLength(4);
     expect(auditPlan(scoped, scenarios)).toEqual([]);
     expect(coverageMatrix(scoped, scenarios, []).every((row) => row.status === "unattempted")).toBe(true);
 });
@@ -155,7 +155,5 @@ test("reader and machine baseline plans preserve missing advanced variants as bl
     expect(findings.every((row) => row.code === "missing-scenario")).toBe(true);
     expect(findings.every((row) => ["large", "history", "invalidation"].includes(row.obligation!.variant))).toBe(true);
     expect(coverageMatrix(scoped, scenarios, []).some((row) => row.status === "covered")).toBe(false);
-    expect(
-        scenarios.flatMap((row) => row.obligations).every((row) => row.binding === "http" || row.binding === "mcp"),
-    ).toBe(true);
+    expect(scenarios.flatMap((row) => row.obligations).every((row) => row.binding === "http")).toBe(true);
 });

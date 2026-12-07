@@ -4,7 +4,7 @@ See [deployment lifecycle](deployment-lifecycle.md) for protected upgrades, comp
 
 See [optional Forms](forms.md) for explicit selection, persistence, Event recovery and validation.
 
-See [visual captures](visual-captures.md) for MCP images and isolated browser prerequisites.
+See [visual captures](visual-captures.md) for SDK image downloads and isolated browser prerequisites.
 
 Run workspace commands from the repository root. `package.json` pins Bun 1.4.5.
 In a fresh checkout or worktree, install the locked dependencies:
@@ -29,7 +29,7 @@ coverage work. It is an interim report; its historical counts do not certify
 the current checkout.
 
 The [focused initialization-plan measurements](initialization-plan-performance-2026-11-17.md)
-cover HTTP/MCP, cold starts, concurrency and representative recipe volumes.
+cover HTTP, cold starts, concurrency and representative recipe volumes.
 The [initialization-plan optimization assessment](initialization-plan-optimization-2026-11-17.md)
 records bounded verification reuse, before/after timings and remaining cold-start costs.
 The [cold initialization follow-up](initialization-plan-cold-optimization-2026-11-17.md)
@@ -37,7 +37,7 @@ records the DOM, expansion and preview changes with a second comparative Docker 
 The [limited admission parsing experiment](admission-document-reuse-2026-11-17.md)
 records a rejected cache candidate whose local parsing reduction did not produce a validated request-level gain.
 The [30-call cold stability campaign](initialization-plan-stability-2026-11-17.md)
-records successful HTTP/MCP invocations, early latency spikes and container memory observations.
+records successful HTTP invocations, early latency spikes and container memory observations.
 
 See [CLI deployment lifecycle](deployment-lifecycle.md) for command semantics,
 applied snapshots, release integrity and recovery.
@@ -68,7 +68,7 @@ Control is created automatically and starts empty. Startup prints the path to it
 private initial administrator file; it never prints the password. Open
 `http://control.localhost:5100/.cms/setup`, authenticate, select a Repository and choose
 an empty site or an explicitly authored collection. Create other logical sites
-through `ulvia/cms.hosting` HTTP/MCP bindings; the CLI manages infrastructure.
+through `ulvia/cms.hosting` HTTP bindings; the CLI manages infrastructure.
 
 The native `/.cms/setup` offers a custom Repository address, the official
 Repository (`https://repo.ulvia.fr`), or a new Registry on this instance. Settings
@@ -169,10 +169,10 @@ contract-event refusal identifies receiver compatibility only as a possible caus
 image checks. Package-owned tests remain with their packages.
 
 The [instance integration tests](../../tests/integration/instance/README.md)
-run an isolated real-image Docker journey covering MCP consent, collections,
+run an isolated real-image Docker journey covering PAT authentication, collections,
 files, Provider connections, observability, key rotation and revocation.
-[Instance MCP V1](../architecture/instance-mcp.md) documents the tool scope and
-OAuth routes. Build matching local images before running the opt-in test;
+[Agent access](../architecture/agent-access.md) documents SDK discovery and
+PAT authentication. Build matching local images before running the opt-in test;
 ordinary `verify` discovers and skips it when its image environment variables
 are absent.
 
@@ -182,7 +182,7 @@ Edge and Provider operator diagnostics use structured stdout/stderr.
 Repository instances use those same runtimes and their own instance journal.
 Instance diagnostics are collected through the selected Observability contract.
 Read an instance journal through the selected `ulvia/cms.observability`
-HTTP/MCP capabilities: `logs.query` lists filtered summaries, `logs.get` loads
+HTTP capabilities: `logs.query` lists filtered summaries, `logs.get` loads
 one entry and `logs.aggregate` returns bounded counts. These reads require a
 current administrator in that instance. See [observability](../architecture/observability.md#consultation)
 for filters and pagination.
@@ -297,8 +297,8 @@ nothing is pushed to a public registry.
 
 The ordinary `test` command leaves these acceptance journeys opt-in. For focused
 diagnosis, call the internal entrypoints directly. The smoke accepts
-`ULVIA_SMOKE_IMAGE_VERSION`, delivery accepts both `ULVIA_MCP_EDGE_DOCKER_IMAGE`
-and `ULVIA_MCP_PROVIDER_DOCKER_IMAGE`, and TLS accepts `ULVIA_TLS_TEST_IMAGE`.
+`ULVIA_SMOKE_IMAGE_VERSION`, delivery accepts both `ULVIA_INSTANCE_EDGE_DOCKER_IMAGE`
+and `ULVIA_INSTANCE_PROVIDER_DOCKER_IMAGE`, and TLS accepts `ULVIA_TLS_TEST_IMAGE`.
 Those explicit image overrides are for the internal runners; `verify` always
 builds its current candidate once. This repository has no GitHub Actions workflows.
 
@@ -360,6 +360,6 @@ then creates, publishes, reloads and deletes a Page through public APIs and Chro
 for review, authority, limits and recovery guarantees.
 
 [Gateway control performance](gateway-control-performance.md) describes the admitted
-compact-route protocol, bounded definition cache and revision-fenced MCP index.
+compact-route protocol, bounded definition cache and command preparation.
 
 [Event initiators](event-initiators.md) describes verified optional provenance, scoped identity resolution and deferred publication.

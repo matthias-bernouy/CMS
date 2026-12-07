@@ -28,14 +28,14 @@ test("memory evidence preserves bounded cgroup peaks and OOM counters without in
 
 test("memory collection touches only fixed read-only files in an owned container and omits private diagnostics", async () => {
     const calls: string[][] = [];
-    const message = await memoryEvidence("ulvia-mcp-deadbeef-provider", async (args) => {
+    const message = await memoryEvidence("ulvia-lab-deadbeef-provider", async (args) => {
         calls.push(args);
         return { code: 0, stdout: fixture, stderr: "private diagnostic" };
     });
     expect(calls).toEqual([
         [
             "exec",
-            "ulvia-mcp-deadbeef-provider",
+            "ulvia-lab-deadbeef-provider",
             "cat",
             "/sys/fs/cgroup/memory.current",
             "/sys/fs/cgroup/memory.peak",
@@ -47,7 +47,7 @@ test("memory collection touches only fixed read-only files in an owned container
     expect(message).toContain("cgroupOomKills=1");
     expect(message).not.toContain("private");
     expect(
-        await memoryEvidence("ulvia-mcp-deadbeef-provider", async () => {
+        await memoryEvidence("ulvia-lab-deadbeef-provider", async () => {
             throw Error("private credential");
         }),
     ).toBe("memory evidence unavailable");

@@ -25,5 +25,5 @@ Instance-scoped diagnostic journals. This package is not a durable business audi
 - Public entry/detail/summary/query/group DTOs derive from shared schemas. Keep
   stored journal metadata and normalized persistence queries separate.
 - Keep the ingestion machine-context guard in its executor before append. The
-  Provider supplies trusted identities and HTTP/MCP authorization; no client
+  Provider supplies trusted identities and HTTP authorization; no client
   input or header can select another instance or service.

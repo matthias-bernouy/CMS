@@ -1,28 +1,26 @@
 import { expect, test } from "bun:test";
 import { documentationProcesses } from "./native";
-import { connectBrowser } from "../oauth";
+import { connectClient } from "../client";
 import { exerciseDocumentation } from "./flow";
 import { exerciseFiles } from "../collections";
 
 const integration = process.env.ULVIA_RUN_DOCUMENTATION_NATIVE === "1" ? test : test.skip;
 
 integration(
-    "real native Mongo, Repository, Provider, Edge and browser MCP preserve documentation and authorization across restart",
+    "real native Mongo, Repository, Provider, Edge and browser SDK preserve documentation and authorization across restart",
     async () => {
         const f = await documentationProcesses();
-        let connection: Awaited<ReturnType<typeof connectBrowser>> | undefined;
+        let connection: Awaited<ReturnType<typeof connectClient>> | undefined;
         try {
-            connection = await connectBrowser(f.cmsUrl, f.administrator, {
+            connection = await connectClient(f.cmsUrl, f.administrator, {
                 executablePath: process.env.ULVIA_DOCUMENTATION_CHROMIUM,
             });
             expect(
-                connection.tools.some(
-                    (tool) =>
-                        tool._meta["io.ulvia/contract"] === "ulvia/cms.installations" &&
-                        tool._meta["io.ulvia/capability"] === "select-contract",
+                connection.capabilities.some(
+                    (tool) => tool.contractId === "ulvia/cms.installations" && tool.id === "select-contract",
                 ),
             ).toBe(true);
-            expect(connection.tools.some((tool) => tool._meta["io.ulvia/contract"] === "ulvia/cms.forms")).toBe(false);
+            expect(connection.capabilities.some((tool) => tool.contractId === "ulvia/cms.forms")).toBe(false);
             await f.waitForDocumentation();
             const found = await connection.call("ulvia/cms.installations", "repository.search", {
                 query: "ulvia/cms.content",
@@ -37,7 +35,7 @@ integration(
             expect(inspected.reference).toEqual(found.results[0].reference);
             expect(inspected.content).toContain('"kind": "contract"');
             const result = await exerciseDocumentation(connection, f.cmsUrl);
-            await exerciseFiles(connection.call, f.cmsUrl, connection.token.access_token);
+            await exerciseFiles(connection.call, f.cmsUrl, connection.token);
             await f.restartProvider();
             await f.waitForDocumentation();
             const document = await connection.call("ulvia/cms.installations", "documentation.get", {
@@ -60,10 +58,8 @@ integration(
             await connection.revoke();
             expect(
                 (
-                    await fetch(`${f.cmsUrl}/.cms/mcp`, {
-                        method: "POST",
-                        headers: { Authorization: `Bearer ${connection.token.access_token}` },
-                        body: "{}",
+                    await fetch(`${f.cmsUrl}/.cms/client/capabilities`, {
+                        headers: { Authorization: `Bearer ${connection.token}` },
                     })
                 ).status,
             ).toBe(401);

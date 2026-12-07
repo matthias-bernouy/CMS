@@ -30,7 +30,7 @@ test("the admitted host routing runtime authenticates only its machine and retur
         requestId,
         instanceId: "hosting:installation",
         contractId: "ulvia/provider.routing",
-        contractVersion: "1.0.0",
+        contractVersion: "1.1.0",
         capabilityId: "domains.resolve",
         systemServiceId: "cms-edge",
         issuedAt: now,

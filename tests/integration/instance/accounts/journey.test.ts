@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { mcpContainers } from "../containers";
+import { instanceContainers } from "../containers";
 import { repositoryApi } from "../repository/client";
 import { buildSmtpProgram, startSmtpService } from "../../../performance/harness/services/smtp/container";
 import type { SmtpService } from "../../../performance/harness/services/smtp/client";
@@ -11,13 +11,13 @@ integration(
     "Access business events retain security mail, enforce profile privacy and resume official workflows after restart",
     async () => {
         const images = {
-            edge: process.env.ULVIA_MCP_EDGE_DOCKER_IMAGE!,
-            provider: process.env.ULVIA_MCP_PROVIDER_DOCKER_IMAGE!,
+            edge: process.env.ULVIA_INSTANCE_EDGE_DOCKER_IMAGE!,
+            provider: process.env.ULVIA_INSTANCE_PROVIDER_DOCKER_IMAGE!,
         };
         expect(Object.values(images).every(Boolean)).toBe(true);
         const program = await buildSmtpProgram();
         let smtp!: SmtpService;
-        const f = await mcpContainers(images, undefined, undefined, undefined, undefined, async (cluster) => {
+        const f = await instanceContainers(images, undefined, undefined, undefined, undefined, async (cluster) => {
             smtp = await startSmtpService(cluster, images.provider, program);
             return [];
         });

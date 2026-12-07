@@ -1,17 +1,16 @@
 import { mountInstallations } from "../execution/installations/mount";
 import { resourceName } from "@bernouy/ulvia-contracts/protocol";
-import { capabilityToolName } from "@bernouy/cms-gateway/mcp";
 import { expect, test } from "bun:test";
 import { resolve } from "node:path";
 import { CmsDocumentation } from "@bernouy/documentation";
-import { CapabilityMcpBinding } from "@bernouy/cms-gateway/mcp";
+import { CapabilityClientCatalogue } from "@bernouy/cms-gateway/client";
 import { compileProviderRoutes } from "@bernouy/cms-gateway/provider/server";
 import { NOOP_LOGGER } from "@bernouy/logging";
 import { DefaultProviderCapabilityDispatcher } from "@bernouy/ulvia-provider";
 import { createProviderContractRelay } from "../../src/transport/relay";
-import { officialContract, resolvedContract, invokeHttp, context, bootstrap } from "../execution/messages/fixtures";
+import { officialContract, resolvedContract, invokeHttp, bootstrap } from "../execution/messages/fixtures";
 
-test("HTTP and MCP expose exact selected documentation with discoverable lightweight references", async () => {
+test("HTTP exposes exact selected documentation with discoverable lightweight references", async () => {
     const admission = await officialContract("ulvia/cms.installations");
     let reads = 0;
     const service = new CmsDocumentation({
@@ -27,37 +26,12 @@ test("HTTP and MCP expose exact selected documentation with discoverable lightwe
     const dispatcher = new DefaultProviderCapabilityDispatcher();
     await mountInstallations(dispatcher, { documentation: service });
     const contract = await resolvedContract(admission.release.contractId);
-    const binding = new CapabilityMcpBinding({
-        contracts: async () => [admission],
-        invoker: {
-            invoke: async (call) => ({
-                kind: "success",
-                requestId: "docs",
-                output: await dispatcher.invoke(
-                    call.contractId,
-                    call.capabilityId,
-                    call.input as Record<string, unknown>,
-                    context("en", admission.release.version),
-                ),
-            }),
-        },
-    });
+    const catalogue = new CapabilityClientCatalogue({ contracts: async () => [admission] });
     const actor = { siteId: "default", actor: { kind: "administrator" as const, subjectId: "admin" } };
-    const tools = (await binding.list(actor)).tools;
-    const search = tools.find(
-        (tool) =>
-            tool.name ===
-            capabilityToolName(
-                "ulvia/cms.installations",
-                "documentation.search",
-                "mcp",
-                "installations_documentation_search",
-            ),
-    )!;
-    expect(search.description).toContain("Related documentation");
-    expect(search._meta).toMatchObject({
-        "io.ulvia/docs": [{ reference: { path: "overview.md" } }, { reference: { path: "documentation.md" } }],
-    });
+    const search = (
+        await catalogue.read({ contractId: admission.release.contractId, capabilityId: "documentation.search" }, actor)
+    ).items[0]!;
+    expect(search.docs.map(({ path }) => path)).toEqual(["overview.md", "documentation.md"]);
     expect(reads).toBe(0);
     const response = await invokeHttp(contract, dispatcher, "documentation.search", { query: "documentation.search" });
     expect(response.status).toBe(200);
@@ -66,12 +40,9 @@ test("HTTP and MCP expose exact selected documentation with discoverable lightwe
     expect(output.results.length).toBeGreaterThan(0);
     const reference = output.results[0].reference;
     expect(reference.releaseDigest).toBe(admission.digest);
-    const result = await binding.call(
-        capabilityToolName("ulvia/cms.installations", "documentation.get", "mcp", "installations_documentation_get"),
-        { input: { reference } },
-        actor,
-    );
-    expect(result.structuredContent).toMatchObject({ output: { reference, content: expect.stringContaining("# ") } });
+    const result = await invokeHttp(contract, dispatcher, "documentation.get", { reference });
+    expect(result.status).toBe(200);
+    expect(await result.json()).toMatchObject({ reference, content: expect.stringContaining("# ") });
     const before = reads;
     const invalid = await invokeHttp(contract, dispatcher, "documentation.get", {
         reference: { ...reference, releaseDigest: `sha256:${"0".repeat(64)}` },
@@ -87,40 +58,27 @@ test("HTTP and MCP expose exact selected documentation with discoverable lightwe
     });
     expect([400, 422]).toContain(injected.status);
     expect(reads).toBe(before);
-    const onboarding = await binding.call(
-        capabilityToolName(
-            "ulvia/cms.installations",
-            "documentation.search",
-            "mcp",
-            "installations_documentation_search",
-        ),
-        {
-            input: { query: "Working with Ulvia", contractId: admission.release.contractId, limit: 10 },
-        },
-        actor,
-    );
-    const guides = (
-        onboarding.structuredContent as {
-            output: { results: { reference: { contractId: string; releaseDigest: string; path: string } }[] };
-        }
-    ).output.results;
+    const onboarding = await invokeHttp(contract, dispatcher, "documentation.search", {
+        query: "Working with Ulvia",
+        contractId: admission.release.contractId,
+        limit: 10,
+    });
+    expect(onboarding.status).toBe(200);
+    const guides = (await onboarding.json()).results as {
+        reference: { contractId: string; releaseDigest: string; path: string };
+    }[];
     const guide = guides.find((item) => item.reference.path === "working-with-ulvia.md");
     expect(guide?.reference).toEqual({
         contractId: admission.release.contractId,
         releaseDigest: admission.digest,
         path: "working-with-ulvia.md",
     });
-    const introduction = await binding.call(
-        capabilityToolName("ulvia/cms.installations", "documentation.get", "mcp", "installations_documentation_get"),
-        { input: { reference: guide!.reference } },
-        actor,
-    );
-    expect(introduction.structuredContent).toMatchObject({
-        output: {
-            reference: guide!.reference,
-            content: expect.stringContaining("# Working with Ulvia"),
-            nextOffset: null,
-        },
+    const introduction = await invokeHttp(contract, dispatcher, "documentation.get", { reference: guide!.reference });
+    expect(introduction.status).toBe(200);
+    expect(await introduction.json()).toMatchObject({
+        reference: guide!.reference,
+        content: expect.stringContaining("# Working with Ulvia"),
+        nextOffset: null,
     });
 });
 

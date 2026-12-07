@@ -21,14 +21,6 @@ export const deleteWorkspaceFile = defineCapability({
                 errorStatuses: { INVALID_INPUT: 422, NOT_FOUND: 404, CORE_UNAVAILABLE: 503 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "files_workspace_files_delete",
-                description: "Delete a file from this instance’s managed storage. Verify the fileId before calling.",
-            },
-        },
     ],
     docs: ["overview.md", "site-files.md"],
     input: deleteWorkspaceFileInputSchema,

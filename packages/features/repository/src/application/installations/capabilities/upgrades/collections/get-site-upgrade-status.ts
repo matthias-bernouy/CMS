@@ -21,11 +21,6 @@ export const getSiteUpgradeStatus = defineCapability({
                 errorStatuses: { CORE_UNAVAILABLE: 503 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: { name: "installations_get_site_upgrade_status", description: "get collection upgrade status" },
-        },
     ],
     docs: ["overview.md"],
     input: emptyInputSchema,

@@ -20,15 +20,6 @@ export const siteBlocsCreate = defineCapability({
                 errorStatuses: { TAG_CONFLICT: 409, INVALID_SITE_BLOC: 422, CORE_UNAVAILABLE: 503 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "content_site_blocs_create",
-                description:
-                    "Create a site-local reusable content Bloc from installed components. Use Repository tools for a new distributable collection component.",
-            },
-        },
     ],
     docs: ["overview.md"],
     input: siteBlocsCreateInputSchema,

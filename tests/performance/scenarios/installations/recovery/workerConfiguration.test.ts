@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { recoveryWorkerConfiguration, recoveryWorkerProfile, RECOVERY_WORKER_LIMITS } from "./workerConfiguration";
 import { runRecoveryWorker } from "./worker";
 
-const stack = { id: "ulvia-mcp-1234abcd", providerName: "ulvia-mcp-1234abcd-provider" };
+const stack = { id: "ulvia-lab-1234abcd", providerName: "ulvia-lab-1234abcd-provider" };
 const valid = () => [
     {
         Name: `/${stack.providerName}`,
@@ -13,7 +13,7 @@ const valid = () => [
         Config: {
             Labels: { "io.ulvia.component": "provider" },
             Env: [
-                "MONGO_URL=mongodb://mongo:27017/mcp_provider_control?retryWrites=false",
+                "MONGO_URL=mongodb://mongo:27017/lab_provider_control?retryWrites=false",
                 "CMS_FILES_DIR=/var/lib/cms/files",
                 "CMS_SESSION_SECRET=fixture-only-secret",
             ],

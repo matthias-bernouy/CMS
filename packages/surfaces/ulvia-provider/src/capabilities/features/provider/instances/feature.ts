@@ -58,7 +58,7 @@ export const providerCmsInstancesFeature = defineFeature({
     name: "CMS instance discovery",
     description:
         "Discover the CMS instances visible to the authenticated provider account. Instance lifecycle, routing, credentials and deployment records remain private to the provider.",
-    version: "1.0.0",
+    version: "1.1.0",
     publisherId: "ulvia",
     catalogue: { icon: "server", categories: ["administration", "infrastructure"] },
     documents: new URL("../../../../../docs/provider/instances/", import.meta.url),

@@ -31,8 +31,8 @@ Content owns private Page selection and rendering; Repository owns collection
 examples, verified dependencies and private preparations. Foundation's
 `@bernouy/browser-capture` has no CMS identities or resource fetcher. The Provider
 injects `@bernouy/browser-capture/unix/client`; the native CLI command injects
-`@bernouy/browser-capture/playwright`. The MCP adapter delivers bounded PNG bytes
-as native image content. Other binary results retain resource publication.
+`@bernouy/browser-capture/playwright`. The SDK downloads bounded PNG bytes through the declared HTTP binding.
+The agent presents the downloaded file to its own visual inspection tool.
 
 ## Install and run
 
@@ -142,13 +142,13 @@ regression installs a packed CLI with both hoisted and nested dependencies and
 checks identical desktop/mobile PNGs. No workspace dependency symlink is supplied.
 
 Tests cover Unix permissions, input refusal, concurrent capacity, cancellation,
-shutdown, actual native-process startup, isolated Chromium and a complete MCP-only
+shutdown, actual native-process startup, isolated Chromium and a complete SDK
 journey through signed Provider HTTP calls. Tests on the implementing workstation
 use its test account; they do not install or activate a system account/service.
 
-A transport test establishes that native MCP image content contains PNG pixels,
-not that a particular client forwards those pixels to its chosen model. In each
-actual target client, call a capture tool and then `captures.image`; ask the model
+A transport test verifies actual PNG pixels downloaded through the native SDK.
+Client-specific forwarding to a model requires a separate check. In each
+actual target client, call a capture capability and download `captures.image`; ask the model
 to describe a random visual detail absent from tool text and source available to
 that model. Record client/model/date and answer. The user's Claude client has not
 been tested here. Upload's separate HTTP PUT remains outside this work.

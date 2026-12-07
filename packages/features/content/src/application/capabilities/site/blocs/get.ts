@@ -20,14 +20,6 @@ export const siteBlocsGet = defineCapability({
                 errorStatuses: { NOT_FOUND: 404, CORE_UNAVAILABLE: 503 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "content_site_blocs_get",
-                description: "Read one site-local content Bloc and its current revision before editing its lifecycle.",
-            },
-        },
     ],
     docs: ["overview.md"],
     input: siteBlocsGetInputSchema,

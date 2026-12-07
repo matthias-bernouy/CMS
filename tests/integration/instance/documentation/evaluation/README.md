@@ -1,7 +1,7 @@
 # Documentation application evaluation
 
 This harness exposes a private native CMS to a language-model agent through a
-small client. It records actual MCP requests, documentation reads, refusals and
+small client. It records actual SDK requests, documentation reads, refusals and
 browser inspections. The controller independently reads final CMS state; an
 agent's completion claim is not the success criterion.
 
@@ -25,17 +25,18 @@ not an OS security sandbox. Returned screenshots are permitted evidence.
 ```sh
 bun run tests/integration/instance/documentation/evaluation/client.ts /private/tmp/my-documentation-trial/session.json collection catalogue
 bun run tests/integration/instance/documentation/evaluation/client.ts /private/tmp/my-documentation-trial/session.json collection describe <<'JSON'
-{"name":"installations_documentation_search"}
+{"contractId":"ulvia/cms.installations","capabilityId":"documentation.search"}
 JSON
 ```
 
-Commands accept JSON on stdin except `catalogue`. `describe` returns a live tool
-schema. `rpc` takes `{method, params}` for ordinary MCP calls. `http` takes
+Commands accept JSON on stdin except `catalogue`. `describe` takes
+`{contractId, capabilityId}` and returns a live capability schema. `call` takes
+`{contractId, capabilityId, input, idempotencyKey?}` and returns a native
+`{kind: "success", output}` or `{kind: "refusal", error}` result. `http` takes
 `{method, url, headers, body}` for same-origin GET/PUT; the client injects its
-existing MCP bearer and leaves upload headers to the agent. `browse` takes
-`{url, width}` and returns real Chrome observations and a screenshot. It blocks
-cross-origin browser requests. MCP examples use the actual `tools/call` envelope
-`{name, arguments: {input}}`, including a sibling idempotency key where required.
+PAT and leaves upload headers to the agent. `browse` takes `{url, width}`
+and returns real Chrome observations and a screenshot. It blocks cross-origin
+browser requests. Historical trial reports describe their original transport.
 
 Each lane has a 60-command budget. The host expires after twenty minutes. Keep
 session files private; do not share their contents or copy tokens into reports.

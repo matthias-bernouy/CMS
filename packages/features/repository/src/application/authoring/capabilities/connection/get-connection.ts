@@ -19,15 +19,6 @@ export const getConnection = defineCapability({
                 errorStatuses: { INVALID_INPUT: 422, CORE_UNAVAILABLE: 503 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "authoring_get_connection",
-                description:
-                    "Read the configured publication Repository origin and identity without revealing its PAT.",
-            },
-        },
     ],
     docs: ["overview.md", "collection-authoring.md"],
     input: emptyInputSchema,

@@ -1,6 +1,5 @@
 import { expect, spyOn, test } from "bun:test";
 import { MemoryProviderOperationStore, ProviderOperationExecutor } from "@bernouy/ulvia-provider";
-import { CapabilityMcpBinding, capabilityToolName } from "@bernouy/cms-gateway/mcp";
 import { authoringTransport } from "../transport";
 import { officialContract } from "../../../execution/messages/fixtures";
 import { publication, uuid } from "./history.fixture";
@@ -58,7 +57,7 @@ test("publication discovery filters author, Provider, instance and operation kin
     }
 });
 
-test("MCP exposes the publication list and returns exact references for its existing detail operation", async () => {
+test("HTTP exposes the publication list and returns exact references for its existing detail operation", async () => {
     const store = new MemoryProviderOperationStore();
     const item = publication(1, {
         errorOutput: {
@@ -71,27 +70,12 @@ test("MCP exposes the publication list and returns exact references for its exis
     await store.createOrGet(item);
     const operations = new ProviderOperationExecutor(store);
     const { call } = await authoringTransport({}, { operations });
-    const binding = new CapabilityMcpBinding({
-        contracts: async () => [await officialContract("ulvia/cms.authoring")],
-        invoker: {
-            invoke: async ({ capabilityId, input }) => {
-                const response = await call(capabilityId, input as Record<string, unknown>);
-                expect(response.status).toBe(200);
-                return { kind: "success", requestId: crypto.randomUUID(), output: await response.json() };
-            },
-        },
-    });
     try {
-        const context = { siteId: "default", actor: { kind: "administrator" as const, subjectId: "admin" } };
-        const name = capabilityToolName(
-            "ulvia/cms.authoring",
-            "list-publication-operations",
-            "mcp",
-            "authoring_list_publication_operations",
-        );
-        expect((await binding.list(context)).tools.some((tool) => tool.name === name)).toBe(true);
-        const result = await binding.call(name, { input: {} }, context);
-        const page = result.structuredContent!.output as {
+        const admission = await officialContract("ulvia/cms.authoring");
+        expect(admission.release.capabilities.some(({ id }) => id === "list-publication-operations")).toBe(true);
+        const response = await call("list-publication-operations", {});
+        expect(response.status).toBe(200);
+        const page = (await response.json()) as {
             items: { operationId: string; preparationId: string; expectedDigest: string }[];
         };
         const { operationId, preparationId, expectedDigest } = page.items[0]!;

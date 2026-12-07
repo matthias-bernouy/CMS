@@ -96,80 +96,28 @@ credential resolvers. Logout does not revoke the remote PAT.
 
 ## Explicit capability bindings
 
-New declarations use a nonempty `bindings` array, with at most 16 entries and
-unique IDs within each capability. Supported variants are `http` and `mcp`.
-HTTP bindings retain method, path, input mappings and response rules; MCP
-bindings optionally declare `tool.name`, `tool.title` and `tool.description`.
-Multiple HTTP aliases or MCP tools may expose the same domain operation.
-Overlapping HTTP routes and duplicate declared MCP names fail admission.
-WebSocket, skills and prompts are not implemented. The CMS host supplies four
-MCP resources; see [Instance MCP V1](instance-mcp.md).
+Current SDK declarations use a nonempty `bindings` array with stable IDs and
+explicit HTTP method, path, input mappings and response rules. Multiple HTTP
+aliases may expose the same operation. Overlapping HTTP routes fail admission.
+Gateway validation still enforces the exact selected input/output/error schemas,
+access, retry identity and command audit. Binary responses preserve streaming,
+content types and the admitted HTTP status/header rules.
 
-A capability may declare only MCP bindings. Its admission then contains no HTTP
-execution plans, and both direct and logical HTTP entry points reject it.
-Gateway invocation validates the selected capability's input, output, errors,
-access, retry identity and command audit without requiring HTTP status or a
-compiled HTTP binding. The selected exposure ID and protocol are rechecked
-against the exact selected release before dispatch.
+The contract reader retains the closed historical v1 vocabulary to verify
+immutable stored releases. Those descriptors provide no executable adapter.
+The SDK rejects authoring withdrawn transports, and the runtime excludes their
+releases from its executable support matrix. Historical bytes are never rewritten.
 
-HTTP route resolution, automatic binary HEAD, wire content types, response
-statuses and headers belong to the HTTP adapter. A host's native transport
-returns domain outcomes directly. An outbound HTTP transport uses the requested
-HTTP binding when one is selected; otherwise it chooses the first declared HTTP
-binding. It fails before network access when none exists. Remote HTTP installation
-selection additionally rejects MCP exposures without an HTTP binding. Optional HTTP response
-metadata is carried through the Gateway without becoming a domain prerequisite.
+## Agent SDK access
 
-The fresh v1 grammar requires `bindings`; the retired single `binding` field
-is rejected. Readers do not reinterpret the removed development shape. Removing or renaming an MCP exposure
-requires a major release; descriptive tool metadata can evolve in a patch.
+Agents discover contracts and capability schemas through the bounded HTTP
+catalogue and read exact selected-release documentation on demand. They execute
+JavaScript in their own environment using `@cyaxis/ulvia-sdk`, authenticated with
+an instance/account-owned PAT. The CLI and plugin use the same SDK. Browser
+sessions and account recovery remain ordinary Access capabilities.
 
-## Reusable MCP binding
-
-`@bernouy/cms-gateway/mcp` exports `CapabilityMcpBinding` and
-`createCapabilityMcpHttpHandler`. Inject exact admitted releases, a normal
-Gateway invoker and trusted per-request actor/site context. Only capabilities
-with an explicit `transport: "mcp"` binding are discoverable and callable.
-HTTP-only capabilities are never implicitly exposed. No Repository identifiers are hard-coded in this adapter. Tool names
-use up to 27 characters of the authored name (or `cap`), followed by `_` and
-32 hexadecimal characters derived from the contract/capability/binding identity.
-Clients discover the emitted name instead of hardcoding the authored label;
-metadata includes the binding ID and exact release digest.
-Discovery is deterministic and paginated at 64 tools, with 1024 tools maximum.
-
-The supported HTTP protocol is explicitly `2025-11-25`, using JSON responses,
-no protocol sessions, and no server-initiated streams. It supports initialization,
-ping, tool discovery and calls. It rejects unapproved browser Origins and
-unsupported protocol versions. Only the CMS instance mounts MCP, at `/.cms/mcp`,
-with OAuth consent and trusted context resolution. Registry capabilities are
-HTTP-only; a Repository CMS instance retains its standard administrator MCP
-endpoint, without Repository-specific tools. Model-supplied arguments cannot
-choose an actor.
-
-Inputs use `{ input, idempotencyKey? }`; keyed commands require the explicit
-retry key. Outputs use `{ output }`, and declared errors use
-`{ error: { code, retryable, output? } }` with MCP `isError`. JSON Schema is a
-discovery projection; Gateway validation enforces the Ulvia schema dialect,
-including UTF-16 string lengths. Operation handles remain Ulvia operation
-handles, not MCP Tasks. Admission rejects MCP bindings on capabilities with
-browser session effects; discovery also excludes them defensively.
-
-Binary results become resource links through a host-provided publisher.
-Binary inputs use a host-authorized resource URI resolver, never arbitrary URL
-fetching or whole-bundle base64. New authored assets can be streamed over the
-declared HTTP upload binding between MCP begin and commit. Resource delivery
-policy, retention and authorization belong to the host.
-Tools requiring a binary input resolver or output publisher are omitted when
-the host has not supplied that port. The CMS V1 file workspace uses a separate
-authenticated binary upload bridge. Repository publication streams digest-verified
-asset bytes through its PAT-authenticated HTTP API; no Repository MCP asset-write
-tool is exposed.
-
-The newer `2026-07-28` protocol changes initialization/metadata, headers and
-results. It requires a separately tested profile; this implementation does not
-advertise support for it. See the primary specifications for
-[tools](https://modelcontextprotocol.io/specification/2025-11-25/server/tools)
-and [HTTP transport](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports).
+See [agent access](agent-access.md) for onboarding, HTTP endpoints, script
+composition and the explicit limits of updating an existing instance.
 
 ## Limits and next work
 

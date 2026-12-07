@@ -31,11 +31,6 @@ export const planCollectionUpgrade = defineCapability({
                 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: { name: "installations_plan_collection_upgrade", description: "plan collection upgrade" },
-        },
     ],
     docs: ["overview.md"],
     input: planCollectionUpgradeInputSchema,

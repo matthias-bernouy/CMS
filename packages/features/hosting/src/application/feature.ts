@@ -8,7 +8,7 @@ import { electPrimaryDomain } from "./capabilities/primary";
 export const hostingFeature = defineFeature({
     contractId: "ulvia/cms.hosting",
     name: "CMS Hosting",
-    version: "1.2.0",
+    version: "2.0.0",
     publisherId: "ulvia",
     description:
         "Provider-owned instance and domain administration authorized by the persisted Control identity and its current administrator grants.",

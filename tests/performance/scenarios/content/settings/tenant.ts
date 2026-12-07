@@ -4,10 +4,8 @@ import {
     configureRepository,
     initializationApi,
 } from "../../../../integration/instance/repository/initializationClient";
-import { connectBrowser } from "../../../../integration/instance/oauth";
 import { scenarioClient } from "../../../harness/clients/session";
 import { ClientFailure } from "../../../harness/clients/failure";
-import { mcpTokenRefresh } from "../../../harness/clients/refresh";
 import { registryCalls, registrySession } from "../../repository/client";
 import { publicationCollection } from "../../repository/resources/collection";
 import { assertCondition, requireRecord } from "../../queries/types";
@@ -61,18 +59,11 @@ async function settingsTenant(
     const setup = initializationApi(site.url, actor.cookie);
     const review = await setup.plan(null);
     await setup.apply(null, review.digest);
-    let connection: Awaited<ReturnType<typeof connectBrowser>> | undefined;
-    let refresh: ReturnType<typeof mcpTokenRefresh> | undefined;
     const session = {
         origin: site.url,
         cookie: actor.cookie,
         subjectId: actor.accountId,
-        get token() {
-            return connection?.token.access_token ?? "";
-        },
-        get tools() {
-            return connection?.tools ?? [];
-        },
+        token: "",
     };
     const client = scenarioClient(inventory, session);
     const fixture = async (
@@ -133,15 +124,7 @@ async function settingsTenant(
         resource,
         session,
         async prepare(binding: string) {
-            if (binding !== "mcp") {
-                return;
-            }
-            if (!connection) {
-                connection = await connectBrowser(site.url, site.administrator);
-                await connection.browser.close();
-                refresh = mcpTokenRefresh({ origin: site.url, clientId: connection.clientId, token: connection.token });
-            }
-            await refresh!(10 * 60_000);
+            assertCondition(binding === "http", "settings-binding-withdrawn");
         },
     };
 }

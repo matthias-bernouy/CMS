@@ -37,7 +37,7 @@ administrator credentials only for the administrator step.
 - Optional persistence adapters use explicit exports and are runtime imports.
 - No collections or Pages are created by this package.
 
-`./feature` owns `ulvia/cms.hosting` and its thirteen HTTP/MCP capabilities. The
+`./feature` owns `ulvia/cms.hosting` and its thirteen HTTP capabilities. The
 surface projects structural services from the single official SDK inventory.
 Creation uses natural persisted idempotence, not SDK receipts containing initial
 administrator passwords. Domain reservations fence both hostname and creation

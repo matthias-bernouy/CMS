@@ -107,13 +107,13 @@ test("real metadata fixtures admit sixty-four independent documents and retain e
 });
 
 test("metadata fixture storage and credential lookup refuse production, main and foreign-stack targets", () => {
-    const stack = { id: "ulvia-mcp-aabbccdd", providerName: "ulvia-mcp-aabbccdd-provider" };
+    const stack = { id: "ulvia-lab-aabbccdd", providerName: "ulvia-lab-aabbccdd-provider" };
     const site = {
         url: "http://perf-flow-0123456789abcdef01234567.localhost:3000",
         instanceId: "instance:00000000-0000-4000-8000-000000000001",
     };
     expect(metadataFixtureScope(stack, site, "http://main.localhost:3000")).toBe(
-        "ulvia-mcp-aabbccdd-perf-flow-0123456789abcdef01234567",
+        "ulvia-lab-aabbccdd-perf-flow-0123456789abcdef01234567",
     );
     for (const url of [
         "https://ulvia.fr",

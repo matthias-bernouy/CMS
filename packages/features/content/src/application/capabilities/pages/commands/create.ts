@@ -21,15 +21,6 @@ export const pagesCreate = defineCapability({
                 errorStatuses: { PATH_CONFLICT: 409, INVALID_PAGE: 422, CORE_UNAVAILABLE: 503 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "content_pages_create",
-                description:
-                    "Create a Page draft using installed Blocs. Read the Page design guide for new layouts and review the rendered draft. Publication is separate.",
-            },
-        },
     ],
     docs: [
         "overview.md",

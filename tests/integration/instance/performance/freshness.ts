@@ -1,8 +1,8 @@
 import { expect } from "bun:test";
-import type { connectBrowser } from "../oauth";
+import type { connectClient } from "../client";
 
-/** Real commands cross MCP/Gateway; anonymous cache entries must immediately observe completed writes. */
-export async function exerciseFreshness(connection: Awaited<ReturnType<typeof connectBrowser>>, cmsUrl: string) {
+/** Real commands cross HTTP/Gateway; anonymous cache entries must immediately observe completed writes. */
+export async function exerciseFreshness(connection: Awaited<ReturnType<typeof connectClient>>, cmsUrl: string) {
     const call = (capability: string, input: Record<string, unknown> = {}) =>
         connection.call("ulvia/cms.content", capability, input);
     let path = "/cache-freshness";

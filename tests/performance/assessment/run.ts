@@ -1,7 +1,7 @@
 import { resolve } from "node:path";
-import { mcpContainers } from "../../integration/instance/containers";
+import { instanceContainers } from "../../integration/instance/containers";
 import { DeploymentPreparationError } from "../../integration/instance/containers/deployment";
-import { connectBrowser } from "../../integration/instance/oauth";
+import { connectClient } from "../../integration/instance/client";
 import { repositoryApi } from "../../integration/instance/repository/client";
 import { buildProbe } from "../harness/docker/probe";
 import { startProfiler } from "../harness/docker/profiler";
@@ -70,11 +70,11 @@ export async function assessCapabilities(
                 "Development work shares this host; retain diagnostic results without using them as a timing regression reference",
         });
     }
-    let stack: Awaited<ReturnType<typeof mcpContainers>> | undefined;
-    let connection: Awaited<ReturnType<typeof connectBrowser>> | undefined;
+    let stack: Awaited<ReturnType<typeof instanceContainers>> | undefined;
+    let connection: Awaited<ReturnType<typeof connectClient>> | undefined;
     let services: Awaited<ReturnType<typeof startControlledServices>> | undefined;
     try {
-        stack = await mcpContainers(
+        stack = await instanceContainers(
             executionImages,
             undefined,
             probe.path,
@@ -93,9 +93,9 @@ export async function assessCapabilities(
             stack.administrator.email,
             stack.administrator.password,
         );
-        connection = await connectBrowser(stack.cmsUrl, stack.administrator);
+        connection = await connectClient(stack.cmsUrl, stack.administrator);
         const browser = connection.browser;
-        cleanup.add("MCP authentication browser", () => browser.close());
+        cleanup.add("SDK session browser", () => browser.close());
         await startProfiler(stack.id);
         const { environment, prepare } = assessmentEnvironment(
             stack,
@@ -131,7 +131,7 @@ export async function assessCapabilities(
             message:
                 error instanceof DeploymentPreparationError
                     ? error.message
-                    : "The isolated stack or authenticated MCP fixture could not be prepared",
+                    : "The isolated stack or authenticated SDK fixture could not be prepared",
         });
     } finally {
         if (stack) {

@@ -40,7 +40,12 @@ export function initializationScenarios(
             entry.release.contractId === "ulvia/cms.installations" &&
             entry.definition.id === "initialization.plan",
     );
-    if (!target || target.definition.behavior.effect !== "query" || target.definition.bindings.length !== 2) {
+    if (
+        !target ||
+        target.definition.behavior.effect !== "query" ||
+        target.definition.bindings.length !== 1 ||
+        target.definition.bindings[0]?.transport !== "http"
+    ) {
         throw new Error("Initialization plan scenario inventory is stale");
     }
     let prepared: Promise<InitializationFixture> | undefined;
@@ -70,9 +75,6 @@ export function initializationScenarios(
                             const dataset = await state.dataset(
                                 recipe.name === "invalidation" ? "one-page" : recipe.name,
                             );
-                            if (binding === "mcp") {
-                                await state.prepareMcp(10 * 60_000);
-                            }
                             let previous: InitializationReview | undefined;
                             if (variant === "invalidation") {
                                 previous = assertInitializationReview(

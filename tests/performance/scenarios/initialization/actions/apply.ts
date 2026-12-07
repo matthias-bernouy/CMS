@@ -73,7 +73,7 @@ export async function prepareInitializationApply(
                 );
                 for (const value of pages.items) {
                     const page = requireRecord(value);
-                    assertCondition(page.visible === true && page.title === "MCP kit");
+                    assertCondition(page.visible === true && page.title === "SDK kit");
                 }
                 for (const path of new Set([dataset.paths[0]!, dataset.paths.at(-1)!])) {
                     const response = await fetch(new URL(path, state.session.origin), {
@@ -84,7 +84,7 @@ export async function prepareInitializationApply(
                     if (response.status !== 200) {
                         throw new ClientFailure(`initialization-published-page-http-status-${response.status}`);
                     }
-                    if (!new TextDecoder().decode(bytes).includes("Created through MCP")) {
+                    if (!new TextDecoder().decode(bytes).includes("Created through SDK")) {
                         throw new ClientFailure("initialization-published-page-content-mismatch");
                     }
                 }

@@ -14,7 +14,7 @@ export async function prepareTemplate(
     binding: string,
 ): Promise<PreparedSample> {
     try {
-        await lease.value.prepare("mcp");
+        await lease.value.prepare("http");
         const client = lease.value.client;
         const call = async (id: string, input: Readonly<Record<string, unknown>>) => {
             const result = await client(templateContract, id, "http", input);

@@ -8,8 +8,8 @@ export function candidateImageStep(version: string) {
 export function candidateEnvironment(version: string) {
     return {
         ULVIA_SMOKE_IMAGE_VERSION: version,
-        ULVIA_MCP_EDGE_DOCKER_IMAGE: `docker.io/cyaxis/ulvia-edge:${version}`,
-        ULVIA_MCP_PROVIDER_DOCKER_IMAGE: `docker.io/cyaxis/ulvia-provider:${version}`,
+        ULVIA_INSTANCE_EDGE_DOCKER_IMAGE: `docker.io/cyaxis/ulvia-edge:${version}`,
+        ULVIA_INSTANCE_PROVIDER_DOCKER_IMAGE: `docker.io/cyaxis/ulvia-provider:${version}`,
         ULVIA_TLS_TEST_IMAGE: `docker.io/cyaxis/ulvia-provider:${version}`,
     };
 }

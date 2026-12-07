@@ -11,7 +11,7 @@ import { previewTemplate } from "./rendering/preview";
 import { renderTemplate } from "./rendering/render";
 export const emailTemplatesFeature = defineFeature({
     contractId: "ulvia/cms.email-templates",
-    version: "1.0.0",
+    version: "2.0.0",
     publisherId: "ulvia",
     name: "Email Templates",
     description: "Manage reusable immutable email publications and render bounded content without delivery.",

@@ -42,11 +42,6 @@ export const getRepositorySettings = defineCapability({
                 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: { name: "installations_getRepositorySettings", description: "Read this site’s Repository settings." },
-        },
     ],
     authorize: authorizeRepositorySettings,
     execute: async ({ services, context }) => {

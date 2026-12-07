@@ -6,13 +6,13 @@ export async function collectionUpgrade(connection: Connection, cmsUrl: string) 
     const { call } = connection;
     const sources = await call("ulvia/cms.authoring", "get-collection-sources", {
         namespace: "documentation-exotic",
-        collectionId: "ulvia/mcp-kit",
+        collectionId: "ulvia/sdk-kit",
         version: "1.0.0",
     });
     const source = JSON.parse(sources.sourceJson);
     const definition = source.files.find((file: { path: string }) => file.path === "definition.json");
     definition.content = JSON.stringify({ ...JSON.parse(definition.content), version: "1.1.0" });
-    const markup = source.files.find((file: { path: string }) => file.path === "blocs/mcp-kit-panel/markup.html");
+    const markup = source.files.find((file: { path: string }) => file.path === "blocs/sdk-kit-panel/markup.html");
     markup.content = '<article><slot name="body"></slot></article>';
     const prepared = await call("ulvia/cms.authoring", "prepare-collection", { sourceJson: JSON.stringify(source) });
     expect(prepared.valid).toBe(true);
@@ -35,7 +35,7 @@ export async function collectionUpgrade(connection: Connection, cmsUrl: string) 
     const plan = await call("ulvia/cms.installations", "plan-collection-upgrade", { targets });
     expect(plan.status).toBe("applicable");
     expect(plan.issues).toEqual([]);
-    const pages = await call("ulvia/cms.content", "pages.list", { query: "MCP regression", limit: 1 });
+    const pages = await call("ulvia/cms.content", "pages.list", { query: "SDK regression", limit: 1 });
     const page = await call("ulvia/cms.content", "pages.get", { id: pages.items[0].id });
     const edited = await call("ulvia/cms.content", "pages.update", {
         id: page.id,
@@ -52,8 +52,8 @@ export async function collectionUpgrade(connection: Connection, cmsUrl: string) 
         },
         "stale-collection-plan",
     );
-    expect(stale.isError).not.toBe(true);
-    const failed = await operation(connection, stale.structuredContent.output.operationId);
+    expect(stale.kind).toBe("success");
+    const failed = await operation(connection, stale.output.operationId);
     expect(failed.status).toBe("failed");
     expect(failed.errorCode).toBe("REVISION_CONFLICT");
     expect(failed.errorOutput.message.length).toBeGreaterThan(0);
@@ -68,7 +68,7 @@ export async function collectionUpgrade(connection: Connection, cmsUrl: string) 
         input,
         "reviewed-collection-plan",
     );
-    expect(accepted.isError).not.toBe(true);
+    expect(accepted.kind).toBe("success");
     const replay = await invoke(
         connection,
         "ulvia/cms.installations",
@@ -76,13 +76,13 @@ export async function collectionUpgrade(connection: Connection, cmsUrl: string) 
         input,
         "reviewed-collection-plan",
     );
-    expect(replay.structuredContent).toEqual(accepted.structuredContent);
-    const completed = await operation(connection, accepted.structuredContent.output.operationId);
+    expect(replay).toEqual(accepted);
+    const completed = await operation(connection, accepted.output.operationId);
     expect(completed.status).toBe("succeeded");
     expect(completed.result.status).toBe("completed");
     const after = await call("ulvia/cms.installations", "list-collection-installations");
     expect(after.revision).toBe(installed.revision + 1);
-    expect(after.items.find((item: { collectionId: string }) => item.collectionId === "ulvia/mcp-kit").version).toBe(
+    expect(after.items.find((item: { collectionId: string }) => item.collectionId === "ulvia/sdk-kit").version).toBe(
         "1.1.0",
     );
     const { diagnostics, ...expectedPage } = edited;
@@ -93,8 +93,8 @@ export async function collectionUpgrade(connection: Connection, cmsUrl: string) 
     expect(edited.content).toBe(page.content);
     const rendered = await connection.browser.newPage();
     try {
-        await rendered.goto(`${cmsUrl}/mcp-regression`);
-        expect(await rendered.locator("article").innerText()).toContain("Created through MCP");
+        await rendered.goto(`${cmsUrl}/sdk-regression`);
+        expect(await rendered.locator("article").innerText()).toContain("Created through SDK");
     } finally {
         await rendered.close();
     }

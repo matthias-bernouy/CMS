@@ -12,7 +12,7 @@ Provider, Caddy and the configured Edge pool. The Provider automatically creates
 empty Control using a protected operator-supplied administrator file and persists
 its installation authority and domain. Ready restarts reopen that state.
 
-Control's authorized `ulvia/cms.hosting` HTTP/MCP capabilities create logical sites
+Control's authorized `ulvia/cms.hosting` HTTP capabilities create logical sites
 through the existing lifecycle. The Provider allocates isolated storage and
 encrypted credentials, imports its SDK-generated manifest and system contracts,
 connects its own account, selects those contracts and grants the administrator.

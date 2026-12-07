@@ -23,7 +23,7 @@ export async function exerciseFileFreshness(
     const written = await fetch(upload.uploadUrl, {
         method: "PUT",
         headers: {
-            Authorization: `Bearer ${connection.token.access_token}`,
+            Authorization: `Bearer ${connection.token}`,
             "Upload-Token": upload.uploadToken,
         },
         body: bytes,

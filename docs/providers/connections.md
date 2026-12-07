@@ -16,8 +16,8 @@ on behalf of the actor of one incoming invocation.
 Provisioning stores the public `cmsUrl` separately from the Provider-facing
 `gatewayUrl`. The latter defaults to the public URL when the creation request
 omits it. Local Docker installs use a distinct private alias per Edge instance;
-`localhost` is never used as a cross-container callback. Access sessions, MCP
-OAuth discovery and public file URLs continue to use the public URL.
+`localhost` is never used as a cross-container callback. Access sessions, SDK profiles
+and public file URLs continue to use the public URL.
 The standard official instance pairs its return connection during provisioning,
 before it becomes ready, using the same encrypted credential intent, generation
 and acknowledgement rules as remote Providers.

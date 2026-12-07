@@ -31,7 +31,7 @@ Use `site.get` and `site.update` to select ordinary site-owned Pages for these r
 }
 ```
 
-The example is the capability input. MCP wraps it under `input`.
+The example is the capability input passed directly to `client.call`.
 
 ## Publication and delivery
 

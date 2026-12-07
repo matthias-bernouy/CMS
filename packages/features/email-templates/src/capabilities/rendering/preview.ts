@@ -20,14 +20,6 @@ export const previewTemplate = defineCapability({
             input: { body: true },
             response,
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "email_templates_preview",
-                description: "Render a revision-checked draft without persistence or delivery.",
-            },
-        },
     ],
     execute: ({ input, services }) => services.emailTemplates.preview(input),
 });

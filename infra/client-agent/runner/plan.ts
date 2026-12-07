@@ -22,7 +22,7 @@ export function readPlan(args: readonly string[]) {
     const commandLimit = Number(option("command-limit") ?? "60");
     const repetitions = Number(option("repetitions") ?? "3");
     const missions = (option("missions")?.split(",") ?? [...coreMissionNames]) as MissionName[];
-    const variants = (option("variants")?.split(",") ?? ["mcp", "mcp-code", "sdk"]) as Variant[];
+    const variants = (option("variants")?.split(",") ?? ["sdk"]) as Variant[];
     if (
         !/^[a-z0-9.-]{1,80}$/u.test(model) ||
         !["low", "medium", "high", "xhigh"].includes(reasoning) ||
@@ -45,7 +45,7 @@ export function readPlan(args: readonly string[]) {
         repetitions < 1 ||
         repetitions > 3 ||
         missions.some((name) => !missionNames.includes(name)) ||
-        variants.some((name) => !["mcp", "mcp-code", "sdk"].includes(name))
+        variants.some((name) => name !== "sdk")
     ) {
         throw new Error("Invalid benchmark plan");
     }

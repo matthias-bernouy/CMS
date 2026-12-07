@@ -33,15 +33,6 @@ export const repositorySearch = defineCapability({
                 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "installations_repository_search",
-                description:
-                    "Find reusable collections, Blocs, contracts and Provider manifests in configured repositories before installing or creating resources. Inspect exact results with repository.get. Metadata does not prove compatibility or a running Provider. Partial sources and lexical fallback are explicit.",
-            },
-        },
     ],
     input: repositorySearchInputSchema,
     output: repositorySearchOutputSchema,

@@ -27,14 +27,6 @@ export const themeActivate = defineCapability({
                 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "content_theme_activate",
-                description: "Activate an installed theme using the current settings expectedRevision.",
-            },
-        },
     ],
     docs: ["overview.md"],
     input: themeActivateInputSchema,

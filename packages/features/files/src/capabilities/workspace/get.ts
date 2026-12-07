@@ -20,15 +20,6 @@ export const getWorkspace = defineCapability({
                 errorStatuses: { INVALID_INPUT: 422, CORE_UNAVAILABLE: 503 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "files_workspace_get",
-                description:
-                    "List files in this CMS instance’s managed storage. Use offset and limit for pagination. Read ulvia://cms/site-files for uploads.",
-            },
-        },
     ],
     docs: ["overview.md", "site-files.md"],
     input: getWorkspaceInputSchema,

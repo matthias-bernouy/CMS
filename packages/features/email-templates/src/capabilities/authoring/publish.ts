@@ -19,14 +19,6 @@ export const publishTemplate = defineCapability({
             input: { body: true },
             response,
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "email_templates_publish",
-                description: "Publish one immutable version using the expected revision.",
-            },
-        },
     ],
     execute: ({ input, services }) => services.emailTemplates.publish(input),
 });

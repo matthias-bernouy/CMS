@@ -9,8 +9,7 @@ export async function publisherModel() {
     const main = {
         origin: "http://main.localhost:5101",
         cookie: "main-admin",
-        token: "unit-mcp",
-        tools: [],
+        token: "unit-pat",
         subjectId: "unit-admin",
     };
     const other = { ...main, origin: "http://other.localhost:5101", cookie: "other-admin" };

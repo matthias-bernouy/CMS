@@ -20,14 +20,6 @@ export const getPublicationOperation = defineCapability({
                 errorStatuses: { INVALID_INPUT: 422, CORE_UNAVAILABLE: 503, FORBIDDEN: 403 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "authoring_get_publication_operation",
-                description: "Read a durable collection publication status.",
-            },
-        },
     ],
     docs: ["overview.md"],
     input: publicationOperationInputSchema,

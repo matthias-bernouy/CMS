@@ -1,35 +1,20 @@
 import { expect, test } from "bun:test";
 import { mkdtemp, readdir, rm } from "node:fs/promises";
-import { CapabilityMcpBinding, capabilityToolName } from "@bernouy/cms-gateway/mcp";
 import { officialContract } from "../../../execution/messages/fixtures";
 import { authoringTransport } from "../transport";
 import { fillPreparations, sourceJson } from "./fixture";
 
-test("an administrator recovers a saturated preparation quota using only MCP capabilities", async () => {
-    const root = await mkdtemp("/tmp/authoring-mcp-quota-");
+test("an administrator recovers a saturated preparation quota using signed HTTP capabilities", async () => {
+    const root = await mkdtemp("/tmp/authoring-http-quota-");
     try {
         const authoring = await fillPreparations(root);
         const { call } = await authoringTransport(authoring);
-        const binding = new CapabilityMcpBinding({
-            contracts: async () => [await officialContract("ulvia/cms.authoring")],
-            invoker: {
-                invoke: async ({ capabilityId, input }) => {
-                    if (!input || typeof input !== "object" || Array.isArray(input)) {
-                        throw new Error("Expected an object input");
-                    }
-                    const response = await call(capabilityId, input as Record<string, unknown>);
-                    expect(response.status).toBe(200);
-                    return { kind: "success", requestId: crypto.randomUUID(), output: await response.json() };
-                },
-            },
-        });
-        const context = { siteId: "default", actor: { kind: "administrator" as const, subjectId: "admin" } };
-        const tools = (await binding.list(context)).tools;
+        const admission = await officialContract("ulvia/cms.authoring");
         const invoke = async (id: string, input: Record<string, unknown>) => {
-            const name = capabilityToolName("ulvia/cms.authoring", id, "mcp", `authoring_${id.replaceAll("-", "_")}`);
-            expect(tools.find((tool) => tool.name === name)?._meta["io.ulvia/access"]).toBe("admin");
-            const result = await binding.call(name, { input }, context);
-            return result.structuredContent!.output as Record<string, any>;
+            expect(admission.release.capabilities.find((capability) => capability.id === id)?.access).toBe("admin");
+            const response = await call(id, input);
+            expect(response.status).toBe(200);
+            return (await response.json()) as Record<string, any>;
         };
         const before = await readdir(root);
         const rejected = await invoke("prepare-collection", { sourceJson });

@@ -2,7 +2,7 @@ import { InMemoryContentRepository, ValidatingContentRepository } from "@bernouy
 import { CapabilityGateway } from "@bernouy/cms-gateway";
 import { InMemoryGatewayCommandAuditStore } from "@bernouy/cms-gateway/audit";
 import { createCapabilityHttpHandler } from "@bernouy/cms-gateway/http/handlers";
-import { CapabilityMcpBinding, capabilityToolName } from "@bernouy/cms-gateway/mcp";
+import type { GatewayActor } from "@bernouy/cms-gateway";
 import { InMemoryReleaseCatalogue } from "@bernouy/repository/contracts/catalogue";
 import { DefaultProviderCapabilityDispatcher, ProviderCapabilityDispatchError } from "@bernouy/ulvia-provider";
 import { compileOfficialFeatures } from "@bernouy/ulvia-provider/build";
@@ -72,18 +72,44 @@ export async function sitePagesFixture() {
             },
         },
     });
-    const binding = new CapabilityMcpBinding({ invoker: gateway, contracts: async () => [admission] });
+    const invoke = async (
+        capabilityId: string,
+        { input }: { input: unknown },
+        context: { siteId: string; actor: GatewayActor },
+    ): Promise<{ failed?: true; body: Record<string, unknown> }> => {
+        try {
+            const result = await gateway.invoke({
+                ...context,
+                contractId: CONTRACT,
+                capabilityId,
+                input,
+                bindingId: "http",
+                bindingTransport: "http",
+            });
+            if (result.kind === "success") {
+                return { body: { output: result.output } };
+            }
+            if (result.kind === "declared-error") {
+                return { failed: true, body: { error: { code: result.errorCode, output: result.output } } };
+            }
+            throw new Error("Expected a JSON capability outcome");
+        } catch (error) {
+            return {
+                failed: true,
+                body: {
+                    error: {
+                        code: error && typeof error === "object" && "code" in error ? error.code : "INVALID_INPUT",
+                    },
+                },
+            };
+        }
+    };
     const http = createCapabilityHttpHandler({
         basePath: "",
         siteId: "site-a",
         invoker: gateway,
         resolveActor: async () => ADMIN.actor,
     });
-    const call = (capability: "get" | "update", input = {}) =>
-        binding.call(
-            capabilityToolName(CONTRACT, `site.${capability}`, "mcp", `content_site_${capability}`),
-            { input },
-            ADMIN,
-        );
-    return { repository, references, pageReads, binding, gateway, http, call, dispatches: () => dispatches };
+    const call = (capability: "get" | "update", input = {}) => invoke(`site.${capability}`, { input }, ADMIN);
+    return { repository, references, pageReads, admission, invoke, gateway, http, call, dispatches: () => dispatches };
 }

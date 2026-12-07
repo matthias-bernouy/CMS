@@ -175,7 +175,7 @@ export async function collectionStateModel(inventory: CapabilityInventory) {
             url: "http://unit.localhost",
             administrator: { email: "unit@performance.test", password: "unit-only" },
         },
-        session: { origin: "http://unit.localhost", subjectId: "unit", cookie: "unit", token: "", tools: [] },
+        session: { origin: "http://unit.localhost", subjectId: "unit", cookie: "unit", token: "" },
         client,
         fixture: async (capability, input = {}) =>
             requireRecord((await client("ulvia/cms.installations", capability, "http", input)).output),

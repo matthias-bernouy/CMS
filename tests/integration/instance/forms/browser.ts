@@ -3,10 +3,10 @@ import { answers } from "../../../../packages/features/forms/tests/fixtures";
 import { buildCollection, installCollection } from "./collection";
 import { blocId } from "./markup";
 import type { connectClientBrowser } from "../../client-sdk/connection";
-import type { mcpContainers } from "../containers";
+import type { instanceContainers } from "../containers";
 
 export async function submitInBrowser(
-    f: Awaited<ReturnType<typeof mcpContainers>>,
+    f: Awaited<ReturnType<typeof instanceContainers>>,
     connection: Awaited<ReturnType<typeof connectClientBrowser>>,
     formId: string,
 ) {

@@ -27,15 +27,6 @@ export const localizationTextsGet = defineCapability({
                 errorStatuses: { NOT_FOUND: 404, CORE_UNAVAILABLE: 503 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "content_localization_texts_get",
-                description:
-                    "Read installed collection texts and their site overrides, optionally filtered by locale, group or search.",
-            },
-        },
     ],
     docs: ["overview.md"],
     input: localizationTextsGetInputSchema,

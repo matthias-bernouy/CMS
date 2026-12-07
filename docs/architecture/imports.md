@@ -59,7 +59,7 @@ Adapter subpaths isolate optional infrastructure:
 
 Subpath names are not conventions that callers may guess. They must exist in
 the producing package's `exports` map. For example, `@bernouy/auth` exposes
-`/management`, `/mongo` and `/oauth`, but deliberately has no browser subpath.
+`/management` and `/mongo`, but deliberately has no browser subpath.
 
 Production adapters are composed inside the server that consumes them. Edge
 and Provider must not share an aggregate instance-runtime package or import one

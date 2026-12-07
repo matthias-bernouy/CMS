@@ -1,8 +1,6 @@
 import { createSchemaVersionAuthority } from "./native/schemaVersions";
 import { MongoSchemaVersions } from "@bernouy/cms-gateway/provider/schema-mongo";
-import { authorizeCatalogue } from "./providers/authority/authorizeCatalogue";
 import { createCommandPreparer } from "./providers/authority/prepareCommand";
-import type { GatewayActor } from "@bernouy/cms-gateway";
 import type { NodeGatewayHttpNetworkFactory } from "@bernouy/cms-gateway/http/node";
 import { createMachinePreparer } from "./providers/authority/prepareMachine";
 import { createDispatchPreparer } from "./providers/authority/prepareDispatch";
@@ -210,7 +208,6 @@ export async function createProviderGateway(
 
     return {
         siteId,
-        authorizeMcpCatalogue: (actor: GatewayActor) => authorizeCatalogue(invoker, siteId, actor),
         describeContract: (contractId: string) => catalogue.describe(siteId, contractId),
         catalogueRevision: async () => {
             if (!releases.revision || !manifests.revision || !installations.revision) {

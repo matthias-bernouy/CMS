@@ -36,13 +36,13 @@ async function setup() {
     };
 }
 
-test("Hosting retains four zone HTTP/MCP operations and projects only public DTOs", async () => {
+test("Hosting retains four zone HTTP operations and projects only public DTOs", async () => {
     const compiled = await compileContract(hostingFeature);
-    expect(compiled.release.version).toBe("1.2.0");
+    expect(compiled.release.version).toBe("2.0.0");
     for (const id of ["zones.claim", "zones.verify", "zones.list", "zones.disable"]) {
         const capability = compiled.release.capabilities.find((entry) => entry.id === id)!;
         expect(capability.access).toBe("admin");
-        expect(capability.bindings?.map((binding) => binding.transport)).toEqual(["http", "mcp"]);
+        expect(capability.bindings?.map((binding) => binding.transport)).toEqual(["http"]);
     }
     const f = await setup();
     const base = { services: f.services, context: f.context };

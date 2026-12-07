@@ -37,14 +37,6 @@ export function hostingBindings(capability: string, command: boolean) {
             input: { body: true },
             response,
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: `hosting_${capability.replaceAll(".", "_")}`,
-                description: `Control hosting administration: ${capability}.`,
-            },
-        },
     ] as const;
 }
 

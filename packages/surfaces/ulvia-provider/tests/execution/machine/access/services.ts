@@ -27,17 +27,6 @@ export function accessServices(overrides: Partial<AccessServices> = {}): AccessS
             confirmPasswordReset: unused,
             ...overrides.accountLifecycle,
         },
-        mcpAuthorization: {
-            deny: unused,
-            register: unused,
-            prepare: unused,
-            exchange: unused,
-            resolve: unused,
-            authorize: unused,
-            list: unused,
-            revoke: unused,
-            ...overrides.mcpAuthorization,
-        },
         governance: {
             identities: { resolve: unused },
             ...overrides.governance,

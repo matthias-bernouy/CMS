@@ -28,7 +28,7 @@ export async function verifyFileIsolation(
     expect(anonymous.status).toBe(404);
     expect(await anonymous.text()).not.toContain("#123abc");
     const credential = await fetch(new URL(path, target.origin), {
-        headers: { authorization: `Bearer ${owner.token.access_token}` },
+        headers: { authorization: `Bearer ${owner.token}` },
         redirect: "manual",
     });
     expect([401, 403, 404]).toContain(credential.status);

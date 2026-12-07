@@ -21,15 +21,6 @@ export const siteBlocsRead = defineCapability({
                 errorStatuses: { NOT_FOUND: 404, INVALID_SITE_BLOC: 422, CORE_UNAVAILABLE: 503 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "content_site_blocs_read",
-                description:
-                    "Read the complete editable draft and published snapshots of a site-owned composition. JSON snapshots preserve structure, stable slots and defaults.",
-            },
-        },
     ],
     docs: ["site/compositions.md", "overview.md"],
     input: siteBlocsGetInputSchema,

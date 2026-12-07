@@ -24,11 +24,9 @@ export async function discoveryJourney(connection: Connection) {
         contractId: "ulvia/unknown.contract",
     });
     expect(empty.results).toEqual([]);
-    const linked = connection.tools.find((entry) => entry._meta["io.ulvia/capability"] === "pages.create")!;
-    const links = linked._meta["io.ulvia/docs"] as {
-        reference: { contractId: string; releaseDigest: string; path: string };
-    }[];
-    const reference = links[0]!.reference;
+    const linked = await connection.client.describe("ulvia/cms.content", "pages.create");
+    expect(linked.docs.length).toBeGreaterThan(0);
+    const reference = linked.docs[0]!;
     const doc = await call("ulvia/cms.installations", "documentation.get", { reference });
     expect(doc.content.startsWith("# ")).toBe(true);
     expect(
@@ -55,10 +53,7 @@ export async function discoveryJourney(connection: Connection) {
         }),
         "NOT_FOUND",
     );
-    const resources = await connection.rpc("resources/list");
-    expect(resources.resources).toHaveLength(4);
-    for (const resource of resources.resources) {
-        const read = await connection.rpc("resources/read", { uri: resource.uri });
-        expect(read.contents[0].text.length).toBeGreaterThan(0);
-    }
+    const contracts = await connection.client.contracts({ limit: 50 });
+    expect(contracts.items.some((entry) => entry.contractId === "ulvia/cms.content")).toBe(true);
+    expect(contracts.items.every((entry) => entry.capabilityCount > 0)).toBe(true);
 }

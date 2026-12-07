@@ -40,7 +40,7 @@ export {
     resolveContractLineage,
 } from "ulvia-contracts/core/compatibility/lineage/resolveLineage";
 
-export type { CapabilityBinding, McpBindingDefinition } from "ulvia-contracts/interfaces/CapabilityBinding";
+export type { CapabilityBinding } from "ulvia-contracts/interfaces/CapabilityBinding";
 
 export type { ResolvedContract, ResolvedCapability, ResolvedEvent } from "ulvia-contracts/interfaces/ResolvedContract";
 

@@ -48,7 +48,7 @@ static `QUERY` bindings on the Provider listener:
 Tenant credentials retain their own instance report without this contract;
 the operator credential grants neither a tenant control lease nor CMS execution.
 
-This version has HTTP bindings only; it is not exposed through tenant `/.cms/mcp`.
+This operator-only contract has HTTP bindings and is not exposed through tenant APIs.
 Discover IDs using the existing bounded operator instance catalogue. Each request
 selects 1–16 distinct instances; larger deployments require explicit batches.
 Every source is resolved freshly through the host registry. Instances with the
@@ -128,17 +128,15 @@ Mongo retains entries for 14 days from reception. Reads exclude expired entries 
 
 ## Consultation
 
-The three read capabilities also expose MCP bindings authored as
-`observability_logs_query`, `observability_logs_get` and
-`observability_logs_aggregate`. Discover their emitted names through `tools/list`;
-Gateway appends a contract/capability/binding identity hash. They require the same
-live administrator authorization and instance scope as HTTP reads. Filters and
-pagination remain bounded; `logs.append` has no MCP binding.
+The three read capabilities are discoverable through the native SDK catalogue.
+They require live administrator authorization and the selected instance scope.
+Filters and pagination remain bounded. `logs.append` is reserved for its admitted
+service authority and cannot be invoked by an ordinary administrator.
 
 No observability Pages are bundled. A client can build a journal view through
 these declared capabilities without Mongo or implementation-specific access.
 
-Query the selected instance journal through these HTTP/MCP capabilities.
+Query the selected instance journal through these HTTP capabilities.
 Use `logs.get` to load a returned entry's sanitized error details. A client
 polling for newly received entries can select `timeField: "receivedAt"` and
 follow the returned cursor. No instance-journal CLI command or subscription is

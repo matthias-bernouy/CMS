@@ -124,7 +124,6 @@ test("provider aliases decode the selected binding rather than the first HTTP bi
                         input: { path: { second: "value" } },
                         response,
                     },
-                    { id: "agent", transport: "mcp" },
                 ],
             },
         ],

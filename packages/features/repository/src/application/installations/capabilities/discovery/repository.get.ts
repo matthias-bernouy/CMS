@@ -32,15 +32,6 @@ export const repositoryGet = defineCapability({
                 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "installations_repository_get",
-                description:
-                    "Read verified public metadata from one exact repository release before installation. Optionally inspect one Bloc or collection example. Follow nextOffset for continuation. Does not install resources, execute assets or read selected-contract documentation.",
-            },
-        },
     ],
     input: repositoryGetInputSchema,
     output: repositoryGetOutputSchema,

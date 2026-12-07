@@ -29,22 +29,6 @@ const publicServer = Bun.serve({
             if (!mission) {
                 return new Response(null, { status: 401 });
             }
-            if (new URL(request.url).pathname === "/bench/mcp") {
-                if (request.headers.get("authorization") !== `Bearer ${mission.token}`) {
-                    return new Response(null, { status: 401 });
-                }
-                const start = performance.now();
-                const result = await bridge.mcp(await request.json());
-                traces.push({
-                    path: "/bench/mcp",
-                    layer: "mcp",
-                    method: "POST",
-                    status: 200,
-                    bytes: new TextEncoder().encode(JSON.stringify(result)).byteLength,
-                    durationMs: performance.now() - start,
-                });
-                return Response.json(result);
-            }
             return await bridge.proxy(request);
         } catch (error) {
             return Response.json(

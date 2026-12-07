@@ -18,7 +18,7 @@ test("namespace preparation obeys account quotas, builds real suspension history
             instanceId: "unit",
             restartProvider: async () => {},
         },
-        main: { origin, cookie: "main", subjectId: "main", token: "", tools: [] },
+        main: { origin, cookie: "main", subjectId: "main", token: "" },
         registry: { origin, cookie: "registry-root", subjectId: "root", publicationToken: "original-test-token" },
     };
     for (const fail of [false, true]) {

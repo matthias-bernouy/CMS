@@ -4,11 +4,11 @@ import { resolve } from "node:path";
 import { admitContractReleaseJson } from "@bernouy/ulvia-contracts";
 import { GatewayProviderClient } from "@bernouy/cms-gateway/provider/node";
 import { createConnectedProviderLogger } from "@bernouy/ulvia-provider/sdk/node";
-import type { mcpContainers } from "../containers";
+import type { instanceContainers } from "../containers";
 import { readProviderCredential } from "./credentials";
 import { invoke } from "../observability";
 
-type Stack = Awaited<ReturnType<typeof mcpContainers>>;
+type Stack = Awaited<ReturnType<typeof instanceContainers>>;
 export async function exerciseProviders(f: Stack) {
     const api = repositoryApi(f.cmsUrl);
     const session = await api.session(f.administrator.email, f.administrator.password);

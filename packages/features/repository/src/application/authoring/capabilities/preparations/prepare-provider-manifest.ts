@@ -24,14 +24,6 @@ export const prepareProviderManifest = defineCapability({
                 errorStatuses: { INVALID_INPUT: 422, CORE_UNAVAILABLE: 503 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "authoring_prepare_provider_manifest",
-                description: "Validate and prepare provider-manifest source files without publication or installation.",
-            },
-        },
     ],
     docs: ["overview.md", "artifact-authoring.md", "sources/provider-manifest-source.md"],
     input: prepareInputSchema,

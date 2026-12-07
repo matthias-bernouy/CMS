@@ -20,15 +20,6 @@ export const exampleCapture = defineCapability({
                 errorStatuses: { INVALID_INPUT: 422, NOT_FOUND: 404, REVISION_CONFLICT: 409, CORE_UNAVAILABLE: 503 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "content_examples_capture",
-                description:
-                    "Generate a private visual capture; then call content_captures_image with captureId to inspect its image.",
-            },
-        },
     ],
     docs: ["captures.md"],
     input: exampleCaptureInputSchema,

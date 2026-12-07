@@ -18,7 +18,7 @@ export const secretsFeature = defineFeature({
     contractId: "ulvia/cms.secrets",
     name: "CMS Secrets",
     description: "Manage credential-owned secret namespaces and encrypted CMS secret values.",
-    version: "1.0.0",
+    version: "1.1.0",
     publisherId: "ulvia",
     catalogue: {
         icon: "key",

@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { expect } from "bun:test";
-import { mcpContainers, docker } from "../../../../../integration/instance/containers";
+import { instanceContainers, docker } from "../../../../../integration/instance/containers";
 import { RepositoryNamespaceClient } from "@bernouy/repository/repository/namespaces";
 import { RemoteRepositoryClient } from "@bernouy/repository/repository/publication";
 import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
@@ -33,11 +33,17 @@ const report: Record<string, unknown> = {
 console.info("[full-build] starting disposable deployment");
 report.providerMemoryGiB = providerMemoryGiB;
 report.providerCpus = 2;
-const stack = await mcpContainers({ provider, edge }, undefined, resolve(import.meta.dir, "preload.ts"), undefined, {
-    provider: { cpus: 2, memoryBytes: providerMemoryGiB * 1024 ** 3 },
-    edge: { cpus: 1, memoryBytes: 1073741824 },
-    mongo: { cpus: 2, memoryBytes: 4294967296 },
-});
+const stack = await instanceContainers(
+    { provider, edge },
+    undefined,
+    resolve(import.meta.dir, "preload.ts"),
+    undefined,
+    {
+        provider: { cpus: 2, memoryBytes: providerMemoryGiB * 1024 ** 3 },
+        edge: { cpus: 1, memoryBytes: 1073741824 },
+        mongo: { cpus: 2, memoryBytes: 4294967296 },
+    },
+);
 try {
     const anonymous = new RepositoryNamespaceClient(stack.repositoryUrl, { allowInsecureHttp: true });
     const credential = {

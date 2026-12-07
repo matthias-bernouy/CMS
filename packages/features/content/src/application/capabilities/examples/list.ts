@@ -20,15 +20,6 @@ export const examplesList = defineCapability({
                 errorStatuses: { INVALID_INPUT: 422 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "content_examples_list",
-                description:
-                    "List descriptions and viewport frames of examples in one installed collection. Read one document with examples.get.",
-            },
-        },
     ],
     docs: ["overview.md"],
     input: examplesListInputSchema,

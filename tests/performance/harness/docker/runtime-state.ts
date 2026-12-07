@@ -32,7 +32,7 @@ export function runtimeStateFinding(role: Role, value: unknown): Finding[] {
 /** Read only fixed lifecycle fields before the owned containers are destroyed; never retain their environment. */
 export async function runtimeStateFindings(stack: MeasuredStack): Promise<Finding[]> {
     if (
-        !/^ulvia-mcp-[a-f0-9]{8}$/u.test(stack.id) ||
+        !/^ulvia-lab-[a-f0-9]{8}$/u.test(stack.id) ||
         stack.providerName !== `${stack.id}-provider` ||
         stack.edgeName !== `${stack.id}-edge`
     ) {

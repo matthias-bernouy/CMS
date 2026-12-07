@@ -72,10 +72,10 @@ backup/restore remain operational gaps.
 ### Repository And Gateway
 
 See [contract documentation](contract-documentation.md) for immutable Markdown,
-capability references and instance-scoped hybrid discovery over HTTP and MCP.
+capability references and instance-scoped hybrid discovery over HTTP.
 
-See [Instance MCP V1](instance-mcp.md) for delegated connections, collection
-authoring and the HTTP-only Repository boundary.
+See [agent access](agent-access.md) for SDK discovery, private PAT onboarding
+and the HTTP-only runtime boundary.
 
 `@bernouy/ulvia-contracts` owns immutable contract definitions, admission, bindings
 and compatibility. `@bernouy/ulvia-providers` owns manifest admission, execution
@@ -100,8 +100,7 @@ provider connection approval, credential rotation and exact contract selection
 are application workflows owned by `repository`. Repository publication is
 implemented in the official Provider for explicitly enabled Repository instances. See
 [repository and gateway flows](../providers/README.md).
-The [community Repository](community-repository.md) adds account-owned namespaces and an admitted HTTP Repository capability contract. The reusable
-MCP binding is mounted by the CMS instance.
+The [community Repository](community-repository.md) adds account-owned namespaces and an admitted HTTP Repository capability contract. Agent access uses the native HTTP SDK.
 
 ### Authentication
 

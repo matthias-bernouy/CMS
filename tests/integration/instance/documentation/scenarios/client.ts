@@ -1,7 +1,7 @@
 import { expect } from "bun:test";
-import type { connectBrowser } from "../../oauth";
+import type { connectClient } from "../../client";
 
-export type Connection = Awaited<ReturnType<typeof connectBrowser>>;
+export type Connection = Awaited<ReturnType<typeof connectClient>>;
 
 export function invoke(
     connection: Connection,
@@ -10,14 +10,7 @@ export function invoke(
     input: Record<string, unknown>,
     idempotencyKey?: string,
 ) {
-    const tool = connection.tools.find(
-        (entry) => entry._meta["io.ulvia/contract"] === contract && entry._meta["io.ulvia/capability"] === capability,
-    );
-    expect(tool).toBeDefined();
-    return connection.rpc("tools/call", {
-        name: tool!.name,
-        arguments: { input, ...(idempotencyKey ? { idempotencyKey } : {}) },
-    });
+    return connection.attempt(contract, capability, input, { idempotencyKey });
 }
 
 export async function operation(connection: Connection, operationId: string) {
@@ -31,13 +24,15 @@ export async function operation(connection: Connection, operationId: string) {
     throw new Error(`Operation ${operationId} did not finish within the bounded polling budget`);
 }
 
-export function refusal(
-    result: { isError?: boolean; structuredContent: { error: { code: string; output: { message: string } } } },
-    code: string,
-) {
-    expect(result.isError).toBe(true);
-    expect(result.structuredContent.error.code).toBe(code);
-    expect(result.structuredContent.error.output.message.length).toBeGreaterThan(0);
+export function refusal(result: Awaited<ReturnType<Connection["attempt"]>>, code: string) {
+    expect(result.kind).toBe("refusal");
+    if (result.kind !== "refusal") {
+        throw new Error("Expected a native HTTP refusal");
+    }
+    expect(result.error.code).toBe(code);
+    const output = result.error.output as { message: string; diagnostics?: unknown[] };
+    expect(output.message.length).toBeGreaterThan(0);
+    return output;
 }
 
 export async function stage<T>(name: string, work: () => Promise<T>) {

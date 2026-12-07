@@ -70,10 +70,10 @@ test("log oracles reject stale counts, foreign records, unsanitized fields, wron
     expect(() => assertLogAggregate({ ...grouped, truncated: false }, cardinal, "event")).toThrow();
 });
 
-test("all current observability HTTP/MCP obligations have definitions and removal is blocking", async () => {
+test("all current observability HTTP obligations have definitions and removal is blocking", async () => {
     const inventory = await performanceCapabilityInventory();
     const added = observabilityReadScenarios(inventory, "unit");
-    expect(added).toHaveLength(14);
+    expect(added).toHaveLength(7);
     expect(added.every((row) => row.definition.version === 2)).toBe(true);
     const targets = inventory.targets.filter((target) => target.release.contractId === "ulvia/cms.observability");
     const keys = new Set(targets.map((target) => target.key));

@@ -10,7 +10,7 @@ export async function publicCacheCommand(args: readonly string[]) {
         console.log(options.scenarios.join("\n"));
         return;
     }
-    const variables = ["ULVIA_MCP_EDGE_DOCKER_IMAGE", "ULVIA_MCP_PROVIDER_DOCKER_IMAGE"] as const;
+    const variables = ["ULVIA_INSTANCE_EDGE_DOCKER_IMAGE", "ULVIA_INSTANCE_PROVIDER_DOCKER_IMAGE"] as const;
     const supplied = variables.filter((key) => process.env[key]);
     if (supplied.length !== 0 && supplied.length !== 2) {
         throw new Error("Supply both candidate images, or neither");

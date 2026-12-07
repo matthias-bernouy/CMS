@@ -28,7 +28,7 @@ const steps = [
             `--output=${join(output, "bulk5")}`,
             "--missions=bulk",
             "--records=5",
-            "--variants=sdk,mcp,mcp-code",
+            "--variants=sdk",
         ],
     },
     {
@@ -40,7 +40,7 @@ const steps = [
             `--output=${join(output, "bulk50")}`,
             "--missions=bulk",
             "--records=50",
-            "--variants=mcp-code,sdk,mcp",
+            "--variants=sdk",
         ],
     },
 ];

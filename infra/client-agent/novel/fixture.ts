@@ -31,7 +31,6 @@ export async function createNovelFixture() {
                     errorStatuses: { NOT_FOUND: 404 },
                 },
             },
-            { id: "mcp", transport: "mcp" },
         ],
     });
     return { fixture, target };

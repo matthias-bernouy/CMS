@@ -19,7 +19,7 @@ this installation. It does not assign those names to an instance automatically.
 
 Use `zones.list` with `after: null` and a limit from 1 to 50. Follow `nextCursor`
 until null. Results contain hostname, state and revision, without internal Control
-or claim identifiers. Every new capability has HTTP and MCP bindings.
+or claim identifiers. Every new capability has HTTP bindings.
 
 ## Disable and reclaim
 

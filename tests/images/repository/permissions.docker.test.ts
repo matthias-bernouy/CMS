@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { docker } from "../../integration/instance/docker";
 
-const image = process.env.ULVIA_MCP_PROVIDER_DOCKER_IMAGE;
+const image = process.env.ULVIA_INSTANCE_PROVIDER_DOCKER_IMAGE;
 
 test.skipIf(!image)(
     "system bootstrap and public artifacts are readable by an arbitrary runtime UID without network or writes",

@@ -44,7 +44,7 @@ test("the current Files plan defines all mandatory variants without crediting pr
     };
     const definitions = fileScenarios(inventory, "unit-files-plan").map((row) => row.definition);
     const added = definitions.filter((row) => row.id.startsWith("files-read."));
-    expect(added).toHaveLength(12);
+    expect(added).toHaveLength(11);
     expect(auditPlan(scoped, definitions)).toEqual([]);
     expect(coverageMatrix(scoped, definitions, []).every((row) => row.status === "unattempted")).toBe(true);
     expect(

@@ -19,10 +19,10 @@ export async function concurrentEditing(connection: Connection, cmsUrl: string) 
             }),
         ),
     );
-    expect(results.filter((result) => !result.isError)).toHaveLength(1);
-    const losing = results.find((result) => result.isError)!;
+    expect(results.filter((result) => result.kind === "success")).toHaveLength(1);
+    const losing = results.find((result) => result.kind === "refusal")!;
     refusal(losing, "REVISION_CONFLICT");
-    const winner = results.find((result) => !result.isError)!.structuredContent.output;
+    const winner = results.find((result) => result.kind === "success")!.output;
     const { diagnostics, ...expectedPage } = winner;
     expect(diagnostics).toEqual([]);
     const saved = await call("ulvia/cms.content", "pages.get", { id: page.id });

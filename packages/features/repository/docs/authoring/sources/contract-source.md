@@ -14,7 +14,7 @@ Keep contract identity and version in definition.json:
 ```
 
 A capability fragment, for example capabilities/queries/read.json, declares its
-stable ID, access, behavior, bounded schemas, errors and explicit HTTP/MCP
+stable ID, access, behavior, bounded schemas, errors and explicit HTTP
 bindings. Source paths organize files and do not define capability identities.
 
 ```json

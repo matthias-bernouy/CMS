@@ -7,11 +7,11 @@ import { metadataCatalogueScenarios } from "../plan";
 test("metadata variants cover exact current bindings and missing variants remain blocking without fixture credit", async () => {
     const inventory = await performanceCapabilityInventory();
     const definitions = metadataCatalogueScenarios(inventory, "unit-plan").map((row) => row.definition);
-    expect(definitions).toHaveLength(21);
+    expect(definitions).toHaveLength(15);
     const targets = new Set(definitions.flatMap((row) => row.obligations.map((obligation) => obligation.target)));
     const selected = { ...inventory, targets: inventory.targets.filter((row) => targets.has(row.key)) };
     const keys = new Set(definitions.flatMap((row) => row.obligations.map(obligationKey)));
-    expect(keys.size).toBe(21);
+    expect(keys.size).toBe(15);
     expect(
         auditPlan(selected, definitions).filter((row) => row.obligation && keys.has(obligationKey(row.obligation))),
     ).toEqual([]);

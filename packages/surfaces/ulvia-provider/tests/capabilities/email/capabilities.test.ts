@@ -6,7 +6,7 @@ import { registerOfficialFeatures } from "@bernouy/ulvia-provider/capabilities";
 
 const context: ProviderCapabilityInvocationContext = {
     requestId: "00000000-0000-4000-8000-000000000001",
-    contractVersion: "1.0.0",
+    contractVersion: "1.1.0",
     invocation: { contractId: "ulvia/cms.emailer.smtp", instanceId: "instance-a" },
     idempotencyKey: "send-1",
     siteId: "site-a",

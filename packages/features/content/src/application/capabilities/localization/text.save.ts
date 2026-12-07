@@ -29,15 +29,6 @@ export const localizationTextSave = defineCapability({
                 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "content_localization_text_save",
-                description:
-                    "Override one installed collection text on this site for one locale. This does not modify the collection release.",
-            },
-        },
     ],
     docs: ["overview.md"],
     input: localizationTextSaveInputSchema,

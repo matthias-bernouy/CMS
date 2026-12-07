@@ -56,7 +56,7 @@ describe.skipIf(!enabled)("offline native Forms metadata migration", () => {
             const instance = (await f.registry.get(f.instance.id))!;
             const support = new ProviderExecutionSupport();
             const execution = await readInstalledExecution(instance, f.stores, support, f.endpoint);
-            expect(execution.plan.contracts.find((pin) => pin.contractId === "ulvia/cms.forms")?.version).toBe("2.0.0");
+            expect(execution.plan.contracts.find((pin) => pin.contractId === "ulvia/cms.forms")?.version).toBe("3.0.0");
             expect(execution.plan.manifest).toEqual(f.artifacts.plan.manifest);
             const installed = (await f.stores.installations.list("default")).find(
                 (row) => row.installation.id === "installation:native",

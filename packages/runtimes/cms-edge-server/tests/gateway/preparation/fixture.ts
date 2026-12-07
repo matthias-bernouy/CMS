@@ -5,7 +5,6 @@ import { packGatewayRoute } from "@bernouy/cms-gateway/protocol";
 import { ControlProviderClient } from "../../../src/runtime/gateway/ControlProviderClient";
 import { InstallationsProviderTransport } from "../../../src/runtime/gateway/InstallationsProviderTransport";
 import { INSTALLATIONS_CONTRACT } from "../../../src/runtime/gateway/control";
-import supportedControlContracts from "../../../dist/generated/supported.json";
 import { createEdgeGateway } from "../../../src/runtime/gateway/createEdgeGateway";
 
 export async function preparedFixture(command = false, settled?: () => void, machine = false, compact = false) {
@@ -15,7 +14,11 @@ export async function preparedFixture(command = false, settled?: () => void, mac
     let stageFailure: "identity" | "audit" | null = null;
     const contract =
         command && !compact
-            ? supportedControlContracts.find(({ version }) => version === "1.4.2")!
+            ? {
+                  contractId: "ulvia/cms.installations",
+                  version: "1.4.2",
+                  digest: "sha256:59f764502bde4b642609b6bd4d0cf3b7d0ba58444972cb48027a8b1ddb2acdf1",
+              }
             : INSTALLATIONS_CONTRACT;
     const preparations: Record<string, any>[] = [];
     const secret = "signed-provider-" + "p".repeat(40);

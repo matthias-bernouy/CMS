@@ -98,7 +98,7 @@ CLI downloads require a new output file, have a 64 MiB ceiling and clean up an
 interrupted partial file. Capture images must actually be opened by the agent;
 a successful HTTP response alone is not visual verification.
 
-The CLI accepts ordinary input objects through `--input-file`, not MCP envelopes.
+The CLI accepts ordinary input objects through `--input-file`.
 `--help` describes the command syntax. Errors preserve server codes and request
 IDs, including non-JSON HTTP error responses; a refused request is not successful completion. Long operations return
 handles: discover the selected operation-status capability and poll with a bound.

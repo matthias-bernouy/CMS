@@ -32,10 +32,10 @@ test("Page list oracle rejects wrong rows, order, duplicate IDs, cursors and lea
     expect(() => pageListOracle(rows, 0, 0)).toThrow();
 });
 
-test("native Page list current HTTP/MCP matrix includes all six advanced variants", async () => {
+test("native Page list current HTTP matrix includes all six advanced variants", async () => {
     const inventory = await performanceCapabilityInventory();
     const advanced = pageReadScenarios(inventory, "unit");
-    expect(advanced).toHaveLength(6);
+    expect(advanced).toHaveLength(3);
     const target = inventory.targets.find((row) => row.definition.id === "pages.list")!;
     const plans = assessmentScenarios(inventory, "unit")
         .map((row) => row.definition)

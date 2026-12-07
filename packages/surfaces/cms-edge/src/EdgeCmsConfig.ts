@@ -6,7 +6,6 @@ import type { Logger } from "@bernouy/logging";
 export type EdgeCmsConfig = {
     runner: Runner;
     clientHandler?: (request: Request) => Promise<Response>;
-    mcpHandler?: (request: Request) => Promise<Response | null>;
     resolveActor(request: Request): Promise<GatewayActor>;
     resourceHandler(request: Request, actor: GatewayActor): Promise<Response>;
     sessionCookie?: { readonly secure?: boolean };

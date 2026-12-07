@@ -1,12 +1,10 @@
 import { repositoryApi } from "../../../integration/instance/repository/client";
 import { configureRepository } from "../../../integration/instance/repository/initializationClient";
-import { connectBrowser } from "../../../integration/instance/oauth";
 import { scenarioClient } from "../../harness/clients/session";
 import { profileNewDatabases } from "../../harness/docker/profiler";
 import { fixturePool } from "../content/settings/pool";
 import { assertCondition, requireRecord } from "../queries/types";
 import { ClientFailure } from "../../harness/clients/failure";
-import { mcpTokenRefresh } from "../../harness/clients/refresh";
 import { expectBodyRefusal } from "../../harness/clients/refusal";
 import { retainDisabledTenantDatabase } from "../../harness/docker/cleanup/tenant";
 import type { CapabilityInventory } from "../../capabilities/types";
@@ -35,7 +33,6 @@ export function freshTenants(inventory: CapabilityInventory) {
                             origin: control.origin,
                             cookie: actor.cookie,
                             token: "",
-                            tools: [],
                         }),
                     ),
             };
@@ -72,21 +69,11 @@ export function freshTenants(inventory: CapabilityInventory) {
                 await configureRepository(site.url, site.administrator, environment.registry.origin);
             }
             const actor = await repositoryApi(site.url).session(site.administrator.email, site.administrator.password);
-            const connection = binding === "mcp" ? await connectBrowser(site.url, site.administrator) : undefined;
-            if (connection) {
-                await connection.browser.close();
-            }
-            const refresh = connection
-                ? mcpTokenRefresh({ origin: site.url, clientId: connection.clientId, token: connection.token })
-                : undefined;
             const session = {
                 origin: site.url,
                 cookie: actor.cookie,
                 subjectId: actor.accountId,
-                get token() {
-                    return connection?.token.access_token ?? "";
-                },
-                tools: connection?.tools ?? [],
+                token: "",
             };
             const client = scenarioClient(inventory, session);
             const fixture = async (
@@ -106,7 +93,15 @@ export function freshTenants(inventory: CapabilityInventory) {
                 valid: Readonly<Record<string, unknown>>,
                 refused: Readonly<Record<string, unknown>>,
             ) => expectBodyRefusal(inventory, session, "ulvia/cms.installations", capability, valid, refused);
-            return { site, session, client, fixture, close, invalid, prepare: () => refresh?.(10 * 60_000) };
+            return {
+                site,
+                session,
+                client,
+                fixture,
+                close,
+                invalid,
+                prepare: () => assertCondition(binding === "http", "fresh-binding-withdrawn"),
+            };
         } catch (error) {
             await close();
             throw error;

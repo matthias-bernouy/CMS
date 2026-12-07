@@ -37,15 +37,6 @@ export const applyContractUpgrade = defineCapability({
                 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "installations_apply_contract_upgrade",
-                description:
-                    "Atomically apply a current reviewed selection and grant plan without editing site content.",
-            },
-        },
     ],
     docs: ["overview.md"],
     input: applyContractUpgradeInputSchema,

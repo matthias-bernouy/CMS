@@ -1,6 +1,6 @@
 import { docker, waitForHttp } from "../../../integration/instance/docker";
-import type { mcpContainers } from "../../../integration/instance/containers";
-export type Stack = Awaited<ReturnType<typeof mcpContainers>>;
+import type { instanceContainers } from "../../../integration/instance/containers";
+export type Stack = Awaited<ReturnType<typeof instanceContainers>>;
 
 /** Inspect only non-secret fields. Never persist Config.Env or credentials. */
 export async function observeContainer(name: string) {

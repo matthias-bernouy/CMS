@@ -43,22 +43,20 @@ test("conflicting recovery replay requires the declared idempotency error and a 
         durationMs: 1,
         requestBytes: 1,
         responseBytes: 1,
-        status: 200,
+        status: 409,
         validated: false,
         completed: false,
         streamConsumed: true,
-        failure: "mcp-declared-IDEMPOTENCY_CONFLICT",
+        failure: "http-status-409",
     };
-    expect(() => assertCollectionReplayConflict(refusal, "mcp")).not.toThrow();
-    expect(() =>
-        assertCollectionReplayConflict({ ...refusal, status: 409, failure: "http-status-409" }, "http"),
-    ).not.toThrow();
+    expect(() => assertCollectionReplayConflict(refusal, "http")).not.toThrow();
+    expect(() => assertCollectionReplayConflict(refusal, "unknown-binding")).toThrow();
     for (const change of [
-        { failure: "mcp-declared-REVISION_CONFLICT" },
+        { failure: "http-status-422" },
         { streamConsumed: false },
         { validated: true },
         { status: 503 },
     ]) {
-        expect(() => assertCollectionReplayConflict({ ...refusal, ...change }, "mcp")).toThrow();
+        expect(() => assertCollectionReplayConflict({ ...refusal, ...change }, "http")).toThrow();
     }
 });

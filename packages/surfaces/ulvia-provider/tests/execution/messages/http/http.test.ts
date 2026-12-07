@@ -9,13 +9,17 @@ import { mountContentForTest } from "../../../capabilities/content/mount";
 import { createProviderContractRelay } from "../../../../src/transport/relay";
 import { resolvedContract } from "../fixtures";
 
-function claims(contractId: string, capabilityId: string): ProviderInvocationClaims {
+function claims(
+    contractId: string,
+    capabilityId: string,
+    contractVersion: string = contentFeature.version,
+): ProviderInvocationClaims {
     return {
         version: 1,
         requestId: crypto.randomUUID(),
         instanceId: "instance-a",
         contractId,
-        contractVersion: contractId === "ulvia/cms.content" ? contentFeature.version : "1.0.0",
+        contractVersion,
         capabilityId,
         issuedAt: 0,
         expiresAt: 9999999999,
@@ -102,7 +106,7 @@ test("HEAD failures retain error status, code and Content-Language without a bod
     });
     const routes = compileProviderRoutes([contract]);
     const route = routes.find((candidate) => candidate.capability.id === capability.definition.id)!;
-    const identity = claims(contract.release.contractId, capability.definition.id);
+    const identity = claims(contract.release.contractId, capability.definition.id, contract.release.version);
     const path = route.capability.binding.path.replace(/\{[^}]+\}/gu, "missing");
     const relay = createProviderContractRelay(
         routes,

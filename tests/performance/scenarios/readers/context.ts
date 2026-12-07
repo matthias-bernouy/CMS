@@ -7,7 +7,7 @@ import type { QueryEnvironment } from "../queries/execute";
 
 export function readerContext(inventory: CapabilityInventory, environment: QueryEnvironment) {
     const client = scenarioClient(inventory, environment.main);
-    const registry = scenarioClient(inventory, { ...environment.registry, token: "", tools: [] });
+    const registry = scenarioClient(inventory, { ...environment.registry, token: "" });
     const call = (
         capability: string,
         binding: string,

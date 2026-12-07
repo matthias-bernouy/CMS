@@ -4,7 +4,9 @@ import type {
     CapabilityAuthorization,
 } from "ulvia-sdk/interfaces/execution";
 import type { z } from "zod";
-import type { CapabilityAccess, CapabilityBehavior, CapabilityBinding } from "@bernouy/ulvia-contracts";
+import type { CapabilityAccess, CapabilityBehavior } from "@bernouy/ulvia-contracts";
+import type { HttpCapabilityBinding } from "ulvia-sdk/interfaces/capabilities";
+import { SdkDefinitionError } from "ulvia-sdk/schema/errors";
 import type { CapabilityDefinition, CapabilityErrors } from "ulvia-sdk/interfaces/capabilities";
 import type { CapabilitySource } from "ulvia-sdk/interfaces/capabilities";
 
@@ -16,7 +18,7 @@ export function createCapabilityDefiner<Services>() {
         const Id extends string,
         const Access extends CapabilityAccess,
         const Behavior extends CapabilityBehavior,
-        const Bindings extends readonly CapabilityBinding[],
+        const Bindings extends readonly HttpCapabilityBinding[],
     >(
         definition: Omit<
             CapabilityDefinition<Input, Output, Errors>,
@@ -40,7 +42,7 @@ export function createCapabilityDefiner<Services>() {
         const Id extends string,
         const Access extends CapabilityAccess,
         const Behavior extends CapabilityBehavior,
-        const Bindings extends readonly CapabilityBinding[],
+        const Bindings extends readonly HttpCapabilityBinding[],
     >(
         definition: Omit<
             CapabilityDefinition<Input, Output, Errors>,
@@ -74,7 +76,7 @@ export function createCapabilityDefiner<Services>() {
         const Id extends string,
         const Access extends CapabilityAccess,
         const Behavior extends CapabilityBehavior,
-        const Bindings extends readonly CapabilityBinding[],
+        const Bindings extends readonly HttpCapabilityBinding[],
     >(
         definition: Omit<
             CapabilityDefinition<Input, Output, Errors>,
@@ -109,6 +111,9 @@ export function createCapabilityDefiner<Services>() {
             >;
         };
     function defineCapability(definition: CapabilitySource & { readonly execute?: unknown }): CapabilitySource {
+        if (definition.bindings.some((binding) => binding.transport !== "http")) {
+            throw new SdkDefinitionError("Only HTTP capability bindings can be authored", "$.bindings");
+        }
         return Object.freeze({ ...definition });
     }
     return defineCapability;

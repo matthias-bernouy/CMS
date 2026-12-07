@@ -21,14 +21,6 @@ export const prepareContract = defineCapability({
                 errorStatuses: { INVALID_INPUT: 422, CORE_UNAVAILABLE: 503 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "authoring_prepare_contract",
-                description: "Validate and prepare contract source files without publication or installation.",
-            },
-        },
     ],
     docs: ["overview.md", "artifact-authoring.md", "sources/contract-source.md"],
     input: prepareInputSchema,

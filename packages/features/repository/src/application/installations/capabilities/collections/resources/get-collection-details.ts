@@ -6,9 +6,5 @@ export const getCollectionDetails = defineCapability({
     ...getCollectionInstallation,
     id: "get-collection-details",
     output: getCollectionDetailsOutputSchema,
-    bindings: getCollectionInstallation.bindings.map((binding) =>
-        binding.transport === "http"
-            ? { ...binding, path: "/get-collection-details" }
-            : { ...binding, tool: { ...binding.tool, name: "installations_get_collection_details" } },
-    ),
+    bindings: getCollectionInstallation.bindings.map((binding) => ({ ...binding, path: "/get-collection-details" })),
 });

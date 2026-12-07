@@ -13,7 +13,7 @@ The Provider verifies the lease signature and expiry, then reads the current
 domain and instance again before accepting a broker call or report read. Domain
 and instance revisions, assignment and origins fence the lease. A header or
 caller-supplied instance identifier cannot change its authority. Domain aliases
-retain their canonical CMS origin so an Edge can redirect without mixing OAuth,
+retain their canonical CMS origin so an Edge can redirect without mixing
 cookie and origin authority.
 
 This contract is HTTP-only. The deployment authenticates signed machine

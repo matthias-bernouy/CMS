@@ -18,6 +18,6 @@ test("publication discovery and indexing edits have every required exact binding
         .map(({ definition }) => definition)
         .filter((row) => row.obligations.every((item) => scoped.targets.some((target) => target.key === item.target)));
     expect(auditPlan(scoped, definitions)).toEqual([]);
-    expect(definitions).toHaveLength(26);
+    expect(definitions).toHaveLength(13);
     expect(coverageMatrix(scoped, definitions, []).every((row) => row.status === "unattempted")).toBe(true);
 });

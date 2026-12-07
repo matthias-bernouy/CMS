@@ -25,15 +25,6 @@ export const themeTokenReset = defineCapability({
                 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "content_theme_token_reset",
-                description:
-                    "Reset one site theme-token override to its collection default using the current expectedRevision.",
-            },
-        },
     ],
     docs: ["overview.md"],
     input: themeTokenResetInputSchema,

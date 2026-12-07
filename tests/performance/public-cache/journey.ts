@@ -3,8 +3,8 @@ import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createHash } from "node:crypto";
-import { mcpContainers } from "../../integration/instance/containers";
-import { connectBrowser } from "../../integration/instance/oauth";
+import { instanceContainers } from "../../integration/instance/containers";
+import { connectClient } from "../../integration/instance/client";
 import { networkPreloadSource } from "../../integration/instance/performance/network-preload";
 import { publishPerformancePages } from "../../integration/instance/performance/journey";
 import { requestWork } from "../../integration/instance/performance/request-work";
@@ -66,12 +66,12 @@ export async function publicCacheJourney(options: CacheOptions, images: { edge: 
         cleanup.add("instrumentation", () => rm(temporary, { recursive: true, force: true }));
         const preload = join(temporary, "fetch.ts");
         await writeFile(preload, preloadSource);
-        const stack = await mcpContainers(images, undefined, preload, true, {
+        const stack = await instanceContainers(images, undefined, preload, true, {
             ...RESOURCE_LIMITS,
             "edge-replica": RESOURCE_LIMITS.edge,
         });
         cleanup.add("disposable stack", stack.close);
-        const connection = await connectBrowser(stack.cmsUrl, stack.administrator);
+        const connection = await connectClient(stack.cmsUrl, stack.administrator);
         cleanup.add("authentication browser", () => connection.browser.close());
         await publishPerformancePages(connection);
         const reader = publicReader(stack.cmsUrl);

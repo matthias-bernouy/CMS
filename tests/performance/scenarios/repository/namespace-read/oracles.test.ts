@@ -74,8 +74,8 @@ test("namespace pages prove all 32 reservations, exact ordering, history, projec
 test("namespace read plans cover required current variants without claiming absent historical executors", async () => {
     const inventory = await performanceCapabilityInventory();
     const plans = namespaceReadScenarios(inventory, "unit");
-    expect(plans).toHaveLength(10);
-    expect(plans.filter((row) => row.definition.version === 2)).toHaveLength(6);
+    expect(plans).toHaveLength(7);
+    expect(plans.filter((row) => row.definition.version === 2)).toHaveLength(3);
     expect(plans.filter((row) => row.definition.version === 1)).toHaveLength(4);
     const keys = new Set(plans.flatMap((row) => row.definition.obligations.map((obligation) => obligation.target)));
     const targets = inventory.targets.filter((target) => keys.has(target.key));

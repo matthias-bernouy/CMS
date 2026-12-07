@@ -80,7 +80,7 @@ test("SMTP admission is exact and mounting requires its service and host executi
         },
     };
     for (const implementations of [
-        [{ ...smtp, version: "1.1.0" }],
+        [{ ...smtp, version: "9.0.0" }],
         [{ ...smtp, digest: `sha256:${"0".repeat(64)}` }],
         [smtp, smtp],
     ]) {

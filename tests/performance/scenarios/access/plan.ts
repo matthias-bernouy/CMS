@@ -4,10 +4,6 @@ import { scenarioClient } from "../../harness/clients/session";
 import { ACCESS_LIFECYCLE } from "./fixture";
 import { prepareAccess } from "./recipes";
 import { settingsTenants } from "../content/settings/tenant";
-import { OAUTH_CAPABILITIES } from "./oauth/fixture";
-import { prepareOAuth } from "./oauth/cases";
-import { prepareOAuthCohort } from "./oauth/preparation";
-import { oauthReadScenarios } from "./oauth/read/plan";
 import { RECOVERY_CAPABILITIES } from "./recovery/fixture";
 import { prepareRecovery } from "./recovery/cases";
 import type { CapabilityInventory } from "../../capabilities/types";
@@ -24,17 +20,6 @@ export function accessScenarios(inventory: CapabilityInventory, fixture: string,
         ACCESS_LIFECYCLE,
         async (environment, capability) =>
             prepareAccess(scenarioClient(inventory, environment.main), capability, environment.main.origin),
-    );
-    const oauth = lifecycleScenarios(
-        inventory,
-        fixture,
-        "access-oauth",
-        "ulvia/cms.access",
-        OAUTH_CAPABILITIES,
-        async (environment, capability, obligation, sampleIndex) => {
-            await prepareOAuthCohort(() => lease(environment), capability, obligation.variant, sampleIndex);
-            return prepareOAuth(await lease(environment), capability, environment);
-        },
     );
     const recovery = lifecycleScenarios(
         inventory,
@@ -86,11 +71,9 @@ export function accessScenarios(inventory: CapabilityInventory, fixture: string,
             ["nominal", "cold", "warm", "concurrent", "invalidation"],
         ),
         ...accounts,
-        ...oauth,
         ...recovery,
         ...pats,
         ...members,
         ...invalidation,
-        ...oauthReadScenarios(inventory, fixture),
     ];
 }

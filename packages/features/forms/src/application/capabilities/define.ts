@@ -33,6 +33,5 @@ const errorStatuses = {
 const response = { successStatuses: [200], contentTypes: ["application/json"], errorStatuses };
 export const query = { effect: "query", execution: "sync", sensitive: true } as const;
 export const command = { effect: "command", execution: "sync", sensitive: true, idempotency: "natural" } as const;
-export const mcp = { id: "mcp", transport: "mcp" } as const;
 export const http = (method: "POST" | "QUERY" | "PUT" | "DELETE", path: string) =>
     ({ id: "http", transport: "http", method, path, input: { body: true }, response }) as const;

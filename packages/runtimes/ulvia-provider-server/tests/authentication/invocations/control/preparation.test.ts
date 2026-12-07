@@ -131,7 +131,7 @@ test("unsigned control and substituted site/request/installation/capability cann
     expect(f.events).toEqual([]);
 });
 
-test("MCP catalogue authorization crosses Access through Gateway and checks current user revision and admin grant", async () => {
+test("Native catalogue authorization crosses Access through Gateway and checks current user revision and admin grant", async () => {
     const calls: string[] = [];
     let revision = 7;
     let admin = true;

@@ -1,9 +1,8 @@
 import { observeHttp } from "./http";
-import { observeMcp } from "./mcp";
 import type { CapabilityInventory } from "../../capabilities/types";
-import type { ClientCall, McpTool } from "./types";
+import type { ClientCall } from "./types";
 
-export type ScenarioSession = Readonly<{ origin: string; cookie: string; token: string; tools: readonly McpTool[] }>;
+export type ScenarioSession = Readonly<{ origin: string; cookie: string; token: string }>;
 
 /** DTOs and credentials stay in closures. Only observations enter the measurement collector. */
 export function scenarioClient(inventory: CapabilityInventory, session: ScenarioSession) {
@@ -28,7 +27,7 @@ export function scenarioClient(inventory: CapabilityInventory, session: Scenario
             throw new Error("Scenario fixture target is not executable");
         }
         const transport = target.definition.bindings.find((entry) => entry.id === binding)?.transport;
-        if (!transport) {
+        if (transport !== "http") {
             throw new Error("Scenario fixture binding is not executable");
         }
         let output: unknown;
@@ -37,10 +36,7 @@ export function scenarioClient(inventory: CapabilityInventory, session: Scenario
             target,
             binding,
             input,
-            credentials:
-                transport === "mcp"
-                    ? { token: session.token }
-                    : (options.httpCredentials ?? { cookie: session.cookie }),
+            credentials: options.httpCredentials ?? { cookie: session.cookie },
             ...(options.captureHeaders ? { captureHeaders: options.captureHeaders } : {}),
             ...(options.complete ? { complete: options.complete } : {}),
             ...(options.signal ? { signal: options.signal } : {}),
@@ -50,7 +46,7 @@ export function scenarioClient(inventory: CapabilityInventory, session: Scenario
                 await assert(value);
             },
         };
-        const observation = transport === "mcp" ? await observeMcp(call, session.tools) : await observeHttp(call);
+        const observation = await observeHttp(call);
         return { observation, output };
     };
 }

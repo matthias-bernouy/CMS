@@ -2,11 +2,11 @@
 
 Ulvia separates site content from reusable collection resources. Start with the user's goal, inspect what the site already provides, and use the selected tools and documentation to choose a workflow.
 
-## Discover tools and contracts
+## Discover capabilities and contracts
 
-A contract defines capabilities and their inputs, outputs, errors and behavior. The site selects exact contract releases and approved Providers implement them. Only capabilities with MCP bindings appear as tools. Use the current tool catalogue and schemas for exact arguments; do not construct tool names from capability IDs.
+A contract defines capabilities and their inputs, outputs, errors and behavior. The site selects exact contract releases and approved Providers implement them. Use `client.contracts()` to discover contracts, `client.search()` to find capabilities, and `client.help(contractId, capabilityId)` for exact arguments and behavior.
 
-Documentation refers to capabilities as `contractId/capabilityId`, for example `ulvia/cms.installations/documentation.search`. Find the corresponding tool using its description and contract/capability metadata when your client exposes it. MCP arguments wrap capability inputs in `input`. A keyed command puts its `idempotencyKey` beside `input`.
+Documentation refers to capabilities as `contractId/capabilityId`, for example `ulvia/cms.installations/documentation.search`. Call `client.call(contractId, capabilityId, input, options)` with the plain input object. A keyed command puts its `idempotencyKey` in the fourth argument, `options`.
 
 Reading a guide does not grant access to the tools it mentions. A workflow can span several contracts; check that the required tools are available and report missing access or capabilities before claiming completion.
 
@@ -14,7 +14,7 @@ Reading a guide does not grant access to the tools it mentions. A workflow can s
 
 Search before an unfamiliar workflow, a design decision or an ambiguous rule. A simple operation with a clear tool schema does not require a documentation search every time. Reuse a guide already read while its exact release remains applicable.
 
-Use `ulvia/cms.installations/documentation.search` with a natural-language description of the goal. You can search across selected contracts without knowing which one owns the answer. Example capability inputs, wrapped in `input` when calling an MCP tool:
+Use `ulvia/cms.installations/documentation.search` with a natural-language description of the goal. You can search across selected contracts without knowing which one owns the answer. Example capability inputs:
 
 ```json
 {"input":{"query":"How do I reproduce a site using reusable Blocs and editable Page content?"}}

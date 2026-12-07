@@ -20,8 +20,6 @@ export function metadataCatalogueScenarios(inventory: CapabilityInventory, fixtu
         "capabilities.describe",
         "gateway.route.get",
         "gateway.route.snapshot",
-        "gateway.mcp.resolve",
-        "gateway.mcp.authorized",
     ].flatMap((capability) => {
         const target = inventory.targets.find(
             (row) =>
@@ -58,9 +56,7 @@ export function metadataCatalogueScenarios(inventory: CapabilityInventory, fixtu
                                 definition,
                                 definition.obligations[0]!,
                                 (index) =>
-                                    capability === "gateway.route.snapshot" ||
-                                    capability === "gateway.mcp.resolve" ||
-                                    capability === "gateway.mcp.authorized"
+                                    capability === "gateway.route.snapshot"
                                         ? prepareCompactMetadata(inventory, context, capability, variant)
                                         : capability.startsWith("documentation.")
                                           ? prepareMetadataDocumentation(

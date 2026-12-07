@@ -14,7 +14,7 @@ export async function provisionInstance(
             "Idempotency-Key": id,
         },
         body: JSON.stringify({
-            label: "Local MCP regression",
+            label: "Local SDK regression",
             cmsUrl,
             gatewayUrl,
             administrator,

@@ -109,12 +109,6 @@ test("all gateway control executors refuse untrusted actors before inspecting se
             deadline: 1,
             commandStart: { providerId: "ulvia/provider", identityRequired: false, event: "{}" },
         },
-        "gateway.mcp.authorized": {
-            actor: { kind: "administrator", subjectId: "subject" },
-            toolName: "files_get",
-            known: [],
-        },
-        "gateway.mcp.resolve": { contractIds: ["ulvia/cms.files"], toolName: "files_get", known: [] },
     } as const;
     expect(Object.keys(examples).sort()).toEqual(
         installationsFeature.capabilities

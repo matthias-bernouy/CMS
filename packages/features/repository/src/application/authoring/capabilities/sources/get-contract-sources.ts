@@ -21,14 +21,6 @@ export const getContractSources = defineCapability({
                 errorStatuses: { INVALID_INPUT: 422, CORE_UNAVAILABLE: 503 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "authoring_get_contract_sources",
-                description: "Read private contract sources owned by the connected Repository account.",
-            },
-        },
     ],
     docs: ["overview.md", "artifact-authoring.md", "sources/contract-source.md"],
     input: getContractSourcesInputSchema,

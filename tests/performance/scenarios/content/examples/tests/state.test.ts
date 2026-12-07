@@ -52,7 +52,7 @@ test("example invalidation primes before durable upgrade, times one read and rej
         const sample = await prepareExampleRead(
             state,
             capability,
-            "mcp",
+            "http",
             true,
             0,
             other,

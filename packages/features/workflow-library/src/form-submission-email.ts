@@ -6,16 +6,16 @@ export const formSubmissionEmail = defineWorkflow({
     format: "ulvia-workflow-manifest/v1",
     workflowId: "ulvia/form-submission-email",
     publisherId: "ulvia",
-    version: "1.0.0",
+    version: "2.0.0",
     name: "Form submission email",
     description: "Render a configured email template and notify one recipient when the selected form is submitted.",
     documentation:
         "Install and configure formId, recipient, templateId and templateVersion; then publish and activate explicitly. The published Email Template accepts submissionId, formId and receivedAt variables. This generic workflow passes metadata only. Map approved, non-sensitive answer fields in a custom variant. Retiring a publication stops future runs without undoing delivered email.",
     requirements: [
-        { contractId: "ulvia/cms.forms", versionRange: "^2.0.0", capabilityIds: [], eventIds: ["submission.created"] },
+        { contractId: "ulvia/cms.forms", versionRange: "^3.0.0", capabilityIds: [], eventIds: ["submission.created"] },
         {
             contractId: "ulvia/cms.email-templates",
-            versionRange: "^1.0.0",
+            versionRange: "^2.0.0",
             capabilityIds: ["templates.render"],
             eventIds: [],
         },

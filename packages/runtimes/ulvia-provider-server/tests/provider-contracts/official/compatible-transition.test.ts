@@ -28,9 +28,9 @@ async function fixture(change: (release: ContractRelease) => ContractRelease = (
     const { repository: f, profiles } = await (base ??= baseFixture());
     const before = profiles.plan.contracts.find(({ contractId }) => contractId === "ulvia/cms.observability")!;
     const source = f.contracts.find(
-        ({ release }) => release.contractId === before.contractId && release.version === "1.0.0",
+        ({ release }) => release.contractId === before.contractId && release.version === before.version,
     )!;
-    const admission = await admitContractRelease(change({ ...source.release, version: "1.1.0" }));
+    const admission = await admitContractRelease(change({ ...source.release, version: "2.1.0" }));
     const after = {
         contractId: admission.release.contractId,
         version: admission.release.version,

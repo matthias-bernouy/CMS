@@ -31,7 +31,7 @@ export async function sharedDeployment(
     const cluster = await containerCluster(images.edge, fetchPreload, resources);
     const { id, names, run } = cluster;
     const operatorToken = randomBytes(32).toString("base64url");
-    const administrator = { email: "mcp-admin@ulvia.local", password: `Mcp-${randomBytes(24).toString("base64url")}!` };
+    const administrator = { email: "lab-admin@ulvia.local", password: `Lab-${randomBytes(24).toString("base64url")}!` };
     const reservation = Bun.serve({ hostname: "127.0.0.1", port: 0, fetch: () => new Response(null) });
     const edgePort = reservation.port!;
     reservation.stop(true);
@@ -79,7 +79,7 @@ export async function sharedDeployment(
             "--publish",
             "127.0.0.1::5103",
             "--env",
-            "MONGO_URL=mongodb://mongo:27017/mcp_provider_control?retryWrites=false",
+            "MONGO_URL=mongodb://mongo:27017/lab_provider_control?retryWrites=false",
             "--env",
             "CMS_FILES_DIR=/var/lib/cms/files",
             "--volume",

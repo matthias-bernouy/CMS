@@ -3,13 +3,7 @@ import type { SiteUpgradeStorage } from "repository/site-upgrades/interfaces";
 import type { SiteUpgradeActive } from "repository/site-upgrades/interfaces";
 
 const AVAILABLE_PREFIXES = ["/login", "/_content/assets", "/_content/collections"];
-const AVAILABLE_PATHS = new Set([
-    "/favicon.ico",
-    "/_content/blocset",
-    "/_content/blocstyles",
-    "/_content/style",
-    "/.cms/mcp",
-]);
+const AVAILABLE_PATHS = new Set(["/favicon.ico", "/_content/blocset", "/_content/blocstyles", "/_content/style"]);
 const RECOVERY_CAPABILITIES = new Set([
     "ulvia/cms.installations/get-collection-upgrade",
     "ulvia/cms.installations/get-operation",

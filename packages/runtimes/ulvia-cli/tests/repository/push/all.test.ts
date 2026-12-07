@@ -41,7 +41,7 @@ test("push all publishes SDK artifacts without builtin collections, then inferre
         expect(await f.remoteFiles.list("contracts")).toHaveLength(20);
         expect(await f.remoteFiles.list("providers")).toHaveLength(1);
         expect(await f.remoteFiles.list("workflows")).toHaveLength(3);
-        expect(await f.remoteFiles.get("workflows", "ulvia", "ulvia/form-submission-email", "1.0.0")).not.toBeNull();
+        expect(await f.remoteFiles.get("workflows", "ulvia", "ulvia/form-submission-email", "2.0.0")).not.toBeNull();
         expect(await new LocalCollectionRepository(f.remote).list()).toEqual([]);
         expect(f.output.slice(1, 21).every((line) => line.startsWith("+ contract"))).toBe(true);
         expect(f.output[21]).toStartWith("+ provider-manifest");

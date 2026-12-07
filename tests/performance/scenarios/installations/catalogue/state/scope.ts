@@ -10,7 +10,7 @@ export function metadataFixtureScope(
     const url = new URL(isolatedOrigin(site.url));
     const parent = new URL(isolatedOrigin(ingress));
     assertCondition(
-        /^ulvia-mcp-[a-f0-9]{8}$/u.test(stack.id) && stack.providerName === `${stack.id}-provider`,
+        /^ulvia-lab-[a-f0-9]{8}$/u.test(stack.id) && stack.providerName === `${stack.id}-provider`,
         "metadata-fixture-stack-scope",
     );
     assertCondition(

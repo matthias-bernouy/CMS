@@ -4,18 +4,18 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { runCli } from "../../../packages/runtimes/ulvia-cli/src/cli";
 import { HttpProviderRepository } from "@bernouy/repository/providers/http";
-import { mcpContainers, waitForHttp } from "./containers";
-import { connectBrowser } from "./oauth";
+import { instanceContainers, waitForHttp } from "./containers";
+import { connectClient } from "./client";
 import { repositoryApi } from "./repository/client";
 import { createTraceProbe } from "./containers/deliveryFixture";
 
 const baselineProvider = process.env.ULVIA_UPGRADE_BASELINE_PROVIDER_IMAGE;
-const candidate = process.env.ULVIA_MCP_PROVIDER_DOCKER_IMAGE;
-const edge = process.env.ULVIA_MCP_EDGE_DOCKER_IMAGE;
+const candidate = process.env.ULVIA_INSTANCE_PROVIDER_DOCKER_IMAGE;
+const edge = process.env.ULVIA_INSTANCE_EDGE_DOCKER_IMAGE;
 const integration = baselineProvider && candidate && edge ? test : test.skip;
 
 integration(
-    "Provider image replacement preserves CMS Pages, Registry ownership and publications, and MCP grants",
+    "Provider image replacement preserves CMS Pages, Registry ownership and publications, and PAT authorization",
     async () => {
         const directory = await mkdtemp(join(tmpdir(), "ulvia-provider-upgrade-"));
         const publish = async (url: string, token: string) => {
@@ -36,13 +36,13 @@ integration(
             ]);
             await cli(["push", "all", "--repository", url]);
         };
-        let stack: Awaited<ReturnType<typeof mcpContainers>> | undefined;
-        let connection: Awaited<ReturnType<typeof connectBrowser>> | undefined;
+        let stack: Awaited<ReturnType<typeof instanceContainers>> | undefined;
+        let connection: Awaited<ReturnType<typeof connectClient>> | undefined;
         try {
-            stack = await mcpContainers({ edge: edge!, provider: baselineProvider! }, publish);
-            connection = await connectBrowser(stack.cmsUrl, stack.administrator);
-            expect(connection.tools.length).toBeGreaterThan(0);
-            const initialToolCount = connection.tools.length;
+            stack = await instanceContainers({ edge: edge!, provider: baselineProvider! }, publish);
+            connection = await connectClient(stack.cmsUrl, stack.administrator);
+            expect(connection.capabilities.length).toBeGreaterThan(0);
+            const initialCapabilityCount = connection.capabilities.length;
             const pages = await connection.call("ulvia/cms.content", "pages.list", { limit: 100 });
             expect(pages.items.length).toBeGreaterThan(0);
             const snapshots = await Promise.all(
@@ -97,8 +97,8 @@ integration(
                     await registry.request("ulvia/cms.content", "/pages/get", "QUERY", { id: pageId }, admin)
                 ).json(),
             ).toMatchObject({ title: "Retained across image replacement", content: original.content });
-            await connection.refreshTools();
-            expect(connection.tools).toHaveLength(initialToolCount);
+            await connection.refreshCapabilities();
+            expect(connection.capabilities).toHaveLength(initialCapabilityCount);
             expect(await connection.call("ulvia/cms.content", "pages.list", { limit: 100 })).toEqual(pages);
             expect(
                 await Promise.all(

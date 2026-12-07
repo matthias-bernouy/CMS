@@ -25,15 +25,6 @@ export const themeTokenSave = defineCapability({
                 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "content_theme_token_save",
-                description:
-                    "Override one theme token on this site using the current expectedRevision. The collection release is unchanged.",
-            },
-        },
     ],
     docs: ["overview.md"],
     input: themeTokenSaveInputSchema,

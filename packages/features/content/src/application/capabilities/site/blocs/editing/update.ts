@@ -28,15 +28,6 @@ export const siteBlocsUpdate = defineCapability({
                 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "content_site_blocs_update",
-                description:
-                    "Save a complete composition draft using its current revision and draftJson from site-blocs.read. Preserve slot IDs. Publishing is a separate operation.",
-            },
-        },
     ],
     docs: ["site/compositions.md", "overview.md"],
     input: siteBlocUpdateInputSchema,

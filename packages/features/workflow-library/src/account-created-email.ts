@@ -14,13 +14,13 @@ export const accountCreatedEmail = defineWorkflow({
     format: "ulvia-workflow-manifest/v1",
     workflowId: "ulvia/account-created-email",
     publisherId: "ulvia",
-    version: "1.0.0",
+    version: "2.0.0",
     name: "New account notification",
     description: "Notify a configured team recipient when a new CMS member is created.",
     documentation:
         "Install, configure recipient/templateId/templateVersion, publish and activate explicitly. Template text variables: accountRef, provider, createdAt. Receives no account email, credential, token or grant. Existing-member logins do not emit creation events. Security email remains owned by Access.",
     requirements: [
-        { contractId: "ulvia/cms.access", versionRange: "^1.2.0", capabilityIds: [], eventIds: ["account.created"] },
+        { contractId: "ulvia/cms.access", versionRange: "^2.0.0", capabilityIds: [], eventIds: ["account.created"] },
         ...emailRequirements,
     ],
     definition: {

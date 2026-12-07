@@ -7,9 +7,5 @@ export const localizationTextsRead = defineCapability({
     id: "localization.texts.read",
     output: localizationTextsReadOutputSchema,
     execute: ({ services, input, context }) => readTextCatalogue(services, context.siteId, input),
-    bindings: localizationTextsGet.bindings.map((binding) =>
-        binding.transport === "http"
-            ? { ...binding, path: "/localization/texts/read" }
-            : { ...binding, tool: { ...binding.tool, name: "content_localization_texts_read" } },
-    ),
+    bindings: localizationTextsGet.bindings.map((binding) => ({ ...binding, path: "/localization/texts/read" })),
 });

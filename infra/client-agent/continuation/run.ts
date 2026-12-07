@@ -19,8 +19,8 @@ const settings = {
     ...(sdkArgument ? { sdkPackage: resolve(sdkArgument) } : {}),
 };
 const variantsArgument = Bun.argv.find((argument) => argument.startsWith("--variants="))?.slice(11);
-const variants = (variantsArgument?.split(",") ?? ["mcp", "mcp-code", "sdk"]) as Variant[];
-if (!variants.length || variants.some((variant) => !["mcp", "mcp-code", "sdk"].includes(variant))) {
+const variants = (variantsArgument?.split(",") ?? ["sdk"]) as Variant[];
+if (!variants.length || variants.some((variant) => !["sdk"].includes(variant))) {
     throw new Error("Invalid continuation variants");
 }
 await writeFile(

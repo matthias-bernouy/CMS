@@ -9,7 +9,7 @@ type Invocation = Readonly<{
 }>;
 type Gateway = { invoke(value: Invocation): Promise<{ kind: string }> };
 
-/** Provider HTTP transport does not identify the originating MCP representation; observe both boundaries. */
+/** Observe Gateway binding dispatch independently from Provider execution. */
 export function instrumentBinding(prototype: Gateway, currentTrace: () => string | undefined): void {
     const invoke = prototype.invoke;
     prototype.invoke = async function (value) {

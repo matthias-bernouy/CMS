@@ -27,15 +27,6 @@ export const siteUpdate = defineCapability({
                 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "content_site_update",
-                description:
-                    "Update site name, host, visibility or the 404, forbidden, server-error and login Page references using expectedRevision. References must identify Pages on this instance; null clears a selection.",
-            },
-        },
     ],
     docs: ["site/system-pages.md", "overview.md"],
     input: siteUpdateInputSchema,

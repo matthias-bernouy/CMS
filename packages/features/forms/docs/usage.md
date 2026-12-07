@@ -28,7 +28,7 @@ Read `forms.get-public-definition-v2` to obtain fields, current `formVersion` an
 and exact input. Success acknowledges durable answers and their Event intent,
 independently of downstream effects. Refresh after a version/availability refusal.
 
-Administrator HTTP/MCP capabilities read/list submissions, set new/read/processed/
+Administrator HTTP capabilities read/list submissions, set new/read/processed/
 spam status or erase local payload. Follow `next` until absent, including after an
 empty visible page. Lists contain summaries without answers. Background retention
 erases expired answers while minimal receipts preserve seven-day replay protection.

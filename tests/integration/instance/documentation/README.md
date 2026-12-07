@@ -1,7 +1,7 @@
 # Native documentation and authoring journeys
 
 These opt-in tests use real isolated MongoDB, Repository, Provider and Edge
-processes, browser OAuth consent, authenticated MCP calls and Chromium rendering.
+processes, browser session login, authenticated SDK calls and Chromium rendering.
 They never publish to the public Repository. See [instance integration](../README.md)
 for prerequisites and environment variables.
 
@@ -12,9 +12,7 @@ ULVIA_DOCUMENTATION_MODEL_CACHE="/absolute/path/to/populated/model-cache" \
 bun test ./tests/integration/instance/documentation
 ```
 
-The current `native.test.ts` still hardcodes a 68-tool catalogue snapshot; verify
-it against the exact selected releases before using this optional acceptance gate. See the [parent guide](../README.md) for
-known acceptance mismatches. Its scenarios cover linked documentation, Page drafting and verification,
+The native journey checks the required identities in the paginated capability catalogue. Its scenarios cover linked documentation, Page drafting and verification,
 publication at mobile/desktop widths, file transfer, persistence and revocation.
 `exotic.test.ts` runs the following more demanding scenarios:
 
@@ -23,15 +21,15 @@ publication at mobile/desktop widths, file transfer, persistence and revocation.
 | Collection authoring across a restart | Invalid source diagnostics; exact private file generation copied into immutable assets; retained preparation; repeated publication; retained sources rebuild to the same digest; installation and rendered asset bytes; restart persistence. |
 | Collection upgrade | Reviewed plan invalidated by a concurrent Page edit; failed asynchronous operation with a message; unchanged installation; fresh plan; successful operation; replayed idempotency key; preserved Page content and updated rendering. |
 | Concurrent authors | Exactly one update wins from the same revision; the loser receives a conflict; invalid HTML and duplicate paths are refused; stale publication remains private; corrected publication and withdrawal are visible in the browser. |
-| Separate instances | Foreign Page IDs, OAuth tokens, upload capabilities and file-signing requests are refused; matching Page paths remain independent; refused transfers leave the receiving workspace unchanged. |
-| Documentation discovery | French, Spanish and Chinese queries with the real embedding model; contract filters; direct links; EOF offsets; malformed paths; missing documents; all four MCP resources. |
-| Multiple authorizations | Revoking one exact OAuth connection rejects its token while another connection continues to search documentation. |
+| Separate instances | Foreign Page IDs, PATs, upload capabilities and file-signing requests are refused; matching Page paths remain independent; refused transfers leave the receiving workspace unchanged. |
+| Documentation discovery | French, Spanish and Chinese queries with the real embedding model; contract filters; direct links; EOF offsets; malformed paths; missing documents; native contract catalogue. |
+| Multiple authorizations | Revoking one exact PAT rejects its token while another connection continues to search documentation. |
 
 The tests print observed stage and catalogue durations without machine-specific
 latency assertions. Temporary processes, files, credentials and browser profiles
 are cleaned up on success and failure.
 
-`validation.test.ts` exercises authoring diagnostics through the real OAuth/MCP
+`validation.test.ts` exercises authoring diagnostics through the native SDK/PAT
 boundary: expanded-example refusals, duplicate structures with no design warnings,
 publication and installation, Page write diagnostics, effective template
 links, progressive publication, refusal without mutation, scoped template IDs
@@ -77,7 +75,7 @@ distinct-filter lookups, restarts with retained vectors, and a restart after
 removing test-owned vectors. It measures requests during reconstruction and
 after preparation. It also commits a reviewed selection revision with unchanged
 pins and checks that the runtime prepares it without re-embedding documents.
-HTTP status, MCP errors, mode, result counts, durations and actual preparation
+HTTP status, structured errors, mode, result counts, durations and actual preparation
 counts are preserved. Native exits and crash signatures are recorded after
 cleanup; a crash or nonzero process exit fails the test.
 

@@ -11,7 +11,16 @@ test("operation handlers return a standard handle instead of the terminal result
             id: "test.capability",
             access: "public",
             behavior: { effect: "query", execution: "sync", sensitive: false },
-            bindings: [{ id: "mcp", transport: "mcp" }],
+            bindings: [
+                {
+                    id: "http",
+                    transport: "http",
+                    method: "QUERY",
+                    path: "/test-capability",
+                    input: { body: true },
+                    response: { successStatuses: [200], contentTypes: ["application/json"], errorStatuses: {} },
+                },
+            ],
             input: z.strictObject({ start: z.boolean() }),
             output,
             errors: {},

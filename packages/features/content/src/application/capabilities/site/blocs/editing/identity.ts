@@ -22,15 +22,6 @@ export const siteBlocsIdentity = defineCapability({
                 errorStatuses: { NOT_FOUND: 404, INVALID_SITE_BLOC: 422, CORE_UNAVAILABLE: 503 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "content_site_blocs_identity",
-                description:
-                    "Read composition identity and revisions without loading serialized draft/published snapshots, including oversized existing compositions.",
-            },
-        },
     ],
     docs: ["site/compositions.md", "overview.md"],
     input: siteBlocsGetInputSchema,

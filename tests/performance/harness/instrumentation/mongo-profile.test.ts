@@ -10,7 +10,7 @@ test("tenant profiling preserves pristine Control, coalesces setup and waits bef
         release = resolve;
     });
     const database = {
-        databaseName: "mcp_provider_control",
+        databaseName: "lab_provider_control",
         async createCollection(name: string, options: unknown) {
             calls.push([name, options]);
             await gate;

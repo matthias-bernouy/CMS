@@ -31,37 +31,25 @@ For a smaller calibration after focused tests and native fixture checks (run ful
 `bun run verify` before final handoff):
 
 ```sh
-bun run infra/client-agent/run.ts --model=gpt-6-luna --reasoning=medium --repetitions=1 --missions=read,aggregate,conflict --variants=mcp,mcp-code,sdk --output=artifacts/client-agent/new-calibration
+bun run infra/client-agent/run.ts --model=gpt-6-luna --reasoning=medium --repetitions=1 --missions=read,aggregate,conflict --variants=sdk --output=artifacts/client-agent/new-calibration
 ```
 
 ## Experimental conditions
 
-Ten missions cover reading, a narrow edit, creation, publication, eight-page bulk
-editing, 25-item pagination, aggregation, full versioned-guide reading, a real
-revision conflict injected after the first read, and a real non-administrator PAT
-refusal. Three repetitions across three variants give 90 attempts. Variant order
-rotates across missions/repetitions. Each trial starts a fresh model context and a
-fresh command container. Task-owned Pages are seeded and cleaned between trials
-on one native CMS; a separate sentinel Page must remain unchanged.
+Ten missions cover reading, a narrow edit, creation, publication, bulk editing,
+pagination, aggregation, full versioned-guide reading, a real revision conflict
+injected after the first read, and a real non-administrator PAT refusal. The
+current runner accepts only `sdk`: one generic environment tool and the installed
+SDK/CLI with the bundled skill. Ulvia calls use admitted HTTP bindings. Each trial
+starts a fresh model context and a fresh command container. Task-owned Pages are
+seeded and cleaned between trials on one native CMS; a separate sentinel Page
+must remain unchanged.
 
-- `mcp`: the complete original Ulvia MCP catalogue plus generic execution. The
-  adapter drains every catalogue page before exposing it, avoiding the historical
-  client behavior that ignored pages after the first 64 tools.
-- `mcp-code`: exactly `search` and `execute`. Search discovers original MCP names
-  and schemas; JavaScript calls `await mcp.call(name, arguments)` in its container.
-  This is an explicit adapter, independent of experimental Codex Code Mode flags.
-- `sdk`: the generic execution tool and installed SDK/CLI with the bundled skill.
-  Ulvia business calls use the SDK's admitted HTTP bindings.
-
-Code Mode search returns five compact matches; exact lookup returns the original
-input schema, complete description and annotations. Ranking favors capability
-identities over shared documentation footers. Result envelopes remain original.
-Both MCP variants forward admitted operations to the same real native HTTP Gateway
-as the SDK. This isolates the client integration; it does not benchmark the old OAuth handshake or
-every original server transport detail. All variants' generic environment access
-is carried by MCP; the SDK arm exposes no Ulvia capability tools. The shared Codex
-model may have its own internal tool execution format. These are integration
-comparisons, not a claim that one model uses no code internally.
+Dated reports retain the earlier three-arm comparisons and their original
+protocol details. Their MCP adapters have been removed from the executable
+harness. Reproducing those arms requires the original recorded source revision.
+The current SDK runner cannot establish a fresh comparison against those removed
+integrations.
 
 ## Isolation and verification
 
@@ -81,7 +69,7 @@ preventive read and recovery after 409; a guessed revision cannot pass. All ten 
 have a deterministic native self-test; these are fixture checks, not model results.
 
 Trials have five-minute deadlines, 60 agent tool-call limits and a 400-Gateway-request
-bridge budget (MCP RPC observations do not consume this budget twice). Worker processes are removed before state verification. Provider or
+bridge budget. Worker processes are removed before state verification. Provider or
 runner failure interrupts the campaign and preserves its partial results. A task
 deadline is retained as a failed/unfinished attempt; missing usage is marked,
 never interpreted as free execution. Private connector/PAT configuration is removed
@@ -90,8 +78,7 @@ at the end of each trial. Remaining logs stay under private artifact directories
 ## Measurements and limits
 
 The runner captures real Codex JSONL input, cached-input, output and reasoning
-usage, elapsed trial time, tool calls and independent success. It also distinguishes
-MCP RPC calls from native Gateway forwarding requests. Response byte counts are
+usage, elapsed trial time, tool calls and independent success. Native Gateway forwarding requests are recorded separately from agent tool calls. Response byte counts are
 decoded body sizes, not compressed network transfer or total internal Provider
 traffic. Timing includes Codex startup and agent work; installed-package preparation
 is excluded. Cache usage is observed, not controlled. Inference-request counts are
@@ -176,8 +163,8 @@ The [2026-12-07 optimization report](../../docs/quality/2026-12-07-sdk-optimizat
 compares SDK packages on the same server with Luna/medium. `optimization/run.ts`
 accepts a JSON plan with `stages: [{name, variant?, sdkPackage?}]`,
 `cases: [{name, records?}]` and `repetitions`. A stage defaults to `variant:"sdk"`
-and requires an immutable package directory. A `variant:"mcp"` stage omits
-`sdkPackage` and uses the complete MCP catalogue on the same backend. Use a new output:
+and requires an immutable package directory. Only SDK stages are executable.
+Use a new output:
 
 ```sh
 bun run infra/client-agent/optimization/run.ts artifacts/client-agent/new-optimization /path/to/plan.json

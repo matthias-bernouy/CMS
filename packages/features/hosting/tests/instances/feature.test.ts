@@ -42,12 +42,12 @@ async function featureFixture() {
     return { ...f, services, context };
 }
 
-test("hosting compiles as one admitted feature with admin HTTP/MCP bindings and a sensitive bootstrap password", async () => {
+test("hosting compiles as one admitted feature with admin HTTP bindings and a sensitive bootstrap password", async () => {
     const compiled = await compileContract(hostingFeature);
     expect(compiled.release.capabilities).toHaveLength(13);
     for (const capability of compiled.release.capabilities) {
         expect(capability.access).toBe("admin");
-        expect(capability.bindings?.map((binding) => binding.transport)).toEqual(["http", "mcp"]);
+        expect(capability.bindings?.map((binding) => binding.transport)).toEqual(["http"]);
     }
     const create = compiled.release.capabilities.find((capability) => capability.id === "instances.create")!;
     expect(create.behavior).toMatchObject({ idempotency: "natural", execution: "sync" });

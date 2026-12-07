@@ -36,7 +36,7 @@ real Files availability or agent behavior. Follow the guide's rendered review
 and public-access checks for a real delivery.
 
 For a separate cold-start agent exercise, provide only a reference site and a
-fresh destination, with this repository's ordinary MCP discovery available.
+fresh destination, with this repository's ordinary SDK discovery available.
 Ask for faithful appearance and editable content without naming this fixture's
 components. Review the proposed ownership and boundaries before publication;
 then exercise title, destination, media, repeated-card, section-order and shared

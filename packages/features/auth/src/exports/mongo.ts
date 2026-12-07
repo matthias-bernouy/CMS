@@ -21,8 +21,6 @@ export {
     type MongoAuthTokenConfig,
 } from "auth/tokens/one-time/default-implementation/mongo/MongoAuthTokenStore";
 
-export { MongoOAuthStore } from "auth/oauth/default-implementation/mongo/MongoOAuthStore";
-
 export { MongoSessionRepository } from "auth/sessions/default-implementation/mongo/MongoSessionRepository";
 
 export { MongoAccountEmailConfigurationStore } from "auth/email/templates/mongo";

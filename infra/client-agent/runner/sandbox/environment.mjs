@@ -12,13 +12,10 @@ export function environment(config) {
         },
     };
     let calls = 0;
-    async function execute(input, program) {
-        if (++calls > 60 || typeof (program ?? input.command) !== "string") {
+    async function execute(input) {
+        if (++calls > 60 || typeof input.command !== "string") {
             throw new Error("Execution command budget exceeded or invalid input");
         }
-        const code = program
-            ? `const mcp={call:async(name,args)=>{const response=await fetch(process.env.ULVIA_BENCH_ORIGIN+'/bench/mcp',{method:'POST',headers:{authorization:'Bearer '+process.env.ULVIA_BENCH_PAT,'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name,arguments:args}})});const message=await response.json();if(message.error){throw new Error(JSON.stringify(message.error));}return message.result;}};\n${program}`
-            : undefined;
         const child = spawn(
             "docker",
             [
@@ -27,7 +24,9 @@ export function environment(config) {
                 "timeout",
                 "--signal=KILL",
                 String(Math.ceil((input.timeoutMs ?? 30000) / 1000)),
-                ...(code ? ["node", "--input-type=module", "-e", code] : ["sh", "-lc", input.command]),
+                "sh",
+                "-lc",
+                input.command,
             ],
             {
                 stdio: ["ignore", "pipe", "pipe"],

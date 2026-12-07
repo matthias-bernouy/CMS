@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { documentationProcesses } from "./native";
-import { connectBrowser } from "../oauth";
+import { connectClient } from "../client";
 import { stage } from "./scenarios/client";
 import { validationCollection } from "./scenarios/validation/collection";
 import { validationPages } from "./scenarios/validation/pages";
@@ -9,12 +9,12 @@ import { incompatibleUpgrade } from "./scenarios/validation/upgrade";
 const integration = process.env.ULVIA_RUN_DOCUMENTATION_NATIVE === "1" ? test : test.skip;
 
 integration(
-    "real MCP authoring diagnostics preserve state, rendered references and upgrade compatibility",
+    "real SDK authoring diagnostics preserve state, rendered references and upgrade compatibility",
     async () => {
         const fixture = await documentationProcesses();
-        let connection: Awaited<ReturnType<typeof connectBrowser>> | undefined;
+        let connection: Awaited<ReturnType<typeof connectClient>> | undefined;
         try {
-            connection = await connectBrowser(fixture.cmsUrl, fixture.administrator, {
+            connection = await connectClient(fixture.cmsUrl, fixture.administrator, {
                 executablePath: process.env.ULVIA_DOCUMENTATION_CHROMIUM,
             });
             const client = connection;

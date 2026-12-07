@@ -78,9 +78,11 @@ integration(
                     );
                     expect(identity.status, await identity.clone().text()).toBe(200);
                     expect((await identity.json()).state).toBe(name === "one" ? "authenticated" : "anonymous");
-                    const oauth = await edge.request(`${name}.localhost`, "/.well-known/oauth-protected-resource");
-                    expect(oauth.status).toBe(200);
-                    expect((await oauth.json()).resource).toBe(`http://${name}.localhost/.cms/mcp`);
+                    const catalogue = await edge.request(`${name}.localhost`, "/.cms/client/capabilities", {
+                        headers: { cookie },
+                    });
+                    expect(catalogue.status).toBe(name === "one" ? 200 : 401);
+                    await catalogue.body?.cancel();
                 }
             }
             const disabled = await command("instances.disable", { instanceId: sites[0] });

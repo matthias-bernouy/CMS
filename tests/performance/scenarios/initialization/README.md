@@ -1,7 +1,7 @@
 # Initialization Plan Performance
 
 This campaign targets only the current exact `ulvia/cms.installations`
-`initialization.plan` implementation and its HTTP/MCP bindings. Its scoped
+`initialization.plan` implementation and its HTTP bindings. Its scoped
 coverage report does not claim repository-wide performance coverage.
 
 Run candidate images built from current HEAD:
@@ -43,7 +43,7 @@ matching fixture/instrumentation/resource fingerprints.
 ## Administration Regression Cases
 
 Fourteen scenarios replay the pinned `ulvia/mossa@1.18.0` administration recipe
-over HTTP and MCP: nominal, cold, warm and concurrent, plus 0/1/21-static-Page
+over HTTP: nominal, cold, warm and concurrent, plus 0/1/21-static-Page
 controls retaining the entire library and all assets. Normal and control cases
 have three measured samples; concurrency has ten in-flight requests. Warm cases
 have three separate preparation calls. These small samples are diagnostic, not

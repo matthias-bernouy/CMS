@@ -7,10 +7,6 @@ export const installCollections = defineCapability({
     ...installCollection,
     id: "install-collections",
     output: installCollectionsOutputSchema,
-    bindings: installCollection.bindings.map((binding) =>
-        binding.transport === "http"
-            ? { ...binding, path: "/install-collections" }
-            : { ...binding, tool: { ...binding.tool, name: "installations_install_collections" } },
-    ),
+    bindings: installCollection.bindings.map((binding) => ({ ...binding, path: "/install-collections" })),
     execute: ({ services, input, context }) => install(services, context.siteId, input, 8192),
 });

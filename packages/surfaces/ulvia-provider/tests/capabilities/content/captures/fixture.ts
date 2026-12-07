@@ -68,7 +68,7 @@ export async function captureFixture() {
         resolveContributedAssets: async (value) => value,
         serveCollectionAsset: async () => new Response(null, { status: 404 }),
     });
-    const root = await mkdtemp(resolve(tmpdir(), "ulvia-mcp-worker-"));
+    const root = await mkdtemp(resolve(tmpdir(), "ulvia-capture-worker-"));
     const socket = resolve(root, "worker.sock");
     const worker = await startUnixCaptureWorker(
         socket,

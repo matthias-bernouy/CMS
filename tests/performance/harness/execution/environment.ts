@@ -1,17 +1,16 @@
-import { mcpTokenRefresh } from "../clients/refresh";
 import { isolationSession } from "../clients/isolation";
-import type { mcpContainers } from "../../../integration/instance/containers";
-import type { connectBrowser } from "../../../integration/instance/oauth";
+import type { instanceContainers } from "../../../integration/instance/containers";
+import type { connectClient } from "../../../integration/instance/client";
 import type { QueryEnvironment } from "../../scenarios/queries/execute";
 import type { CapabilityInventory, ScenarioDefinition } from "../../capabilities/types";
 import type { DnsControl } from "../services/dns/client";
 import type { SmtpService } from "../services/smtp/client";
 import type { TlsControl } from "../services/tls/container";
 
-type Stack = Awaited<ReturnType<typeof mcpContainers>>;
-type Connection = Awaited<ReturnType<typeof connectBrowser>>;
+type Stack = Awaited<ReturnType<typeof instanceContainers>>;
+type Connection = Awaited<ReturnType<typeof connectClient>>;
 
-/** Credentials remain live closures, so later scenarios receive rotated tokens rather than stale copies. */
+/** PATs remain private to the fixture; the receiver rechecks authority on every invocation. */
 export function assessmentEnvironment(
     stack: Stack,
     connection: Connection,
@@ -21,11 +20,10 @@ export function assessmentEnvironment(
     smtp?: SmtpService,
     tls?: TlsControl,
 ) {
-    const refresh = mcpTokenRefresh({ origin: stack.cmsUrl, clientId: connection.clientId, token: connection.token });
-    const mcpBindings = new Set(
+    const httpBindings = new Set(
         inventory.targets.flatMap((target) =>
             target.definition.bindings
-                .filter((binding) => binding.transport === "mcp")
+                .filter((binding) => binding.transport === "http")
                 .map((binding) => JSON.stringify([target.key, binding.id])),
         ),
     );
@@ -50,9 +48,8 @@ export function assessmentEnvironment(
             cookie: session.cookie,
             subjectId: session.accountId,
             get token() {
-                return connection.token.access_token;
+                return connection.token;
             },
-            tools: connection.tools,
         },
         registry: {
             origin: stack.repositoryUrl,
@@ -65,10 +62,8 @@ export function assessmentEnvironment(
     return {
         environment,
         async prepare(definition: ScenarioDefinition) {
-            if (definition.obligations.some((row) => mcpBindings.has(JSON.stringify([row.target, row.binding])))) {
-                // Default scenarios have at most thirteen timed/warm-up calls
-                // with 30-second timeouts; reserve time for slow preparation too.
-                await refresh(10 * 60_000);
+            if (definition.obligations.some((row) => !httpBindings.has(JSON.stringify([row.target, row.binding])))) {
+                throw new Error("Scenario refers to a withdrawn or unknown binding");
             }
         },
     };

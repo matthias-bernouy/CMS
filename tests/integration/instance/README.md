@@ -1,12 +1,12 @@
 # Instance integration tests
 
 This suite exercises the real Edge and Provider images, including a Repository CMS instance, with MongoDB
-and a Chromium client. It covers MCP OAuth consent, collection publication and
+and a Chromium client. It covers session login and PAT authentication, collection publication and
 installation, independent Page creation/replacement from examples, content and files, Provider approval and pairing, log isolation,
 account ownership, persistence and revocation.
 
 The directory contains test harnesses. Image builds remain in
-[`infra/images`](../../../infra/images/build.ts); there is no separate MCP image.
+[`infra/images`](../../../infra/images/build.ts); the SDK uses the same admitted HTTP APIs.
 
 The main Docker fixture starts a Provider that bootstraps empty Control, then one
 shared Edge. Control, Registry, the primary site and a neighbouring site use
@@ -27,8 +27,8 @@ already built exact tag:
 ```sh
 bun run infra/images/build.ts build --version 0.1.0-integration all
 
-ULVIA_MCP_EDGE_DOCKER_IMAGE=docker.io/cyaxis/ulvia-edge:0.1.0-integration \
-ULVIA_MCP_PROVIDER_DOCKER_IMAGE=docker.io/cyaxis/ulvia-provider:0.1.0-integration \
+ULVIA_INSTANCE_EDGE_DOCKER_IMAGE=docker.io/cyaxis/ulvia-edge:0.1.0-integration \
+ULVIA_INSTANCE_PROVIDER_DOCKER_IMAGE=docker.io/cyaxis/ulvia-provider:0.1.0-integration \
 bun test ./tests/integration/instance
 ```
 
@@ -39,13 +39,12 @@ its own resources on completion.
 
 The Repository-specific image lifecycle tests remain in
 [`tests/images/repository`](../../images/repository).
-They can run alongside this suite. `instance.docker.test.ts` and
-`documentation/native.test.ts` still hardcode a 68-tool snapshot. Reconcile those
-assertions against their exact selected catalogue before treating these journeys as a
-current candidate-image acceptance gate; an ordinary skipped run proves none of them. The CLI Edge smoke journey exercised by
-`bun run verify` is a separate integration check.
+They can run alongside this suite. Native capability assertions use the selected
+catalogue and required identities rather than an obsolete fixed tool count.
+An ordinary skipped run proves no real-image behavior. The CLI Edge smoke journey
+exercised by `bun run verify` is a separate integration check.
 
-See [Instance MCP V1](../../../docs/architecture/instance-mcp.md) and
+See [Agent access](../../../docs/architecture/agent-access.md) and
 [Provider connections](../../../docs/providers/connections.md) for the runtime
 protocols verified here.
 
@@ -58,7 +57,7 @@ its test Pages and installs its test collection, then replaces the Provider imag
 It keeps the same shared Edge, approved selections and exact release pins. Image
 replacement does not request an implicit system or collection upgrade. The
 baseline must support the same fresh shared-hosting state format.
-It checks exact Page content, the existing MCP authorization, log queries and a
+It checks exact Page content, the existing PAT authorization, log queries and a
 subsequent restart. No test publishes to or reads from the public Repository.
 
 ## Delivery work budgets
@@ -98,8 +97,8 @@ The Chromium and model-cache variables are optional: omitted Chromium uses
 Playwright's installed browser; omitted model cache permits a first-use model
 download. `ULVIA_DOCUMENTATION_MONGOD` may select an explicit mongod executable.
 
-The journey reads linked documentation through the real OAuth/MCP boundary,
-checks tool pagination, rejects stale and foreign-scope input, creates and
+The journey reads linked documentation through the native SDK/PAT boundary,
+checks capability pagination, rejects stale and foreign-scope input, creates and
 verifies a Page, rejects a stale revision, publishes and inspects its rendered
 heading and overflow at 375 and 1280 pixels, uploads/downloads a file, restarts
 the Provider and verifies persistence, then revokes access. Docker's main

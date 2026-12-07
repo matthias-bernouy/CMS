@@ -13,6 +13,9 @@ export async function runTrial(
     connection: Connection,
     settings: ModelSettings,
 ) {
+    if (variant !== "sdk") {
+        throw new Error("Only native SDK trials can execute; historical variants are report data only.");
+    }
     const { workspace, worker, configPath, runtimePackage, cleanup } = await prepareEnvironment(
         fixture,
         directory,
@@ -21,11 +24,7 @@ export async function runTrial(
         settings,
     );
     const integration =
-        variant === "sdk"
-            ? "Use environment_execute for your isolated environment. Ulvia SDK/CLI is installed in /trial/node_modules/@cyaxis/ulvia-sdk. Read its SKILL.md. A CLI connection is already configured. Read README.md only if you need additional API, initial connection or binary I/O details. JavaScript runs with node or bun. CLI entrypoint: node /trial/node_modules/@cyaxis/ulvia-sdk/dist/cli.js."
-            : variant === "mcp-code"
-              ? "Use the Ulvia search and execute tools. Search returns original MCP tool names and exact schemas; execute runs JavaScript with await mcp.call(name, arguments). Check MCP isError and structuredContent.output. Discover selected-release documentation when needed. Do not implement a separate HTTP client."
-              : "Use the connected Ulvia MCP capabilities for Ulvia operations. Discover and read selected-release documentation when needed. Do not implement a separate HTTP client.";
+        "Use environment_execute for your isolated environment. Ulvia SDK/CLI is installed in /trial/node_modules/@cyaxis/ulvia-sdk. Read its SKILL.md. A CLI connection is already configured. Read README.md only if you need additional API, initial connection or binary I/O details. JavaScript runs with node or bun. CLI entrypoint: node /trial/node_modules/@cyaxis/ulvia-sdk/dist/cli.js.";
     const prompt = `You are performing one Ulvia task on a disposable test site. ${integration} environment_execute commands run only inside your container. Do not use other services, inspect other trials or controller internals, delegate or ask for help. Never print credentials. Preserve unrelated data. Your final response must satisfy the provided JSON schema; resultJson contains a JSON-encoded business result. Report failures or authorization refusals accurately.\nMission: ${connection.prompt}`;
     await writeFile(join(directory, "prompt.txt"), prompt, { mode: 0o600 });
     const cli = [
@@ -68,15 +67,15 @@ export async function runTrial(
         "-c",
         "features.code_mode_only=false",
         "-c",
-        `mcp_servers.ulvia.command=${JSON.stringify(fixture.bun)}`,
+        `mcp_servers.environment.command=${JSON.stringify(fixture.bun)}`,
         "-c",
-        `mcp_servers.ulvia.args=${JSON.stringify([resolve(import.meta.dir, "stdio.mjs"), configPath])}`,
+        `mcp_servers.environment.args=${JSON.stringify([resolve(import.meta.dir, "stdio.mjs"), configPath])}`,
         "-c",
-        "mcp_servers.ulvia.required=true",
+        "mcp_servers.environment.required=true",
         "-c",
-        'mcp_servers.ulvia.default_tools_approval_mode="approve"',
+        'mcp_servers.environment.default_tools_approval_mode="approve"',
         "-c",
-        "mcp_servers.ulvia.tool_timeout_sec=90",
+        "mcp_servers.environment.tool_timeout_sec=90",
         "--output-schema",
         resolve(import.meta.dir, "answer.schema.json"),
         "-C",

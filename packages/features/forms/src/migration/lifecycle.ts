@@ -3,7 +3,7 @@ import type { ContractRelease } from "@bernouy/ulvia-contracts";
 import { formsMigrationContracts } from "./contracts";
 /** Catalogue-only retirement evidence. It never grants executable Forms 1.x support. */
 export async function formsMigrationRetirement(target: ContractRelease) {
-    if (target.contractId !== "ulvia/cms.forms" || target.version !== "2.0.0") {
+    if (target.contractId !== "ulvia/cms.forms" || target.version !== "3.0.0") {
         throw new Error("Forms retirement recipe requires the exact target family and version");
     }
     const legacy = (await formsMigrationContracts()).find((row) => row.release.version === "1.1.0")!;

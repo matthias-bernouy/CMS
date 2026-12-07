@@ -7,7 +7,7 @@ import type { PreparedSample } from "../../harness/execution/samples";
 
 /** Test-only lookup of the generated reference; no raw subject is accepted by the measured API. */
 async function eventReference(provider: string, sub: string) {
-    assertCondition(/^ulvia-mcp-[a-f0-9]{8}-provider$/u.test(provider) && /^local:[a-f0-9-]{36}$/u.test(sub));
+    assertCondition(/^ulvia-lab-[a-f0-9]{8}-provider$/u.test(provider) && /^local:[a-f0-9-]{36}$/u.test(sub));
     const result = await docker([
         "exec",
         provider,

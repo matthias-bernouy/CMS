@@ -46,33 +46,6 @@ export function collectMetrics(
                 ...(typeof row.firstInProcess === "boolean" ? { firstInProcess: row.firstInProcess } : {}),
             };
         });
-    for (const binding of roots.filter(
-        (row) => row.kind === "binding" && row.success === true && row.transport === "mcp",
-    )) {
-        const matching = roots.find(
-            (row) =>
-                row.kind === "capability" &&
-                row.success === true &&
-                row.contractId === binding.contractId &&
-                row.capabilityId === binding.capabilityId,
-        );
-        if (
-            matching &&
-            typeof binding.binding === "string" &&
-            typeof matching.target === "string" &&
-            nonnegative(matching.durationMs)
-        ) {
-            invocations.push({
-                target: matching.target,
-                binding: binding.binding,
-                traceId,
-                durationMs: matching.durationMs,
-                success: true,
-                ...(typeof matching.epoch === "string" ? { epoch: matching.epoch } : {}),
-                ...(typeof matching.firstInProcess === "boolean" ? { firstInProcess: matching.firstInProcess } : {}),
-            });
-        }
-    }
     const profile = profiles.filter((row) => traces.has(row.traceId));
     const transactions = mongoTransactionWitnesses(mongo, selected);
     const business = roots.filter((row) => row.kind === "capability" && row.target === businessTarget);

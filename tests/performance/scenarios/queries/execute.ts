@@ -1,8 +1,7 @@
 import { observeHttp } from "../../harness/clients/http";
-import { observeMcp } from "../../harness/clients/mcp";
 import { sampleScenario } from "../../harness/execution/samples";
 import type { MeasuredStack } from "../../harness/docker/collect";
-import type { ClientCall, McpTool } from "../../harness/clients/types";
+import type { ClientCall } from "../../harness/clients/types";
 import type { ScenarioSession } from "../../harness/clients/session";
 import type { ScenarioResult } from "../../capabilities/types";
 import { requireRecord } from "./types";
@@ -29,7 +28,7 @@ export type QueryEnvironment = Readonly<{
                 Readonly<{ url: string; instanceId: string; administrator: { email: string; password: string } }>
             >;
         }>;
-    main: Readonly<{ origin: string; cookie: string; token: string; subjectId: string; tools: readonly McpTool[] }>;
+    main: Readonly<{ origin: string; cookie: string; token: string; subjectId: string }>;
     registry: Readonly<{ origin: string; cookie: string; subjectId: string; publicationToken?: string }>;
     isolationSite?: () => Promise<ScenarioSession>;
 }>;
@@ -43,10 +42,10 @@ export async function executeQuery(scenario: QueryScenario, environment: QueryEn
         target,
         binding: obligation.binding,
         input: recipe.input?.(context) ?? {},
-        credentials: obligation.binding === "mcp" ? { token: environment.main.token } : { cookie: site.cookie },
+        credentials: { cookie: site.cookie },
         assert: (output) => recipe.assert(requireRecord(output), context),
     };
-    const send = () => (obligation.binding === "mcp" ? observeMcp(call, environment.main.tools) : observeHttp(call));
+    const send = () => observeHttp(call);
     return sampleScenario(environment.stack, definition, obligation, async () => ({
         async send() {
             if (obligation.variant === "cold") {

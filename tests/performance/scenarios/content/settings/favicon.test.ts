@@ -73,7 +73,7 @@ test("favicon writes validate optimistic revision zero, refusals, restoration an
 
 test("favicon invalidation primes then mutates before the timed read and releases failed preparation", async () => {
     const state = await fixture();
-    const sample = await prepareFavicon(state.lease, environment, "site.favicon.get", "mcp", "invalidation");
+    const sample = await prepareFavicon(state.lease, environment, "site.favicon.get", "http", "invalidation");
     expect(state.events.slice(0, 4)).toEqual([
         "site.favicon.get",
         "site.favicon.get",

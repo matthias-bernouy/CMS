@@ -14,7 +14,7 @@ export const accountWelcomeEmail = defineWorkflow({
     format: "ulvia-workflow-manifest/v1",
     workflowId: "ulvia/account-welcome-email",
     publisherId: "ulvia",
-    version: "1.0.0",
+    version: "2.0.0",
     name: "Verified account welcome email",
     description: "Welcome a member after a real email ownership proof, using an administrator-authorized profile read.",
     documentation:
@@ -22,7 +22,7 @@ export const accountWelcomeEmail = defineWorkflow({
     requirements: [
         {
             contractId: "ulvia/cms.access",
-            versionRange: "^1.2.0",
+            versionRange: "^2.0.0",
             capabilityIds: ["get-event-account"],
             eventIds: ["account.email-verified"],
         },

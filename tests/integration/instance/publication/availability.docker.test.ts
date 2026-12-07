@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { mcpContainers, docker } from "../containers";
+import { instanceContainers, docker } from "../containers";
 import { connectClient } from "../../client-sdk/connection";
 import { publicationRefusal } from "./client";
 import { sourceSnapshot } from "../../../../packages/runtimes/ulvia-provider-server/tests/stores/repository/authoring/fixture";
@@ -10,13 +10,13 @@ enabled(
     "real HTTP SDK resumes the same Repository operation after a status outage and Provider restart",
     async () => {
         const images = {
-            edge: process.env.ULVIA_MCP_EDGE_DOCKER_IMAGE!,
-            provider: process.env.ULVIA_MCP_PROVIDER_DOCKER_IMAGE!,
+            edge: process.env.ULVIA_INSTANCE_EDGE_DOCKER_IMAGE!,
+            provider: process.env.ULVIA_INSTANCE_PROVIDER_DOCKER_IMAGE!,
         };
         if (!images.edge || !images.provider) {
             throw new Error("Availability journey requires exact candidate images");
         }
-        const stack = await mcpContainers(images, undefined, availabilityPreload);
+        const stack = await instanceContainers(images, undefined, availabilityPreload);
         let connection: Awaited<ReturnType<typeof connectClient>> | undefined;
         const counters = async () =>
             JSON.parse(

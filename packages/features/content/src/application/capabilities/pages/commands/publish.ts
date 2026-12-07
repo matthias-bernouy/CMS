@@ -26,15 +26,6 @@ export const pagesPublish = defineCapability({
                 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "content_pages_publish",
-                description:
-                    "Publish or hide an existing Page using its current expectedRevision and the visible flag.",
-            },
-        },
     ],
     docs: ["overview.md", "pages/create-and-publish.md", "pages/verify.md", "pages/revisions.md"],
     input: pagesPublishInputSchema,

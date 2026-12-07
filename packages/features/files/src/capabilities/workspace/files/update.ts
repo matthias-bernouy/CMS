@@ -21,14 +21,6 @@ export const updateWorkspaceFile = defineCapability({
                 errorStatuses: { INVALID_INPUT: 422, NOT_FOUND: 404, CORE_UNAVAILABLE: 503 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "files_workspace_files_update",
-                description: "Rename one file in this instance without changing its immutable bytes.",
-            },
-        },
     ],
     docs: ["overview.md", "site-files.md"],
     input: updateWorkspaceFileInputSchema,

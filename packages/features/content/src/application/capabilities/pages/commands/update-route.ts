@@ -27,14 +27,6 @@ export const pagesUpdateRoute = defineCapability({
                 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "content_pages_update_route",
-                description: "Change a Page’s route for one language using its current expectedRevision.",
-            },
-        },
     ],
     docs: ["overview.md", "pages/create-and-publish.md", "pages/verify.md", "pages/revisions.md"],
     input: pagesUpdateRouteInputSchema,

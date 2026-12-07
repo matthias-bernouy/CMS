@@ -64,6 +64,33 @@ test.skipIf(process.env.ULVIA_RUN_CLIENT_NATIVE !== "1")(
             assert(contracts.items.some(item => item.contractId === 'ulvia/cms.content'));
             const description = await client.describe('ulvia/cms.content', 'pages.get');
             assert(description.definitionJson);
+            const bytes = Buffer.from('Private native SDK upload — verified');
+            const upload = await client.call('ulvia/cms.files', 'workspace.upload.create', {
+                filename: 'sdk-upload.txt', size: bytes.length, contentType: 'text/plain', visibility: 'private'
+            });
+            assert(upload.uploadUrl.startsWith(process.env.ULVIA_TEST_ORIGIN + '/.cms/call/ulvia/cms.files/uploads/'));
+            const before = await client.call('ulvia/cms.files', 'workspace.get');
+            const denied = await fetch(upload.uploadUrl, {method: 'PUT', headers: {
+                Authorization: 'Bearer ' + process.env.ULVIA_TEST_PAT, 'Upload-Token': 'invalid-upload-token'
+            }, body: bytes});
+            assert([401,403,404].includes(denied.status));
+            await denied.body?.cancel();
+            assert.deepEqual(await client.call('ulvia/cms.files', 'workspace.get'), before);
+            const written = await fetch(upload.uploadUrl, {method: 'PUT', headers: {
+                Authorization: 'Bearer ' + process.env.ULVIA_TEST_PAT, 'Upload-Token': upload.uploadToken
+            }, body: bytes});
+            assert.equal(written.status, 204);
+            await written.body?.cancel();
+            await client.call('ulvia/cms.files', 'workspace.upload.complete', {uploadId: upload.uploadId});
+            const workspace = await client.call('ulvia/cms.files', 'workspace.get');
+            const file = workspace.items.find(item => item.name === 'sdk-upload.txt');
+            assert(file);
+            const signed = await client.call('ulvia/cms.files', 'workspace.files.sign', {
+                fileId: file.fileId, generation: file.generation, expiresIn: 60
+            });
+            const download = await fetch(signed.url);
+            assert.equal(download.status, 200);
+            assert.deepEqual(Buffer.from(await download.arrayBuffer()), bytes);
             const page = await client.call('ulvia/cms.content', 'pages.create', {path: '/sdk-native-check', title: 'SDK native check', content: ''});
             const read = await client.invoke(description, { id: page.id });
             assert.equal(read.title, 'SDK native check');

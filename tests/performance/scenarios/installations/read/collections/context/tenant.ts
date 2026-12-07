@@ -1,9 +1,7 @@
 import { assertInitializationReview } from "../../../../initialization/review";
 import { initializationCompletion } from "../../../../initialization/actions/completion";
 import { assertCondition, requireRecord } from "../../../../queries/types";
-import { connectBrowser } from "../../../../../../integration/instance/oauth";
 import { scenarioClient } from "../../../../../harness/clients/session";
-import { mcpTokenRefresh } from "../../../../../harness/clients/refresh";
 import { collectionFixtureStage } from "./stage";
 import type { CapabilityInventory } from "../../../../../capabilities/types";
 import type { FreshTenant } from "../../../fresh";
@@ -70,22 +68,7 @@ export async function prepareCollectionTenant(
             typeof catalogue.repositories[0] === "string",
         "collection-read-single-source",
     );
-    const connection = await collectionFixtureStage("tenant-mcp-connect", () =>
-        connectBrowser(tenant.site.url, tenant.site.administrator),
-    );
-    await collectionFixtureStage("tenant-mcp-browser-close", () => connection.browser.close());
-    const refresh = mcpTokenRefresh({
-        origin: tenant.site.url,
-        clientId: connection.clientId,
-        token: connection.token,
-    });
-    const session = {
-        ...tenant.session,
-        get token() {
-            return connection.token.access_token;
-        },
-        tools: connection.tools,
-    };
+    const session = tenant.session;
     const client = scenarioClient(inventory, session);
     const bound: FreshTenant = {
         ...tenant,
@@ -99,7 +82,6 @@ export async function prepareCollectionTenant(
             );
             return requireRecord(result.output);
         },
-        prepare: () => refresh(10 * 60_000),
     };
     return { revision: Number(snapshot.revision), repositoryId: catalogue.repositories[0], tenant: bound };
 }

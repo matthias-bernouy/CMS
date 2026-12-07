@@ -22,15 +22,6 @@ export const getCollectionInstallation = defineCapability({
                 errorStatuses: { NOT_FOUND: 404, CORE_UNAVAILABLE: 503 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "installations_get_collection_installation",
-                description:
-                    "Read an installed collection, its configuration and the current site installation revision.",
-            },
-        },
     ],
     docs: ["overview.md"],
     input: getCollectionInstallationInputSchema,

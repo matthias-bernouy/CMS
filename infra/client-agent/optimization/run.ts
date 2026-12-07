@@ -9,7 +9,7 @@ import { sourceProvenance } from "../../../tests/performance/harness/measurement
 process.umask(0o077);
 const output = resolve(Bun.argv[2]!);
 const plan = JSON.parse(await readFile(resolve(Bun.argv[3]!), "utf8")) as {
-    stages: { name: string; variant?: "sdk" | "mcp"; sdkPackage?: string }[];
+    stages: { name: string; variant?: "sdk"; sdkPackage?: string }[];
     cases: { name: MissionName; records?: number }[];
     repetitions: number;
 };
@@ -21,10 +21,9 @@ if (
     plan.stages.some(
         (s) =>
             !/^[a-z][a-z0-9-]{0,15}$/u.test(s.name) ||
-            (s.variant !== undefined && !["sdk", "mcp"].includes(s.variant)) ||
-            (s.variant === "mcp"
-                ? s.sdkPackage !== undefined
-                : typeof s.sdkPackage !== "string" || !s.sdkPackage.trim()),
+            (s.variant !== undefined && s.variant !== "sdk") ||
+            typeof s.sdkPackage !== "string" ||
+            !s.sdkPackage.trim(),
     ) ||
     !Array.isArray(plan.cases) ||
     plan.cases.length < 1 ||
@@ -63,9 +62,7 @@ await writeFile(
             rates: publishedCreditRates(settings.model),
             rateSource,
             source: await sourceProvenance(root),
-            protocol: stages.some((stage) => stage.variant === "mcp")
-                ? "matched-integration-panel/v1"
-                : "sdk-component-ablation/v1",
+            protocol: "sdk-component-ablation/v1",
             limits: "300s trial;350 agent tools;400 native requests",
             scope: "Named integrations on one native CMS; warm packages, fresh model/worker per attempt; preparation/scoring excluded; cache observed not controlled",
         },

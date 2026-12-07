@@ -33,14 +33,6 @@ export const updateEmailConfiguration = defineCapability({
                 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "accounts_update_email_configuration",
-                description: "Manage the account email-template publication associations.",
-            },
-        },
     ],
     execute: ({ input, services }) => services.accountEmailTemplates.update(input),
 });

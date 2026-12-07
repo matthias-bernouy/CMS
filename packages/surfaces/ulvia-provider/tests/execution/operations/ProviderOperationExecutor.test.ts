@@ -42,7 +42,7 @@ test("Provider operations deduplicate the same input and reject a changed replay
         "ulvia/cms.installations",
         "apply",
         { target: "3.0.0" },
-        { ...context, contractVersion: "2.0.0" },
+        { ...context, contractVersion: "3.0.0" },
     );
     expect(nextRelease).not.toEqual(first);
     await expectTerminal(store, nextRelease.operationId, "succeeded");

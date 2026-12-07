@@ -19,14 +19,6 @@ export const listTemplate = defineCapability({
             input: { body: true },
             response,
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "email_templates_list",
-                description: "List bounded template summaries without content bodies.",
-            },
-        },
     ],
     execute: ({ input, services }) => services.emailTemplates.list(input),
 });

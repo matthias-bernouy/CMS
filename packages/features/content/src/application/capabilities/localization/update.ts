@@ -25,15 +25,6 @@ export const localizationUpdate = defineCapability({
                 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "content_localization_update",
-                description:
-                    "Change the primary, additional and active site languages using the current expectedRevision.",
-            },
-        },
     ],
     docs: ["overview.md"],
     input: localizationUpdateInputSchema,

@@ -40,9 +40,8 @@ effective `origin`, the instance `revision` and the current domain revision.
 The domain is already claimed and verified; this operation does not perform DNS
 admission, obtain a certificate or create another instance.
 
-The elected origin becomes the Page, authentication-link, file-URL and MCP
-origin. Other active domains redirect public Pages and OAuth/MCP discovery to
-it, preserving paths and query strings. Existing admitted contract URLs remain
+The elected origin becomes the Page, authentication-link and file-URL
+origin. Other active domains redirect public Pages and SDK discovery to it, preserving paths and query strings. Existing admitted contract URLs remain
 usable on active aliases to preserve Provider callbacks and origin-bound
 Repository credentials; they retain ordinary Gateway authorization. This does
 not authorize unknown domains or move credentials to another origin.
@@ -60,7 +59,7 @@ fence the previous writer and recover; after a conflict read both revisions
 again. A target domain reserved by an unfinished election refuses disable and
 TLS mutations until the election is recovered. Never guess newer revisions.
 
-Every capability has an HTTP binding and an MCP tool binding. Select the admitted
+Every capability has an explicit HTTP binding. Select the admitted
 contract and use the existing authenticated Gateway transport; no special console
 collection is required. This contract contains no quotas, billing or Edge machine
 credentials.

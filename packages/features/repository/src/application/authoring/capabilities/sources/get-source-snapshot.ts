@@ -23,14 +23,6 @@ export const getSourceSnapshot = defineCapability({
                 errorStatuses: { INVALID_INPUT: 422, CORE_UNAVAILABLE: 503 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "authoring_get_source_snapshot",
-                description: "Read private sources up to 8 MiB for a collection, contract or Provider manifest.",
-            },
-        },
     ],
     docs: ["overview.md", "sources/collection-source.md", "sources/contract-source.md"],
     input: getSourceSnapshotInputSchema,

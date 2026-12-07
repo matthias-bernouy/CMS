@@ -3,8 +3,8 @@ import { assertOwnedNamespaceCleanup } from "./ownership";
 
 test("namespace teardown cannot address production containers, foreign instances or non-fixture namespaces", () => {
     const stack = {
-        id: "ulvia-mcp-aabbccdd",
-        providerName: "ulvia-mcp-aabbccdd-provider",
+        id: "ulvia-lab-aabbccdd",
+        providerName: "ulvia-lab-aabbccdd-provider",
         instanceId: "instance:00000000-0000-4000-8000-000000000000",
     };
     const credentials = { namespaceId: "namespace-a", namespaceKey: "k".repeat(64) };

@@ -4,7 +4,7 @@ import type { Connection } from "../client";
 
 export async function validationPages(connection: Connection, cmsUrl: string) {
     const { call } = connection;
-    const content = '<main cms-bloc="ulvia--mcp-kit--panel"><p slot="body">Validation source</p></main>';
+    const content = '<main cms-bloc="ulvia--sdk-kit--panel"><p slot="body">Validation source</p></main>';
     const draft = await call("ulvia/cms.content", "pages.create", {
         path: "/validation-source",
         title: "Validation source",
@@ -19,8 +19,7 @@ export async function validationPages(connection: Connection, cmsUrl: string) {
         expectedRevision: draft.revision,
         visible: true,
     });
-    refusal(denied, "INVALID_PAGE");
-    expect(denied.structuredContent.error.output.diagnostics).toContainEqual(
+    expect(refusal(denied, "INVALID_PAGE").diagnostics).toContainEqual(
         expect.objectContaining({ code: "page.route_missing", severity: "error" }),
     );
     expect(await call("ulvia/cms.content", "pages.get", { id: draft.id })).toEqual(before);
@@ -28,7 +27,7 @@ export async function validationPages(connection: Connection, cmsUrl: string) {
     const target = await call("ulvia/cms.content", "pages.create", {
         path: "/validation-target",
         title: "Validation target",
-        content: '<div cms-bloc="ulvia--mcp-kit--reference"><p slot="body" id="destination">Destination</p></div>',
+        content: '<div cms-bloc="ulvia--sdk-kit--reference"><p slot="body" id="destination">Destination</p></div>',
     });
     const published = await call("ulvia/cms.content", "pages.publish", {
         id: draft.id,
@@ -54,7 +53,7 @@ export async function validationPages(connection: Connection, cmsUrl: string) {
     for (const [invalid, code] of [
         [`${content}${content}`, "page.multiple_main"],
         [
-            '<main cms-bloc="ulvia--mcp-kit--panel"><p slot="body"><a href="#missing">Missing</a></p></main>',
+            '<main cms-bloc="ulvia--sdk-kit--panel"><p slot="body"><a href="#missing">Missing</a></p></main>',
             "page.fragment_missing",
         ],
     ]) {
@@ -63,8 +62,7 @@ export async function validationPages(connection: Connection, cmsUrl: string) {
             expectedRevision: stable.revision,
             content: invalid,
         });
-        refusal(result, "INVALID_PAGE");
-        expect(result.structuredContent.error.output.diagnostics).toContainEqual(
+        expect(refusal(result, "INVALID_PAGE").diagnostics).toContainEqual(
             expect.objectContaining({ code, severity: "error" }),
         );
         expect(await call("ulvia/cms.content", "pages.get", { id: stable.id })).toEqual(stableState);
@@ -72,17 +70,16 @@ export async function validationPages(connection: Connection, cmsUrl: string) {
     const broken = await invoke(connection, "ulvia/cms.content", "pages.create", {
         path: "/validation-broken-aria",
         title: "Broken reference",
-        content: '<div cms-bloc="ulvia--mcp-kit--broken-reference"></div>',
+        content: '<div cms-bloc="ulvia--sdk-kit--broken-reference"></div>',
     });
-    refusal(broken, "INVALID_PAGE");
-    expect(broken.structuredContent.error.output.diagnostics).toContainEqual(
+    expect(refusal(broken, "INVALID_PAGE").diagnostics).toContainEqual(
         expect.objectContaining({ code: "page.reference_missing", severity: "error" }),
     );
     expect((await call("ulvia/cms.content", "pages.list", { query: "Broken reference" })).items).toEqual([]);
     const references = await call("ulvia/cms.content", "pages.create", {
         path: "/validation-references",
         title: "Scoped IDs",
-        content: '<div cms-bloc="ulvia--mcp-kit--reference"></div><div cms-bloc="ulvia--mcp-kit--reference"></div>',
+        content: '<div cms-bloc="ulvia--sdk-kit--reference"></div><div cms-bloc="ulvia--sdk-kit--reference"></div>',
     });
     expect(references.diagnostics).toEqual([]);
     await call("ulvia/cms.content", "pages.publish", {

@@ -12,7 +12,7 @@ const digest = `sha256:${"a".repeat(64)}`;
 test("all six usage variants have exact budgets and omissions fail without fixture-generated credit", async () => {
     const inventory = await performanceCapabilityInventory();
     const definitions = usageReaderScenarios(inventory, "unit-plan").map((row) => row.definition);
-    expect(definitions).toHaveLength(6);
+    expect(definitions).toHaveLength(3);
     const target = definitions[0]!.obligations[0]!.target;
     const selected = { ...inventory, targets: inventory.targets.filter((row) => row.key === target) };
     const relevant = (variant: string) => ["large", "history", "invalidation"].includes(variant);

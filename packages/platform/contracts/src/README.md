@@ -141,12 +141,11 @@ entry points.
 
 ## Capability exposures
 
-New capabilities declare `bindings` with stable per-capability IDs and explicit
-`http` or `mcp` transports. MCP bindings may provide tool name, title and
-description; no MCP binding means no MCP exposure. HTTP mappings and response
-rules remain in each HTTP binding. A capability can expose multiple HTTP routes,
-multiple MCP tools or MCP alone. Skills, prompts, resource catalogues and
-WebSocket bindings remain future work.
+New SDK capabilities declare `bindings` with stable per-capability IDs and explicit
+`http` transports. Input mappings and response rules remain in each binding;
+a capability can expose multiple HTTP routes. Archived v1 descriptors remain
+readable for exact immutable-release verification. They provide no protocol
+adapter or executable authoring support.
 
 See the [community Repository architecture](../../../../docs/architecture/community-repository.md#explicit-capability-bindings)
 for validation, routing and Gateway boundaries.

@@ -32,7 +32,7 @@ export const filesFeature = defineFeature({
     contractId: "ulvia/cms.files",
     name: "CMS Files",
     description: "Provider-neutral namespaces, streamed uploads, immutable public files, and signed private access.",
-    version: "1.0.0",
+    version: "2.0.0",
     publisherId: "ulvia",
     catalogue: { "icon": "media", "categories": ["administration", "content"] },
     documents: new URL("../docs/", import.meta.url),

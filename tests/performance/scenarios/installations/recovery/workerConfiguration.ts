@@ -9,7 +9,7 @@ export function recoveryWorkerConfiguration(stack: Stack, inspected: unknown) {
     const fail = () => {
         throw new ClientFailure("recovery-worker-scope-refused");
     };
-    if (!/^ulvia-mcp-[a-f0-9]{8}$/u.test(stack.id) || stack.providerName !== `${stack.id}-provider`) {
+    if (!/^ulvia-lab-[a-f0-9]{8}$/u.test(stack.id) || stack.providerName !== `${stack.id}-provider`) {
         return fail();
     }
     const rows = inspected as {
@@ -47,7 +47,7 @@ export function recoveryWorkerConfiguration(stack: Stack, inspected: unknown) {
     if (
         new Set((values as string[]).map((value) => value.slice(0, value.indexOf("=")))).size !== values.length ||
         Buffer.byteLength(env) > 64 * 1024 ||
-        !values.includes("MONGO_URL=mongodb://mongo:27017/mcp_provider_control?retryWrites=false") ||
+        !values.includes("MONGO_URL=mongodb://mongo:27017/lab_provider_control?retryWrites=false") ||
         !values.includes("CMS_FILES_DIR=/var/lib/cms/files")
     ) {
         return fail();

@@ -1,16 +1,16 @@
 import { expect, test } from "bun:test";
-import { docker, mcpContainers } from "../containers";
+import { docker, instanceContainers } from "../containers";
 import { repositoryApi } from "./client";
 
 const baseline = process.env.ULVIA_UPGRADE_BASELINE_PROVIDER_IMAGE;
-const candidate = process.env.ULVIA_MCP_PROVIDER_DOCKER_IMAGE;
-const edge = process.env.ULVIA_MCP_EDGE_DOCKER_IMAGE;
+const candidate = process.env.ULVIA_INSTANCE_PROVIDER_DOCKER_IMAGE;
+const edge = process.env.ULVIA_INSTANCE_EDGE_DOCKER_IMAGE;
 const integration = baseline && candidate && edge ? test : test.skip;
 
 integration(
     "an installed site survives image replacement without a Repository or initialization kit",
     async () => {
-        const stack = await mcpContainers({ provider: baseline!, edge: edge! });
+        const stack = await instanceContainers({ provider: baseline!, edge: edge! });
         try {
             const api = repositoryApi(stack.cmsUrl);
             const session = await api.session(stack.administrator.email, stack.administrator.password);

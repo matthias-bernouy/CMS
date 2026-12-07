@@ -40,7 +40,7 @@ test("HTTP compilation uses the admitted binding and validates inputs before any
     expect(request.init.method).toBe("GET");
     expect(request.init.headers.get("x-request-id")).toBe("trace-1");
     expect(request.requestBytes).toBe(0);
-    expect(() => capabilityRequest("http://localhost", f.target, "mcp", {})).toThrow();
+    expect(() => capabilityRequest("http://localhost", f.target, "missing-binding", {})).toThrow();
     expect(() => capabilityRequest("http://localhost", f.target, "http", { unexpected: true })).toThrow();
 });
 

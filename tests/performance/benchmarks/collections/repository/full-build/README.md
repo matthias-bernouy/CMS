@@ -56,8 +56,8 @@ It subsequently pulls the release, verifies exact private sources by hash and
 retries the same envelope. A completed measurement is not a claim that the old
 client behaved correctly. Failures still write the available report and clean up.
 
-For the complete CMS workflow, run `mcp.ts` with the same four arguments. It adds
-real browser OAuth, configured authoring, source preparation and preflight, durable
+For the complete CMS workflow, run `sdk.ts` with the same four arguments. It adds
+real browser session login and PAT authentication, configured authoring, source preparation and preflight, durable
 MCP publication and status polling. It checks exact source/digest preservation,
 receipt replay without another remote build and unchanged site installations.
 Preparation and publication durations are recorded separately. It is intentionally

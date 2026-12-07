@@ -14,7 +14,7 @@ Markdown only below explicitly declared directories and never publishes releases
 
 | Entry | Responsibility |
 | --- | --- |
-| `.` → `z`, `defineCapability` | Stable capability IDs, access, behavior, HTTP/MCP bindings, typed data/errors and named mocks. |
+| `.` → `z`, `defineCapability` | Stable capability IDs, access, behavior, HTTP bindings, typed data/errors and named mocks. |
 | `.` → `defineFeature` | Contract identity/version, parent, capability list, document/fixture sources and optional domain error policy. |
 | `.` → `contractString`, `contractMap`, `contractBinary` | Zod schemas with exact Ulvia v1 semantics. |
 | `.` → `capabilitiesFor`, `implementFeature` | Type capability services once; select complete default execution. |
@@ -33,7 +33,7 @@ Markdown only below explicitly declared directories and never publishes releases
 
 ## One definition, two stages
 
-A feature owns each capability's stable ID, access, behavior, HTTP/MCP bindings,
+A feature owns each capability's stable ID, access, behavior, HTTP bindings,
 data schemas and errors in `defineCapability`. Its `feature.ts` uses `defineFeature`
 to declare identity, version, parent and an explicit `capabilities` list. The Provider
 selects implementations and applies its mounting/authentication policy.

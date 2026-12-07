@@ -6,7 +6,7 @@ export const emailerFeature = defineFeature({
     contractId: "ulvia/cms.emailer",
     name: "CMS Emailer",
     description: "Deliver provider-neutral outbound CMS email.",
-    version: "1.0.0",
+    version: "1.1.0",
     publisherId: "ulvia",
     catalogue: { icon: "mail", categories: ["administration", "infrastructure"] },
     documents: new URL("../docs/", import.meta.url),

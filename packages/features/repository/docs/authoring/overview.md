@@ -53,7 +53,7 @@ Discover the selected capability schemas before calling tools. Documentation doe
 Read back the published release and its digest. Verify installation separately when the workflow also requires using the release on this site. Report any checks that could not be performed.
 
 
-Use `get-source-snapshot` through its HTTP or MCP binding with `kind`,
+Use `get-source-snapshot` through its HTTP binding with `kind`,
 `namespace`, `id` and `version` for private sources up to 8 MiB. The kind is
 `collection`, `contract` or `provider-manifest`; administrator and connected
 Repository account checks still apply. Existing kind-specific source getters

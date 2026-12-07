@@ -31,7 +31,7 @@ test("each Bloc reader primes before publication and refuses foreign sessions an
         const sample = await prepareBlocRead(
             dataset,
             capability,
-            "mcp",
+            "http",
             "invalidation",
             0,
             async () => {

@@ -6,7 +6,7 @@ type Run = typeof docker;
 
 /** Never prune other projects or change daemon-wide address pools to make disposable tests start. */
 export async function createTestNetwork(name: string, internal: boolean, run: Run = docker, routes = hostRoutes) {
-    if (!/^ulvia-mcp-[a-f0-9]{8}(?:-ingress)?$/u.test(name)) {
+    if (!/^ulvia-lab-[a-f0-9]{8}(?:-ingress)?$/u.test(name)) {
         throw new Error("Disposable network ownership refused");
     }
     const base = ["network", "create", "--label", `io.ulvia.test.network=${name}`, ...(internal ? ["--internal"] : [])];

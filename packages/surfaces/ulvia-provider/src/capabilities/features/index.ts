@@ -9,7 +9,7 @@ import type { ProviderCapabilityRegistry } from "../../dispatch/registry";
 import type { UlviaProviderFeatureServices } from "../../ports/index";
 import { officialFeatureImplementations } from "./inventory";
 import artifact from "../../../dist/generated/runtime.json";
-import retained from "./compatibility/retained.json";
+import { supportedRetained as retained } from "./compatibility/supported";
 import { formatOfficialCapabilityFailure } from "./errors";
 import {
     CLUSTER_LOGS_CONTRACT_ID,

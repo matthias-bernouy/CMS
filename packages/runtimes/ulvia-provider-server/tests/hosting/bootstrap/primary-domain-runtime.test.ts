@@ -9,7 +9,7 @@ const mongoUrl = process.env.ULVIA_HOSTING_MONGO_URL;
 const integration = mongoUrl ? test : test.skip;
 
 integration(
-    "primary election updates real public delivery and MCP on both Edges and survives Control restart",
+    "primary election updates real public delivery and SDK authentication on both Edges and survives Control restart",
     async () => {
         const f = await hostingRuntimeFixture(mongoUrl!);
         const edges: Awaited<ReturnType<typeof startTestEdge>>[] = [];
@@ -76,9 +76,12 @@ integration(
                 const current = await candidate.request("alias.localhost", "/domain-test");
                 expect(current.status, await current.clone().text()).toBe(200);
                 expect(await current.text()).toContain("<title>Domain test</title>");
-                const metadata = await candidate.request("alias.localhost", "/.well-known/oauth-protected-resource");
+                const metadata = await candidate.request(
+                    "alias.localhost",
+                    "/.cms/call/ulvia/cms.access/resolve-actor",
+                );
                 expect(metadata.status).toBe(200);
-                expect((await metadata.json()).resource).toBe("http://alias.localhost/.cms/mcp");
+                expect((await metadata.json()).state).toBe("anonymous");
             }
             const firstDomain = await f.hosting.store.getDomain("one.localhost");
             await command("instances.set-primary-domain", {
@@ -103,7 +106,7 @@ integration(
             });
             const currentControl = await edge.request(
                 "control-primary.localhost",
-                "/.well-known/oauth-protected-resource",
+                "/.cms/call/ulvia/cms.access/resolve-actor",
             );
             expect(currentControl.status, await edge.diagnostics()).toBe(200);
             await currentControl.body?.cancel();
@@ -118,15 +121,15 @@ integration(
             expect(reopened.instance.cmsUrl).toBe("http://control-primary.localhost");
             expect(reopened.installation.controlOrigin).toBe("http://control.localhost");
             provider = await f.startProvider();
-            let response = await edge.request("control-primary.localhost", "/.well-known/oauth-protected-resource");
+            let response = await edge.request("control-primary.localhost", "/.cms/call/ulvia/cms.access/resolve-actor");
             const deadline = Date.now() + 5000;
             while (response.status === 503 && Date.now() < deadline) {
                 await response.body?.cancel();
                 await Bun.sleep(50);
-                response = await edge.request("control-primary.localhost", "/.well-known/oauth-protected-resource");
+                response = await edge.request("control-primary.localhost", "/.cms/call/ulvia/cms.access/resolve-actor");
             }
             expect(response.status, await edge.diagnostics()).toBe(200);
-            expect((await response.json()).resource).toBe("http://control-primary.localhost/.cms/mcp");
+            expect((await response.json()).state).toBe("anonymous");
         } finally {
             await Promise.all(edges.map((edge) => edge.close()));
             await provider?.stop();

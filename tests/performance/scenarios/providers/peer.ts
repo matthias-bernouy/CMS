@@ -22,7 +22,7 @@ export function providerPeers(inventory: CapabilityInventory) {
 }
 
 async function readPeer(inventory: CapabilityInventory, environment: QueryEnvironment) {
-    assertCondition(environment.stack.providerName.startsWith("ulvia-mcp-") && environment.stack.providerControl);
+    assertCondition(environment.stack.providerName.startsWith("ulvia-lab-") && environment.stack.providerControl);
     const origin = await environment.stack.providerControl.origin();
     isolatedOrigin(origin);
     const { token } = await readProviderCredential(environment.stack.providerName, `${environment.stack.id}-named`);
@@ -44,7 +44,7 @@ async function readPeer(inventory: CapabilityInventory, environment: QueryEnviro
         .map(requireRecord)
         .find((item) => item.id === report.providerId && item.digest === report.manifest.digest);
     assertCondition(pin);
-    const registry = scenarioClient(inventory, { ...environment.registry, token: "", tools: [] });
+    const registry = scenarioClient(inventory, { ...environment.registry, token: "" });
     const downloaded = await registry("ulvia/repository", "release-download", "http", {
         kind: "provider-manifest",
         publisherId: pin.publisherId,

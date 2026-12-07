@@ -15,16 +15,16 @@ const scenarios = assessmentScenarios(inventory, "content-editing-plan")
     .map((row) => row.definition)
     .filter((row) => row.obligations.every((obligation) => keys.has(obligation.target)));
 
-test("all six current editing and favicon executors receive exact HTTP/MCP variants and no synthetic execution credit", () => {
+test("all six current editing and favicon executors receive exact HTTP variants and no synthetic execution credit", () => {
     expect(targets).toHaveLength(6);
-    expect(targets.flatMap(requiredObligations)).toHaveLength(54);
-    expect(scenarios).toHaveLength(62);
+    expect(targets.flatMap(requiredObligations)).toHaveLength(27);
+    expect(scenarios).toHaveLength(31);
     expect(auditPlan({ ...inventory, targets }, scenarios)).toEqual([]);
     expect(coverageMatrix({ ...inventory, targets }, scenarios, []).every((row) => row.status === "unattempted")).toBe(
         true,
     );
-    expect(scenarios.filter((row) => row.obligations[0]!.variant === "invalidation")).toHaveLength(6);
-    const missing = scenarios.find((row) => row.id.includes("site-blocs.delete.mcp.cold"))!;
+    expect(scenarios.filter((row) => row.obligations[0]!.variant === "invalidation")).toHaveLength(3);
+    const missing = scenarios.find((row) => row.id.includes("site-blocs.delete.http.cold"))!;
     expect(
         auditPlan(
             { ...inventory, targets },
@@ -32,7 +32,7 @@ test("all six current editing and favicon executors receive exact HTTP/MCP varia
         ).some(
             (row) =>
                 row.code === "missing-scenario" &&
-                row.obligation?.binding === "mcp" &&
+                row.obligation?.binding === "http" &&
                 row.obligation.variant === "cold",
         ),
     ).toBe(true);
@@ -40,7 +40,7 @@ test("all six current editing and favicon executors receive exact HTTP/MCP varia
 
 test("detailed and identity readers include large Unicode snapshots and diverging publication history", () => {
     const additions = scenarios.filter((row) => ["large", "history"].includes(row.obligations[0]!.variant));
-    expect(additions).toHaveLength(8);
+    expect(additions).toHaveLength(4);
     expect(additions.every((row) => /site-blocs\.(read|identity)/u.test(row.id))).toBe(true);
     expect(additions.every((row) => row.budget.requestBytes > 0 && row.budget.responseBytes > 0)).toBe(true);
 });

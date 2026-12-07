@@ -1,15 +1,18 @@
 import { expect, test } from "bun:test";
-import { docker, mcpContainers, waitForHttp } from "../../integration/instance/containers";
+import { docker, instanceContainers, waitForHttp } from "../../integration/instance/containers";
 import { repositoryApi } from "../../integration/instance/repository/client";
 import { exercisePublication } from "../../integration/instance/repository/publication/scenario";
 import { publicDownload } from "../../integration/instance/repository/publication/assets";
 
-const images = { edge: process.env.ULVIA_MCP_EDGE_DOCKER_IMAGE, provider: process.env.ULVIA_MCP_PROVIDER_DOCKER_IMAGE };
+const images = {
+    edge: process.env.ULVIA_INSTANCE_EDGE_DOCKER_IMAGE,
+    provider: process.env.ULVIA_INSTANCE_PROVIDER_DOCKER_IMAGE,
+};
 
 test.skipIf(!images.edge || !images.provider)(
     "real CMS images enforce account ownership and retain publications through graceful and abrupt restarts",
     async () => {
-        const f = await mcpContainers(images as Record<keyof typeof images, string>);
+        const f = await instanceContainers(images as Record<keyof typeof images, string>);
         try {
             const api = repositoryApi(f.repositoryUrl);
             const a = await api.signup("a@example.test", "Repository-a-long-password");

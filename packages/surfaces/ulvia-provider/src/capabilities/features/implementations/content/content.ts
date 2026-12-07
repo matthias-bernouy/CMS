@@ -13,7 +13,7 @@ export const contentImplementation = implementFeature(contentFeature, {
         {
             "contractId": "ulvia/cms.installations",
             "capabilityId": "capabilities.describe",
-            "versionRange": "^1.0.0",
+            "versionRange": "^2.0.0",
             "optional": false,
         },
     ],

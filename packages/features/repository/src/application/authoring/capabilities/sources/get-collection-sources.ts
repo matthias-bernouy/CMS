@@ -24,15 +24,6 @@ export const getCollectionSources = defineCapability({
                 errorStatuses: { INVALID_INPUT: 422, CORE_UNAVAILABLE: 503 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "authoring_get_collection_sources",
-                description:
-                    "Read the private source snapshot of a collection owned by the configured Repository account.",
-            },
-        },
     ],
     docs: ["overview.md", "collection-authoring.md", "sources/collection-source.md"],
     input: getCollectionSourcesInputSchema,

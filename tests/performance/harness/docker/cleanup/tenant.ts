@@ -15,7 +15,7 @@ export function assertDisabledTenantRecord(
 export function assertOwnedTenantCleanup(stack: Stack, tenant: Tenant) {
     const url = new URL(tenant.origin);
     if (
-        !/^ulvia-mcp-[a-f0-9]{8}$/u.test(stack.id) ||
+        !/^ulvia-lab-[a-f0-9]{8}$/u.test(stack.id) ||
         stack.providerName !== `${stack.id}-provider` ||
         !/^instance:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/u.test(tenant.instanceId) ||
         url.protocol !== "http:" ||

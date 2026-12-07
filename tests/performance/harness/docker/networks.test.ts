@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { createTestNetwork, unusedTestSubnets } from "../../../integration/instance/containers/networks";
 
-const name = "ulvia-mcp-1234abcd";
+const name = "ulvia-lab-1234abcd";
 const exhausted = { code: 1, stdout: "", stderr: "all predefined address pools have been fully subnetted" };
 const ok = (stdout = "") => ({ code: 0, stdout, stderr: "" });
 

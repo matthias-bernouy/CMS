@@ -5,7 +5,7 @@ import { InMemoryCache } from "@bernouy/http-runner";
 import { NOOP_LOGGER } from "@bernouy/logging";
 import { sitePagesFixture } from "./site-pages.fixture";
 
-test("MCP-selected error and login Pages are used by public Content delivery", async () => {
+test("Gateway-selected error and login Pages are used by public Content delivery", async () => {
     const f = await sitePagesFixture();
     await f.repository.createBloc({
         id: "fixture-system-page",
@@ -37,7 +37,7 @@ test("MCP-selected error and login Pages are used by public Content delivery", a
     );
     const privatePage = (await f.repository.getPage("/private"))!;
     await f.repository.updatePage({ id: privatePage.id, visible: true }, privatePage.revision);
-    expect((await f.call("update", { expectedRevision: 0, ...f.references })).isError).toBeUndefined();
+    expect((await f.call("update", { expectedRevision: 0, ...f.references })).failed).toBeUndefined();
 
     const delivery = new ContentDelivery({
         content: createContentReader(f.repository),

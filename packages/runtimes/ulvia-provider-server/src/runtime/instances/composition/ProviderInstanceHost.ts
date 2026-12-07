@@ -75,7 +75,6 @@ import { createInstanceAuth } from "../../authentication/createInstanceAuth";
 import { createInstanceRepository } from "../../stores/repository/registry";
 
 import { createRepositoryAuthoring } from "../../stores/repository/composition";
-import { McpAuthorization } from "@bernouy/auth/oauth";
 
 const SITE_ID = "default";
 const MAX_OPEN_INSTANCES = 32;
@@ -640,25 +639,6 @@ export class ProviderInstanceHost {
                     workspace: fileWorkspace,
                     sitemapStore: stores.sitemapStore,
                     logger: instanceLogger.child({ component: "content-delivery" }),
-                    mcpAuthorization: new McpAuthorization(
-                        stores.oauthStore,
-                        {
-                            canConnect: async (sub) =>
-                                Boolean(await stores.users.getBySub(sub)) &&
-                                (await gateway.administrators.get(sub)).enabled,
-                            inspectAuthority: async (sub) => {
-                                if (!(await stores.users.getBySub(sub))) {
-                                    return null;
-                                }
-                                const administrator = await gateway.administrators.get(sub);
-                                return administrator.enabled ? { revision: administrator.revision } : null;
-                            },
-                        },
-                        new URL("/.cms/mcp", instance.cmsUrl).href,
-                        new TextEncoder().encode(stores.runtimeSessionSecret),
-                        Date.now,
-                        stores.oauthPublicLimiter,
-                    ),
                     accountEventProfiles: { get: (reference) => stores.accountEvents.profile(reference) },
                     accountEmailTemplates: accountTemplates.accountEmailTemplates,
                     authentication: authentication.auth,

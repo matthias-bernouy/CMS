@@ -24,7 +24,7 @@ export function isolationSession(
                 if (!session.cookie || !session.accountId) {
                     throw new Error("Invalid test administrator session");
                 }
-                return { origin, cookie: session.cookie, token: "", tools: [] };
+                return { origin, cookie: session.cookie, token: "" };
             } catch {
                 throw new ClientFailure("isolation-administrator-login-failed");
             }

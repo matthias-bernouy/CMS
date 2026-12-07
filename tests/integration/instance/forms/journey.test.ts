@@ -1,7 +1,7 @@
 import { initiatorWorkflow } from "./initiator";
 import { prepareContactWorkflow } from "./workflow";
 import { expect, test } from "bun:test";
-import { mcpContainers } from "../containers";
+import { instanceContainers } from "../containers";
 import { connectClientBrowser } from "../../client-sdk/connection";
 import { repositoryApi } from "../repository/client";
 import { formsCandidate, selectForms } from "./selection";
@@ -15,13 +15,13 @@ integration(
     "optional Forms selection, eleven browser fields, optional Workflow Emailer delivery and cold durable recovery",
     async () => {
         const images = {
-            edge: process.env.ULVIA_MCP_EDGE_DOCKER_IMAGE!,
-            provider: process.env.ULVIA_MCP_PROVIDER_DOCKER_IMAGE!,
+            edge: process.env.ULVIA_INSTANCE_EDGE_DOCKER_IMAGE!,
+            provider: process.env.ULVIA_INSTANCE_PROVIDER_DOCKER_IMAGE!,
         };
         expect(Object.values(images).every(Boolean)).toBe(true);
         const program = await buildSmtpProgram();
         let smtp!: SmtpService;
-        const f = await mcpContainers(images, undefined, undefined, undefined, undefined, async (cluster) => {
+        const f = await instanceContainers(images, undefined, undefined, undefined, undefined, async (cluster) => {
             smtp = await startSmtpService(cluster, images.provider, program);
             return [];
         });
@@ -52,7 +52,7 @@ integration(
             expect(selected.selected.some((pin: { contractId: string }) => pin.contractId === "ulvia/cms.forms")).toBe(
                 true,
             );
-            // HTTP includes five public/authenticated capabilities that were not MCP tools.
+            // Native metadata includes public and authenticated capabilities.
             expect((await connection.client.discover({ contractId: "ulvia/cms.forms", limit: 50 })).items).toHaveLength(
                 16,
             );

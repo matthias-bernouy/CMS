@@ -56,7 +56,6 @@ export async function fixture(
                             input: {},
                             response: { successStatuses: [200], contentTypes: ["application/json"], errorStatuses: {} },
                         },
-                        { id: "mcp", transport: "mcp", tool: { name: "read_documents" } },
                     ],
                 },
             ],

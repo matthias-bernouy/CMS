@@ -26,15 +26,6 @@ export const pagesUpdate = defineCapability({
                 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "content_pages_update",
-                description:
-                    "Update Page fields using the current expectedRevision. For redesigns, read the Page design and rendered review guides. Reread after a revision conflict.",
-            },
-        },
     ],
     docs: [
         "overview.md",

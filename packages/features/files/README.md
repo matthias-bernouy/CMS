@@ -25,7 +25,7 @@ under the repository [MIT License](../../../LICENSE).
 `src/feature.ts` owns the version and the explicit 27-capability inventory.
 `src/schemas/` contains reusable Zod models; public namespace and file reference
 business types derive from these models. Persistence records remain internal storage
-contracts. Capability descriptors in `src/capabilities/` declare HTTP/MCP bindings,
+contracts. Capability descriptors in `src/capabilities/` declare HTTP bindings,
 errors and `execute` functions. Ordinary `docs/**/*.md` files are discovered only
 by the SDK build. Schema/capability construction files have no public subpaths.
 

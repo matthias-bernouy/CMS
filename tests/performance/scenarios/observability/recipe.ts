@@ -29,10 +29,7 @@ export async function prepareLogRead(
         );
         assertCondition(
             capability === "logs.get"
-                ? !primed.observation.validated &&
-                      (binding === "mcp"
-                          ? primed.observation.failure === "mcp-declared-NOT_FOUND"
-                          : primed.observation.status === 404)
+                ? !primed.observation.validated && primed.observation.status === 404
                 : primed.observation.validated,
             "log-read-prime-failed",
         );

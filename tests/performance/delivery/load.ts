@@ -1,10 +1,10 @@
 import { expect } from "bun:test";
 import { statistics } from "../harness/measurements/statistics";
-import type { mcpContainers } from "../../integration/instance/containers";
-import type { connectBrowser } from "../../integration/instance/oauth";
+import type { instanceContainers } from "../../integration/instance/containers";
+import type { connectClient } from "../../integration/instance/client";
 
-type Stack = Awaited<ReturnType<typeof mcpContainers>>;
-type Connection = Awaited<ReturnType<typeof connectBrowser>>;
+type Stack = Awaited<ReturnType<typeof instanceContainers>>;
+type Connection = Awaited<ReturnType<typeof connectClient>>;
 
 /** Retain failed requests too; a bounded early stop remains an incomplete, failing load. */
 export async function exerciseLoad(

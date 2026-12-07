@@ -7,7 +7,7 @@ import { distinctWitnessedSamples } from "./evidence";
 test("a newly executable capability, binding or required variant without a scenario makes the plan fail", async () => {
     const f = await inventoryFixture();
     const findings = auditPlan(f.inventory, [f.scenario]);
-    expect(findings.some((entry) => entry.obligation?.binding === "mcp")).toBe(true);
+    expect(findings.some((entry) => entry.obligation?.binding === "alternate-http")).toBe(true);
     expect(findings.some((entry) => entry.obligation?.variant === "cold")).toBe(true);
     expect(findings.some((entry) => entry.obligation?.target !== f.target.key)).toBe(true);
     expect(
@@ -62,7 +62,7 @@ test("setup calls, failed dispatches, wrong bindings, incomplete jobs and unread
         { ...f.measurement, streamConsumed: false },
         { ...f.measurement, invocations: [] },
         { ...f.measurement, invocations: [{ ...f.measurement.invocations[0]!, success: false }] },
-        { ...f.measurement, invocations: [{ ...f.measurement.invocations[0]!, binding: "mcp" }] },
+        { ...f.measurement, invocations: [{ ...f.measurement.invocations[0]!, binding: "alternate-http" }] },
         { ...f.measurement, work: { ...f.measurement.work, instrumentationComplete: false } },
     ]) {
         const coverage = coverageMatrix(

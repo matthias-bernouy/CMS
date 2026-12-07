@@ -22,15 +22,6 @@ export const listPublicationOperations = defineCapability({
                 errorStatuses: { INVALID_INPUT: 422, CORE_UNAVAILABLE: 503, FORBIDDEN: 403 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "authoring_list_publication_operations",
-                description:
-                    "Find your collection publication operations, including failures, with references for get-publication-operation. This list is scoped to the current author and instance.",
-            },
-        },
     ],
     docs: ["overview.md", "collection-authoring.md"],
     input: listPublicationOperationsInputSchema,

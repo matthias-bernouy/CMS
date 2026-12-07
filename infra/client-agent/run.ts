@@ -37,11 +37,9 @@ const plan = {
         "Warm installed client; installation timing is excluded.",
         "Shared native CMS with task-owned Page workloads reset between trials, not a fresh database for every trial.",
         "Cache usage is observed, not controlled; inference-request count is not exposed by the collected JSONL stream.",
-        "Code Mode variant is the benchmark's explicit search/execute adapter over existing MCP tools, not an experimental Codex feature.",
-        "Both MCP variants forward actual admitted operations to the same native HTTP Gateway as the SDK; OAuth handshake performance is excluded.",
     ],
     integration:
-        "Actual Ulvia MCP projection forwards to the same admitted native HTTP backend as the SDK. Generic sandbox execution is transported over MCP in all variants; SDK has no Ulvia capability tools.",
+        "The installed SDK invokes the native HTTP Gateway. The agent receives one isolated environment tool and discovers Ulvia through the SDK; no Ulvia capability tools are injected.",
 };
 await writeFile(join(output, "manifest.json"), JSON.stringify(plan, null, 2) + "\n");
 const fixture = await startFixture(join(output, "fixture"));

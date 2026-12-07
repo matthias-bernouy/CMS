@@ -1,13 +1,13 @@
 import { expect } from "bun:test";
-import type { mcpContainers } from "../../../integration/instance/containers";
-import type { connectBrowser } from "../../../integration/instance/oauth";
+import type { instanceContainers } from "../../../integration/instance/containers";
+import type { connectClient } from "../../../integration/instance/client";
 import type { publicReader } from "../client/reader";
 import type { Finding, Sample } from "./summary";
 import type { CacheOptions, ScenarioId } from "../plan";
 
 export type Context = {
-    stack: Awaited<ReturnType<typeof mcpContainers>>;
-    connection: Awaited<ReturnType<typeof connectBrowser>>;
+    stack: Awaited<ReturnType<typeof instanceContainers>>;
+    connection: Awaited<ReturnType<typeof connectClient>>;
     reader: ReturnType<typeof publicReader>;
     options: CacheOptions;
     flushWork: () => Promise<void>;

@@ -64,7 +64,7 @@ const resolveDomain = defineCapability({
 });
 export const routingFeature = defineFeature({
     contractId: ROUTING_CONTRACT_ID,
-    version: "1.0.0",
+    version: "1.1.0",
     publisherId: "ulvia",
     name: "Provider domain routing",
     description:

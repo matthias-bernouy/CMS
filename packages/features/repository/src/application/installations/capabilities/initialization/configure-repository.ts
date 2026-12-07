@@ -41,14 +41,6 @@ export const configureRepository = defineCapability({
                 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "installations_configureRepository",
-                description: "Configure this site’s Repository settings.",
-            },
-        },
     ],
     authorize: authorizeRepositorySettings,
     execute: ({ services, context, input }) => repositorySettings(services, context).configure(input),

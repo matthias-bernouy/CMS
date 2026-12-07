@@ -3,7 +3,7 @@ import { scenarioClient } from "../../harness/clients/session";
 import { startProfiler } from "../../harness/docker/profiler";
 import { repositoryApi } from "../../../integration/instance/repository/client";
 import { configureRepository } from "../../../integration/instance/repository/initializationClient";
-import { connectBrowser } from "../../../integration/instance/oauth";
+import { connectClient } from "../../../integration/instance/client";
 import { assertCondition, requireRecord } from "../queries/types";
 import { bootstrapDataset, datasetPublisher } from "./datasets";
 import type { Dataset } from "./datasets";
@@ -11,7 +11,6 @@ import type { QueryEnvironment } from "../queries/execute";
 import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
 import { expectedAfterRestarts } from "./state";
 import { restoreAdministration } from "../../fixtures/administration/restore";
-import { mcpTokenRefresh } from "../../harness/clients/refresh";
 
 export async function initializationFixture(environment: QueryEnvironment) {
     const inventory = await officialCapabilityInventory();
@@ -61,16 +60,14 @@ export async function initializationFixture(environment: QueryEnvironment) {
     const site = await environment.stack.createPendingSite("performance-initialization");
     await configureRepository(site.url, site.administrator, environment.registry.origin);
     const session = await repositoryApi(site.url).session(site.administrator.email, site.administrator.password);
-    const connection = await connectBrowser(site.url, site.administrator);
-    const prepareMcp = mcpTokenRefresh({ origin: site.url, clientId: connection.clientId, token: connection.token });
+    const connection = await connectClient(site.url, site.administrator);
     const main = {
         origin: site.url,
         cookie: session.cookie,
         get token() {
-            return connection.token.access_token;
+            return connection.token;
         },
         subjectId: session.accountId,
-        tools: connection.tools,
     };
     await connection.browser.close();
     const client = scenarioClient(inventory, main);
@@ -114,7 +111,6 @@ export async function initializationFixture(environment: QueryEnvironment) {
         call,
         snapshot,
         dataset,
-        prepareMcp,
     };
 }
 

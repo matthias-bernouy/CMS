@@ -66,7 +66,7 @@ test("every metadata invalidation primes before a new publication and rejects st
             owner: model.ports,
             read: model.ports,
             foreign: model.ports,
-            session: { origin: "http://registry.localhost:5101", cookie: "unit", token: "", tools: [] },
+            session: { origin: "http://registry.localhost:5101", cookie: "unit", token: "" },
             claimed: {},
         };
         const start = model.inputs.length;

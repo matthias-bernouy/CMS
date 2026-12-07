@@ -23,7 +23,6 @@ test("isolation checks lazily authenticate the secondary administrator once and 
         origin: "http://preview.localhost:1234",
         cookie: "secondary=administrator",
         token: "",
-        tools: [],
     });
     expect(await session()).toBe(first);
 });

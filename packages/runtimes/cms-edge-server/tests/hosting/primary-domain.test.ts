@@ -103,9 +103,9 @@ test("warm shared Edges follow A to B to A while admitted callbacks retain their
                 method: "POST",
                 body: "retained-body",
             });
-            const discovery = await edge.handle(new Request("http://a.localhost/.cms/mcp"));
+            const discovery = await edge.handle(new Request("http://a.localhost/.cms/setup"));
             expect(discovery.status).toBe(308);
-            expect(discovery.headers.get("location")).toBe("http://b.localhost/.cms/mcp");
+            expect(discovery.headers.get("location")).toBe("http://b.localhost/.cms/setup");
         }
         const second = await primary.elect(actor, {
             instanceId: "site",

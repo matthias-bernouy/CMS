@@ -5,6 +5,7 @@ import { compileOfficialFeatures } from "../../capabilities/features/build";
 
 export { compileOfficialFeatures };
 export { compileRetainedFeatures } from "../../capabilities/features/build";
+export { readHistoricalContracts } from "../../capabilities/features/compatibility/archive";
 
 /** All exact implementation claims and dependencies come from the selected SDK inventory. */
 export async function compileOfficialManifest(

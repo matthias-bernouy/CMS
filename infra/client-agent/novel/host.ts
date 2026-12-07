@@ -21,22 +21,6 @@ const publicServer = Bun.serve({
         if (!fixture || !bridge) {
             return new Response(null, { status: 401 });
         }
-        if (new URL(request.url).pathname === "/bench/mcp") {
-            if (request.headers.get("authorization") !== `Bearer ${fixture.owner.token}`) {
-                return new Response(null, { status: 401 });
-            }
-            const start = performance.now();
-            const result = await bridge.mcp(await request.json());
-            traces.push({
-                layer: "mcp",
-                path: "/bench/mcp",
-                method: "POST",
-                status: 200,
-                bytes: new TextEncoder().encode(JSON.stringify(result)).byteLength,
-                durationMs: performance.now() - start,
-            });
-            return Response.json(result);
-        }
         return bridge.proxy(request);
     },
 });
@@ -89,9 +73,7 @@ const controller = Bun.serve({
             if (!fixture.inputs.some((input) => input[target.field] === target.label)) {
                 failures.push("matching_invocation_not_observed");
             }
-            const discovered =
-                traces.some((trace) => trace.path.startsWith("/.cms/client/")) ||
-                traces.some((trace) => trace.layer === "mcp");
+            const discovered = traces.some((trace) => trace.path.startsWith("/.cms/client/"));
             if (!discovered) {
                 failures.push("discovery_not_observed");
             }

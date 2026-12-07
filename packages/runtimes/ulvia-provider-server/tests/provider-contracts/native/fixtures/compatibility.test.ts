@@ -1,27 +1,25 @@
-import { compileRetainedFeatures } from "@bernouy/ulvia-provider/build";
+import { readHistoricalContracts } from "@bernouy/ulvia-provider/build";
 import { expect, test } from "bun:test";
-import { readFile } from "node:fs/promises";
-import { resolve } from "node:path";
 import { ProviderExecutionSupport } from "../../../../src/runtime/instances/system/execution/support";
-import { parseContractReleaseJson } from "@bernouy/ulvia-contracts";
 import { apiSignature } from "./apiSignature";
 import previous from "./previous-apis.json";
 
-test("retained deployed v1 contracts keep their executable APIs and exact runtime support", async () => {
-    const root = resolve(import.meta.dir, "../../../../../ulvia-cli/dist/bootstrap");
-    const index = JSON.parse(await readFile(resolve(root, "index.json"), "utf8")) as { contracts: string[] };
-    const releases = await Promise.all(
-        index.contracts.map(async (path) => parseContractReleaseJson(await readFile(resolve(root, path)))),
-    );
-    const retained = (await compileRetainedFeatures()).flatMap((build) => build.contracts);
+test("archived deployed v1 APIs keep their exact bytes while withdrawn protocols have no runtime support", async () => {
+    const retained = await readHistoricalContracts();
     const support = new ProviderExecutionSupport();
     for (const reference of previous.releases) {
-        expect(() => support.assert(reference, previous.image)).not.toThrow();
-        const current =
-            retained.find(({ digest }) => digest === reference.digest)?.release ??
-            releases.find(
-                ({ contractId, version }) => contractId === reference.contractId && version === reference.version,
-            )!;
+        const archived = retained.find(({ digest }) => digest === reference.digest)!;
+        expect(archived).toBeDefined();
+        const current = archived.release;
+        const retired = current.capabilities.some(
+            (capability) =>
+                capability.id.includes("mcp") || capability.bindings.some(({ transport }) => transport === "mcp"),
+        );
+        if (retired) {
+            expect(() => support.assert(reference, previous.image)).toThrow("does not support");
+        } else {
+            expect(() => support.assert(reference, previous.image)).not.toThrow();
+        }
         for (const [id, signature] of Object.entries(reference.capabilities)) {
             const capability = current.capabilities.find((capability) => capability.id === id);
             expect(capability, `${reference.contractId}/${id}`).toBeDefined();
@@ -71,14 +69,18 @@ test("the runtime support matrix includes exactly the current and explicitly ret
     expect(support.releases.some((pin) => pin.contractId === "ulvia/provider.cms-instances")).toBe(false);
 });
 
-test("durable publication retains the preceding Authoring and Registry 1.1 execution pins", () => {
+test("durable publication retains the HTTP Registry pin and refuses the retired Authoring pin", () => {
     const support = new ProviderExecutionSupport();
     for (const [contractId, digest] of [
         ["ulvia/cms.authoring", "sha256:454926be86079d930dc811bb60d5abde818fa8e03dd9d92374f6b33fc94df891"],
         ["ulvia/repository", "sha256:6c459684fb72e50e8e8093e74563c3f111d3f007639df12d5ad09379c2f834ef"],
     ]) {
-        expect(() =>
-            support.assert({ contractId: contractId!, version: "1.1.0", digest: digest! }, "previous release"),
-        ).not.toThrow();
+        const assert = () =>
+            support.assert({ contractId: contractId!, version: "1.1.0", digest: digest! }, "previous release");
+        if (contractId === "ulvia/repository") {
+            expect(assert).not.toThrow();
+        } else {
+            expect(assert).toThrow("does not support");
+        }
     }
 });

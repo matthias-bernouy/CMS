@@ -26,5 +26,5 @@ export {
 } from "ulvia-contracts/core/bindings/parameters/codec";
 export { matchPathTemplate, pathTemplatesOverlap } from "ulvia-contracts/core/bindings/pathTemplate";
 
-export type { CapabilityBinding, McpBindingDefinition } from "ulvia-contracts/interfaces/CapabilityBinding";
+export type { CapabilityBinding } from "ulvia-contracts/interfaces/CapabilityBinding";
 export { capabilityBindings } from "ulvia-contracts/core/bindings/definitions";

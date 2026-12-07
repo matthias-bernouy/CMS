@@ -75,7 +75,7 @@
                 "tests/performance/benchmarks/collections/repository/run.ts",
                 "tests/performance/benchmarks/collections/repository/availability.ts",
                 "tests/performance/benchmarks/collections/repository/full-build/run.ts",
-                "tests/performance/benchmarks/collections/repository/full-build/mcp.ts",
+                "tests/performance/benchmarks/collections/repository/full-build/sdk.ts",
                 "tests/performance/benchmarks/collections/repository/full-build/preload.ts",
                 "tests/performance/assessment/probe.ts",
                 "tests/performance/assessment/run.ts",

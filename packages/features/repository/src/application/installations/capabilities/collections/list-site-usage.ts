@@ -24,15 +24,6 @@ export const listSiteUsage = defineCapability({
                 errorStatuses: { CORE_UNAVAILABLE: 503, INVALID_INPUT: 422, REVISION_CONFLICT: 409 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "installations_list_site_usage",
-                description:
-                    "Read a bounded site usage inventory with catalogue and runtime scopes, resource locations and capability consumers. The cursor pins an exact inventory digest and becomes invalid after any analysed revision changes.",
-            },
-        },
     ],
     docs: ["overview.md"],
     input: listSiteUsageInputSchema,

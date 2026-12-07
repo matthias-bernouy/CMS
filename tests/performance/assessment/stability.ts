@@ -24,17 +24,17 @@ const collect: typeof measurements = async (...args) => {
             memory: await stabilityMemory(args[0]),
         });
         console.log(
-            `Cold call ${resources.length}/30: ${sample.obligation.binding} ${sample.durationMs.toFixed(0)} ms, validated=${sample.validated}`,
+            `Cold call ${resources.length}/15: ${sample.obligation.binding} ${sample.durationMs.toFixed(0)} ms, validated=${sample.validated}`,
         );
     }
     return captured;
 };
 const select = (inventory: CapabilityInventory, fixture: string) => {
-    const scenarios = initializationScenarios(inventory, fixture, 15, collect).filter(({ definition }) =>
-        ["initialization.plan.mossa.http.cold", "initialization.plan.mossa.mcp.cold"].includes(definition.id),
+    const scenarios = initializationScenarios(inventory, fixture, 15, collect).filter(
+        ({ definition }) => definition.id === "initialization.plan.mossa.http.cold",
     );
-    if (scenarios.length !== 2 || scenarios.reduce((sum, entry) => sum + entry.definition.samples, 0) !== 30) {
-        throw new Error("The stability campaign must contain exactly 30 cold Mossa calls");
+    if (scenarios.length !== 1 || scenarios.reduce((sum, entry) => sum + entry.definition.samples, 0) !== 15) {
+        throw new Error("The stability campaign must contain exactly 15 cold Mossa calls");
     }
     return scenarios;
 };
@@ -46,7 +46,7 @@ const result = await assessCapabilities(
 );
 const directory = resolve("artifacts/performance/stability", result.report.metadata.id);
 await mkdir(directory, { recursive: true });
-const json = `${JSON.stringify({ run: result.report.metadata.id, requested: 30, samples: resources }, null, 2)}\n`;
+const json = `${JSON.stringify({ run: result.report.metadata.id, requested: 15, samples: resources }, null, 2)}\n`;
 await writeFile(resolve(directory, "memory.json"), json, { flag: "wx" });
 await writeFile(
     resolve(directory, "complete.json"),

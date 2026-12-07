@@ -21,7 +21,13 @@ export function capability(id = "read"): CapabilityDefinition {
                 path: `/${id}`,
                 response: { contentTypes: ["application/json"], successStatuses: [200], errorStatuses: {} },
             },
-            { id: "mcp", transport: "mcp" },
+            {
+                id: "alternate-http",
+                transport: "http",
+                method: "GET",
+                path: `/alternate/${id}`,
+                response: { contentTypes: ["application/json"], successStatuses: [200], errorStatuses: {} },
+            },
         ],
     };
 }

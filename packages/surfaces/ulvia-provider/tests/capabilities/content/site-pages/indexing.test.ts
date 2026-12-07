@@ -1,19 +1,17 @@
 import { expect, test } from "bun:test";
-import { capabilityToolName } from "@bernouy/cms-gateway/mcp";
-import { sitePagesFixture, ADMIN, CONTRACT } from "./site-pages.fixture";
+import { sitePagesFixture, ADMIN } from "./site-pages.fixture";
 
-const toolName = (id: string) =>
-    capabilityToolName(CONTRACT, `pages.${id}`, "mcp", `content_pages_${id.replaceAll("-", "_")}`);
-test("MCP and HTTP expose revisioned indexing without changing publication", async () => {
+const capabilityId = (id: string) => `pages.${id}`;
+test("Gateway and HTTP expose revisioned indexing without changing publication", async () => {
     const f = await sitePagesFixture();
     const id = f.references.notFound!.pageId;
-    const call = (action: string, input: Record<string, unknown>) => f.binding.call(toolName(action), { input }, ADMIN);
+    const call = (action: string, input: Record<string, unknown>) => f.invoke(capabilityId(action), { input }, ADMIN);
     const initial = await call("get", { id });
-    expect(initial.structuredContent).toMatchObject({
+    expect(initial.body).toMatchObject({
         output: { id, revision: 1, indexing: { enabled: true, configured: false, dynamic: false } },
     });
     const saved = await call("update-indexing", { id, expectedRevision: 1, enabled: false });
-    expect(saved.structuredContent).toEqual({
+    expect(saved.body).toEqual({
         output: { id, revision: 2, indexing: { enabled: false, configured: true, dynamic: false } },
     });
     expect((await f.repository.getPageById(id))!.visible).toBe(false);
@@ -26,9 +24,9 @@ test("MCP and HTTP expose revisioned indexing without changing publication", asy
     );
     expect(response!.status).toBe(200);
     expect(await response!.json()).toMatchObject({ id, revision: 3, indexing: { enabled: true } });
-    expect(
-        (await call("update-indexing", { id, expectedRevision: 1, enabled: false })).structuredContent,
-    ).toMatchObject({ error: { code: "REVISION_CONFLICT" } });
+    expect((await call("update-indexing", { id, expectedRevision: 1, enabled: false })).body).toMatchObject({
+        error: { code: "REVISION_CONFLICT" },
+    });
 });
 
 test("indexing rejects unauthorized actors, cross-instance requests, foreign Pages and malformed inputs without mutation", async () => {
@@ -37,21 +35,21 @@ test("indexing rejects unauthorized actors, cross-instance requests, foreign Pag
     const id = f.references.notFound!.pageId;
     const before = await f.repository.getPageById(id);
     for (const actor of [{ kind: "anonymous" }, { kind: "user", subjectId: "member" }] as const) {
-        const result = await f.binding.call(
-            toolName("update-indexing"),
+        const result = await f.invoke(
+            capabilityId("update-indexing"),
             { input: { id, expectedRevision: 1, enabled: false } },
             { ...ADMIN, actor },
         );
-        expect(result.isError).toBe(true);
+        expect(result.failed).toBe(true);
     }
     expect(
         (
-            await f.binding.call(
-                toolName("update-indexing"),
+            await f.invoke(
+                capabilityId("update-indexing"),
                 { input: { id, expectedRevision: 1, enabled: false } },
                 { ...ADMIN, siteId: "other" },
             )
-        ).isError,
+        ).failed,
     ).toBe(true);
     expect(f.dispatches()).toBe(0);
     for (const input of [
@@ -61,14 +59,14 @@ test("indexing rejects unauthorized actors, cross-instance requests, foreign Pag
         { id, expectedRevision: 0, enabled: false },
         { id, expectedRevision: 1.5, enabled: false },
     ]) {
-        expect((await f.binding.call(toolName("update-indexing"), { input }, ADMIN)).isError).toBe(true);
+        expect((await f.invoke(capabilityId("update-indexing"), { input }, ADMIN)).failed).toBe(true);
     }
-    const foreign = await f.binding.call(
-        toolName("update-indexing"),
+    const foreign = await f.invoke(
+        capabilityId("update-indexing"),
         { input: { id: neighbour.references.notFound!.pageId, expectedRevision: 1, enabled: false } },
         ADMIN,
     );
-    expect(foreign.structuredContent).toMatchObject({ error: { code: "NOT_FOUND" } });
+    expect(foreign.body).toMatchObject({ error: { code: "NOT_FOUND" } });
     expect(await f.repository.getPageById(id)).toEqual(before);
     expect((await neighbour.repository.getPageById(neighbour.references.notFound!.pageId))!.indexing).toBeUndefined();
 });

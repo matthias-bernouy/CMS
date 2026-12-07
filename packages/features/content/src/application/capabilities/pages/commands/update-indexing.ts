@@ -23,15 +23,6 @@ export const pagesUpdateIndexing = defineCapability({
                 errorStatuses: { NOT_FOUND: 404, REVISION_CONFLICT: 409, INVALID_PAGE: 422, CORE_UNAVAILABLE: 503 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "content_pages_update_indexing",
-                description:
-                    "Enable or disable indexing for a Page using its current expectedRevision. This affects all languages and preserves publication and dynamic entity configuration.",
-            },
-        },
     ],
     docs: ["pages/indexing.md", "pages/revisions.md"],
     input: pagesUpdateIndexingInputSchema,

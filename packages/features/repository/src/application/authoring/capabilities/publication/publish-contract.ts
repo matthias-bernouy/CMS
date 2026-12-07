@@ -21,15 +21,6 @@ export const publishContract = defineCapability({
                 errorStatuses: { INVALID_INPUT: 422, CORE_UNAVAILABLE: 503 },
             },
         },
-        {
-            id: "mcp",
-            transport: "mcp",
-            tool: {
-                name: "authoring_publish_contract",
-                description:
-                    "Publish the exact prepared contract digest and retain its private sources. This does not install or deploy it.",
-            },
-        },
     ],
     docs: ["overview.md", "artifact-authoring.md", "sources/contract-source.md"],
     input: publishInputSchema,

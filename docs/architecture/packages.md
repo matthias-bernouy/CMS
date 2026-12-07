@@ -43,7 +43,7 @@ already been published to a registry.
 | --- | --- | --- |
 | `platform/contracts` | `@bernouy/ulvia-contracts` | Contract schemas, parsing, validation, admission, bindings, compatibility and release read ports. |
 | `platform/providers` | `@bernouy/ulvia-providers` | Manifest admission, Provider execution models, selection validation, readiness and read ports. |
-| `platform/gateway` | `@bernouy/cms-gateway` | Authorized generic capability invocation, HTTP/MCP transports, Provider SDK, authority, identities and audit. |
+| `platform/gateway` | `@bernouy/cms-gateway` | Authorized generic capability invocation, HTTP transport, Provider SDK, authority, identities and audit. |
 | `platform/sdk` | `@bernouy/ulvia-sdk` | Zod-backed feature capabilities, inferred types, default executors, mocks, Markdown scanning, contract generation, Provider assembly and Gateway HTTP receivers. |
 
 Platform depends only on Platform and Foundation. Catalogue publication, installation

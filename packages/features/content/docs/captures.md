@@ -41,7 +41,7 @@ viewport options, actual image dimensions, browser version, PNG `digest`,
 document bytes and rendering context; JavaScript timers and other dynamic
 behavior mean identical bundles need not produce identical pixels.
 
-Call `captures.image` with `captureId` to receive the PNG as MCP image content.
+Download `captures.image` with `captureId` through the SDK to receive the PNG bytes.
 A metadata response alone does not establish visual verification. If the client
 cannot deliver images to its model, explicitly report that visual inspection
 was not performed. A download link alone does not prove model access to pixels.

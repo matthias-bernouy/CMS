@@ -2,11 +2,11 @@ import { expect } from "bun:test";
 import { randomUUID } from "node:crypto";
 import { mongoProfile, internalRequests, internalRequestPaths } from "./profiler";
 import { requestWork, workCount } from "./request-work";
-import type { mcpContainers } from "../containers";
-import type { connectBrowser } from "../oauth";
+import type { instanceContainers } from "../containers";
+import type { connectClient } from "../client";
 import { statistics } from "../../../performance/harness/measurements/statistics";
-type Stack = Awaited<ReturnType<typeof mcpContainers>>;
-type Connection = Awaited<ReturnType<typeof connectBrowser>>;
+type Stack = Awaited<ReturnType<typeof instanceContainers>>;
+type Connection = Awaited<ReturnType<typeof connectClient>>;
 
 export async function measureResource(stack: Stack, path: string, requestCount = 10) {
     for (let i = 0; i < 2; i++) {

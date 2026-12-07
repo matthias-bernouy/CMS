@@ -34,6 +34,7 @@ test("the feature compiles to business capabilities and the two standard HTTP sc
             item.access === "admin" &&
             !["forms.describe-submission", "forms.list-submission-sources"].includes(item.id),
     )) {
-        expect(capability.bindings.some((binding) => binding.transport === "mcp")).toBe(true);
+        expect(capability.bindings.length).toBeGreaterThan(0);
+        expect(capability.bindings.every((binding) => binding.transport === "http")).toBe(true);
     }
 });

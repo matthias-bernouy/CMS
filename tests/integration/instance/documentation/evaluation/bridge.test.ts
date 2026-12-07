@@ -8,7 +8,7 @@ import type { Connection } from "../scenarios/client";
 
 test("the agent bridge refuses foreign origins and unsupported transfers before dispatch", async () => {
     const root = await mkdtemp(join(tmpdir(), "ulvia-agent-boundary-"));
-    const connection = { tools: [] } as unknown as Connection;
+    const connection = { capabilities: [] } as unknown as Connection;
     const bridge = evaluationBridge(connection, "http://127.0.0.1:12345", root, "draft");
     try {
         await expect(
@@ -26,15 +26,15 @@ test("the agent bridge refuses foreign origins and unsupported transfers before 
     }
 });
 
-test("the bridge records text-only Gateway refusals and bounds each participant independently", async () => {
+test("the bridge records native Gateway refusals and bounds each participant independently", async () => {
     const root = await mkdtemp(join(tmpdir(), "ulvia-agent-budget-"));
     const connection = {
-        tools: [],
-        rpc: async () => ({ isError: true, content: [{ type: "text", text: '{"error":{"code":"not_authorized"}}' }] }),
+        capabilities: [],
+        attempt: async () => ({ kind: "refusal", error: { code: "not_authorized" } }),
     } as unknown as Connection;
     const bridge = evaluationBridge(connection, "http://127.0.0.1:12345", root, "draft");
     try {
-        await bridge.execute("collection", "rpc", { method: "tools/call", params: {} });
+        await bridge.execute("collection", "call", { contractId: "ulvia/cms.content", capabilityId: "pages.get" });
         expect(bridge.events[0]?.errorCode).toBe("not_authorized");
         for (let index = 1; index < 60; index++) {
             await bridge.execute("collection", "catalogue", {});
@@ -53,14 +53,14 @@ test("a lost completion reply follows one committed upload and leaves its state 
     let completed = false;
     let completions = 0;
     const connection = {
-        tools: [{ name: "complete", _meta: { "io.ulvia/capability": "workspace.upload.complete" } }],
-        rpc: async (_method: string, params: { name: string }) => {
-            if (params.name === "complete") {
+        capabilities: [],
+        attempt: async (_contract: string, capability: string) => {
+            if (capability === "workspace.upload.complete") {
                 completed = true;
                 completions++;
-                return { structuredContent: { output: null } };
+                return { kind: "success", output: null };
             }
-            return { structuredContent: { output: { completed } } };
+            return { kind: "success", output: { completed } };
         },
     } as unknown as Connection;
     const bridge = evaluationBridge(connection, "http://127.0.0.1:12345", root, "draft", {
@@ -68,25 +68,25 @@ test("a lost completion reply follows one committed upload and leaves its state 
     });
     try {
         await expect(
-            bridge.execute("upload", "rpc", {
-                method: "tools/call",
-                params: { name: "complete" },
+            bridge.execute("upload", "call", {
+                contractId: "ulvia/cms.files",
+                capabilityId: "workspace.upload.complete",
             }),
         ).rejects.toThrow("response was lost");
         expect(completions).toBe(1);
         expect(bridge.events[0]?.responseSuppressed).toBe(true);
         await expect(
-            bridge.execute("upload", "rpc", {
-                method: "tools/call",
-                params: { name: "get" },
+            bridge.execute("upload", "call", {
+                contractId: "ulvia/cms.files",
+                capabilityId: "workspace.get",
             }),
-        ).resolves.toEqual({ structuredContent: { output: { completed: true } } });
+        ).resolves.toEqual({ kind: "success", output: { completed: true } });
         await expect(
-            bridge.execute("upload", "rpc", {
-                method: "tools/call",
-                params: { name: "complete" },
+            bridge.execute("upload", "call", {
+                contractId: "ulvia/cms.files",
+                capabilityId: "workspace.upload.complete",
             }),
-        ).resolves.toEqual({ structuredContent: { output: null } });
+        ).resolves.toEqual({ kind: "success", output: null });
         expect(completions).toBe(2);
         expect(bridge.events.filter((event) => event.responseSuppressed)).toHaveLength(1);
     } finally {
