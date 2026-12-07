@@ -137,17 +137,18 @@ bun add --global @cyaxis/ulvia@1.0.7
 
 The build writes the archive and its single receipt directly into
 `artifacts/distributions/<version>/cli/`, alongside the isolated official catalogue
-in `repository/`. The receipt records the CLI SHA-256, Git revision, local image
+in `repository/`. Matching SDK and plugin archives live in `sdk/` and `plugins/`.
+The receipt records all archive SHA-256 values, the shared release version, Git revision, local image
 identities and one SHA-256 over the sorted catalogue paths and file hashes. It has
 no schema/dialect marker or duplicated resource inventory. This directory is ignored by Git.
 Builds never change the personal CLI release cache or running installations.
 
 `publish --version` consumes only that snapshot. Its default `all` phase publishes
-and verifies the runtime (Provider/Edge images and exact CLI archive), then the
-catalogue, then the npm release channel. `--phase runtime` can publish without
+and verifies the runtime (Provider/Edge images, exact CLI and SDK archives), then the
+catalogue, then both npm release channels. `--phase runtime` can publish without
 contacting the receiving Ulvia Repository; `--phase catalogue` verifies that runtime
-before publishing declarations and promoting `latest` or `next`. The runtime CLI
-is initially published under `runtime-<version>`, leaving both release channels
+before publishing declarations and promoting `latest` or `next`. The CLI and SDK
+are initially published under `runtime-<version>`, leaving both release channels
 unchanged. See [phased publication](publication.md) for exact commands and the
 bootstrap sequence when the receiving Repository needs a newer validator.
 
@@ -156,7 +157,9 @@ runtime publicly available. Retry the reported phase with the same saved build;
 confirmed identical publications are reused, conflicting bytes refuse. Publishing
 never regenerates source or deploys a server. Catalogue publication uses the saved
 Repository connection, Docker publication uses Docker credentials, Bun publishes
-the CLI archive and npm CLI promotes its channel only after catalogue success.
+both npm archives and npm CLI promotes their channels only after catalogue success.
+The SDK package contains the matching plugin archive. OpenAI/Claude catalogue
+submission is separate; this pipeline does not upload to those directories.
 
 Publication failures report the phase, exact release and batch progress when
 available. HTTP refusals preserve bounded status/code/request-ID facts and declared

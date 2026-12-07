@@ -1,12 +1,17 @@
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
+import { versionArgument } from "../../distribution/options";
 
+const version = versionArgument(
+    Bun.argv.slice(2),
+    "Usage: bun run infra/client-sdk/plugin/build.ts --version <version>",
+);
 const workspace = resolve(import.meta.dir, "../../..");
 const sdk = join(workspace, "artifacts/client-sdk/package");
-const metadata = JSON.parse(await readFile(join(import.meta.dir, "plugin.json"), "utf8"));
+const metadata = { ...JSON.parse(await readFile(join(import.meta.dir, "plugin.template.json"), "utf8")), version };
 const sdkMetadata = JSON.parse(await readFile(join(sdk, "package.json"), "utf8"));
-if (sdkMetadata.name !== "@cyaxis/ulvia-sdk") {
-    throw new Error("Build the Ulvia SDK before packaging the plugin");
+if (sdkMetadata.name !== "@cyaxis/ulvia-sdk" || sdkMetadata.version !== version) {
+    throw new Error("Build the Ulvia SDK at the same release version before packaging the plugin");
 }
 const output = join(workspace, "artifacts/client-sdk/plugin");
 const plugin = join(output, metadata.name);
@@ -16,9 +21,10 @@ await mkdir(join(plugin, "skills/ulvia"), { recursive: true });
 for (const name of ["package.json", "LICENSE", "README.md", "SKILL.md", "dist", "types"]) {
     await cp(join(sdk, name), join(plugin, "skills/ulvia", name), { recursive: true });
 }
-for (const name of ["plugin.json", "README.md", "assets"]) {
+for (const name of ["README.md", "assets"]) {
     await cp(join(import.meta.dir, name), join(plugin, name), { recursive: true });
 }
+await writeFile(join(plugin, "plugin.json"), JSON.stringify(metadata, null, 2) + "\n");
 const { $schema: _schema, extensions, ...portable } = metadata;
 const openai = extensions["com.openai"];
 await writeFile(

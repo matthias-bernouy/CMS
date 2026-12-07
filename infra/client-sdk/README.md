@@ -1,35 +1,50 @@
-# Experimental SDK distribution
+# SDK and plugin distributions
 
-The package is not published to a registry. Build and install its tarball locally:
+The SDK/CLI and the current OpenAI/Codex plugin share the Ulvia distribution
+version. The root release workflow builds and seals their archives alongside
+the server CLI, images and catalogue:
 
 ```sh
-bun run infra/client-sdk/build.ts --version=1.0.0-experiment.13
-npm pack ./artifacts/client-sdk/package --pack-destination ./artifacts/client-sdk --ignore-scripts --offline
-npm install ./artifacts/client-sdk/cyaxis-ulvia-sdk-1.0.0-experiment.13.tgz --prefix ./artifacts/client-sdk/consumer --ignore-scripts --offline
+bun run build --version 1.0.26
+bun run publish --version 1.0.26
+```
+
+The release produces `artifacts/distributions/1.0.26/sdk/cyaxis-ulvia-sdk-1.0.26.tgz`
+and `artifacts/distributions/1.0.26/plugins/ulvia-sdk-1.0.26.tar.gz`. The existing
+CLI receipt records their version and hashes. Publication reads only these
+sealed files, publishes both npm packages and promotes their release channels
+only after the catalogue succeeds. It never regenerates the plugin at publish time.
+
+The SDK npm package also contains the exact plugin archive under `plugins/`.
+The plugin includes only the SDK runtime, types and guides, so there is no
+recursive archive. No credentials or saved connection are packaged. Plugin
+catalogue submission and updates to installed plugins remain separate operations.
+No dedicated Claude package is currently generated.
+
+## Build and test only the clients
+
+This command avoids building Docker images and does not create a complete
+publishable distribution receipt:
+
+```sh
+bun run infra/distribution/clients/build.ts --version 1.0.26
+npm install ./artifacts/distributions/1.0.26/sdk/cyaxis-ulvia-sdk-1.0.26.tgz --prefix ./artifacts/client-sdk/consumer --ignore-scripts --offline
 node infra/client-sdk/consumer.mjs
 bun run infra/client-sdk/native.ts
 ```
 
-`consumer.mjs` verifies the installed Node adapter's public client/error identity,
-private connection replacement and logout. It uses a fake PAT and local refusal
-server. The native journey separately verifies actual admitted HTTP operations,
-PAT handling and Edge behavior on a disposable Mongo/Repository/Provider/Edge stack.
+The consumer verifies the installed Node adapter, private profile replacement
+and logout against a local refusal server. The native journey verifies actual
+HTTP operations with a PAT on disposable Edge/Provider/Mongo processes. These
+checks do not publish or change live instances.
 
-`benchmark.ts` measures serialized metadata and local adapter work, without a model.
-For actual model-token, task-quality and latency evidence, use
-[the agent runner](../client-agent/README.md). Never interpret catalogue bytes as
-end-to-end token or billing savings.
+For standalone development, run `infra/client-sdk/build.ts --version <version>`,
+then `infra/client-sdk/plugin/build.ts --version <version>`. Both require an
+explicit valid release version; the plugin refuses a mismatched SDK version.
+The versionless plugin template, README and icon are in `infra/client-sdk/plugin`.
+The skill and runtime are copied from the freshly built SDK. Node.js 22 or later
+and a local executor are required at use.
 
-## Plugin distribution
-
-After building the SDK, package the single-skill Ulvia plugin:
-
-```sh
-bun run infra/client-sdk/plugin/build.ts
-```
-
-The archive is emitted under artifacts/client-sdk/plugin. The versioned plugin
-manifest, README and icon are in infra/client-sdk/plugin; the skill and runtime
-are copied only from the freshly built SDK. The archive has no saved connection,
-MCP server or OAuth configuration. Uploading or publishing remains a separate
-explicit operation. Node.js 22 or later and a local executor are required at use.
+For real model-token, task-quality and latency evidence, use
+[the agent runner](../client-agent/README.md). Package bytes alone cannot
+establish end-to-end token or billing savings.

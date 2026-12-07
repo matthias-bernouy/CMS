@@ -30,6 +30,12 @@ export async function distributionFixture(version = "1.2.3") {
             sha256: await fileHash(join(destination, "cli", archive)),
         }),
     );
+    await mkdir(join(destination, "sdk"), { recursive: true });
+    await mkdir(join(destination, "plugins"), { recursive: true });
+    const sdkArchive = join(destination, "sdk", `cyaxis-ulvia-sdk-${version}.tgz`);
+    const pluginArchive = join(destination, "plugins", `ulvia-sdk-${version}.tar.gz`);
+    await writeFile(sdkArchive, `Exact built SDK archive ${version}`);
+    await writeFile(pluginArchive, `Exact built plugin archive ${version}`);
     const repository = join(destination, "repository");
     await mkdir(repository);
     await new LocalContractReleases(new LocalArtifactFiles(repository)).publish(
@@ -71,6 +77,8 @@ export async function distributionFixture(version = "1.2.3") {
         images,
         receipt,
         archive: join(destination, "cli", archive),
+        sdkArchive,
+        pluginArchive,
         close: () => rm(root, { recursive: true, force: true }),
     };
 }

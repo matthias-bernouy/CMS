@@ -20,6 +20,7 @@ import { npmFixture } from "../npm/fixture";
 /** Real Registry HTTP/admission, with a deliberately old receiver and fake external distribution registries. */
 export async function receiverFixture() {
     const f = await npmFixture();
+    const sdk = await npmFixture(f.version, "@cyaxis/ulvia-sdk");
     const files = new LocalArtifactFiles(join(f.destination, "repository"));
     const contracts = new LocalContractReleases(files);
     const original = await contracts.getMetadata("example", "example/simple", "1.0.0");
@@ -76,7 +77,13 @@ export async function receiverFixture() {
     const dependencies: PublicationPorts = {
         images: async () => f.images,
         remoteImages,
-        npm: (archive, version) => prepareNpmPublication(archive, version, f.transport),
+        npm: (archive, version, _transport, packageName = "@cyaxis/ulvia") =>
+            prepareNpmPublication(
+                archive,
+                version,
+                packageName === "@cyaxis/ulvia-sdk" ? sdk.transport : f.transport,
+                packageName,
+            ),
         run: async () => "npm fixture",
         repository: async () => {
             const records = await (await contracts.catalogue()).list();
@@ -109,6 +116,8 @@ export async function receiverFixture() {
     return {
         ...f,
         imageStores,
+        sdkTags: sdk.tags,
+        sdkCalls: sdk.calls,
         remoteFiles: new LocalArtifactFiles(remoteRoot),
         attempts: () => catalogueAttempts,
         upgradeReceiver: () => {
@@ -118,6 +127,7 @@ export async function receiverFixture() {
         close: async () => {
             server.stop(true);
             await application.close();
+            await sdk.close();
             await f.close();
         },
     };

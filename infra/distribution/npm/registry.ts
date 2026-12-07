@@ -4,6 +4,8 @@ import type { CommandOptions } from "../../process";
 
 export const NPM_REGISTRY = "https://registry.npmjs.org/";
 export const CLI_PACKAGE = "@cyaxis/ulvia";
+export const SDK_PACKAGE = "@cyaxis/ulvia-sdk";
+export type NpmPackage = typeof CLI_PACKAGE | typeof SDK_PACKAGE;
 export type NpmTransport = {
     fetch: (url: string, options: RequestInit) => Promise<Response>;
     confirmation?: NpmConfirmationClock;
@@ -40,8 +42,9 @@ export async function verifyNpmVersion(
     integrity: string,
     transport: NpmTransport,
     signal?: AbortSignal,
+    packageName: NpmPackage = CLI_PACKAGE,
 ): Promise<boolean> {
-    const value = (await npmMetadata(`@cyaxis%2Fulvia/${version}`, transport, signal)) as
+    const value = (await npmMetadata(`${packageName.replace("/", "%2F")}/${version}`, transport, signal)) as
         | {
               name?: unknown;
               version?: unknown;
@@ -51,7 +54,7 @@ export async function verifyNpmVersion(
     if (value === undefined) {
         return false;
     }
-    if (value?.name !== CLI_PACKAGE || value.version !== version || value.dist?.integrity !== integrity) {
+    if (value?.name !== packageName || value.version !== version || value.dist?.integrity !== integrity) {
         throw new Error(`npm version ${version} already exists with different bytes`);
     }
     return true;

@@ -2,12 +2,16 @@ import { confirmNpm } from "./confirmation";
 import { compareSemVer } from "@bernouy/ulvia-contracts/compatibility";
 import { isReleaseVersion } from "../options";
 import { CLI_PACKAGE, NPM_REGISTRY, npmMetadata, NpmMetadataUnavailableError } from "./registry";
-import type { NpmTransport } from "./registry";
+import type { NpmPackage, NpmTransport } from "./registry";
 
-export async function promoteNpm(version: string, transport: NpmTransport): Promise<void> {
+export async function promoteNpm(
+    version: string,
+    transport: NpmTransport,
+    packageName: NpmPackage = CLI_PACKAGE,
+): Promise<void> {
     const tag = version.includes("-") ? "next" : "latest";
     async function current(signal?: AbortSignal): Promise<string | undefined> {
-        const values = await npmMetadata("-/package/@cyaxis%2Fulvia/dist-tags", transport, signal);
+        const values = await npmMetadata(`-/package/${packageName.replace("/", "%2F")}/dist-tags`, transport, signal);
         if (values === undefined) {
             throw new NpmMetadataUnavailableError("npm dist-tags metadata is not yet visible");
         }
@@ -32,7 +36,7 @@ export async function promoteNpm(version: string, transport: NpmTransport): Prom
             "npm",
             "dist-tag",
             "add",
-            `${CLI_PACKAGE}@${version}`,
+            `${packageName}@${version}`,
             tag,
             "--registry",
             NPM_REGISTRY,

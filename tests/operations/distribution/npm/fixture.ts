@@ -1,10 +1,13 @@
 import { distributionFixture } from "../fixture";
 import { fileHash } from "../../../../infra/distribution/files";
+import { CLI_PACKAGE } from "../../../../infra/distribution/npm/registry";
+import type { NpmPackage } from "../../../../infra/distribution/npm/registry";
 import type { NpmTransport } from "../../../../infra/distribution/npm";
 
-export async function npmFixture(version = "1.2.3") {
+export async function npmFixture(version = "1.2.3", packageName: NpmPackage = CLI_PACKAGE) {
     const f = await distributionFixture(version);
-    const integrity = `sha512-${await fileHash(f.archive, "sha512", "base64")}`;
+    const archive = packageName === CLI_PACKAGE ? f.archive : f.sdkArchive;
+    const integrity = `sha512-${await fileHash(archive, "sha512", "base64")}`;
     const tags: Record<string, string> = { latest: "1.0.0", next: "1.1.0-beta.1" };
     const calls: readonly string[][] = [];
     let stored = false;
@@ -29,7 +32,7 @@ export async function npmFixture(version = "1.2.3") {
                 return Response.json(tags);
             }
             return stored
-                ? Response.json({ name: "@cyaxis/ulvia", version, dist: { integrity } })
+                ? Response.json({ name: packageName, version, dist: { integrity } })
                 : new Response(null, { status: 404 });
         },
         run: async (args) => {
@@ -47,6 +50,7 @@ export async function npmFixture(version = "1.2.3") {
     };
     return {
         ...f,
+        archive,
         integrity,
         waits,
         messages,

@@ -23,9 +23,12 @@ are distinct onboarding conditions. Tokens are never printed or passed as argume
 ## Install and connect
 
 The distributable package is `@cyaxis/ulvia-sdk`; its executable is `ulvia-client`.
-Experimental builds are supplied as a tarball; this experiment is not published
-to a registry. The package includes this README and `SKILL.md` for agents. Install with the package
-manager available in your JavaScript environment. Scripts use the host's sandbox.
+Versioned distributions use the same release version as the CMS and include
+this README and `SKILL.md` for agents. The release pipeline publishes the package
+to npm; local builds also produce an installable tarball. Install a published
+version with the package manager available in your JavaScript environment.
+Scripts use the host's sandbox. Plugin archives are included under `plugins/`;
+the plugin bundles the SDK and keeps connection credentials outside its files.
 
 The agent runs browser connection for interactive setup. The helper and browser
 must run on the same machine; the local link does not work from a remote sandbox.

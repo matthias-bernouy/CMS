@@ -1,6 +1,6 @@
 # Ulvia
 
-A private OpenAI plugin containing one skill and its bundled JavaScript SDK.
+An Ulvia OpenAI/Codex plugin containing one skill and its bundled JavaScript SDK.
 It has no MCP server, app dependency, hosted execution endpoint or saved credentials.
 
 Install the plugin, then run its setup or activate the Ulvia skill. If no saved

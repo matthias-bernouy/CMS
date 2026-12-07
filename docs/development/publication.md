@@ -2,9 +2,10 @@
 
 Build one exact distribution, then publish its runtime and catalogue independently.
 `publish` consumes the existing receipt in `artifacts/distributions/<version>/cli/`:
-CLI archive hash, Git revision, inspected image config identities and catalogue hash.
+CLI, SDK and plugin archive hashes, Git revision, inspected image config identities
+and catalogue hash.
 It never rebuilds artifacts or reads the personal release cache. Contract release
-versions remain independent of the shared CLI/Provider/Edge distribution version.
+versions remain independent of the shared CLI/SDK/plugin/Provider/Edge distribution version.
 
 ## Normal release
 
@@ -14,8 +15,8 @@ bun run publish --version 1.0.23
 ```
 
 The default phase is `all`: publish and verify both official Docker images, publish
-and verify the exact CLI archive under `runtime-1.0.23`, publish the catalogue, then
-promote npm `latest` for stable releases or `next` for prereleases. Publication of the
+and verify the exact CLI and SDK archives under `runtime-1.0.23`, publish the catalogue, then
+promote both packages’ npm `latest` for stable releases or `next` for prereleases. Publication of the
 runtime does not activate it on a server. Existing exact published bytes are reused.
 
 ## Upgrade the receiving Repository before admitting a new format
@@ -85,7 +86,7 @@ lost acknowledgements reconciled by reading remote state. Failures report the
 phase and an explicit resume command; no cross-registry rollback is attempted.
 No local completion journal is trusted as evidence of a remote publication.
 
-After a CLI upload or npm channel write, confirmation polls public registry
+After a CLI/SDK upload or npm channel write, confirmation polls public registry
 metadata with exponential delays from one second up to 30 seconds, for at most
 20 minutes per confirmation. Progress output distinguishes waiting from success.
 Missing metadata, transient connection failures and HTTP 429/500/502/503/504 can
@@ -113,7 +114,7 @@ before matching the recorded ID against those verified addresses. A different
 index cannot satisfy an index-pinned receipt even when its runtime config is
 unchanged. Exactly one runtime platform per component is supported, with optional
 matching BuildKit attestation descriptors.
-Existing build receipts need no conversion or rebuild. Layer transfer and
+Builds predating the SDK/plugin receipt fields must be rebuilt before publication. Layer transfer and
 validation remain Docker's responsibility. Publication uses
 ordinary Docker credentials; public metadata reads use ephemeral pull grants
 restricted to the official repositories and fixed registry/auth origins, following the [Registry V2 API](https://distribution.github.io/distribution/spec/api/) and [token protocol](https://distribution.github.io/distribution/spec/auth/token/).
@@ -134,3 +135,20 @@ native filesystem lock serializes this checkout's build/publication, and the
 remote pre/post checks detect observed conflicts; Docker tag writes and npm
 channel updates do not provide a distributed compare-and-swap. Enable registry
 immutable-tag policy where applicable. These commands do not configure it.
+
+## Agent distributions
+
+The release argument is the only version input. Build produces
+`artifacts/distributions/<version>/sdk/cyaxis-ulvia-sdk-<version>.tgz` and
+`plugins/ulvia-sdk-<version>.tar.gz`. Both plugin manifests and its embedded SDK
+receive that same version; source plugin metadata is a versionless template.
+The SDK tarball contains the exact plugin archive under `plugins/` and is
+published as `@cyaxis/ulvia-sdk`. The plugin itself includes only SDK runtime
+files, not the surrounding npm archive, so this packaging cannot recurse.
+
+Both packages are preflighted before remote writes. A missing/conflicting SDK
+blocks catalogue publication and channel promotion just like a missing CLI.
+A partial two-package promotion can be resumed with the same build; it is not
+atomic. The process does not submit plugins to OpenAI or Claude catalogues.
+Only the existing Ulvia OpenAI/Codex package is generated today; no dedicated
+Claude packaging is claimed. Publishing does not update installed plugins.

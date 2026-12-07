@@ -15,6 +15,9 @@ export async function runBuild(args: string[], failImages = false) {
             { recursive: true },
         );
         await cp(join(f.destination, "cli"), join(root, "fixture-cli"), { recursive: true });
+        for (const name of ["sdk", "plugins"]) {
+            await cp(join(f.destination, name), join(root, "fixture-clients", name), { recursive: true });
+        }
         const stub = `#!/bin/sh
 printf '%s' "\${0##*/}" >> "$ULVIA_TEST_BUILD_LOG"
 printf '\\t%s' "$@" >> "$ULVIA_TEST_BUILD_LOG"
@@ -33,6 +36,8 @@ case "\${0##*/}" in
     case "$*" in
       'run infra/images/build.ts build '*)
         if [ "$ULVIA_TEST_FAIL_IMAGES" = 1 ]; then exit 7; fi ;;
+      'run infra/distribution/clients/build.ts --version '*)
+        cp -R fixture-clients/sdk fixture-clients/plugins "artifacts/distributions/$ULVIA_TEST_VERSION/" ;;
       'run infra/cli/build.ts build '*)
         mkdir -p "artifacts/distributions/$ULVIA_TEST_VERSION/cli"
         cp fixture-cli/* "artifacts/distributions/$ULVIA_TEST_VERSION/cli/" ;;

@@ -13,7 +13,7 @@ async function build(): Promise<void> {
     await command(["bun", "run", "--cwd", "packages/features/content", "build:browser"]);
     if (version) {
         await buildDistribution(root, version);
-        console.log(`Ulvia ${version} build done (contracts, Provider manifest, Edge, Provider, CLI)`);
+        console.log(`Ulvia ${version} build done (contracts, Provider manifest, Edge, Provider, CLI, SDK and plugin)`);
     } else {
         console.log("workspace build done");
     }

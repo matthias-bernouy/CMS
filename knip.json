@@ -68,6 +68,7 @@
                 "infra/cli/build.ts",
                 "infra/images/build.ts",
                 "infra/distribution/publish.ts",
+                "infra/distribution/clients/build.ts",
                 "infra/models/prepare.ts",
                 "quality/**/check.ts",
                 "quality/ci/check-all/index.ts",

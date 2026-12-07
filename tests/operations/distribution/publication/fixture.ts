@@ -10,8 +10,8 @@ export async function publicationFixture() {
     const calls: string[] = [];
     const remote = new Set<string>();
     let fail = "";
-    let cli = false;
-    let promoted = false;
+    const published = new Set<string>();
+    const promoted = new Set<string>();
     const dependencies: PublicationPorts = {
         images: async () => {
             calls.push("inspect");
@@ -59,32 +59,35 @@ export async function publicationFixture() {
                 },
             };
         },
-        npm: async (archive) => {
-            expect(archive).toBe(f.archive);
-            calls.push("npm-preflight");
-            if (fail === "npm-preflight") {
+        npm: async (archive, _version, _transport, packageName = "@cyaxis/ulvia") => {
+            const kind = packageName === "@cyaxis/ulvia-sdk" ? "sdk" : "cli";
+            const preflight = kind === "cli" ? "npm-preflight" : "sdk-preflight";
+            const promotion = kind === "cli" ? "promotion" : "promotion-sdk";
+            expect(archive).toBe(kind === "cli" ? f.archive : f.sdkArchive);
+            calls.push(preflight);
+            if (fail === preflight) {
                 throw new Error("npm conflict");
             }
             return {
                 publish: async () => {
-                    calls.push("cli");
-                    if (fail === "cli") {
-                        throw new Error("CLI publication failed");
+                    calls.push(kind);
+                    if (fail === kind) {
+                        throw new Error("npm publication failed");
                     }
-                    cli = true;
+                    published.add(kind);
                 },
                 verify: async () => {
-                    calls.push("verify-cli");
-                    if (!cli) {
-                        throw new Error("runtime CLI missing");
+                    calls.push(`verify-${kind}`);
+                    if (!published.has(kind)) {
+                        throw new Error(`runtime ${kind} missing`);
                     }
                 },
                 promote: async () => {
-                    calls.push("promotion");
-                    if (fail === "promotion") {
+                    calls.push(promotion);
+                    if (fail === promotion) {
                         throw new Error("npm promotion failed");
                     }
-                    promoted = true;
+                    promoted.add(kind);
                 },
             };
         },
@@ -98,7 +101,8 @@ export async function publicationFixture() {
         calls,
         remote,
         dependencies,
-        promoted: () => promoted,
+        promoted: () => promoted.size === 2,
+        published,
         setFailure: (value: string) => {
             fail = value;
         },

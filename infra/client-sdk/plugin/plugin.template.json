@@ -32,6 +32,5 @@
     "sdk"
   ],
   "license": "MIT",
-  "name": "ulvia-sdk",
-  "version": "0.1.4"
+  "name": "ulvia-sdk"
 }

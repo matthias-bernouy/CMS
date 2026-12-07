@@ -1,10 +1,8 @@
 import { cp, mkdir, readFile, readdir, writeFile, rm } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
+import { versionArgument } from "../distribution/options";
 
-const version = Bun.argv.find((argument) => argument.startsWith("--version="))?.slice(10) ?? "1.0.0-experiment.13";
-if (!/^1\.0\.0-experiment\.[0-9]{1,3}$/u.test(version)) {
-    throw new Error("An explicit experimental SDK version is required");
-}
+const version = versionArgument(Bun.argv.slice(2), "Usage: bun run infra/client-sdk/build.ts --version <version>");
 const root = resolve(import.meta.dir, "../..");
 const output = join(root, "artifacts/client-sdk/package");
 const types = Bun.spawn(["bun", "x", "tsc", "--build", "packages/runtimes/ulvia-client"], {
@@ -99,7 +97,8 @@ await writeFile(
                 "./node": { types: "./types/node.d.ts", default: "./dist/node.js" },
             },
             bin: { "ulvia-client": "./dist/cli.js" },
-            files: ["dist", "types", "README.md", "SKILL.md", "LICENSE"],
+            files: ["dist", "types", "README.md", "SKILL.md", "LICENSE", "plugins"],
+            publishConfig: { access: "public", registry: "https://registry.npmjs.org/" },
             engines: { node: ">=22" },
         },
         null,

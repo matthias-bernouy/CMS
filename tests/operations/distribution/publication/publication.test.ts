@@ -52,7 +52,7 @@ test("catalogue refuses missing runtime before contacting the Repository", async
     }
 });
 
-test.each(["edge", "provider", "cli", "promotion"])(
+test.each(["edge", "provider", "cli", "sdk", "promotion", "promotion-sdk"])(
     "%s interruption resumes from observed remote state",
     async (failure) => {
         const f = await publicationFixture();
@@ -62,7 +62,7 @@ test.each(["edge", "provider", "cli", "promotion"])(
             const alreadyPublished = new Set(f.remote);
             f.calls.length = 0;
             f.setFailure("");
-            await f.publish(failure === "promotion" ? "catalogue" : "all");
+            await f.publish(failure.startsWith("promotion") ? "catalogue" : "all");
             for (const component of alreadyPublished) {
                 expect(f.calls).not.toContain(`push-${component}`);
             }
@@ -73,37 +73,43 @@ test.each(["edge", "provider", "cli", "promotion"])(
     },
 );
 
-test.each(["archive", "catalogue", "extra-file", "special-file", "image", "npm-preflight", "images-preflight"])(
-    "%s preflight refusal leaves remote state unchanged",
-    async (failure) => {
-        const f = await publicationFixture();
-        try {
-            if (failure === "archive") {
-                await writeFile(f.archive, "tampered");
-            }
-            if (failure === "catalogue") {
-                const path = join(f.destination, "repository/contracts/example/simple/1.0.0.json");
-                await writeFile(path, JSON.stringify({ ...JSON.parse(await readFile(path, "utf8")), name: "Changed" }));
-            }
-            if (failure === "extra-file" || failure === "special-file") {
-                await writeFile(
-                    join(f.destination, "repository", failure === "special-file" ? "__proto__" : "extra"),
-                    "extra",
-                );
-            }
-            if (failure === "image") {
-                f.dependencies.images = async () => [{ ...f.images[0]!, id: `sha256:${"c".repeat(64)}` }, f.images[1]!];
-            }
-            f.setFailure(failure);
-            await expect(f.publish()).rejects.toThrow();
-            expect(f.remote.size).toBe(0);
-            expect(f.calls).not.toContain("cli");
-            expect(f.calls).not.toContain("promotion");
-        } finally {
-            await f.close();
+test.each([
+    "archive",
+    "catalogue",
+    "extra-file",
+    "special-file",
+    "image",
+    "npm-preflight",
+    "sdk-preflight",
+    "images-preflight",
+])("%s preflight refusal leaves remote state unchanged", async (failure) => {
+    const f = await publicationFixture();
+    try {
+        if (failure === "archive") {
+            await writeFile(f.archive, "tampered");
         }
-    },
-);
+        if (failure === "catalogue") {
+            const path = join(f.destination, "repository/contracts/example/simple/1.0.0.json");
+            await writeFile(path, JSON.stringify({ ...JSON.parse(await readFile(path, "utf8")), name: "Changed" }));
+        }
+        if (failure === "extra-file" || failure === "special-file") {
+            await writeFile(
+                join(f.destination, "repository", failure === "special-file" ? "__proto__" : "extra"),
+                "extra",
+            );
+        }
+        if (failure === "image") {
+            f.dependencies.images = async () => [{ ...f.images[0]!, id: `sha256:${"c".repeat(64)}` }, f.images[1]!];
+        }
+        f.setFailure(failure);
+        await expect(f.publish()).rejects.toThrow();
+        expect(f.remote.size).toBe(0);
+        expect(f.calls).not.toContain("cli");
+        expect(f.calls).not.toContain("promotion");
+    } finally {
+        await f.close();
+    }
+});
 
 test("changed artifacts during preflight cannot enter the runtime publication", async () => {
     const f = await publicationFixture();

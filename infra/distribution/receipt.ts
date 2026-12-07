@@ -1,3 +1,6 @@
+import { isDeepStrictEqual } from "node:util";
+import { readClientArtifacts } from "./clients/artifacts";
+import type { ClientArtifacts } from "./clients/artifacts";
 import { lstat, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { COMPONENTS, imageReference } from "../images/inspection";
@@ -13,6 +16,7 @@ export type BuildReceipt = {
     sha256: string;
     images: readonly ImageArtifact[];
     catalogueSha256: string;
+    clients: ClientArtifacts;
 };
 
 export function receiptPath(root: string, version: string): string {
@@ -33,7 +37,7 @@ export async function completeReceipt(
     }
     await writeFile(
         path,
-        `${JSON.stringify({ ...receipt, images, catalogueSha256: await catalogueHash(join(root, "repository")) }, null, 4)}\n`,
+        `${JSON.stringify({ ...receipt, images, clients: await readClientArtifacts(root, version), catalogueSha256: await catalogueHash(join(root, "repository")) }, null, 4)}\n`,
     );
     return readReceipt(root, version);
 }
@@ -56,7 +60,8 @@ export async function readReceipt(root: string, version: string): Promise<BuildR
                 !/^sha256:[a-f0-9]{64}$/u.test(image.id),
         ) ||
         receipt.sha256 !== (await fileHash(join(root, "cli", archive))) ||
-        receipt.catalogueSha256 !== (await catalogueHash(join(root, "repository")))
+        receipt.catalogueSha256 !== (await catalogueHash(join(root, "repository"))) ||
+        !isDeepStrictEqual(receipt.clients, await readClientArtifacts(root, version))
     ) {
         throw new Error("Invalid or modified build artifacts; rebuild before publishing");
     }

@@ -18,5 +18,6 @@ export async function buildDistribution(root: string, version: string): Promise<
     await command(["bun", "run", "infra/cli/build.ts", "build", "--version", version], {
         cwd: root,
     });
+    await command(["bun", "run", "infra/distribution/clients/build.ts", "--version", version], { cwd: root });
     await completeReceipt(destination, version, revision, await inspectImages(version, revision));
 }

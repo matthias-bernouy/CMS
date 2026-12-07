@@ -82,15 +82,28 @@ export async function publishDistribution(
             await dependencies.run(["npm", "--version"], { capture: true });
         }
         const images = await dependencies.remoteImages(receipt.images);
-        const npm = await dependencies.npm(join(source, "cli", receipt.archive), version);
+        const packages = [
+            await dependencies.npm(join(source, "cli", receipt.archive), version),
+            await dependencies.npm(
+                join(source, "sdk", receipt.clients.sdk.archive),
+                version,
+                undefined,
+                "@cyaxis/ulvia-sdk",
+            ),
+        ];
         await unchanged();
         if (phase !== "catalogue") {
             await images.publish();
             await unchanged();
-            await npm.publish();
+            for (const publication of packages) {
+                await unchanged();
+                await publication.publish();
+            }
         }
         await images.verify();
-        await npm.verify();
+        for (const publication of packages) {
+            await publication.verify();
+        }
         runtimeReady = true;
         console.log(
             `Runtime ${version} is published and verified; release-channel promotion requires the catalogue phase.`,
@@ -105,9 +118,14 @@ export async function publishDistribution(
         stage = "promotion";
         await unchanged();
         await images.verify();
-        await npm.verify();
-        await npm.promote();
-        console.log(`Published Ulvia ${version}: runtime, catalogue and npm release channel.`);
+        for (const publication of packages) {
+            await publication.verify();
+        }
+        for (const publication of packages) {
+            await unchanged();
+            await publication.promote();
+        }
+        console.log(`Published Ulvia ${version}: runtime, SDK/plugin, catalogue and npm release channels.`);
     } catch (cause) {
         throw new DistributionPublicationError(version, stage, runtimeReady, cause);
     }

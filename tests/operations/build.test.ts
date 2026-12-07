@@ -15,7 +15,7 @@ test("unversioned builds prepare workspace outputs without building distribution
 });
 
 test.each(["1.2.3", "1.2.3-beta.1"])(
-    "versioned builds snapshot exact contracts, images and CLI for %s",
+    "versioned builds snapshot exact contracts, images, CLI, SDK and plugin for %s",
     async (version) => {
         const result = await runBuild(["--version", version]);
         expect(result.status).toBe(0);
@@ -24,6 +24,7 @@ test.each(["1.2.3", "1.2.3-beta.1"])(
             ["git", "rev-parse", "HEAD"],
             ["bun", "run", "infra/images/build.ts", "build", "--version", version],
             ["bun", "run", "infra/cli/build.ts", "build", "--version", version],
+            ["bun", "run", "infra/distribution/clients/build.ts", "--version", version],
             ["docker", "image", "inspect", `docker.io/cyaxis/ulvia-edge:${version}`],
             ["docker", "image", "inspect", `docker.io/cyaxis/ulvia-provider:${version}`],
         ]);
@@ -31,6 +32,8 @@ test.each(["1.2.3", "1.2.3-beta.1"])(
         expect(result.receipt?.sha256).toMatch(/^[a-f0-9]{64}$/u);
         expect(result.receipt?.catalogueSha256).toMatch(/^[a-f0-9]{64}$/u);
         expect(result.receipt?.images).toHaveLength(2);
+        expect(result.receipt?.clients.sdk.version).toBe(version);
+        expect(result.receipt?.clients.plugins[0].version).toBe(version);
     },
 );
 
