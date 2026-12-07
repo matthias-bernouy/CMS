@@ -69,6 +69,8 @@ completed browser journey or deployment.
 
 ## Images And UI Quality
 
+- [Repository availability — 2026-12-07](quality/2026-12-07-repository-availability-implementation.md): measured corrections, durable publication recovery and validation limits; [incident diagnosis](quality/2026-12-07-repository-availability-root-cause.md).
+
 - [Agent feedback corrections — 2026-12-06](quality/2026-12-06-agent-feedback-corrections.md): collection refusals, publication history, Page indexing and full runtime verification.
 
 - [Files and responsive images](images/README.md).
