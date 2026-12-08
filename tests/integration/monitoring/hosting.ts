@@ -103,28 +103,19 @@ export async function exerciseHosting(client: ReturnType<typeof monitoringClient
             (item: { hostname: string }) => item.hostname === target.hostname,
         );
     const beforeRefusal = await originalDomain();
-    const stale = await client.request(
+    const protectedCallback = await client.request(
         "ulvia/cms.hosting",
         "domains.disable",
-        { hostname: target.hostname, expectedRevision: created.domain.revision },
+        { hostname: target.hostname, expectedRevision: beforeRefusal.revision },
         true,
     );
-    expect(stale.status).toBe(409);
-    await stale.body?.cancel();
+    expect(protectedCallback.status).toBe(409);
+    await protectedCallback.body?.cancel();
     const currentDomain = await originalDomain();
     expect(currentDomain).toEqual(beforeRefusal);
-    expect(
-        (
-            await client.hosting(
-                "domains.disable",
-                { hostname: target.hostname, expectedRevision: currentDomain.revision },
-                true,
-            )
-        ).state,
-    ).toBe("disabled");
-    const gone = await fetch(target.origin);
-    expect(gone.status).toBe(404);
-    await gone.body?.cancel();
+    const stillRedirects = await fetch(target.origin, { redirect: "manual" });
+    expect(stillRedirects.status).toBe(308);
+    await stillRedirects.body?.cancel();
     await client.hosting("zones.disable", { hostname: verified.hostname, expectedRevision: verified.revision }, true);
     expect(
         (await client.hosting("domains.list", { instanceId: created.instance.id, after: null, limit: 50 })).items.some(
