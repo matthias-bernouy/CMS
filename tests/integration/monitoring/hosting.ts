@@ -48,7 +48,7 @@ export async function exerciseHosting(client: ReturnType<typeof monitoringClient
     expect(admitted.domain.state).toBe("verified");
     const custom = await client.hosting(
         "domains.claim",
-        { instanceId: created.instance.id, origin: "https://custom.control-journey.performance.test" },
+        { instanceId: created.instance.id, origin: "https://custom-control-journey.performance.test" },
         true,
     );
     expect(custom.domain.state).toBe("pending");
