@@ -4,6 +4,7 @@ import type { ContentRepository } from "@bernouy/content";
 import type { CollectionStore } from "../../core/CollectionStore";
 import { collectionPageBatches } from "./pageScan";
 import type { UsageContributor } from "./interfaces";
+import { USAGE_LIMITS } from "./analysis/collector";
 
 export function usageDigest(value: unknown): string {
     return `sha256:${createHash("sha256")
@@ -41,16 +42,36 @@ export async function readUsageSnapshot(
         ),
     ]);
     const pages = [];
-    for await (const batch of collectionPageBatches(repository)) {
-        pages.push(...batch);
+    const scanIssues: string[] = [];
+    let bytes = 0;
+    scan: for await (const batch of collectionPageBatches(repository)) {
+        for (const page of batch) {
+            if (pages.length >= USAGE_LIMITS.documents || bytes + page.content.length * 2 > USAGE_LIMITS.scannedBytes) {
+                scanIssues.push(
+                    `Usage Page snapshot limit exceeded (${USAGE_LIMITS.documents} Pages; ${USAGE_LIMITS.scannedBytes} UTF-16 content bytes)`,
+                );
+                break scan;
+            }
+            bytes += page.content.length * 2;
+            pages.push(page);
+        }
     }
     const revisions = {
         collections: String(installed.revision),
-        pages: usageDigest(pages),
+        pages: usageDigest({ pages, scanIssues }),
         blocs: usageDigest(records),
         system: usageDigest(system),
         ...Object.fromEntries(extensionSnapshots.map((snapshot) => [`consumer:${snapshot.id}`, usageDigest(snapshot)])),
     };
-    return { installed, system, records, pages, extensionSnapshots, revisions, digest: usageDigest(revisions) };
+    return {
+        installed,
+        system,
+        records,
+        pages,
+        extensionSnapshots,
+        revisions,
+        scanIssues,
+        digest: usageDigest(revisions),
+    };
 }
 export type UsageSnapshot = Awaited<ReturnType<typeof readUsageSnapshot>>;

@@ -1,8 +1,8 @@
 import { MongoClient } from "mongodb";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { readDeploymentState } from "../../../../src/runtime/stack/orchestration/state";
-import type { UpgradeFixture } from "./fixture";
+import { readDeploymentState } from "../../../../../src/runtime/stack/orchestration/state";
+import type { UpgradeFixture } from "../fixture";
 export async function database(f: UpgradeFixture) {
     const state = (await readDeploymentState(f.paths))!.applied!;
     const env = JSON.parse(await readFile(join(f.paths.services, "deployments", state.id, "environment.json"), "utf8"));

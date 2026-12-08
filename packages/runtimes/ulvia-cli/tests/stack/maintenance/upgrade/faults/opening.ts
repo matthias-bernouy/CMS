@@ -1,7 +1,7 @@
 import { expect } from "bun:test";
 import { join } from "node:path";
 import { writeFile, readFile } from "node:fs/promises";
-import { until, journal } from "../database";
+import { until, journal } from "../runtime/database";
 import type { UpgradeFixture } from "../fixture";
 import type { HistoricalData } from "../seed";
 export async function crashOpening(f: UpgradeFixture, data: HistoricalData) {

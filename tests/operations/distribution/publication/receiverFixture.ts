@@ -16,10 +16,12 @@ import type { PublicationPorts } from "../../../../infra/distribution/publish";
 import type { PublicationPhase } from "../../../../infra/distribution/options";
 import { registryFixture } from "../images/fixture";
 import { npmFixture } from "../npm/fixture";
+import { upgradeProofFixture } from "./proofFixture";
+import { UPGRADE_TARGET_VERSION } from "../../../../infra/releases/validation/policy";
 
 /** Real Registry HTTP/admission, with a deliberately old receiver and fake external distribution registries. */
 export async function receiverFixture() {
-    const f = await npmFixture();
+    const f = await npmFixture(UPGRADE_TARGET_VERSION);
     const sdk = await npmFixture(f.version, "@cyaxis/ulvia-sdk");
     const files = new LocalArtifactFiles(join(f.destination, "repository"));
     const contracts = new LocalContractReleases(files);
@@ -34,6 +36,7 @@ export async function receiverFixture() {
         }),
     );
     await completeReceipt(f.destination, f.version, f.revision, f.images);
+    await upgradeProofFixture(f.destination, f.version);
     const remoteRoot = join(f.root, "receiver");
     const registry = new FilesystemRepositoryPublicationRegistry(remoteRoot);
     let supportsEvents = false;

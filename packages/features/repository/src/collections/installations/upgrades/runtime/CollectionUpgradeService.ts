@@ -1,6 +1,7 @@
 import type { CollectionRelease } from "../../../interfaces/CollectionRelease";
 import { runSiteUpgrade } from "repository/site-upgrades/run";
 import { siteUsageInventory } from "../usage/inventory";
+import { CollectionUpgradePlanError } from "./CollectionUpgradePlanError";
 import type { ContentRepository } from "@bernouy/content";
 import type { CollectionStore } from "../../core/CollectionStore";
 import type {
@@ -71,8 +72,11 @@ export class CollectionUpgradeService {
             return this.run(existing);
         }
         const plan = await this.plan(siteId, targets);
-        if (plan.planDigest !== planDigest || plan.status !== "applicable") {
-            throw conflict("The upgrade plan is stale, blocked or incomplete");
+        if (plan.planDigest !== planDigest) {
+            throw conflict("The upgrade plan is stale; repeat the analysis and review the new plan");
+        }
+        if (plan.status !== "applicable") {
+            throw new CollectionUpgradePlanError(plan.status);
         }
         const snapshot = await this.collections.snapshot(siteId);
         const source = snapshot.collections.map(({ release: _, ...installation }) => installation);

@@ -9,7 +9,7 @@ test("the complete official inventory exposes HTTP only and contains no withdraw
     const index = JSON.parse(await readFile(resolve(bootstrap, "index.json"), "utf8")) as { contracts: string[] };
     const seen = new Set<string>();
     let capabilities = 0;
-    for (const path of index.contracts) {
+    for (const path of index.contracts.filter((path) => !path.startsWith("contracts/retirement-"))) {
         const { release } = await admitContractReleaseJson(await readFile(resolve(bootstrap, path)));
         seen.add(release.contractId);
         expect(release.capabilities.length).toBeGreaterThan(0);

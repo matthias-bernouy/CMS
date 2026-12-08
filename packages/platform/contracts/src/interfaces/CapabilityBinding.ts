@@ -7,4 +7,7 @@ interface ArchivedBindingDefinition {
 }
 
 /** Stable IDs distinguish alternate exposures of the same domain operation. */
-export type CapabilityBinding = (HttpBindingDefinition | ArchivedBindingDefinition) & { readonly id: string };
+export type CapabilityBinding = (HttpBindingDefinition | ArchivedBindingDefinition) & {
+    readonly id: string;
+    readonly deprecation?: Readonly<{ retirement: true; reason: string }>;
+};

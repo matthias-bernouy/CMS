@@ -10,6 +10,7 @@ import { bootstrapOfficialRepository } from "../commands/bootstrap";
 export type OfficialBootstrapArtifacts = Readonly<{
     runtimeArtifact: ImplementationArtifact;
     contracts: Readonly<Record<string, string>>;
+    retirements: readonly string[];
     contractAssets: readonly { contractId: string; id: string; bytes: Uint8Array }[];
     workflows: Readonly<Record<string, string>>;
     provider: string;
@@ -19,6 +20,9 @@ export type OfficialBootstrapArtifacts = Readonly<{
 export async function buildOfficialBootstrapArtifacts(): Promise<OfficialBootstrapArtifacts> {
     const resources = await prepareOfficialResources();
     const contracts: Record<string, string> = {};
+    const retirements: string[] = [];
+    const features = await compileOfficialFeatures();
+    const current = new Set(features.contracts.map(({ digest }) => digest));
     const workflows: Record<string, string> = {};
     const contractAssets: { contractId: string; id: string; bytes: Uint8Array }[] = [];
     const provider = resources.find((resource) => resource.kind === "provider-manifest")!.admission;
@@ -28,6 +32,10 @@ export async function buildOfficialBootstrapArtifacts(): Promise<OfficialBootstr
         }
         if (resource.kind === "contract") {
             const { admission } = resource;
+            if (!current.has(admission.digest)) {
+                retirements.push(admission.canonicalJson);
+                continue;
+            }
             contracts[admission.release.contractId] = admission.canonicalJson;
             for (const asset of [...(admission.documentationAssets ?? []), ...(admission.fixtureAssets ?? [])]) {
                 contractAssets.push({
@@ -40,8 +48,9 @@ export async function buildOfficialBootstrapArtifacts(): Promise<OfficialBootstr
     }
 
     return {
-        runtimeArtifact: createImplementationArtifact(await compileOfficialFeatures()),
+        runtimeArtifact: createImplementationArtifact(features),
         contracts,
+        retirements,
         workflows,
         contractAssets,
         provider: provider.canonicalJson,
@@ -56,6 +65,12 @@ export async function writeOfficialBootstrapArtifacts(
     artifacts ??= await buildOfficialBootstrapArtifacts();
     await rm(root, { recursive: true, force: true });
     const contractPaths: string[] = [];
+    for (const bytes of artifacts.retirements) {
+        const release = JSON.parse(bytes);
+        const path = `contracts/retirement-${resourceName(release.contractId)}-${release.version}/definition.json`;
+        contractPaths.push(path);
+        await writeArtifact(root, path, bytes);
+    }
     for (const [id, bytes] of Object.entries(artifacts.contracts)) {
         const path = id.startsWith("ulvia/cms.")
             ? `contracts/cms/${resourceName(id)}/definition.json`

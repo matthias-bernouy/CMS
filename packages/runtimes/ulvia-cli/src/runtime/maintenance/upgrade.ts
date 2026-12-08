@@ -127,7 +127,9 @@ export async function protectedUpgrade(
         }
         await restoreInstallationBackup(paths, destination, log, journal);
         const code =
-            error instanceof Error ? /FORMS_[A-Z_]+|PROVIDER_RELEASE_UNSUPPORTED/u.exec(error.message)?.[0] : undefined;
+            error instanceof Error
+                ? /(?:FORMS|SYSTEM)_[A-Z_]+|PROVIDER_RELEASE_UNSUPPORTED/u.exec(error.message)?.[0]
+                : undefined;
         throw new Error(
             `Upgrade failed before traffic opening. Previous installation restored.${code ? ` Diagnostic: ${code}.` : ""}`,
             { cause: error },

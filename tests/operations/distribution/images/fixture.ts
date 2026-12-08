@@ -17,7 +17,7 @@ export function registryFixture(artifact = image) {
     const writes: string[] = [];
     let lost = false;
     let refusal = 0;
-    function put(value: unknown, reference = "1.2.3") {
+    function put(value: unknown, reference = artifact.reference.slice(artifact.reference.lastIndexOf(":") + 1)) {
         const document = manifest(value);
         documents.set(reference, document);
         documents.set(document.digest, document);
@@ -56,7 +56,7 @@ export function registryFixture(artifact = image) {
             : Response.json({ errors: [{ code: "MANIFEST_UNKNOWN" }] }, { status: 404 });
     };
     return {
-        image,
+        image: artifact,
         put,
         runtime,
         documents,

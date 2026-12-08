@@ -128,3 +128,51 @@ not retried. Catalogue cancellation releases its readers without installing or
 changing a release. The legacy available-collections query still returns all
 eligible historical versions; use the paged discovery capabilities for bounded
 interactive exploration.
+
+### Usage inventory bounds and upgrade refusals
+
+Usage analysis computes dependency reachability, rather than listing every nested
+path through the same dependency graph. Each installed Bloc is expanded once per
+Page context (Page identity, path and draft/published state), or per local Bloc
+document/state. Repeated occurrences still contribute their own setting, text, asset and
+capability references. Immutable descendants contribute their transitive
+requirements once in that context. Catalogue declarations remain separate from
+runtime uses. Locations are deterministic representative locations; they are not
+an exhaustive list of paths. Counts therefore describe unique semantic uses in
+each context, not rendered Bloc instances.
+
+The request-local analysis stops and reports `complete: false` when any bound is
+exceeded:
+
+| Bound | Limit |
+| --- | ---: |
+| Unique references across the site | 100,000 |
+| Estimated retained reference/key storage | 32 MiB |
+| Individual scanned document | 2 MiB of UTF-16 content |
+| Total scanned document input | 64 MiB of UTF-16 content |
+| Documents scanned | 100,000 |
+| Bloc expansions across all root contexts | 100,000 |
+| Dependency edges considered | 1,000,000 |
+| Page snapshot | 100,000 Pages or 64 MiB of UTF-16 content |
+| Diagnostic location length | 4,096 UTF-16 units |
+
+These are analysis bounds, not guaranteed process heap limits. The scanner cache
+is request-local and independently capped at 128 entries / 8 MiB of estimated
+storage. Content adapters and authoritative consumer extensions retain their own
+read and snapshot bounds. Analysis brackets its work with two snapshots to detect
+concurrent changes; Page reads remain cursor-paginated in batches of 500.
+
+On an analysis limit refusal, `unknown` includes the bound, partial retained/work
+counts and up to ten Page contexts with the most retained unique references.
+These are contributors within the analysed prefix, not an exhaustive ranking of
+unvisited Pages. `limit` on `list-site-usage` only controls response pagination;
+it does not increase analysis budgets. Each pagination request recomputes the
+inventory and checks its digest, so use the first response's diagnostics before
+requesting all references.
+
+`apply-collection-upgrade` refuses an unchanged but `incomplete` or `blocked`
+plan with `INVALID_INPUT`, with a safe message identifying that status. It
+creates no upgrade intent or maintenance fence. A changed plan digest remains
+`REVISION_CONFLICT`. Read the plan's issues, resolve them, then obtain and review
+a fresh applicable plan. Neither a manual switch nor raising a pagination limit
+can replace a complete dependency proof.

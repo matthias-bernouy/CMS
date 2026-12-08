@@ -12,7 +12,13 @@ disappear, including optional fields nested in objects, arrays or maps. Changes
 to access, behavior, idempotency, sensitivity, response effects or declared errors
 that break the existing contract require a new capability. Existing HTTP routes,
 parameter mappings, codecs and response contracts remain executable; additional
-bindings may be introduced. Changing an exact parent compares effective inherited
+bindings may be introduced. A transport exposure can be withdrawn only in a higher
+major after that binding was explicitly marked `deprecation: { retirement: true,
+reason: "..." }` in a previously published stable release. This applies to every
+transport, including HTTP; a major alone never bypasses the lifecycle gate.
+Surviving exposures and domain contracts retain all their identity guarantees.
+Catalogue-only retirement declarations do not add executable runtime support.
+Changing an exact parent compares effective inherited
 capabilities rather than only the child's authored additions.
 
 Adding an error `output` schema, including a required `message`, is a compatible

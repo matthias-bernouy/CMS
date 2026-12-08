@@ -4,8 +4,8 @@
         "digest": "sha256:a4a08ba9dc294570684dc5695bae31c106619ce3160d3960213d37ac2987d608"
     },
     "ulvia/cms.emailer.smtp": {
-        "version": "1.1.0",
-        "digest": "sha256:180fc7ea89a27b12177343a872e08a4df7c5e371a9595ea9203188a4a0a854fa"
+        "version": "2.0.0",
+        "digest": "sha256:242dd50ce65c39f3cbd493762da4cd1ab5066e389a54fc2b7fd49432e94b7a5e"
     },
     "ulvia/cms.email-templates": {
         "version": "2.0.0",
@@ -56,8 +56,8 @@
         "digest": "sha256:55ad112d89e38915ccb21fc6cc7ebe65d43d670c76da79be6d465f79758e0ce5"
     },
     "ulvia/cms.installations": {
-        "version": "2.0.0",
-        "digest": "sha256:0a6fe357dce28bb8c786991549d3cbbd874e0899d6cfa6bcf1de7d63e6be4463"
+        "version": "2.0.1",
+        "digest": "sha256:a076d0f738156169d84ccb56d72fed9ab7e13575d7c312e61d8eea1f451f3f3a"
     },
     "ulvia/cms.hosting": {
         "version": "2.0.0",

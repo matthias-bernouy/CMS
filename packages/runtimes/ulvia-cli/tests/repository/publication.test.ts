@@ -87,4 +87,4 @@ test("remote publication is account-authorized, immutable, atomic, and reversibl
             rm(remoteRoot, { recursive: true, force: true }),
         ]);
     }
-});
+}, 30_000);

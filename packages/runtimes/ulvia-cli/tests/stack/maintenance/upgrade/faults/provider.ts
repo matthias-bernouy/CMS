@@ -1,10 +1,10 @@
 import { verifyPresentation } from "./presentation";
 import { expect } from "bun:test";
 import { runCommand } from "../../../../../src/runtime/process";
-import { until, journal } from "../database";
+import { until, journal } from "../runtime/database";
 import type { UpgradeFixture } from "../fixture";
 import type { HistoricalData } from "../seed";
-export async function crashProvider(f: UpgradeFixture, data: HistoricalData) {
+export async function crashProvider(f: UpgradeFixture, data: Pick<HistoricalData, "legacy">) {
     const cli = await f.start("new", [
         "upgrade",
         "--version",

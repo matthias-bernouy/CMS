@@ -22,13 +22,14 @@ export async function applyFormsMigration(
     endpoint: string,
     expected: string,
     exportSettings: (value: unknown) => Promise<void>,
+    skip?: ReadonlySet<string>,
 ) {
-    const before = await formsMigrationPlan(mongo, artifacts, endpoint);
+    const before = await formsMigrationPlan(mongo, artifacts, endpoint, skip);
     if (before.digest !== expected) {
         throw new Error("FORMS_MIGRATION_PLAN_CHANGED");
     }
     const support = new ProviderExecutionSupport();
-    for await (const row of formsMigrationInstances(mongo, artifacts, endpoint)) {
+    for await (const row of formsMigrationInstances(mongo, artifacts, endpoint, skip)) {
         const changed = await migrateFormsV1(row.db, row.version, true, (value) =>
             exportSettings({ instanceId: row.instance.id, ...(value as object) }),
         );

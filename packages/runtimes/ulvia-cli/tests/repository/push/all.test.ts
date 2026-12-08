@@ -38,14 +38,14 @@ test("push all publishes SDK artifacts without builtin collections, then inferre
         await f.run(["release", resolve(import.meta.dir, "../../../../../../infra/releases")]);
         f.output.length = 0;
         await f.run(["push", "all"]);
-        expect(await f.remoteFiles.list("contracts")).toHaveLength(20);
+        expect(await f.remoteFiles.list("contracts")).toHaveLength(29);
         expect(await f.remoteFiles.list("providers")).toHaveLength(1);
         expect(await f.remoteFiles.list("workflows")).toHaveLength(3);
         expect(await f.remoteFiles.get("workflows", "ulvia", "ulvia/form-submission-email", "2.0.0")).not.toBeNull();
         expect(await new LocalCollectionRepository(f.remote).list()).toEqual([]);
-        expect(f.output.slice(1, 21).every((line) => line.startsWith("+ contract"))).toBe(true);
-        expect(f.output[21]).toStartWith("+ provider-manifest");
-        expect(f.output.at(-1)).toBe("Published 24 local releases.");
+        expect(f.output.slice(1, 30).every((line) => line.startsWith("+ contract"))).toBe(true);
+        expect(f.output[30]).toStartWith("+ provider-manifest");
+        expect(f.output.at(-1)).toBe("Published 33 local releases.");
         const provider = JSON.parse(await readFile(join(source, "providers/primary-provider/definition.json"), "utf8"));
         await f.run(["push", `${provider.providerId}@${provider.version}`]);
         expect(f.output.at(-1)).toStartWith("= provider-manifest");

@@ -23,6 +23,7 @@
         "content-storage": "bun --no-macros run packages/runtimes/ulvia-provider-server/src/maintenance/index.ts",
         "build": "bun run build.ts",
         "publish": "bun run infra/distribution/publish.ts",
+        "validate-upgrade": "bun run infra/releases/validation/run.ts",
         "clean": "bun run quality/ci/clean.ts",
         "perf": "bun run infra/workspace.ts perf"
     },

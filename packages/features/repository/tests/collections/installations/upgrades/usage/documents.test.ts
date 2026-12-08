@@ -2,11 +2,11 @@ import { expect, test } from "bun:test";
 import { InMemoryContentRepository } from "@bernouy/content";
 import { CollectionStore } from "repository/collections/installations/core/CollectionStore";
 import { MemoryCollectionStorage } from "repository/collections/installations/default-implementation/memory/MemoryCollectionStorage";
-import { CollectionUpgradeService } from "../../../../src/collections/installations/upgrades/runtime/CollectionUpgradeService";
+import { CollectionUpgradeService } from "../../../../../src/collections/installations/upgrades/runtime/CollectionUpgradeService";
 import { MemorySiteUpgradeStorage } from "repository/site-upgrades/memory";
-import { prepareCollectionUpgrade } from "../../../../src/collections/installations/upgrades/planning/plan";
-import { collectionDocument } from "../../fixtures";
-import { collectionFixture } from "../../admission/examples/buildFixture";
+import { prepareCollectionUpgrade } from "../../../../../src/collections/installations/upgrades/planning/plan";
+import { collectionDocument } from "../../../fixtures";
+import { collectionFixture } from "../../../admission/examples/buildFixture";
 
 test.each([
     ['<main><main><slot name="body"></slot></main></main>', "nested inside"],
@@ -95,9 +95,7 @@ test.each(["draft", "published", "snapshot"] as const)(
                     location: expect.stringContaining(page.id),
                 }),
             );
-            await expect(service.apply("site", targets, plan.planDigest)).rejects.toThrow(
-                "stale, blocked or incomplete",
-            );
+            await expect(service.apply("site", targets, plan.planDigest)).rejects.toThrow("plan is blocked");
             expect(await collections.revision("site")).toBe(1);
         }
         expect(await repository.getAllPages()).toEqual(before);

@@ -5,7 +5,7 @@ import { historicalVersion } from "./historical";
 import { crashMigration } from "./faults/migration";
 import { crashProvider } from "./faults/provider";
 import { crashOpening } from "./faults/opening";
-import { journal } from "./database";
+import { journal } from "./runtime/database";
 import { readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 const journey = process.env.ULVIA_RUN_UPGRADE_CRASH_JOURNEY === "1" ? test : test.skip;

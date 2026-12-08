@@ -143,6 +143,7 @@ bun run perf
 bun run format
 bun run build
 bun run test
+bun run validate-upgrade --version <version>
 bun run publish --version <version>
 bun run clean
 ```
@@ -171,6 +172,7 @@ regeneration or personal release-cache discovery. Contract versions remain indep
   Git worktree before the initial check. Read-only reviews can share a checkout.
   Do not fix findings from another worktree or unrelated pre-existing findings
   merely to make the global report cleaner.
+- Before publishing any distribution phase, run `verify`, commit the reviewed executable sources, build the exact version, and run `bun run validate-upgrade --version <version>`. Publication requires the sealed native upgrade proof for that exact receipt and image identities. Review the predecessor and the real native journey in `infra/releases/validation/policy.ts` for every new target version; a previous release's proof or a unit-only migration result is insufficient. Rebuilding invalidates the proof. Do not deploy to production before the reviewed local upgrade and rollback/restart/recovery journeys pass.
 - Address errors introduced by the task. Review new `INFO` and `WARNING`
   findings in the task's scope as guidance. A directory-fanout `ERROR` is
   blocking and must be resolved.

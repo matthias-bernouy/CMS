@@ -107,9 +107,10 @@ The CLI consumes released software images; it never builds them. Workspace
 authors build a complete distribution and publish its artifacts explicitly:
 
 ```bash
-bun run build --version 1.0.7
-bun run publish --version 1.0.7
-ulvia upgrade --version 1.0.7
+bun run build --version 1.0.27
+bun run validate-upgrade --version 1.0.27
+bun run publish --version 1.0.27
+ulvia upgrade --version 1.0.27
 ```
 
 Publish both images and the CLI under the same distribution version. The CLI
@@ -135,8 +136,9 @@ The host CLI is a separate public npm artifact. Its private workspace sources
 are bundled so the published package has no `workspace:*` dependencies:
 
 ```bash
-bun run publish --version 1.0.7
-bun add --global @cyaxis/ulvia@1.0.7
+bun run validate-upgrade --version 1.0.27
+bun run publish --version 1.0.27
+bun add --global @cyaxis/ulvia@1.0.27
 ```
 
 The build writes the archive and its single receipt directly into

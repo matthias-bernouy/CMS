@@ -18,12 +18,18 @@ export function smtpRequests(origin: string, contracts: readonly ResolvedContrac
             authenticated?: boolean;
         } = {},
     ) => {
+        const contractId = options.claims?.contractId ?? contracts[0]!.release.contractId;
+        const contractVersion = routes.find(
+            (route) =>
+                route.contractId === contractId &&
+                route.capability.id === (options.claims?.capabilityId ?? "emailer.send"),
+        )!.contractVersion;
         const claims: ProviderInvocationClaims = {
             version: 1,
             requestId: crypto.randomUUID(),
             instanceId: scope.instanceId,
-            contractId: contracts[0]!.release.contractId,
-            contractVersion: contracts[0]!.release.version,
+            contractId,
+            contractVersion,
             capabilityId: "emailer.send",
             actorKind: "administrator",
             subjectId: "admin-a",

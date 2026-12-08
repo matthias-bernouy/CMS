@@ -3,7 +3,7 @@ import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect } from "bun:test";
 import { runCommand } from "../../../../../src/runtime/process";
-import { database, until, journal } from "../database";
+import { database, until, journal } from "../runtime/database";
 import type { UpgradeFixture } from "../fixture";
 import type { HistoricalData } from "../seed";
 export async function crashMigration(f: UpgradeFixture, data: HistoricalData) {

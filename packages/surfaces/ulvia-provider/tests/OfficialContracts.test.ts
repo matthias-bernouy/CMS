@@ -182,14 +182,18 @@ function report(contracts: Awaited<ReturnType<typeof loadOfficialContract>>[]) {
 let officialCatalogue: ReturnType<typeof loadOfficialCatalogue> | undefined;
 async function loadOfficialContract(contractId: string) {
     // All cases consume the same immutable kit; dispatchers and services remain per-test.
-    const { admissions, catalogue } = await (officialCatalogue ??= loadOfficialCatalogue());
-    const admission = admissions.find(({ release }) => release.contractId === contractId)!;
+    const { admissions, catalogue, implementations } = await (officialCatalogue ??= loadOfficialCatalogue());
+    const pin = implementations.find((pin: { contractId: string }) => pin.contractId === contractId)!;
+    const admission = admissions.find(({ digest }) => digest === pin.digest)!;
     return { ...admission, resolved: await resolveContract(catalogue, admission) };
 }
 
 async function loadOfficialCatalogue() {
     const root = resolve(import.meta.dir, "../../../runtimes/ulvia-cli/dist/bootstrap");
-    const index = JSON.parse(await readFile(resolve(root, "index.json"), "utf8")) as { contracts: string[] };
+    const index = JSON.parse(await readFile(resolve(root, "index.json"), "utf8")) as {
+        contracts: string[];
+        provider: string;
+    };
     const admissions = await Promise.all(
         index.contracts.map(async (path) => {
             const bytes = await readFile(resolve(root, path));
@@ -207,7 +211,8 @@ async function loadOfficialCatalogue() {
     );
     const catalogue = new InMemoryReleaseCatalogue();
     await publishContractSet(catalogue, admissions);
-    return { admissions, catalogue };
+    const manifest = JSON.parse(await readFile(resolve(root, index.provider), "utf8"));
+    return { admissions, catalogue, implementations: manifest.implementations };
 }
 
 function requestHeaders(

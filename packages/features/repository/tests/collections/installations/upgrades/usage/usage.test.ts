@@ -5,9 +5,9 @@ import { MemoryCollectionStorage } from "repository/collections/installations/de
 import { collectionUsageInventory } from "repository/collections/installations/upgrades/usage/catalogue";
 import { siteUsageInventory } from "repository/collections/installations/upgrades/usage/inventory";
 import { parseCollectionRelease } from "repository/collections/core/parsing/parseCollectionRelease";
-import { documentReferences } from "../../../../src/collections/installations/upgrades/usage/scan";
-import { collectionPageBatches } from "../../../../src/collections/installations/upgrades/usage/pageScan";
-import { collectionDocument } from "../../fixtures";
+import { documentReferences } from "../../../../../src/collections/installations/upgrades/usage/scan";
+import { collectionPageBatches } from "../../../../../src/collections/installations/upgrades/usage/pageScan";
+import { collectionDocument } from "../../../fixtures";
 
 test("demonstrations and catalogue resources alone do not request runtime execution grants", () => {
     const release = parseCollectionRelease(collectionDocument());
@@ -131,4 +131,27 @@ test("ordinary configuration keys are not misclassified as theme-token overrides
                 reference.type === "resource" && reference.kind === "theme-token" && reference.id === "order",
         ),
     ).toBe(false);
+});
+
+test("large Page inventories retain batched reads without per-Bloc persistence lookups", async () => {
+    const repository = new InMemoryContentRepository();
+    const collections = new CollectionStore(new MemoryCollectionStorage());
+    await repository.insertPage("/sample", "Sample", "");
+    const page = (await repository.getPage("/sample"))!;
+    const pages = Array.from({ length: 1001 }, (_, index) => ({
+        ...page,
+        id: String(index).padStart(6, "0"),
+        path: `/page-${index}`,
+    }));
+    let reads = 0;
+    repository.scanPages = async (cursor, limit) => {
+        reads++;
+        expect(limit).toBe(500);
+        const offset = cursor === undefined ? 0 : Number(cursor) + 1;
+        const batch = pages.slice(offset, offset + limit);
+        return { pages: batch, ...(offset + limit < pages.length ? { nextCursor: batch.at(-1)!.id } : {}) };
+    };
+    const inventory = await siteUsageInventory(repository, collections, "site", [], []);
+    expect(inventory.complete).toBe(true);
+    expect(reads).toBe(6);
 });

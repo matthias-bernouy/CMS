@@ -201,8 +201,14 @@ after reopening, and applies a second Edge. `bun run verify` also runs delivery 
 
 
 The [historical upgrade crash journey](../../packages/runtimes/ulvia-cli/tests/stack/maintenance/upgrade/journey.test.ts)
-uses a pinned historical Forms 1.1 image and its API-created data, then upgrades to
-the current candidate. It kills the CLI/migration process during partial conversion,
-kills the new paused Provider before activation, and kills the CLI after new writes
-are accepted. See [reproduction and limits](../quality/2026-11-25-historical-upgrade-crashes.md).
-`verify` requires the historical Git object and Linux `setsid` for this stage.
+retains the pinned Forms 1.1-to-compatible-1.0.25 migration and verifies that the
+current runtime refuses unreviewed earlier system manifests. The
+[native system upgrade journey](../../packages/runtimes/ulvia-cli/tests/stack/maintenance/upgrade/system.journey.test.ts)
+then exercises the reviewed 1.0.25-to-current transition with real Registry,
+account/PAT, Page, file and Forms data, including cold rollback, activation
+recovery and restart. The exact versioned distribution must separately pass
+`bun run validate-upgrade --version VERSION` before any publication phase; see
+[publication](publication.md) for proof binding and predecessor policy.
+Pinned historical Git objects and Linux `setsid` remain required. See the dated
+[historical reproduction and limits](../quality/2026-11-25-historical-upgrade-crashes.md)
+for the earlier Forms migration evidence.

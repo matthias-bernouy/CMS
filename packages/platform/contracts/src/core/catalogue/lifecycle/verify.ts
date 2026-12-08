@@ -39,7 +39,12 @@ export function verifyCapabilityLifecycle(
         for (const [id, capability] of after) {
             const stable = futureCapabilities.get(id);
             if (stable) {
-                assertStableIdentity(capability, stable, limits);
+                assertStableIdentity(
+                    capability,
+                    stable,
+                    limits,
+                    semVerMajor(future.version) > semVerMajor(next.version),
+                );
             }
         }
     }
@@ -64,7 +69,12 @@ export function verifyCapabilityLifecycle(
             }
             continue;
         }
-        assertStableIdentity(capability, replacement, limits);
+        assertStableIdentity(
+            capability,
+            replacement,
+            limits,
+            semVerMajor(next.version) > semVerMajor(previous.version),
+        );
     }
     const introduced = [...after.keys()].filter((id) => !before.has(id));
     if (introduced.length) {

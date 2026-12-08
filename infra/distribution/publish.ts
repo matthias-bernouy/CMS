@@ -9,6 +9,7 @@ import { readReceipt } from "./receipt";
 import { prepareNpmPublication } from "./npm";
 import { distributionRoot, publicationOptions } from "./options";
 import type { PublicationPhase } from "./options";
+import { readUpgradeValidation } from "../releases/validation/proof";
 
 export type PublicationPorts = {
     images: typeof inspectImages;
@@ -63,9 +64,13 @@ export async function publishDistribution(
     }
     const source = distributionRoot(root, version);
     const receipt = await readReceipt(source, version);
+    const validation = await readUpgradeValidation(source, version, receipt);
     async function unchanged(): Promise<void> {
         if (!isDeepStrictEqual(receipt, await readReceipt(source, version))) {
             throw new Error("Build receipt changed during publication; rebuild or restore the exact artifacts");
+        }
+        if (validation !== (await readUpgradeValidation(source, version, receipt))) {
+            throw new Error("Upgrade validation changed during publication");
         }
         if (
             phase !== "catalogue" &&

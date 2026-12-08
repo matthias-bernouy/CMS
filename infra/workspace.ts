@@ -110,7 +110,12 @@ export function workspaceSteps(action: string | undefined, args: string[]): Work
         candidateImageStep(candidateVersion),
         { args: ["bun", "run", "packages/runtimes/ulvia-cli/tests/stack/maintenance/upgrade/historical.ts"] },
         {
-            args: ["bun", "test", "packages/runtimes/ulvia-cli/tests/stack/maintenance/upgrade/journey.test.ts"],
+            args: [
+                "bun",
+                "test",
+                "packages/runtimes/ulvia-cli/tests/stack/maintenance/upgrade/journey.test.ts",
+                "packages/runtimes/ulvia-cli/tests/stack/maintenance/upgrade/system.journey.test.ts",
+            ],
             env: { ...candidateImages, ULVIA_RUN_UPGRADE_CRASH_JOURNEY: "1" },
             continueOnFailure: true,
         },

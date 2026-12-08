@@ -1,14 +1,25 @@
 import { prepareSmokeNetworks } from "../../fixtures/runtimeImages";
 import { runCommand } from "../../../../src/runtime/process";
 import { localServicesIdentity } from "../../../../src/runtime/stack/orchestration/state";
-import { ownedContainers } from "./containers";
-import { upgradeDockerPath } from "./docker";
+import { ownedContainers } from "./runtime/containers";
+import { upgradeDockerPath } from "./runtime/docker";
 import { mkdtemp, mkdir, cp, chmod, open, rm, symlink } from "node:fs/promises";
 import { join } from "node:path";
 import { resolveUlviaPaths } from "../../../../src/runtime/paths";
 import { sourceStackRelease } from "../../../../src/runtime/stack/releases/local";
-import { compatibleCommit, compatibleVersion, historicalSource, historicalVersion, workspace } from "./historical";
-export async function upgradeFixture(compatible = false) {
+import {
+    compatibleCommit,
+    compatibleVersion,
+    compatibleSource,
+    historicalCommit,
+    historicalSource,
+    historicalVersion,
+    workspace,
+} from "./historical";
+export async function upgradeFixture(compatible = false, sourceMode: "historical" | "system" = "historical") {
+    const oldSource = sourceMode === "system" ? compatibleSource : historicalSource;
+    const sourceVersion = sourceMode === "system" ? compatibleVersion : historicalVersion;
+    const sourceRevision = sourceMode === "system" ? compatibleCommit : historicalCommit;
     const root = await mkdtemp(join(workspace, "artifacts/upgrade-crash-"));
     const bin = join(root, "bin");
     await mkdir(bin);
@@ -36,7 +47,7 @@ export async function upgradeFixture(compatible = false) {
     };
     const executables = new Map<string, string>();
     for (const [name, source, version] of [
-        ["old", historicalSource, historicalVersion],
+        ["old", oldSource, sourceVersion],
         ["new", workspace, targetVersion],
     ] as const) {
         const release = await sourceStackRelease(
@@ -106,7 +117,8 @@ export async function upgradeFixture(compatible = false) {
         paths,
         environment.ULVIA_UPGRADE_REAL_DOCKER,
         targetVersion,
-        compatible ? compatibleCommit : undefined,
+        compatible ? compatibleCommit : process.env.ULVIA_UPGRADE_TARGET_REVISION,
+        { version: sourceVersion, revision: sourceRevision },
     );
     const cleanupNetworks = await prepareSmokeNetworks(environment);
     return {
@@ -114,6 +126,7 @@ export async function upgradeFixture(compatible = false) {
         paths,
         environment,
         targetVersion,
+        sourceVersion,
         currentFormsVersion: compatible ? "2.0.0" : "3.0.0",
         origin: `http://control.localhost:${http}`,
         run,

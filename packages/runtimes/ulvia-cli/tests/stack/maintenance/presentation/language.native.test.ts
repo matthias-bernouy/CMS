@@ -6,7 +6,7 @@ import { runCommand } from "../../../../src/runtime/process";
 import { maintenanceConfiguration } from "../../../../src/runtime/maintenance/presentation/configuration";
 import { frontendArguments } from "../../../../src/runtime/maintenance/presentation/frontend";
 import { selectErrorLanguage } from "@bernouy/http-runner/html";
-import { until } from "../upgrade/database";
+import { until } from "../upgrade/runtime/database";
 const native = process.env.ULVIA_RUN_MAINTENANCE_FRONTEND === "1" ? test : test.skip;
 native(
     "real maintenance proxy negotiates only code-owned defaults and never evaluates authored content or headers",

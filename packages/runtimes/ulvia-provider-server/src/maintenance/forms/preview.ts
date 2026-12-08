@@ -13,6 +13,7 @@ import type { SystemInstallationPlan } from "@bernouy/ulvia-provider";
 import type { migrationStores } from "./stores";
 import type { LoadedSystemArtifacts } from "../../runtime/instances/system/artifacts";
 import type { StoredContractSelections } from "@bernouy/ulvia-providers/selections";
+import type { AdmittedContractRelease } from "@bernouy/ulvia-contracts";
 
 export async function previewSelection(
     stores: ReturnType<typeof migrationStores>,
@@ -21,6 +22,7 @@ export async function previewSelection(
     artifacts: LoadedSystemArtifacts,
     selected: StoredContractSelections,
     installation: ProviderInstallation,
+    retirements: readonly AdmittedContractRelease[] = [],
 ) {
     const before = await stores.manifests.get(source.manifest.providerId, source.manifest.version);
     if (!before) {
@@ -64,6 +66,7 @@ export async function previewSelection(
         }),
     );
     admissions.push(
+        ...retirements,
         ...(await Promise.all(artifacts.contracts.map((contract) => admitContractRelease(contract.release)))),
     );
     const unique = new Map<string, (typeof admissions)[number]>();
@@ -93,19 +96,19 @@ export async function previewSelection(
         await restore(admission);
     }
     const targetForms = artifacts.contracts.find((row) => row.release.contractId === "ulvia/cms.forms")!;
-    const retirement = await formsMigrationRetirement(targetForms.release);
-    // Validate the source-to-target lifecycle without weakening ordinary catalogue publication.
-    const sourceHistory = (await releases.list("ulvia/cms.forms")).filter(
-        (row) => row.admission.release.version !== targetForms.release.version,
-    );
-    const staged = [...sourceHistory];
-    for (const admission of [retirement.legacy, retirement.bridge]) {
-        if (!staged.some((row) => row.admission.digest === admission.digest)) {
-            verifyEvolution(admission.release, staged, DEFAULT_RELEASE_LIMITS);
-            staged.push({ admission, publishedAt: new Date(0).toISOString() });
+    if (source.contracts.some((pin) => pin.contractId === "ulvia/cms.forms" && pin.version.startsWith("1."))) {
+        const retirement = await formsMigrationRetirement(targetForms.release);
+        const staged = (await releases.list("ulvia/cms.forms")).filter(
+            (row) => row.admission.release.version !== targetForms.release.version,
+        );
+        for (const admission of [retirement.legacy, retirement.bridge]) {
+            if (!staged.some((row) => row.admission.digest === admission.digest)) {
+                verifyEvolution(admission.release, staged, DEFAULT_RELEASE_LIMITS);
+                staged.push({ admission, publishedAt: new Date(0).toISOString() });
+            }
         }
+        verifyEvolution(targetForms.release, staged, DEFAULT_RELEASE_LIMITS);
     }
-    verifyEvolution(targetForms.release, staged, DEFAULT_RELEASE_LIMITS);
     const manifests = new InMemoryProviderManifestCatalogue(releases);
     await manifests.publish(before.admission);
     const targetManifest = await manifests.publish(await admitProviderManifest(artifacts.manifest, releases));

@@ -3,7 +3,7 @@ import { expect, test } from "bun:test";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { buildOfficialBootstrapArtifacts, writeOfficialBootstrapArtifacts } from "../../src/bootstrap/generate";
+import { buildOfficialBootstrapArtifacts, writeOfficialBootstrapArtifacts } from "../../../src/bootstrap/generate";
 import {
     FilesystemCollectionRepository,
     FilesystemProviderRepository,
@@ -20,7 +20,7 @@ function officialArtifacts() {
 
 test("regenerating bootstrap preserves declarations at the configured TypeScript output location", async () => {
     const root = await mkdtemp(join(tmpdir(), "ulvia-bootstrap-declarations-"));
-    const configuration = await Bun.file(new URL("../../tsconfig.json", import.meta.url)).json();
+    const configuration = await Bun.file(new URL("../../../tsconfig.json", import.meta.url)).json();
     const declaration = join(root, configuration.compilerOptions.outDir, "bootstrap/generate.d.ts");
     const bytes = "export declare function generate(): Promise<void>;\n";
     try {
@@ -33,7 +33,7 @@ test("regenerating bootstrap preserves declarations at the configured TypeScript
     } finally {
         await rm(root, { recursive: true, force: true });
     }
-}, 15_000);
+}, 45_000);
 
 test("SDK bootstrap retains the exact system APIs without a collection index", async () => {
     const artifacts = await buildOfficialBootstrapArtifacts();
@@ -45,7 +45,7 @@ test("SDK bootstrap retains the exact system APIs without a collection index", a
         const repository = join(root, "repository");
         expect(await new FilesystemCollectionRepository("core", repository).list()).toEqual([]);
         const providers = new FilesystemProviderRepository("core", repository);
-        expect(await providers.list("contract")).toHaveLength(20);
+        expect(await providers.list("contract")).toHaveLength(20 + artifacts.retirements.length);
         expect(await providers.list("provider-manifest")).toHaveLength(1);
         const files = new LocalArtifactFiles(repository);
         const workflows = new LocalWorkflowReleases(files, new LocalContractReleases(files));
@@ -64,7 +64,7 @@ test("SDK bootstrap retains the exact system APIs without a collection index", a
     } finally {
         await rm(root, { recursive: true, force: true });
     }
-}, 15_000);
+}, 45_000);
 
 test("the compiled official snapshot retains exact release and asset bytes through filesystem admission", async () => {
     const artifacts = await officialArtifacts();

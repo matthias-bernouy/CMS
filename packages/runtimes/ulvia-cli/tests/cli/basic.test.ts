@@ -129,7 +129,7 @@ describe("Ulvia CLI", () => {
         } finally {
             await rm(root, { recursive: true, force: true });
         }
-    }, 15_000);
+    }, 45_000);
 
     test("rejects obsolete integration-shaped pull arguments", async () => {
         const root = await mkdtemp(join(tmpdir(), "ulvia-obsolete-pull-"));

@@ -1,5 +1,6 @@
 import { CollectionInstallationError } from "repository/collections/installations/core/resourceIsolation/errors";
 import { CollectionValidationError } from "repository/collections/core/errors";
+import { CollectionUpgradePlanError } from "repository/collections/installations/upgrades/runtime/CollectionUpgradePlanError";
 import type { FeatureErrorMapper } from "@bernouy/ulvia-sdk";
 import { InstallationError } from "repository/application/installations/core/errors";
 import { DocumentationError } from "@bernouy/documentation";
@@ -34,6 +35,9 @@ const providerCommands = new Set([
 ]);
 /** Preserve each workflow's classification without repeating catch wrappers in executors. */
 export const mapInstallationError: FeatureErrorMapper = (cause, capability) => {
+    if (cause instanceof CollectionUpgradePlanError && capability.id === "apply-collection-upgrade") {
+        return { code: "INVALID_INPUT", output: { message: cause.message } };
+    }
     const dependency = repositoryFailureDetails(cause);
     if (
         dependency &&

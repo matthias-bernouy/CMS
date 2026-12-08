@@ -4,9 +4,12 @@ import { publishDistribution } from "../../../../infra/distribution/publish";
 import type { PublicationPorts } from "../../../../infra/distribution/publish";
 import type { PublicationPhase } from "../../../../infra/distribution/options";
 import { distributionFixture } from "../fixture";
+import { upgradeProofFixture } from "./proofFixture";
+import { UPGRADE_TARGET_VERSION } from "../../../../infra/releases/validation/policy";
 
-export async function publicationFixture() {
-    const f = await distributionFixture();
+export async function publicationFixture(version = UPGRADE_TARGET_VERSION) {
+    const f = await distributionFixture(version);
+    await upgradeProofFixture(f.destination, f.version);
     const calls: string[] = [];
     const remote = new Set<string>();
     let fail = "";

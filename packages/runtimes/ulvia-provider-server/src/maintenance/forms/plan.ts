@@ -15,7 +15,12 @@ import type { LoadedSystemArtifacts } from "../../runtime/instances/system/artif
 import { migrationStores } from "./stores";
 import { previewSelection } from "./preview";
 import { inspectConsumers } from "./usage";
-export async function* formsMigrationInstances(mongo: MongoClient, artifacts: LoadedSystemArtifacts, endpoint: string) {
+export async function* formsMigrationInstances(
+    mongo: MongoClient,
+    artifacts: LoadedSystemArtifacts,
+    endpoint: string,
+    skip: ReadonlySet<string> = new Set(),
+) {
     const current = new ProviderExecutionSupport(),
         legacy = await formsMigrationContracts();
     // Metadata validation only: this support set is never used to mount an executor.
@@ -42,6 +47,9 @@ export async function* formsMigrationInstances(mongo: MongoClient, artifacts: Lo
         );
     }
     for await (const instance of new MongoProviderInstanceRegistry(mongo.db()).scan()) {
+        if (skip.has(instance.id)) {
+            continue;
+        }
         if (!["ready", "disabled"].includes(instance.status)) {
             throw new Error(`FORMS_MIGRATION_INSTANCE_NOT_READY:${instance.id}`);
         }
@@ -108,13 +116,18 @@ export async function* formsMigrationInstances(mongo: MongoClient, artifacts: Lo
         };
     }
 }
-export async function formsMigrationPlan(mongo: MongoClient, artifacts: LoadedSystemArtifacts, endpoint: string) {
+export async function formsMigrationPlan(
+    mongo: MongoClient,
+    artifacts: LoadedSystemArtifacts,
+    endpoint: string,
+    skip?: ReadonlySet<string>,
+) {
     const hash = createHash("sha256");
     let instances = 0,
         forms = 0,
         versions = 0,
         submissions = 0;
-    for await (const row of formsMigrationInstances(mongo, artifacts, endpoint)) {
+    for await (const row of formsMigrationInstances(mongo, artifacts, endpoint, skip)) {
         hash.update(
             canonicalizeIJson(
                 {

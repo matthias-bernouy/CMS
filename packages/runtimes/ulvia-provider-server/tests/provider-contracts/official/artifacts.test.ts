@@ -39,9 +39,10 @@ test("rejects repository metadata that does not match the official bytes", async
 test("the image contains a complete system plan with Registry available explicitly", async () => {
     const fixture = await repositoryFixture();
     const loaded = await loadSystemArtifacts(fixture.providers);
-    expect(loaded.plan.manifest.version).toBe("2.0.0");
+    expect(loaded.plan.manifest.version).toBe("2.0.1");
     expect(loaded.plan.contracts.some(({ contractId }) => contractId === "ulvia/repository")).toBe(true);
-    expect(fixture.contracts).toHaveLength(20);
+    expect(new Set(fixture.contracts.map(({ release }) => release.contractId)).size).toBe(20);
+    expect(fixture.contracts).toHaveLength(29);
     const content = loaded.contracts.find(({ release }) => release.contractId === "ulvia/cms.content")!;
     expect(content.capabilities.some(({ definition }) => definition.deprecation)).toBe(false);
     expect(content.capabilities.some(({ definition }) => definition.id === "delivery.resolve-resource")).toBe(true);

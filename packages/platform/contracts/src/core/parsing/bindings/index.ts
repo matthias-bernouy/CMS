@@ -9,6 +9,7 @@ import {
 import type { ReleaseLimits } from "../../protocol/limits";
 import type { CapabilityBinding } from "../../../interfaces/CapabilityBinding";
 import { parseHttpBinding } from "./http";
+import { parseBindingRetirement } from "./retirement";
 
 export function parseCapabilityBindings(
     record: Record<string, unknown>,
@@ -31,10 +32,15 @@ export function parseCapabilityBindings(
             throw new ReleaseValidationError("invalid_binding", "invalid binding ID", `${location}.id`);
         }
         if (value.transport === "http") {
-            const { id: _, ...definition } = value;
-            return { id, ...parseHttpBinding(definition, location, limits) };
+            const { id: _, deprecation, ...definition } = value;
+            return {
+                id,
+                ...parseHttpBinding(definition, location, limits),
+                ...parseBindingRetirement(deprecation, `${location}.deprecation`),
+            };
         }
-        rejectUnknownKeys(value, ["id", "transport", "tool"], location, "invalid_binding");
+        rejectUnknownKeys(value, ["id", "transport", "tool", "deprecation"], location, "invalid_binding");
+        const retirement = parseBindingRetirement(value.deprecation, `${location}.deprecation`);
         if (value.transport !== "mcp") {
             throw new ReleaseValidationError(
                 "invalid_binding",
@@ -43,7 +49,7 @@ export function parseCapabilityBindings(
             );
         }
         if (value.tool === undefined) {
-            return { id, transport: "mcp" };
+            return { id, transport: "mcp", ...retirement };
         }
         const tool = expectRecord(value.tool, `${location}.tool`, "invalid_binding");
         rejectUnknownKeys(tool, ["name", "title", "description"], `${location}.tool`, "invalid_binding");
@@ -56,6 +62,7 @@ export function parseCapabilityBindings(
         return {
             id,
             transport: "mcp",
+            ...retirement,
             tool: { ...(name ? { name } : {}), ...(title ? { title } : {}), ...(description ? { description } : {}) },
         };
     });

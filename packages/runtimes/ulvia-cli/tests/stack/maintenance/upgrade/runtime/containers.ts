@@ -1,10 +1,16 @@
 import { expect } from "bun:test";
-import { runCommand } from "../../../../src/runtime/process";
-import { localServicesIdentity } from "../../../../src/runtime/stack/orchestration/state";
-import type { UlviaPaths } from "../../../../src/runtime/paths";
-import { historicalCommit, historicalVersion } from "./historical";
+import { runCommand } from "../../../../../src/runtime/process";
+import { localServicesIdentity } from "../../../../../src/runtime/stack/orchestration/state";
+import type { UlviaPaths } from "../../../../../src/runtime/paths";
+import { historicalCommit, historicalVersion } from "../historical";
 /** Live Docker inventory; disappearing --rm one-shot containers are an ordinary observation race. */
-export function ownedContainers(paths: UlviaPaths, docker: string, targetVersion: string, targetRevision?: string) {
+export function ownedContainers(
+    paths: UlviaPaths,
+    docker: string,
+    targetVersion: string,
+    targetRevision?: string,
+    baseline = { version: historicalVersion, revision: historicalCommit },
+) {
     const identity = localServicesIdentity(paths);
     const list = async () => {
         const result = await runCommand([
@@ -41,11 +47,11 @@ export function ownedContainers(paths: UlviaPaths, docker: string, targetVersion
                 expect(row?.State.Running).toBe(true);
                 const image = JSON.parse((await runCommand([docker, "image", "inspect", row.Image])).stdout)[0];
                 expect(image.Config.Labels["org.opencontainers.image.version"]).toBe(
-                    name === "old" ? historicalVersion : targetVersion,
+                    name === "old" ? baseline.version : targetVersion,
                 );
                 if (name === "old" || targetRevision) {
                     expect(image.Config.Labels["org.opencontainers.image.revision"]).toBe(
-                        name === "old" ? historicalCommit : targetRevision,
+                        name === "old" ? baseline.revision : targetRevision,
                     );
                 }
             }

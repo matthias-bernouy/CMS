@@ -5,7 +5,7 @@ import {
     documentBlocIds,
 } from "repository/collections/installations/upgrades/usage/scan";
 import { parseCollectionRelease } from "repository/collections/core/parsing/parseCollectionRelease";
-import { collectionDocument } from "../../fixtures";
+import { collectionDocument } from "../../../fixtures";
 
 test("repeated inventory markup retains every exact location and does not share mutable results", () => {
     const releases = [parseCollectionRelease(collectionDocument())];

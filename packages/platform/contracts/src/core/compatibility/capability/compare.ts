@@ -46,9 +46,12 @@ export function compareCapability(
             message: "capability bindings changed",
             requiredBump: capabilityBindings(previous).some(
                 (old) =>
-                    old.transport === "mcp" &&
                     !capabilityBindings(next).some(
-                        (item) => item.id === old.id && item.transport === "mcp" && item.tool?.name === old.tool?.name,
+                        (item) =>
+                            item.id === old.id &&
+                            item.transport === old.transport &&
+                            (old.transport !== "mcp" ||
+                                (item.transport === "mcp" && item.tool?.name === old.tool?.name)),
                     ),
             )
                 ? "major"

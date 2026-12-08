@@ -6,7 +6,7 @@ export const historicalCommit = "bde42cc0f20953190832f9b8258edf86c07154cd";
 export const historicalVersion = "0.1.0-upgrade-source";
 export const compatibleCommit = "9a271c3618a895d9567c7e5c391da635c8ebab2f";
 export const compatibleVersion = "0.1.0-upgrade-compatible";
-const compatibleSource = join(homedir(), ".codex/test-fixtures/ulvia-upgrades", compatibleCommit);
+export const compatibleSource = join(homedir(), ".codex/test-fixtures/ulvia-upgrades", compatibleCommit);
 export const workspace = resolve(import.meta.dir, "../../../../../../..");
 export const historicalSource = join(homedir(), ".codex/test-fixtures/ulvia-upgrades", historicalCommit);
 async function prepareSource(source: string, commit: string) {

@@ -5,8 +5,7 @@ import { MongoClient } from "mongodb";
 import { readProviderRuntimeEnv } from "../runtimeEnv";
 import { bundledBootstrapSources } from "../runtime/instances/system/bootstrap";
 import { loadSystemArtifacts } from "../runtime/instances/system/artifacts";
-import { formsMigrationPlan } from "./forms/plan";
-import { applyFormsMigration } from "./forms/apply";
+import { releaseMaintenancePlan, applyReleaseMaintenance } from "./release";
 async function main() {
     const [mode, digest, directory] = process.argv.slice(2);
     if (
@@ -24,7 +23,7 @@ async function main() {
         if (mode === "plan") {
             await Bun.write(
                 Bun.stdout,
-                `${JSON.stringify(await formsMigrationPlan(mongo, artifacts, env.ULVIA_PROVIDER_PUBLIC_URL))}\n`,
+                `${JSON.stringify(await releaseMaintenancePlan(mongo, artifacts, bootstrap, env.ULVIA_PROVIDER_PUBLIC_URL))}\n`,
             );
             return;
         }
@@ -32,18 +31,29 @@ async function main() {
         const output = await open(join(directory!, "forms-v1-email-settings.ndjson"), "wx", 0o600);
         try {
             await output.writeFile(`${JSON.stringify({ schema: "ulvia.forms-email-export/v1" })}\n`);
-            const result = await applyFormsMigration(
-                mongo,
-                artifacts,
-                bootstrap,
-                env.ULVIA_PROVIDER_PUBLIC_URL,
-                digest!,
-                async (value) => {
-                    await output.writeFile(`${JSON.stringify(value)}\n`);
-                },
-            );
-            await output.sync();
-            await Bun.write(Bun.stdout, `${JSON.stringify(result)}\n`);
+            const system = await open(join(directory!, "system-contracts.ndjson"), "wx", 0o600);
+            try {
+                const result = await applyReleaseMaintenance(
+                    mongo,
+                    artifacts,
+                    bootstrap,
+                    env.ULVIA_PROVIDER_PUBLIC_URL,
+                    digest!,
+                    {
+                        forms: async (value) => {
+                            await output.writeFile(`${JSON.stringify(value)}\n`);
+                        },
+                        system: async (value) => {
+                            await system.writeFile(`${JSON.stringify(value)}\n`);
+                        },
+                    },
+                );
+                await output.sync();
+                await system.sync();
+                await Bun.write(Bun.stdout, `${JSON.stringify(result)}\n`);
+            } finally {
+                await system.close();
+            }
         } finally {
             await output.close();
         }
@@ -55,7 +65,7 @@ try {
     await main();
 } catch (error) {
     const message = error instanceof Error ? error.message : "";
-    const known = /^(FORMS_[A-Z_]+)(?::(.*))?$/u.exec(message);
+    const known = /^((?:FORMS|SYSTEM)_[A-Z_]+)(?::(.*))?$/u.exec(message);
     const detail = known?.[2] && /^[A-Za-z0-9._:/ -]{1,512}$/u.test(known[2]) ? known[2] : undefined;
     await Bun.write(
         Bun.stderr,

@@ -10,14 +10,41 @@ versions remain independent of the shared CLI/SDK/plugin/Provider/Edge distribut
 ## Normal release
 
 ```bash
-bun run build --version 1.0.23
-bun run publish --version 1.0.23
+bun run verify
+# Commit the reviewed executable sources before the versioned build.
+bun run build --version 1.0.27
+bun run validate-upgrade --version 1.0.27
+bun run publish --version 1.0.27
 ```
 
 The default phase is `all`: publish and verify both official Docker images, publish
-and verify the exact CLI and SDK archives under `runtime-1.0.23`, publish the catalogue, then
+and verify the exact CLI and SDK archives under `runtime-1.0.27`, publish the catalogue, then
 promote both packages’ npm `latest` for stable releases or `next` for prereleases. Publication of the
 runtime does not activate it on a server. Existing exact published bytes are reused.
+
+## Required upgrade evidence
+
+All publication phases refuse before remote calls without a successful native
+upgrade proof for that exact receipt, Git revision, CLI/SDK/plugin archives,
+catalogue and image identities. `validate-upgrade` requires clean committed
+executable sources, checks them again after the journey, and seals the test log's
+SHA-256 with the build fingerprint. A rebuilt or modified artifact invalidates
+the proof. A failed test or a missing completion marker cannot authorize publication.
+
+The release policy in `infra/releases/validation/policy.ts` deliberately names
+one target and one reviewed predecessor. For `1.0.27` the predecessor is the
+released `1.0.25` source revision. A different target is refused until its
+predecessor and native journey are explicitly reviewed. Do not copy a proof or
+only change its version. The journey must verify baseline upgrade, rollback
+before opening, restart and activation recovery against the exact candidate.
+
+The [native system journey](../../packages/runtimes/ulvia-cli/tests/stack/maintenance/upgrade/system.journey.test.ts)
+uses the real baseline CLI/API, publishes immutable Registry bytes, retains
+accounts/PATs, Pages, files and Forms receipts, kills the paused candidate to
+prove cold rollback, then kills the CLI after activation and verifies that newly
+committed writes survive resume and restart. Version aliases used for isolated
+test images retain verified source revision labels; they do not substitute a
+mock Provider or a manufactured database state.
 
 ## Upgrade the receiving Repository before admitting a new format
 
@@ -27,16 +54,16 @@ across these steps:
 
 ```bash
 # On the publisher, with the build already prepared:
-bun run publish --version 1.0.23 --phase runtime
+bun run publish --version 1.0.27 --phase runtime
 
 # On the server hosting the receiving Repository:
-bun add --global @cyaxis/ulvia@1.0.23
-ulvia upgrade --version 1.0.23 --plan
-ulvia upgrade --version 1.0.23
+bun add --global @cyaxis/ulvia@1.0.27
+ulvia upgrade --version 1.0.27 --plan
+ulvia upgrade --version 1.0.27
 
 # Check the receiver's selected Registry version as described below.
 # Back on the publisher, after that check or explicit instance upgrade:
-bun run publish --version 1.0.23 --phase catalogue
+bun run publish --version 1.0.27 --phase catalogue
 ```
 
 Use the installation's existing data/config environment for the server commands.
@@ -47,7 +74,7 @@ runtime and do not require first publishing them to the receiving catalogue.
 
 Check the receiving instance's selected Registry contract as well. Updating an image
 preserves existing contract pins except for transitions explicitly included in the
-reviewed migration plan. For this build, `ulvia/repository@1.4.0` supplies Workflow
+reviewed migration plan. For this build, `ulvia/repository@1.6.0` supplies Workflow
 manifest publication. If the receiving instance still selects an older Registry,
 use the existing reviewed instance system-upgrade API before the final catalogue
 retry. The loopback operator routes are `POST /ulvia/operator/instances/:instanceId/system/plan`,
@@ -152,3 +179,25 @@ A partial two-package promotion can be resumed with the same build; it is not
 atomic. The process does not submit plugins to OpenAI or Claude catalogues.
 Only the existing Ulvia OpenAI/Codex package is generated today; no dedicated
 Claude packaging is claimed. Publishing does not update installed plugins.
+
+## HTTP system migration in 1.0.27
+
+The image-owned offline recipe explicitly recognizes the exact shipped Provider
+manifests from `1.0.25` and `1.0.26`. It preserves surviving HTTP/domain semantics,
+installation identities, endpoints, configuration and secret references, validates
+consumer ranges/grants and replaces system selections under revision checks.
+Historical retirement declarations are admitted metadata, never executable claims.
+
+Unknown manifests, active transitions, incomplete usage inventories, incompatible
+consumers and published workflows pinned to withdrawn native releases refuse.
+No flag bypasses these checks. Planning is read-only and application rechecks its
+digest. A partial application requires the protected cold-checkpoint recovery;
+never repair selected releases by hand or fabricate local services metadata.
+
+The native CLI workflow owns its complete stack. An installation created by manual
+Compose or using a shared external Nginx/ACME proxy must retain that topology and
+follow an explicitly rehearsed operator procedure. Rehearse on an isolated,
+consistent copy of its database/files first, stop only its own application writers
+for the checkpoint, preserve other projects and the shared proxy, and validate
+the paused target before reopening traffic. Do not run `ulvia apply` to adopt a
+manual deployment or delete its services state to make `upgrade` accept it.

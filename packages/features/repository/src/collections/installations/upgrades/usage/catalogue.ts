@@ -1,11 +1,25 @@
 import type { CollectionRelease } from "../../../interfaces/CollectionRelease";
 import type { UsageReference } from "./interfaces";
-import { documentReferences } from "./scan";
+import { documentReferenceReader } from "./scan";
+import type { UsageCollector } from "./analysis/collector";
 
-export function collectionUsageInventory(releases: readonly CollectionRelease[]): readonly UsageReference[] {
+export function collectionUsageInventory(
+    releases: readonly CollectionRelease[],
+    collector?: UsageCollector,
+): readonly UsageReference[] {
     const references: UsageReference[] = [];
-    const ownerOf = (id: string) =>
-        releases.find((release) => release.blocs.some((bloc) => bloc.id === id))?.collectionId;
+    const add = (reference: UsageReference) => (collector ? collector.add(reference) : references.push(reference));
+    const reader = documentReferenceReader(releases);
+    const read = (html: string, location: string) => {
+        collector?.document(html);
+        for (const reference of reader(html, location, "catalogue")) {
+            add(reference);
+        }
+    };
+    const owners = new Map(
+        releases.flatMap((release) => release.blocs.map((bloc) => [bloc.id, release.collectionId] as const)),
+    );
+    const ownerOf = (id: string) => owners.get(id);
     for (const release of releases) {
         for (const [field, kind] of [
             ["blocs", "bloc"],
@@ -15,7 +29,7 @@ export function collectionUsageInventory(releases: readonly CollectionRelease[])
             ["states", "state"],
         ] as const) {
             for (const id of release.exports?.[field] ?? []) {
-                references.push({
+                add({
                     type: "resource",
                     collectionId: release.collectionId,
                     kind,
@@ -29,7 +43,7 @@ export function collectionUsageInventory(releases: readonly CollectionRelease[])
             for (const entry of category.entries) {
                 const location = `collection:${release.collectionId}/theme/${entry.id}`;
                 if (entry.type === "font-face") {
-                    references.push({
+                    add({
                         type: "resource",
                         collectionId: release.collectionId,
                         kind: "asset",
@@ -39,7 +53,7 @@ export function collectionUsageInventory(releases: readonly CollectionRelease[])
                     });
                 } else {
                     for (const value of Object.values(entry.defaults)) {
-                        references.push(...documentReferences(value, location, "catalogue", releases));
+                        read(value, location);
                     }
                 }
             }
@@ -54,7 +68,7 @@ export function collectionUsageInventory(releases: readonly CollectionRelease[])
                 ["states", "state"],
             ] as const) {
                 for (const item of dependency.imports[field] ?? []) {
-                    references.push({
+                    add({
                         type: "resource",
                         collectionId: dependency.collectionId,
                         kind,
@@ -67,9 +81,9 @@ export function collectionUsageInventory(releases: readonly CollectionRelease[])
         }
         for (const bloc of release.blocs) {
             const location = `collection:${release.collectionId}/bloc:${bloc.id}`;
-            references.push(...documentReferences(bloc.markup, `${location}/markup`, "catalogue", releases));
+            read(bloc.markup, `${location}/markup`);
             for (const requirement of bloc.requires) {
-                references.push({
+                add({
                     ...requirement,
                     type: "capability",
                     location: `${location}/requires`,
@@ -88,7 +102,7 @@ export function collectionUsageInventory(releases: readonly CollectionRelease[])
                     release.dependencies?.find((dependency) => dependency.imports.blocs.some((item) => item.id === id))
                         ?.collectionId;
                 if (owner) {
-                    references.push({
+                    add({
                         type: "resource",
                         collectionId: owner,
                         kind: "bloc",
@@ -101,21 +115,14 @@ export function collectionUsageInventory(releases: readonly CollectionRelease[])
         }
         for (const example of release.examples ?? []) {
             for (const requirement of example.requires) {
-                references.push({
+                add({
                     ...requirement,
                     type: "capability",
                     scope: "catalogue",
                     location: `collection:${release.collectionId}/example:${example.id}/requires`,
                 });
             }
-            references.push(
-                ...documentReferences(
-                    example.document.html,
-                    `collection:${release.collectionId}/example:${example.id}`,
-                    "catalogue",
-                    releases,
-                ),
-            );
+            read(example.document.html, `collection:${release.collectionId}/example:${example.id}`);
         }
     }
     return references;
