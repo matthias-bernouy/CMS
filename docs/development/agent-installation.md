@@ -5,10 +5,14 @@ access to the selected Ulvia site. The browser connection helper must run on the
 same computer as the user's browser. A remote-only executor cannot open that
 local connection form for the user.
 
+The SDK-owned form with both sign-in and PAT modes is prepared for 1.0.28.
+Until that package is published, use the local SDK archive described below.
+The already published 1.0.27 package is unchanged.
+
 ## Copy into the agent conversation
 
 ```text
-Install @cyaxis/ulvia-sdk@1.0.27 in a persistent directory dedicated to Ulvia,
+Install @cyaxis/ulvia-sdk@1.0.28 in a persistent directory dedicated to Ulvia,
 without modifying the current project's dependencies. Use npm with --ignore-scripts.
 Then read and follow the installed package's SKILL.md, resolving its directory
 from the actual installed path. Use the SDK and CLI bundled beside that file.
@@ -16,9 +20,9 @@ from the actual installed path. Use the SDK and CLI bundled beside that file.
 If several sites are known, ask which to use and list their addresses. If only one
 is known, name it and ask for confirmation. An explicit URL from me selects that
 site. If none is known, ask for my site's address. Look up that site's saved profile
-and test it. If its PAT is missing or rejected, open the local browser form for my
-existing PAT. Report network failures separately.
-Keep different sites in separate profiles. Never ask for the PAT in this conversation.
+and test it. If its PAT is missing or rejected, open the SDK browser form for
+email/password sign-in or an existing PAT. Report network failures separately.
+Keep different sites in separate profiles. Never ask for passwords or PATs in chat.
 If local execution or browser onboarding is unavailable, explain the limitation
 and stop setup.
 After connecting, name the exact site and ask what I want to do there.
@@ -41,7 +45,7 @@ and follow node_modules/@cyaxis/ulvia-sdk/SKILL.md under that directory.
 ```
 
 The versioned build produces
-`artifacts/distributions/1.0.27/sdk/cyaxis-ulvia-sdk-1.0.27.tgz`.
+`artifacts/distributions/1.0.28/sdk/cyaxis-ulvia-sdk-1.0.28.tgz`.
 The placeholder must be replaced with a real, accessible absolute file path.
 Do not send a PAT or saved connection file with the archive.
 
@@ -52,7 +56,7 @@ current project and run:
 
 ```sh
 mkdir -p "$HOME/.local/share/ulvia-agent"
-npm install --prefix "$HOME/.local/share/ulvia-agent" --ignore-scripts --no-audit --no-fund @cyaxis/ulvia-sdk@1.0.27
+npm install --prefix "$HOME/.local/share/ulvia-agent" --ignore-scripts --no-audit --no-fund @cyaxis/ulvia-sdk@1.0.28
 cat "$HOME/.local/share/ulvia-agent/node_modules/@cyaxis/ulvia-sdk/SKILL.md"
 ```
 

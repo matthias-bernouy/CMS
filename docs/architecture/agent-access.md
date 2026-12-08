@@ -6,10 +6,15 @@ bootstraps that package and skill; Ulvia supplies no remote script executor.
 
 ## Connection and credentials
 
-The agent asks for the site's origin when no connection is saved. Browser
-onboarding lets the user enter a personal access token outside the conversation.
-The local helper saves the profile privately; it never sends the PAT to the model
-as a tool result. The ordinary CMS password/session login remains independent.
+The agent confirms the chosen site's origin before reusing its saved profile.
+The SDK's Node adapter owns `connectForm()`, its loopback server and its page;
+the CLI delegates to that same API. The page offers administrator email/password
+sign-in or an existing PAT, without secrets in the conversation. Sign-in explicitly
+creates a dedicated 30-day PAT through the ordinary CMS session APIs, closes that
+session, validates the PAT and saves only the private profile. It does not introduce
+OAuth or persist the password. Failed setup attempts revoke known newly created
+tokens when possible; abrupt termination or an uncertain create response can leave
+a token until server-side revocation or expiry. Existing user PATs are not revoked.
 
 PATs belong to an account on one instance and inherit its current permissions.
 They do not grant administrator access. Every HTTP invocation rechecks the

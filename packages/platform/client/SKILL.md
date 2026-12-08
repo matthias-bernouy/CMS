@@ -44,15 +44,25 @@ only ask again if the user changes sites or the target becomes ambiguous.
    This tests access to the selected site's capability catalogue. On success, reuse
    it without asking for the PAT or opening a new form. `status` currently returns
    `connected: true` without the origin; identify the origin from profile metadata.
-3. If no matching profile exists, or its PAT is explicitly rejected or expired, run:
-   `ULVIA_CLIENT_CONFIG_DIR="<selected-profile-directory>" node "<skill-directory>/dist/cli.js" connect <origin> --browser`.
-   Tell the user which site is being configured and open the local connection page
-   for their existing administrator PAT. The user must not run a command or paste
-   the PAT into chat. Present the returned `connectionUrl` as a clickable link if
-   automatic browser opening fails. Keep the command running while the user fills
-   the form. It expires after five minutes. Do not inspect, screenshot or automate
-   the token form while the user enters their secret. This does not create a PAT;
-   the user supplies one already created on that site.
+3. If no matching profile exists, or its PAT is explicitly rejected or expired, use
+   the SDK-owned form from the bundled Node adapter:
+
+   ```js
+   const { connectForm } = await import("<skill-directory>/dist/node.js");
+   const form = await connectForm({ origin: "<chosen-origin>", configDirectory: "<selected-profile-directory>" });
+   console.log({ connectionUrl: form.connectionUrl, browserOpened: form.browserOpened });
+   const result = await form.completion;
+   ```
+
+   Tell the user the exact site. The page offers email/password sign-in by default
+   and an existing administrator PAT as an alternative. Sign-in explicitly creates
+   a dedicated 30-day PAT; the password is never persisted. Neither method sends
+   secrets to the conversation. Show `connectionUrl` as a clickable link if browser
+   opening fails, and keep the script alive while the user completes the form.
+   Do not inspect, screenshot or automate the form while they enter credentials.
+   The form expires after five minutes. Call `form.close()` if abandoning setup.
+   CLI `connect <origin> --browser` uses the same SDK form when shell execution is
+   more convenient; the agent must not build its own form or login/PAT exchange.
 4. Continue only after `connected: true` for the chosen origin. Cancellation,
    expiry or refusal is not a successful connection. Do not automatically reopen
    a cancelled or expired form. Failed attempts preserve the saved profile.

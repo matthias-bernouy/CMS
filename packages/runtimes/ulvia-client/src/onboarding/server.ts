@@ -1,6 +1,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { UlviaClientError } from "@bernouy/ulvia-client";
 import { connectionPage } from "./page";
+import { connectionForm } from "./form";
 import { protectResponse, readForm } from "./protocol";
 
 export type ConnectionResult = Readonly<{
@@ -14,6 +15,7 @@ export function connectionHandler(options: {
     url: string;
     signal: AbortSignal;
     connect: (token: string) => Promise<void>;
+    connectPassword: (email: string, password: string) => Promise<void>;
     finish: (result: ConnectionResult) => void;
 }) {
     const local = new URL(options.url);
@@ -46,16 +48,7 @@ export function connectionHandler(options: {
         }
         busy = true;
         try {
-            const form = await readForm(request);
-            if (
-                form.getAll("session").length !== 1 ||
-                form.get("session") !== local.pathname.slice(1) ||
-                [...form.keys()].some((key) => !["session", "token"].includes(key)) ||
-                form.getAll("token").length > 1
-            ) {
-                response.writeHead(400).end("Invalid connection form.");
-                return;
-            }
+            const form = connectionForm(await readForm(request), local.pathname.slice(1));
             if (cancel) {
                 response.once("finish", () =>
                     options.finish({ connected: false, origin: options.origin, reason: "cancelled" }),
@@ -64,11 +57,15 @@ export function connectionHandler(options: {
                 return;
             }
             attempts += 1;
-            const token = form.get("token")?.trim() ?? "";
+            const token = form.mode === "token" ? form.token : "";
             let message = "Enter a valid personal access token.";
-            if (/^pat_[A-Za-z0-9_-]{43}$/u.test(token)) {
+            if (form.mode === "password" || /^pat_[A-Za-z0-9_-]{43}$/u.test(token)) {
                 try {
-                    await options.connect(token);
+                    if (form.mode === "password") {
+                        await options.connectPassword(form.email, form.password);
+                    } else {
+                        await options.connect(token);
+                    }
                     response.once("finish", () => options.finish({ connected: true, origin: options.origin }));
                     response.end(
                         connectionPage(options.origin, local.pathname, "Your connection has been saved.", "connected"),
@@ -76,9 +73,11 @@ export function connectionHandler(options: {
                     return;
                 } catch (error) {
                     message =
-                        error instanceof UlviaClientError && [401, 403].includes(error.status)
-                            ? "This token was refused. Check its permissions or create a new token."
-                            : "The connection could not be saved. Check the site is reachable and try again.";
+                        form.mode === "password"
+                            ? "Sign-in could not be completed. Check the site's administrator credentials and try again, or use a personal access token."
+                            : error instanceof UlviaClientError && [401, 403].includes(error.status)
+                              ? "This token was refused. Check its permissions or create a new token."
+                              : "The connection could not be saved. Check the site is reachable and try again.";
                 }
             }
             const exhausted = attempts >= 5;
@@ -97,6 +96,7 @@ export function connectionHandler(options: {
                             ? "Too many unsuccessful attempts. Return to your assistant to start again."
                             : message,
                         exhausted ? "closed" : "form",
+                        form.mode,
                     ),
                 );
         } catch {

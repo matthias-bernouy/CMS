@@ -18,14 +18,14 @@ export async function readForm(request: IncomingMessage): Promise<URLSearchParam
         throw new Error("Unsupported form");
     }
     const length = request.headers["content-length"];
-    if (length !== undefined && (!/^\d+$/u.test(length) || Number(length) > 1024)) {
+    if (length !== undefined && (!/^\d+$/u.test(length) || Number(length) > 65536)) {
         throw new Error("Form is too large");
     }
     const chunks: Buffer[] = [];
     let size = 0;
     for await (const chunk of request) {
         size += chunk.length;
-        if (size > 1024) {
+        if (size > 65536) {
             throw new Error("Form is too large");
         }
         chunks.push(Buffer.from(chunk));

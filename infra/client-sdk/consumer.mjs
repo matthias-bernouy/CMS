@@ -10,7 +10,7 @@ import { randomUUID } from "node:crypto";
 // Run with Node against the installed package, never workspace source imports.
 const directory = resolve(process.argv[2] ?? "artifacts/client-sdk/consumer/node_modules/@cyaxis/ulvia-sdk");
 const sdk = await import(pathToFileURL(join(directory, "dist/index.js")).href);
-const { connect } = await import(pathToFileURL(join(directory, "dist/node.js")).href);
+const { connect, connectForm } = await import(pathToFileURL(join(directory, "dist/node.js")).href);
 const config = await mkdtemp(join(tmpdir(), "ulvia-consumer-"));
 let requests = 0;
 const server = createServer((_request, response) => {
@@ -36,6 +36,10 @@ try {
     const fresh = await connect({ configDirectory: config });
     await rm(path);
     await assert.rejects(fresh.contracts());
+    const form = await connectForm({ origin, configDirectory: config, openBrowser: async () => false });
+    assert.equal(form.browserOpened, false);
+    form.close();
+    assert.deepEqual(await form.completion, { connected: false, origin, reason: "closed" });
     assert.equal(requests, 1, "replacement and logout must refuse before network I/O");
     console.log(
         JSON.stringify({

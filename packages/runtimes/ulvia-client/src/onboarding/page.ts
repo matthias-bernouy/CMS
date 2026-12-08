@@ -17,6 +17,7 @@ export function connectionPage(
     path: string,
     message = "",
     state: "form" | "connected" | "closed" = "form",
+    mode: "password" | "token" = "password",
 ): string {
     return `<!doctype html>
 <html lang="en">
@@ -33,7 +34,9 @@ main { width: 100%; max-width: 460px; padding: 36px; border: 1px solid #e4e4ef; 
 h1 { margin: 24px 0 12px; font-size: 26px; letter-spacing: -0.7px; }
 p { line-height: 1.6; color: #606078; }
 .site { display: block; padding: 12px 14px; background: #f5f5fb; border-radius: 10px; overflow-wrap: anywhere; color: inherit; }
-label { display: block; margin-top: 24px; font-weight: 600; }
+label { display: block; margin-top: 20px; font-weight: 600; }
+details { margin-top: 24px; }
+summary { cursor: pointer; font-weight: 600; }
 input { width: 100%; margin-top: 9px; border: 1px solid #aaaabd; border-radius: 10px; padding: 13px; font: inherit; background: transparent; color: inherit; }
 input:focus-visible, button:focus-visible { outline: 3px solid #aaa5fa; outline-offset: 3px; }
 button { width: 100%; padding: 13px; margin-top: 20px; border: 0; border-radius: 10px; font: inherit; font-weight: 600; background: #4f46e5; color: white; cursor: pointer; }
@@ -57,14 +60,30 @@ ${message ? `<p class="notice" role="status">${escapeHtml(message)}</p>` : ""}
 ${
     state !== "form"
         ? ""
-        : `<form method="post" action="${escapeHtml(path)}" autocomplete="off">
+        : `<form method="post" action="${escapeHtml(path)}" aria-label="Sign in">
 <input type="hidden" name="session" value="${escapeHtml(path.slice(1))}">
+<input type="hidden" name="mode" value="password">
+<label for="email">Email</label>
+<input id="email" name="email" type="email" required maxlength="320" autocomplete="username" autofocus>
+<label for="password">Password</label>
+<input id="password" name="password" type="password" required maxlength="4096" autocomplete="current-password" aria-describedby="login-hint">
+<p id="login-hint" class="hint">Signing in creates a dedicated access token for this assistant, with your administrator permissions, valid for 30 days. Your password is never saved or added to your conversation.</p>
+<button type="submit">Sign in and connect</button>
+<button class="secondary" type="submit" formaction="${escapeHtml(path)}/cancel" formnovalidate>Cancel</button>
+</form>
+<details${mode === "token" ? " open" : ""}>
+<summary>Use a personal access token instead</summary>
+<form method="post" action="${escapeHtml(path)}" autocomplete="off" aria-label="Token connection">
+<input type="hidden" name="session" value="${escapeHtml(path.slice(1))}">
+<input type="hidden" name="mode" value="token">
 <label for="token">Personal access token</label>
-<input id="token" name="token" type="password" required autofocus maxlength="47" autocomplete="off" spellcheck="false" aria-describedby="hint">
+<input id="token" name="token" type="password" required maxlength="47" autocomplete="off" spellcheck="false" aria-describedby="hint">
 <button type="submit">Connect</button>
 <button class="secondary" type="submit" formaction="${escapeHtml(path)}/cancel" formnovalidate>Cancel</button>
-<p id="hint" class="hint">Create a personal access token in your site's administration, then paste it here. It won't be added to your conversation. This page expires after five minutes.</p>
-</form>`
+<p id="hint" class="hint">Paste an existing administrator token for this site. It won't be added to your conversation.</p>
+</form>
+</details>
+<p class="hint">This local connection page expires after five minutes.</p>`
 }
 </main></body></html>`;
 }

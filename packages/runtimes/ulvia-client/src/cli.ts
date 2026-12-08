@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { UlviaClient } from "@bernouy/ulvia-client";
 import { forgetConnection, saveConnection } from "./config";
 import { executeCommand } from "./commands";
-import { startBrowserConnection } from "./onboarding";
+import { connectForm } from "./node";
 
 const help = `Ulvia HTTP client
 Usage:
@@ -21,7 +21,7 @@ Usage:
   ulvia-client skill
 
 Input files contain capability inputs, not transport envelopes. Output is JSON.
-Browser connect opens a private token form. Stdin connect supports automation.
+Browser connect opens a private sign-in or token form. Stdin connect supports automation.
 Disconnect removes local credentials.
 Read SKILL.md in the installed package for agent workflows.`;
 
@@ -55,16 +55,16 @@ export async function runClientCli(args: readonly string[], options: ClientCliOp
         return;
     }
     if (args[0] === "connect" && args.length === 3 && args[1] && args[2] === "--browser") {
-        const session = await startBrowserConnection({
+        const session = await connectForm({
             origin: args[1],
             configDirectory: options.configDirectory,
             fetch: options.fetch,
             signal: options.signal,
+            openBrowser: options.openBrowser ?? (async () => false),
         });
         try {
-            options.output(JSON.stringify({ connectionUrl: session.url, expiresInSeconds: 300 }));
-            const opened = (await options.openBrowser?.(session.url)) ?? false;
-            if (!opened) {
+            options.output(JSON.stringify({ connectionUrl: session.connectionUrl, expiresInSeconds: 300 }));
+            if (!session.browserOpened) {
                 options.output(
                     JSON.stringify({ browserOpened: false, action: "Open the connection URL in your browser." }),
                 );

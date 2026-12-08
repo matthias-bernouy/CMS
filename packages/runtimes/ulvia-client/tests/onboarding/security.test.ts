@@ -58,8 +58,12 @@ test("foreign origins, rebinding hosts, missing session, duplicate fields and ov
         expect((await f.submit({ session: "wrong" })).status).toBe(400);
         expect((await f.submit({ origin: "https://evil.test" })).status).toBe(400);
         expect(
-            (await f.submit({}, { body: `session=${f.target.pathname.slice(1)}&token=${token}&token=${previous}` }))
-                .status,
+            (
+                await f.submit(
+                    {},
+                    { body: `session=${f.target.pathname.slice(1)}&mode=token&token=${token}&token=${previous}` },
+                )
+            ).status,
         ).toBe(400);
         expect(
             (

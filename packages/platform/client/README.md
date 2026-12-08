@@ -14,7 +14,7 @@ outside my current project. Read and follow the installed package's SKILL.md;
 keep its bundled runtime files together. Ask which site to use if several are known;
 if only one is known, name it and ask for confirmation. An explicit site URL selects
 that site. Test its saved connection; if its PAT is missing or rejected, open the
-local form for my existing administrator PAT. Report network failures separately.
+SDK connection form for sign-in or an existing PAT. Report network failures separately.
 Never ask for the PAT in chat. Report the connected site.
 ```
 
@@ -28,9 +28,9 @@ The complete distribution can be installed as one local agent skill: SKILL.md,
 README.md and bundled dist files stay together. The agent first chooses the site:
 ask among several known addresses, or confirm the named address when only one is
 known. An explicit user-provided URL already selects its origin. Check that site's
-saved connection before opening any PAT form. The helper accepts an existing PAT,
-validates it and saves it; it does not create the PAT. No project folder or global
-npm installation is required. Tokens never appear in chat or command arguments.
+saved connection before opening a form. The SDK offers email/password sign-in or
+an existing administrator PAT. Sign-in creates a dedicated 30-day PAT, closes its
+CMS session and saves only the validated token. No passwords are saved or printed.
 
 ## Site profiles
 
@@ -64,15 +64,29 @@ the plugin bundles the SDK and keeps connection credentials outside its files.
 
 The agent runs browser connection for interactive setup. The helper and browser
 must run on the same machine; the local link does not work from a remote sandbox.
-The form displays the exact target site and accepts an existing administrator PAT:
+The form displays the exact target site and defaults to administrator sign-in;
+an existing PAT is also accepted. Open it through the Node adapter:
 
-```sh
-ulvia-client connect https://example.com --browser
+```js
+import { connectForm, connect } from "@cyaxis/ulvia-sdk/node";
+const form = await connectForm({ origin: "https://example.com" });
+console.log({ connectionUrl: form.connectionUrl, browserOpened: form.browserOpened });
+const result = await form.completion;
+if (!result.connected) throw new Error("Connection not completed");
+const client = await connect({ configDirectory: form.configDirectory });
 ```
 
+The returned handle contains no credentials. `close()` abandons the form.
+Without an explicit directory, it reuses a matching default profile or selects the
+origin's directory under `<base>/sites/`. The agent still confirms the target site.
+CLI `ulvia-client connect <origin> --browser` delegates to this same API.
+
 The loopback-only form expires after five minutes or five failed attempts. It
-accepts one connection attempt at a time, refuses foreign origins and hosts, and
-never returns the token to the agent. Cancel or failed authentication preserves
+accepts one connection attempt at a time and refuses foreign origins and hosts.
+The user authorizes the dedicated PAT before submitting sign-in; passwords/cookies
+stay in memory. Failed setup attempts revoke known newly created tokens when the
+site remains reachable. Abrupt termination or an uncertain create response can
+leave a token until revocation or its 30-day expiry. Existing user PATs are not revoked. Cancel or failed authentication preserves
 the saved connection. A successful connection replaces this profile explicitly.
 The helper opens the browser and also returns a fallback link if opening fails.
 It closes after completion. Credentials are stored in a private local file, not
@@ -138,7 +152,6 @@ The CLI accepts ordinary input objects through `--input-file`.
 IDs, including non-JSON HTTP error responses; a refused request is not successful completion. Long operations return
 handles: discover the selected operation-status capability and poll with a bound.
 
-
 `search(query, { includeInput: true })` returns three matches by default, with input
 schemas up to 8 KiB each, compact output shapes and behavior. Output previews retain
 field names, scalar types and small enums; truncation is explicit. Schema-aware
@@ -156,7 +169,6 @@ scheduling and waits for active callbacks before rejecting with an AggregateErro
 Completed mutations are not rolled back; inspect state before continuing. Pass a
 signal to your own HTTP calls when cancellation of active requests is needed.
 
-
 Node `connect({schemaCache:true})` optionally persists private request plans in the
 connection directory. Every connection first checks the current catalogue fingerprint.
 The cache is scoped to origin, credential fingerprint and catalogue fingerprint,
@@ -165,7 +177,6 @@ It stores no PAT or business output. Concurrent writers can lose cached entries,
 which causes fresh metadata reads rather than lost business state. Logout removes
 the file; failed server invocations clear plans without replaying commands. Disk caching
 is opt-in and may add overhead for short, single-process tasks.
-
 
 Cancellation in `call(..., {signal})` covers schema discovery and invocation.
 Callers sharing one pending schema load can cancel independently; transport is

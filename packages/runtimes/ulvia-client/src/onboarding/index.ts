@@ -4,6 +4,7 @@ import { UlviaClient, clientOrigin } from "@bernouy/ulvia-client";
 import { saveConnection } from "../config";
 import type { ConnectionResult } from "./server";
 import { connectionHandler } from "./server";
+import { connectWithPassword } from "./password";
 
 export async function startBrowserConnection(options: {
     origin: string;
@@ -40,7 +41,7 @@ export async function startBrowserConnection(options: {
     server.headersTimeout = 10_000;
     server.requestTimeout = 10_000;
     server.keepAliveTimeout = 1000;
-    server.setTimeout(10_000, (socket) => socket.destroy());
+    server.setTimeout(45_000, (socket) => socket.destroy());
     await new Promise<void>((resolve, reject) => {
         server.once("error", reject);
         server.listen(0, "127.0.0.1", resolve);
@@ -69,27 +70,41 @@ export async function startBrowserConnection(options: {
     const expiresAt = Date.now() + lifetime;
     const timer = setTimeout(() => finish({ connected: false, origin, reason: "expired" }), lifetime);
     options.signal?.addEventListener("abort", cancel, { once: true });
+    const connect = async (token: string) => {
+        const client = new UlviaClient({
+            origin,
+            timeoutMs: 8000,
+            token: () => token,
+            fetch: Object.assign(
+                (input: RequestInfo | URL, init?: RequestInit) =>
+                    (options.fetch ?? fetch)(input, {
+                        ...init,
+                        signal: AbortSignal.any([controller.signal, ...(init?.signal ? [init.signal] : [])]),
+                    }),
+                { preconnect: (options.fetch ?? fetch).preconnect },
+            ),
+        });
+        await client.discover({ limit: 1 });
+        controller.signal.throwIfAborted();
+        await saveConnection(options.configDirectory, origin, token, { signal: controller.signal, expiresAt });
+    };
     handler = connectionHandler({
         origin,
         url,
         signal: controller.signal,
         connect: async (token) => {
-            const client = new UlviaClient({
+            await connect(token);
+            finish({ connected: true, origin });
+        },
+        connectPassword: async (email, password) => {
+            await connectWithPassword({
                 origin,
-                timeoutMs: 8000,
-                token: () => token,
-                fetch: Object.assign(
-                    (input: RequestInfo | URL, init?: RequestInit) =>
-                        (options.fetch ?? fetch)(input, {
-                            ...init,
-                            signal: AbortSignal.any([controller.signal, ...(init?.signal ? [init.signal] : [])]),
-                        }),
-                    { preconnect: (options.fetch ?? fetch).preconnect },
-                ),
+                email,
+                password,
+                signal: controller.signal,
+                fetch: options.fetch,
+                connect,
             });
-            await client.discover({ limit: 1 });
-            controller.signal.throwIfAborted();
-            await saveConnection(options.configDirectory, origin, token, { signal: controller.signal, expiresAt });
             finish({ connected: true, origin });
         },
         finish,

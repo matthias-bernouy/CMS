@@ -24,7 +24,11 @@ export async function fixture(options: { fetch?: typeof fetch; lifetimeMs?: numb
             fetch(session.url + (cancel ? "/cancel" : ""), {
                 method: "POST",
                 headers: { origin: target.origin },
-                body: new URLSearchParams({ session: target.pathname.slice(1), token, ...fields }),
+                body: new URLSearchParams({
+                    session: target.pathname.slice(1),
+                    ...(fields.mode === "password" ? {} : { mode: "token", token }),
+                    ...fields,
+                }),
                 ...init,
             }),
         cleanup: async () => {

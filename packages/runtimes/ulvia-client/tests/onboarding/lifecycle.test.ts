@@ -73,7 +73,7 @@ test("CLI opens the browser itself and returns only a local link and a successfu
                 const response = await fetch(url, {
                     method: "POST",
                     headers: { origin: local.origin },
-                    body: new URLSearchParams({ session: local.pathname.slice(1), token }),
+                    body: new URLSearchParams({ session: local.pathname.slice(1), mode: "token", token }),
                 });
                 await response.text();
                 return true;

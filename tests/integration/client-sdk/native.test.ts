@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { resolve, join } from "node:path";
 import { documentationProcesses } from "../instance/documentation/native";
 import { repositoryApi } from "../instance/repository/client";
+import { connectInstalledSdkWithPassword } from "./login";
 
 test.skipIf(process.env.ULVIA_RUN_CLIENT_NATIVE !== "1")(
     "installed Node SDK creates, reads and deletes a page on native Edge/Provider/Mongo with PAT and no MCP",
@@ -49,6 +50,7 @@ test.skipIf(process.env.ULVIA_RUN_CLIENT_NATIVE !== "1")(
             );
             expect(await command(["skill"])).toContain("# Work with Ulvia");
             await command(["disconnect"]);
+            await connectInstalledSdkWithPassword(consumer, fixture.cmsUrl, fixture.administrator);
             const child = Bun.spawn(["node", "--input-type=module"], {
                 cwd: consumer,
                 env: { ...process.env, ULVIA_TEST_ORIGIN: fixture.cmsUrl, ULVIA_TEST_PAT: pat.token },
