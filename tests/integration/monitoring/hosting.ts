@@ -98,11 +98,23 @@ export async function exerciseHosting(client: ReturnType<typeof monitoringClient
     expect(redirect.status).toBe(308);
     expect(redirect.headers.get("location")).toBe(`${alias.origin}/`);
     await redirect.body?.cancel();
+    const stale = await client.request(
+        "ulvia/cms.hosting",
+        "domains.disable",
+        { hostname: target.hostname, expectedRevision: created.domain.revision },
+        true,
+    );
+    expect(stale.status).toBe(409);
+    await stale.body?.cancel();
+    const currentDomain = (
+        await client.hosting("domains.list", { instanceId: created.instance.id, after: null, limit: 50 })
+    ).items.find((item: { hostname: string }) => item.hostname === target.hostname);
+    expect(currentDomain.state).toBe("verified");
     expect(
         (
             await client.hosting(
                 "domains.disable",
-                { hostname: target.hostname, expectedRevision: created.domain.revision },
+                { hostname: target.hostname, expectedRevision: currentDomain.revision },
                 true,
             )
         ).state,

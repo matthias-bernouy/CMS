@@ -76,7 +76,8 @@ test.skipIf(!enabled)(
                     await response.body?.cancel();
                 }),
             );
-            const deadline = Date.now() + 70000;
+            // A minute may just have started; allow its completion plus one collector interval.
+            const deadline = Date.now() + 110000;
             let received = false;
             while (Date.now() < deadline) {
                 const to = Math.floor(Date.now() / 60000) * 60000;
