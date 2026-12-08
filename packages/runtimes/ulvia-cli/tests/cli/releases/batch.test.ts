@@ -41,13 +41,13 @@ test("recursive release prepares the SDK contracts and provider without collecti
     const source = resolve(import.meta.dir, "../../../../../../infra/releases");
     try {
         await f.run(["release", source, "--recursive"]);
-        expect(await f.files.list("contracts")).toHaveLength(29);
+        expect(await f.files.list("contracts")).toHaveLength(30);
         expect(await f.files.list("providers")).toHaveLength(1);
         expect(await f.files.list("workflows")).toHaveLength(3);
         const collections = await new LocalCollectionRepository(join(f.data, "repository")).list();
         expect(collections).toEqual([]);
-        expect(f.output[29]).toStartWith("+ provider ulvia/primary-provider@");
-        expect(f.output.at(-1)).toBe("Prepared 33 local releases.");
+        expect(f.output[30]).toStartWith("+ provider ulvia/primary-provider@");
+        expect(f.output.at(-1)).toBe("Prepared 34 local releases.");
     } finally {
         await f.close();
     }

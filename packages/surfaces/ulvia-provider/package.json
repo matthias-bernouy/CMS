@@ -33,7 +33,8 @@
         "@bernouy/email-templates": "workspace:*",
         "@bernouy/forms": "workspace:*",
         "@bernouy/cms-events": "workspace:*",
-        "@bernouy/workflows": "workspace:*"
+        "@bernouy/workflows": "workspace:*",
+        "@bernouy/monitoring": "workspace:*"
     },
     "peerDependencies": {
         "typescript": "^7.0.2"

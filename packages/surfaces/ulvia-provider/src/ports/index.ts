@@ -3,6 +3,7 @@ import type { WorkflowServices } from "@bernouy/workflows";
 import type { EmailTemplateServices } from "@bernouy/email-templates/feature";
 import type { FormsServices } from "@bernouy/forms";
 import type { RoutingServices } from "@bernouy/hosting/routing";
+import type { MonitoringServices } from "@bernouy/monitoring/feature";
 import type { HostingServices } from "@bernouy/hosting/feature";
 import type {
     InstallationServices,
@@ -50,6 +51,7 @@ export type UlviaProviderFeatureServices = Partial<
         ClusterLogsServices &
         HostingTlsServices &
         HostingServices &
+        MonitoringServices &
         SmtpEmailerServices &
         SecretsServices &
         FilesServices &

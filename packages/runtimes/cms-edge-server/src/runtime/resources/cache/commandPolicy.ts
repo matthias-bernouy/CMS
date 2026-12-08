@@ -30,6 +30,7 @@ const COMMANDS: Readonly<Record<string, Readonly<Record<string, "purge" | "neutr
         "triggers.revalidate": "neutral",
         "triggers.update": "neutral",
     },
+    "ulvia/cms.monitoring": { "metrics.append": "neutral" },
     "ulvia/cms.observability": {
         "logs.append": "neutral",
     },

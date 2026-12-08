@@ -38,7 +38,7 @@ test("push all publishes SDK artifacts without builtin collections, then inferre
         await f.run(["release", resolve(import.meta.dir, "../../../../../../infra/releases")]);
         f.output.length = 0;
         await f.run(["push", "all"]);
-        expect(await f.remoteFiles.list("contracts")).toHaveLength(29);
+        expect(await f.remoteFiles.list("contracts")).toHaveLength(30);
         expect(await f.remoteFiles.list("providers")).toHaveLength(1);
         expect(await f.remoteFiles.list("workflows")).toHaveLength(3);
         expect(await f.remoteFiles.get("workflows", "ulvia", "ulvia/form-submission-email", "2.0.0")).not.toBeNull();

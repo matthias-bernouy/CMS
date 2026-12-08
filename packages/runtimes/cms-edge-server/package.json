@@ -17,7 +17,8 @@
         "@bernouy/observability": "workspace:*",
         "@bernouy/ulvia-contracts": "workspace:*",
         "@bernouy/ulvia-providers": "workspace:*",
-        "@bernouy/hosting": "workspace:*"
+        "@bernouy/hosting": "workspace:*",
+        "@bernouy/monitoring": "workspace:*"
     },
     "peerDependencies": {
         "typescript": "^7.0.2"

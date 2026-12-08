@@ -43,6 +43,20 @@ export function createCollectionUpgradeAnalysis(
                         }),
                         complete: selected !== null,
                         references: [
+                            ...(selected?.plan.selections.some(
+                                ({ contractId }) => contractId === "ulvia/cms.monitoring",
+                            )
+                                ? [
+                                      {
+                                          type: "capability",
+                                          contractId: "ulvia/cms.monitoring",
+                                          capabilityId: "metrics.append",
+                                          versionRange: "^1.0.0",
+                                          scope: "runtime",
+                                          location: "internal:edge-provider/ulvia/cms.monitoring/metrics.append",
+                                      } satisfies CapabilityUse,
+                                  ]
+                                : []),
                             ...INTERNAL.map(
                                 ([contractId, capabilityId]): CapabilityUse => ({
                                     type: "capability",

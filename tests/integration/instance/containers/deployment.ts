@@ -27,6 +27,7 @@ export async function sharedDeployment(
     initialResponseCache?: boolean,
     resources?: ContainerResourceLimits,
     prepareServices?: DeploymentSetup,
+    finishControlSetup = true,
 ) {
     const cluster = await containerCluster(images.edge, fetchPreload, resources);
     const { id, names, run } = cluster;
@@ -113,7 +114,7 @@ export async function sharedDeployment(
         await startEdge();
         await waitForHttp(`${hosting.origin}/readyz`);
         stage = "control";
-        await hosting.initialize();
+        await hosting.initialize(undefined, finishControlSetup);
         return {
             cluster,
             hosting,

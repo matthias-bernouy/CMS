@@ -60,6 +60,7 @@ console.log(JSON.stringify(runtime.implementations.map(({contractId}) => contrac
             "ulvia/cms.forms",
             "ulvia/cms.hosting",
             "ulvia/cms.installations",
+            "ulvia/cms.monitoring",
             "ulvia/cms.observability",
             "ulvia/cms.secrets",
             "ulvia/cms.workflows",

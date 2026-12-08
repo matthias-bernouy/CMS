@@ -4,15 +4,21 @@ import { buildCollectionBloc } from "repository/collections/tooling/buildCollect
 describe("binding Bloc external", () => {
     test("maps the supported form mutation helpers to window.cmsRuntime", async () => {
         const viewSource = [
-            `import { mutationFormRequest, MutationFormError } from "@bernouy/content/browser";`,
+            `import { mutationFormRequest, MutationFormError, readSyncValue, subscribeSyncValue, writeSyncValue } from "@bernouy/content/browser";`,
             `export function mount(root) {`,
-            `  root.bindingApi = { mutationFormRequest, MutationFormError };`,
+            `  root.bindingApi = { mutationFormRequest, MutationFormError, readSyncValue, subscribeSyncValue, writeSyncValue };`,
             `}`,
         ].join("\n");
 
         const bloc = await buildCollectionBloc({ tag: "example--demo--binding", viewSource });
 
-        for (const name of ["mutationFormRequest", "MutationFormError"]) {
+        for (const name of [
+            "mutationFormRequest",
+            "MutationFormError",
+            "readSyncValue",
+            "subscribeSyncValue",
+            "writeSyncValue",
+        ]) {
             expect(bloc.viewJS).toContain(`window.cmsRuntime.${name}`);
         }
         expect(bloc.viewJS).not.toContain("@bernouy/content/browser");

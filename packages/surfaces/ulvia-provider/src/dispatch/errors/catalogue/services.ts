@@ -1,4 +1,12 @@
 export const servicesMessages = {
+    "monitoring.capacity": [
+        "The monitoring collector has reached its bounded capacity. Retry later and check coverage.",
+        "Le collecteur de supervision a atteint sa capacité. Réessayez plus tard et vérifiez la couverture.",
+    ],
+    "BATCH_CONFLICT": [
+        "This metric batch ID was already used with different data.",
+        "Cet identifiant de lot de métriques a déjà été utilisé avec des données différentes.",
+    ],
     "PROVIDER_SHUTTING_DOWN": [
         "The Provider is restarting. Retry this operation when it is available again.",
         "Le Provider redémarre. Réessayez cette opération lorsqu’il est de nouveau disponible.",

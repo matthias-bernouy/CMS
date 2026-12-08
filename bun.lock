@@ -197,6 +197,17 @@
         "typescript": "^7.0.2",
       },
     },
+    "packages/features/monitoring": {
+      "name": "@bernouy/monitoring",
+      "version": "1.0.0",
+      "dependencies": {
+        "@bernouy/observability": "workspace:*",
+        "@bernouy/ulvia-sdk": "workspace:*",
+      },
+      "peerDependencies": {
+        "typescript": "^7.0.2",
+      },
+    },
     "packages/features/observability": {
       "name": "@bernouy/observability",
       "version": "1.0.0",
@@ -465,6 +476,7 @@
         "@bernouy/hosting": "workspace:*",
         "@bernouy/http-runner": "workspace:*",
         "@bernouy/logging": "workspace:*",
+        "@bernouy/monitoring": "workspace:*",
         "@bernouy/observability": "workspace:*",
         "@bernouy/ulvia-contracts": "workspace:*",
         "@bernouy/ulvia-providers": "workspace:*",
@@ -525,6 +537,7 @@
         "@bernouy/http-runner": "workspace:*",
         "@bernouy/image-processing": "workspace:*",
         "@bernouy/logging": "workspace:*",
+        "@bernouy/monitoring": "workspace:*",
         "@bernouy/observability": "workspace:*",
         "@bernouy/rate-limiter": "workspace:*",
         "@bernouy/repository": "workspace:*",
@@ -576,6 +589,7 @@
         "@bernouy/hosting": "workspace:*",
         "@bernouy/http-runner": "workspace:*",
         "@bernouy/logging": "workspace:*",
+        "@bernouy/monitoring": "workspace:*",
         "@bernouy/observability": "workspace:*",
         "@bernouy/repository": "workspace:*",
         "@bernouy/secrets": "workspace:*",
@@ -633,6 +647,8 @@
     "@bernouy/image-processing": ["@bernouy/image-processing@workspace:packages/foundation/image-processing"],
 
     "@bernouy/logging": ["@bernouy/logging@workspace:packages/foundation/logging"],
+
+    "@bernouy/monitoring": ["@bernouy/monitoring@workspace:packages/features/monitoring"],
 
     "@bernouy/observability": ["@bernouy/observability@workspace:packages/features/observability"],
 

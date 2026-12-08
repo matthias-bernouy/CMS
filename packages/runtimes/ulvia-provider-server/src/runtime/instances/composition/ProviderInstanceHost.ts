@@ -8,6 +8,7 @@ import { composeAccountTemplates } from "../../authentication/templates/compose"
 import { composeForms } from "../../recovery/forms/composition";
 import { createCaptureServices } from "../../content/captures/services";
 import type { HostedTransport } from "../system/hosting/transport/HostedTransport";
+import type { MonitoringServices } from "@bernouy/monitoring/feature";
 import type { HostingServices } from "@bernouy/hosting/feature";
 import { registryInstallationPlan } from "../system/execution/registry";
 import { reviewSystemUpgrade } from "../system/execution/upgrades";
@@ -99,6 +100,7 @@ export type InstanceComposition = Readonly<{
 
 export class ProviderInstanceHost {
     hosting?: HostingServices["hosting"];
+    monitoring?: MonitoringServices["monitoring"];
     transport?: HostedTransport;
     readonly #verification = new CollectionVerificationPool();
     readonly #collectionCaches = new CollectionSourceCaches();
@@ -630,6 +632,7 @@ export class ProviderInstanceHost {
                         }),
                     }),
                     hosting: this.hosting,
+                    monitoring: this.monitoring,
                     emailer: stores.emailer,
                     formsServices: formsRuntime?.services,
                     eventServices: eventRuntime?.services,

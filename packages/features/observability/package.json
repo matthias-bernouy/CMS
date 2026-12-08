@@ -11,7 +11,8 @@
         "./mongo": "./src/exports/mongo.ts",
         "./feature": "./src/capabilities/feature.ts",
         "./cluster": "./src/cluster/index.ts",
-        "./cluster/feature": "./src/cluster/feature.ts"
+        "./cluster/feature": "./src/cluster/feature.ts",
+        "./cluster/schemas": "./src/cluster/schemas.ts"
     },
     "dependencies": {
         "@bernouy/logging": "workspace:*",

@@ -1,0 +1,16 @@
+{
+    "name": "@bernouy/monitoring",
+    "version": "1.0.0",
+    "description": "Bounded HTTP telemetry and Control-authorized installation diagnostics.",
+    "license": "MIT",
+    "type": "module",
+    "exports": {
+        ".": "./src/exports/index.ts",
+        "./feature": "./src/capabilities/feature.ts"
+    },
+    "dependencies": {
+        "@bernouy/observability": "workspace:*",
+        "@bernouy/ulvia-sdk": "workspace:*"
+    },
+    "peerDependencies": { "typescript": "^7.0.2" }
+}

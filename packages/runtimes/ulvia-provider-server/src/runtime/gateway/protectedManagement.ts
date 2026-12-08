@@ -37,18 +37,23 @@ export function createProtectedProviderManagement(
         ) {
             throw policyError("control_selection_protected");
         }
-        const hosting = plan.contracts.find(({ contractId }) => contractId === "ulvia/cms.hosting");
-        if (
-            hosting &&
-            !input.selections.some(
-                (selection) =>
-                    selection.contractId === hosting.contractId &&
-                    selection.installationId === control.id &&
-                    selection.version === hosting.version &&
-                    selection.digest === hosting.digest,
-            )
-        ) {
-            throw policyError("hosting_selection_protected");
+        for (const [contractId, code] of [
+            ["ulvia/cms.hosting", "hosting_selection_protected"],
+            ["ulvia/cms.monitoring", "monitoring_selection_protected"],
+        ] as const) {
+            const required = plan.contracts.find((pin) => pin.contractId === contractId);
+            if (
+                required &&
+                !input.selections.some(
+                    (selection) =>
+                        selection.contractId === contractId &&
+                        selection.installationId === control.id &&
+                        selection.version === required.version &&
+                        selection.digest === required.digest,
+                )
+            ) {
+                throw policyError(code);
+            }
         }
         if (!input.selections.some(({ contractId }) => contractId === "ulvia/cms.observability")) {
             throw policyError("observability_selection_protected");

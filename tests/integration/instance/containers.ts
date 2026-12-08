@@ -19,8 +19,16 @@ export async function instanceContainers(
     initialResponseCache?: boolean,
     resources?: ContainerResourceLimits,
     prepareServices?: DeploymentSetup,
+    finishControlSetup = true,
 ) {
-    const deployment = await sharedDeployment(images, fetchPreload, initialResponseCache, resources, prepareServices);
+    const deployment = await sharedDeployment(
+        images,
+        fetchPreload,
+        initialResponseCache,
+        resources,
+        prepareServices,
+        finishControlSetup,
+    );
     const {
         cluster,
         hosting,

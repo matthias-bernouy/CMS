@@ -372,3 +372,5 @@ for review, authority, limits and recovery guarantees.
 compact-route protocol, bounded definition cache and command preparation.
 
 [Event initiators](event-initiators.md) describes verified optional provenance, scoped identity resolution and deferred publication.
+
+[Control monitoring](control-monitoring.md) describes the separate Control read authority, metric window and disposable local acceptance journey.

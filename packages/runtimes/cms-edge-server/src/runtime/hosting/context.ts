@@ -1,6 +1,7 @@
 import type { RuntimeEnv } from "../../runtimeEnv";
 import type { EdgeRoute } from "@bernouy/hosting/routing";
 import type { RoutingClient } from "./client/RoutingClient";
+import { connectMetrics } from "./metrics";
 import { RouteLease } from "./client/RouteLease";
 import { ResponseCache } from "../resources/cache/ResponseCache";
 import { commandCacheEffect, commandCacheTags } from "../resources/cache/commandPolicy";
@@ -50,9 +51,20 @@ export async function createTenantContext(env: RuntimeEnv, route: EdgeRoute, cli
             },
         );
         await connectEdgeDiagnostics(diagnostics, gateway);
+        const metrics = await connectMetrics(gateway, report);
         const edge = createTenantEdge({ env: { ...env, CMS_PUBLIC_URL: route.origin }, gateway, logger, cache });
         return {
-            handle: edge.handle,
+            handle: async (request: Request) => {
+                const started = performance.now();
+                let status = 500;
+                try {
+                    const response = await edge.handle(request);
+                    status = response.status;
+                    return response;
+                } finally {
+                    metrics?.record(status, performance.now() - started);
+                }
+            },
             update: (current: EdgeRoute) => {
                 lease.update(current);
                 if (current.resourceRevision !== resourceRevision) {
@@ -61,6 +73,7 @@ export async function createTenantContext(env: RuntimeEnv, route: EdgeRoute, cli
                 }
             },
             close: async () => {
+                await metrics?.close();
                 await diagnostics.collector.close();
                 cache.purge();
             },

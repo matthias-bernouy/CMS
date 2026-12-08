@@ -120,6 +120,9 @@
         },
         {
             "path": "packages/runtimes/ulvia-client"
+        },
+        {
+            "path": "packages/features/monitoring"
         }
     ]
 }

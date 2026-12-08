@@ -2,6 +2,9 @@ import type { ErrorMessageKey } from "./catalogue/index";
 
 /** These are provider copy choices, not additional contract error codes. */
 export function contextualMessage(contractId: string, capabilityId: string, code: string): ErrorMessageKey | undefined {
+    if (contractId === "ulvia/cms.monitoring" && code === "CAPACITY_EXCEEDED") {
+        return "monitoring.capacity";
+    }
     if (code === "CANNOT_REMOVE_SELF") {
         return capabilityId === "delete-user" ? "self.delete" : "self.administrator";
     }

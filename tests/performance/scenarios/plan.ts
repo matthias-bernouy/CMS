@@ -1,3 +1,4 @@
+import { monitoringScenarios } from "./monitoring/plan";
 import { workflowScenarios } from "./workflows/plan";
 import { formsScenarios } from "./forms/plan";
 import { queryScenarios } from "./queries/plan";
@@ -58,6 +59,7 @@ export function assessmentScenarios(inventory: CapabilityInventory, fixture: str
         ...gatewayScenarios(inventory, fixture),
         ...observabilityReadScenarios(inventory, fixture),
         ...clusterLogScenarios(inventory, fixture),
+        ...monitoringScenarios(inventory, fixture),
         ...installationScenarios(inventory, fixture, tenants),
         ...providerScenarios(inventory, fixture, tenants),
     ];

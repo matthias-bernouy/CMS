@@ -1,4 +1,24 @@
 {
+    "ulvia/cluster.logs": {
+        "version": "1.0.0",
+        "digest": "sha256:72097b513bf036bc8ad7192f4be59651420dd99c659be631e46b5b33eaf62132"
+    },
+    "ulvia/cms.access": {
+        "version": "2.0.0",
+        "digest": "sha256:14956d6ff267788b8e7068ef30dca495d8bc5731e4de831e8a632acd306124e6"
+    },
+    "ulvia/cms.authoring": {
+        "version": "2.0.0",
+        "digest": "sha256:4d14ffc37365b655c403b6dddb15eaccee4cb0275a59b31046d3600f8266890b"
+    },
+    "ulvia/cms.content": {
+        "version": "2.0.0",
+        "digest": "sha256:0d63ac98cd564d199a0292dc094aa6d0f6978a311dafe2e68ec65bee21e81ec4"
+    },
+    "ulvia/cms.email-templates": {
+        "version": "2.0.0",
+        "digest": "sha256:ff7b7210ffb65fe3051a7ffc56387204894f1482ade0b29911090d3e93f269ab"
+    },
     "ulvia/cms.emailer": {
         "version": "1.1.0",
         "digest": "sha256:a4a08ba9dc294570684dc5695bae31c106619ce3160d3960213d37ac2987d608"
@@ -7,76 +27,60 @@
         "version": "2.0.0",
         "digest": "sha256:242dd50ce65c39f3cbd493762da4cd1ab5066e389a54fc2b7fd49432e94b7a5e"
     },
-    "ulvia/cms.email-templates": {
-        "version": "2.0.0",
-        "digest": "sha256:ff7b7210ffb65fe3051a7ffc56387204894f1482ade0b29911090d3e93f269ab"
-    },
-    "ulvia/cms.forms": {
-        "version": "3.0.0",
-        "digest": "sha256:ed1777a0b3ff050415039cbfe98f530a0ef7006fc0825ad969eb609a4dab2af5"
-    },
     "ulvia/cms.events": {
         "version": "1.0.0",
         "digest": "sha256:efb8e3c17c04a2f49a8ced1afae86a4d5a8d820c45c8d6c9ecd354d0c7903c43"
-    },
-    "ulvia/cms.workflows": {
-        "version": "1.0.0",
-        "digest": "sha256:262ff8272e540a5ee6f641f4416a2435a77015dea6bf9ed0330f8a6edd1ba30d"
-    },
-    "ulvia/cms.access": {
-        "version": "2.0.0",
-        "digest": "sha256:14956d6ff267788b8e7068ef30dca495d8bc5731e4de831e8a632acd306124e6"
-    },
-    "ulvia/cms.content": {
-        "version": "2.0.0",
-        "digest": "sha256:0d63ac98cd564d199a0292dc094aa6d0f6978a311dafe2e68ec65bee21e81ec4"
-    },
-    "ulvia/cms.authoring": {
-        "version": "2.0.0",
-        "digest": "sha256:4d14ffc37365b655c403b6dddb15eaccee4cb0275a59b31046d3600f8266890b"
-    },
-    "ulvia/cms.secrets": {
-        "version": "1.1.0",
-        "digest": "sha256:f7aa12baab45077f0ec2b7ac25d17b553f123f96acef29dc8f99ab4e71ca47df"
     },
     "ulvia/cms.files": {
         "version": "2.0.0",
         "digest": "sha256:f50f7e28d48a92c4f81ff81c42bad70c8d887d4eeb760a590c0477498f0dc8e7"
     },
-    "ulvia/cms.observability": {
-        "version": "2.0.0",
-        "digest": "sha256:51fcdb01a00d839e59e1b1b374c2718c9559fb35fe37bad300d65a6ba165a770"
-    },
-    "ulvia/provider.connections": {
-        "version": "1.1.0",
-        "digest": "sha256:82dc9027ad33f4af15378faea6e355110667b602ec8452de3b9b6fb4830646ee"
-    },
-    "ulvia/repository": {
-        "version": "1.6.0",
-        "digest": "sha256:55ad112d89e38915ccb21fc6cc7ebe65d43d670c76da79be6d465f79758e0ce5"
-    },
-    "ulvia/cms.installations": {
-        "version": "2.0.1",
-        "digest": "sha256:a076d0f738156169d84ccb56d72fed9ab7e13575d7c312e61d8eea1f451f3f3a"
+    "ulvia/cms.forms": {
+        "version": "3.0.0",
+        "digest": "sha256:ed1777a0b3ff050415039cbfe98f530a0ef7006fc0825ad969eb609a4dab2af5"
     },
     "ulvia/cms.hosting": {
         "version": "2.0.0",
         "digest": "sha256:b09d0716a1c93ba93dd3718e9bbb67c0d762158668de76954eade10715134ac2"
     },
+    "ulvia/cms.installations": {
+        "version": "2.0.1",
+        "digest": "sha256:a076d0f738156169d84ccb56d72fed9ab7e13575d7c312e61d8eea1f451f3f3a"
+    },
+    "ulvia/cms.monitoring": {
+        "version": "1.0.0",
+        "digest": "sha256:7fc7d7a977da12f3d3e7399fe1193d4ec36bbd76c1100deda8303720406fafd4"
+    },
+    "ulvia/cms.observability": {
+        "version": "2.0.0",
+        "digest": "sha256:51fcdb01a00d839e59e1b1b374c2718c9559fb35fe37bad300d65a6ba165a770"
+    },
+    "ulvia/cms.secrets": {
+        "version": "1.1.0",
+        "digest": "sha256:f7aa12baab45077f0ec2b7ac25d17b553f123f96acef29dc8f99ab4e71ca47df"
+    },
+    "ulvia/cms.workflows": {
+        "version": "1.0.0",
+        "digest": "sha256:262ff8272e540a5ee6f641f4416a2435a77015dea6bf9ed0330f8a6edd1ba30d"
+    },
+    "ulvia/provider.cms-instances": {
+        "version": "1.1.0",
+        "digest": "sha256:0918fd0782732ce4adbf94bf3c5b8084247b8f32bb9c22db2318a312014dc072"
+    },
+    "ulvia/provider.connections": {
+        "version": "1.1.0",
+        "digest": "sha256:82dc9027ad33f4af15378faea6e355110667b602ec8452de3b9b6fb4830646ee"
+    },
     "ulvia/provider.routing": {
         "version": "1.1.0",
         "digest": "sha256:5eee573ac362e1062d77b56e1aff9bfd1ff2b2e50fb7db3b05edcaf26f27a34c"
-    },
-    "ulvia/cluster.logs": {
-        "version": "1.0.0",
-        "digest": "sha256:72097b513bf036bc8ad7192f4be59651420dd99c659be631e46b5b33eaf62132"
     },
     "ulvia/provider.tls": {
         "version": "1.0.0",
         "digest": "sha256:41dbd3a81aa4d4d6eea2053c5dc7f097ac7003cd683a0c86341fbc4fb5bafa01"
     },
-    "ulvia/provider.cms-instances": {
-        "version": "1.1.0",
-        "digest": "sha256:0918fd0782732ce4adbf94bf3c5b8084247b8f32bb9c22db2318a312014dc072"
+    "ulvia/repository": {
+        "version": "1.6.0",
+        "digest": "sha256:55ad112d89e38915ccb21fc6cc7ebe65d43d670c76da79be6d465f79758e0ce5"
     }
 }

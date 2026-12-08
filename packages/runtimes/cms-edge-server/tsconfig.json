@@ -4,7 +4,10 @@
         "outDir": "dist",
         "rootDir": "./src"
     },
-    "files": ["dist/generated/supported.json", "dist/generated/routing-contract.json"],
+    "files": [
+        "dist/generated/supported.json",
+        "dist/generated/routing-contract.json"
+    ],
     "include": [
         "src/**/*.ts",
         "src/**/*.json"
@@ -39,6 +42,9 @@
         },
         {
             "path": "../../features/hosting"
+        },
+        {
+            "path": "../../features/monitoring"
         }
     ]
 }

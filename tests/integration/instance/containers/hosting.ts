@@ -57,10 +57,12 @@ export async function createContainerHosting(port: number) {
             "--env",
             "ULVIA_HOSTING_PROXY_URL=http://edge:3000",
         ],
-        async initialize(repositoryOrigin = registryOrigin) {
+        async initialize(repositoryOrigin = registryOrigin, finishSetup = true) {
             await configureRepository(origin, administrator, repositoryOrigin);
             actor = await repositoryApi(origin).session(administrator.email, administrator.password);
-            await initializeEmpty(origin, administrator, actor.cookie);
+            if (finishSetup) {
+                await initializeEmpty(origin, administrator, actor.cookie);
+            }
         },
         async claimDomain(instanceId: string, targetOrigin: string) {
             const result = await call("domains.claim", { instanceId, origin: targetOrigin });

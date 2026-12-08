@@ -77,6 +77,9 @@
         },
         {
             "path": "../../features/workflows"
+        },
+        {
+            "path": "../../features/monitoring"
         }
     ]
 }

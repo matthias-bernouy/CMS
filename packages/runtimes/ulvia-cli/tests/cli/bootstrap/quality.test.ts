@@ -37,7 +37,7 @@ test("regenerating bootstrap preserves declarations at the configured TypeScript
 
 test("SDK bootstrap retains the exact system APIs without a collection index", async () => {
     const artifacts = await buildOfficialBootstrapArtifacts();
-    expect(Object.keys(artifacts.contracts)).toHaveLength(20);
+    expect(Object.keys(artifacts.contracts)).toHaveLength(21);
     const root = await mkdtemp(join(tmpdir(), "ulvia-bootstrap-core-"));
     try {
         await writeOfficialBootstrapArtifacts(root, artifacts);
@@ -45,7 +45,7 @@ test("SDK bootstrap retains the exact system APIs without a collection index", a
         const repository = join(root, "repository");
         expect(await new FilesystemCollectionRepository("core", repository).list()).toEqual([]);
         const providers = new FilesystemProviderRepository("core", repository);
-        expect(await providers.list("contract")).toHaveLength(20 + artifacts.retirements.length);
+        expect(await providers.list("contract")).toHaveLength(21 + artifacts.retirements.length);
         expect(await providers.list("provider-manifest")).toHaveLength(1);
         const files = new LocalArtifactFiles(repository);
         const workflows = new LocalWorkflowReleases(files, new LocalContractReleases(files));

@@ -4,6 +4,7 @@ import { emailTemplatesImplementation } from "./implementations/communication/te
 import { routingImplementation } from "./implementations/provider/routing";
 import { clusterLogsImplementation } from "./implementations/provider/clusterLogs";
 import { hostingTlsImplementation } from "./implementations/provider/tls";
+import { monitoringImplementation } from "./implementations/provider/monitoring";
 import { hostingImplementation } from "./implementations/provider/hosting";
 import { installationsImplementation } from "./implementations/repository/installations";
 import { repositoryImplementation } from "./implementations/repository/registry";
@@ -41,6 +42,7 @@ const officialFeatureInventory: readonly OfficialFeatureSource[] = Object.freeze
     { implementation: repositoryImplementation },
     { implementation: installationsImplementation },
     { implementation: hostingImplementation },
+    { implementation: monitoringImplementation },
     { implementation: routingImplementation },
     { implementation: clusterLogsImplementation },
     { implementation: hostingTlsImplementation },

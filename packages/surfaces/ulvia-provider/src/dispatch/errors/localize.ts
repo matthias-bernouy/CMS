@@ -22,6 +22,7 @@ export function isOfficialContract(id: string): boolean {
         "ulvia/cms.forms",
         "ulvia/cms.installations",
         "ulvia/cms.observability",
+        "ulvia/cms.monitoring",
         "ulvia/cms.authoring",
         "ulvia/cms.secrets",
         "ulvia/provider.connections",

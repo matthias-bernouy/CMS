@@ -108,6 +108,11 @@ export function workspaceSteps(action: string | undefined, args: string[]): Work
             continueOnFailure: true,
         },
         candidateImageStep(candidateVersion),
+        {
+            args: ["bun", "test", "tests/integration/monitoring/journey.docker.test.ts"],
+            env: { ...candidateImages, ULVIA_RUN_CONTROL_MONITORING: "1" },
+            continueOnFailure: true,
+        },
         { args: ["bun", "run", "packages/runtimes/ulvia-cli/tests/stack/maintenance/upgrade/historical.ts"] },
         {
             args: [

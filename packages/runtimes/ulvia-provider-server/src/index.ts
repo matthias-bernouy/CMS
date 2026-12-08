@@ -2,6 +2,8 @@ import { startMaintenanceProbe, waitForMaintenanceRelease } from "./runtime/reco
 import { FormsDiscovery } from "./runtime/recovery/forms/discovery";
 import { createRoutingRuntime } from "./runtime/instances/system/hosting/routingRuntime";
 import { ClusterLogs } from "@bernouy/observability/cluster";
+import { MetricsWindow } from "@bernouy/monitoring";
+import { processSampler } from "./runtime/gateway/operator/process";
 import { createClusterLogsRuntime } from "./runtime/gateway/operator/runtime";
 import { clusterJournalDirectory } from "./runtime/gateway/operator/journals";
 import { MongoSiteUpgradeStorage } from "@bernouy/repository/upgrades/mongo";
@@ -160,6 +162,16 @@ try {
         });
         tlsDelivery = hosting.delivery;
         instanceHost.hosting = hosting.services;
+        instanceHost.monitoring = {
+            authority: hosting.services.authority,
+            logs: new ClusterLogs({
+                directory: clusterJournalDirectory(mongo, instances),
+                cursorKey: env.CMS_SESSION_SECRET,
+                scopeId: `${env.ULVIA_PROVIDER_PUBLIC_URL}/control-monitoring`,
+            }),
+            metrics: new MetricsWindow(),
+            process: processSampler(),
+        };
         const control = await hosting.initialize();
         logger.info("provider.control.initialized", {
             instanceId: control.instance.id,
