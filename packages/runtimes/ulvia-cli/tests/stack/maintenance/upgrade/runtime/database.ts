@@ -2,6 +2,7 @@ import { MongoClient } from "mongodb";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { readDeploymentState } from "../../../../../src/runtime/stack/orchestration/state";
+import { readPrivateFile } from "../../../../../src/runtime/stack/orchestration/deployment/storage";
 import type { UpgradeFixture } from "../fixture";
 export async function database(f: UpgradeFixture) {
     const state = (await readDeploymentState(f.paths))!.applied!;
@@ -41,6 +42,6 @@ export async function until<T>(read: () => Promise<T | undefined | false | null>
     throw new Error("Upgrade crash checkpoint timed out");
 }
 export async function journal(f: UpgradeFixture) {
-    const file = Bun.file(join(f.paths.data, ".maintenance.json"));
-    return (await file.exists()) ? file.json() : null;
+    const text = await readPrivateFile(join(f.paths.data, ".maintenance.json"), 4 * 1024 * 1024);
+    return text === null ? null : JSON.parse(text);
 }
