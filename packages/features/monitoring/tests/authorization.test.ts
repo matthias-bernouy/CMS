@@ -68,6 +68,7 @@ test("only fresh Control authority reads across instances; untrusted contexts do
         { ...f.context, subjectId: undefined },
         { ...f.context, systemServiceId: "cms-edge" },
         { ...f.context, sourceInstallationId: "provider" },
+        { ...f.context, delegation: { ticket: "delegated", expiresAt: now + 60000 } },
         { ...f.context, controlAuthority: true as const },
         { ...f.context, invocation: { ...f.context.invocation, instanceId: "ordinary" } },
     ]) {
@@ -117,6 +118,7 @@ test("only the exact Edge machine can append, tenant identity comes from its sig
         { systemServiceId: "ulvia-provider" },
         { sourceInstallationId: "foreign" },
         { rootRequestId: "delegated" },
+        { delegation: { ticket: "delegated", expiresAt: now + 60000 } },
     ]) {
         await expect(
             executeCapability(monitoringFeature, "metrics.append", {

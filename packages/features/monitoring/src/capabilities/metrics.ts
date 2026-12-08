@@ -22,7 +22,8 @@ export const appendMetrics = defineCapability({
             context.rootRequestId ||
             context.systemServiceId !== "cms-edge" ||
             context.sourceInstallationId ||
-            context.controlAuthority
+            context.controlAuthority ||
+            context.delegation
         ) {
             throw new MonitoringError("FORBIDDEN");
         }

@@ -88,3 +88,21 @@ test("the last full hour remains queryable between UTC minute boundaries", () =>
     expect(() => metrics.query({ ...query, from: new Date(now - 3600000).toISOString() })).not.toThrow();
     expect(() => metrics.query({ ...query, from: new Date(now - 3660000).toISOString() })).toThrow();
 });
+
+test("minute-boundary clock tolerance cannot expand the one-hour query or output budget", () => {
+    const metrics = new MetricsWindow(() => now + 59500);
+    expect(() =>
+        metrics.query({
+            ...query,
+            from: new Date(now - 3600000).toISOString(),
+            to: new Date(now + 60000).toISOString(),
+        }),
+    ).toThrow("INVALID_INPUT");
+    expect(() =>
+        metrics.query({
+            ...query,
+            from: new Date(now - 3540000).toISOString(),
+            to: new Date(now + 60000).toISOString(),
+        }),
+    ).not.toThrow();
+});

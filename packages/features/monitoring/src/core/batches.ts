@@ -38,6 +38,7 @@ export function validateQuery(input: MetricsQuery, now: number): MetricsQuery {
     const to = Date.parse(query.to);
     if (
         from >= to ||
+        to - from > 3600000 ||
         to > now + 1000 ||
         from < Math.floor(now / 60000) * 60000 - 3600000 ||
         from % 60000 !== 0 ||
