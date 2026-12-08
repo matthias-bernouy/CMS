@@ -43,9 +43,9 @@ test("push all publishes SDK artifacts without builtin collections, then inferre
         expect(await f.remoteFiles.list("workflows")).toHaveLength(3);
         expect(await f.remoteFiles.get("workflows", "ulvia", "ulvia/form-submission-email", "2.0.0")).not.toBeNull();
         expect(await new LocalCollectionRepository(f.remote).list()).toEqual([]);
-        expect(f.output.slice(1, 30).every((line) => line.startsWith("+ contract"))).toBe(true);
-        expect(f.output[30]).toStartWith("+ provider-manifest");
-        expect(f.output.at(-1)).toBe("Published 33 local releases.");
+        expect(f.output.slice(1, 31).every((line) => line.startsWith("+ contract"))).toBe(true);
+        expect(f.output[31]).toStartWith("+ provider-manifest");
+        expect(f.output.at(-1)).toBe("Published 34 local releases.");
         const provider = JSON.parse(await readFile(join(source, "providers/primary-provider/definition.json"), "utf8"));
         await f.run(["push", `${provider.providerId}@${provider.version}`]);
         expect(f.output.at(-1)).toStartWith("= provider-manifest");

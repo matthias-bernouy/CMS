@@ -16,6 +16,7 @@ test("system upgrades close transitive implementation dependencies through inher
         "ulvia/cms.emailer.smtp",
         "ulvia/cms.events",
         "ulvia/cms.forms",
+        "ulvia/cms.monitoring",
         "ulvia/cms.secrets",
     ]);
     const withoutTemplates = {
