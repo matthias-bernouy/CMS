@@ -11,42 +11,62 @@ Resolve `<skill-directory>` from this skill's actual path. Use the bundled runti
 without requiring a project directory or a global npm installation. If the current
 project already installs `@cyaxis/ulvia-sdk`, its normal imports are also available.
 
-## Connect when needed
+## Choose the site before connecting
 
-1. Run `node "<skill-directory>/dist/cli.js" status`. This checks the saved profile
-   and tests access to the site's capability catalogue. Use the existing connection
-   when it succeeds; do not ask for its address or PAT again.
-2. If no profile exists, ask only **"Quelle est l'adresse de votre site Ulvia ?"**
-   and wait for the answer. Follow the user's language. Use the HTTPS origin;
-   loopback development sites can use HTTP. Do not invent an address or inspect
-   unrelated credentials. A request to change sites supplies a new target explicitly.
-3. Once the site is known, run
-   `node "<skill-directory>/dist/cli.js" connect <origin> --browser`.
-   Tell the user a connection page is opening and to paste their administrator PAT
-   there. The user must not run a command or paste the PAT into chat. The helper
-   opens the browser; if opening fails, present its `connectionUrl` as a clickable
-   link. Keep the command running while the user completes the form. It expires
-   after five minutes and returns only the connection result. Do not inspect,
-   screenshot or automate the token form while the user enters their secret.
-4. Confirm the origin only after the command reports `connected: true`, then
-   continue the task. Cancellation, expiry or refusal is not a successful connection.
-   Start another form only if the user still wants to connect. The form validates
-   access before saving; failed attempts preserve the previous connection.
+At the start of a task, identify known sites from the user's request, conversation
+and saved Ulvia profiles. Inspect only the profile locations described under
+[Site profiles in README.md](README.md#site-profiles). Read profile metadata in
+local code and emit only origins and profile directories; never print, `cat` or
+include a saved connection file or PAT in the conversation.
 
-The browser flow requires the helper and the user's browser on the same machine.
-If execution is remote, explain that limitation; do not ask for a PAT in chat.
-For explicit automation with a user-supplied same-origin private credential file,
-`connect <origin> --token-stdin` remains available. Extract its token programmatically
-without displaying it; never put tokens in arguments, output or conversation.
+- If the user supplies a site URL, use its canonical origin and name it explicitly:
+  **"Je vais utiliser https://example.com."** This explicit choice is sufficient;
+  do not ask the user to confirm the same choice again.
+- Otherwise, if several sites are known, list their exact addresses and ask
+  **"Quel site Ulvia souhaitez-vous utiliser ?"** Wait for the choice; do not
+  silently use the default or most recent connection.
+- If exactly one site is known, name it and ask
+  **"Souhaitez-vous utiliser le site https://example.com ?"** Wait for confirmation.
+- If no site is known, ask **"Quelle est l'adresse de votre site Ulvia ?"**
 
-The default private profile is `~/.config/ulvia-client/connection.json`.
-`ULVIA_CLIENT_CONFIG_DIR` or Node `connect({configDirectory})` selects a separate
-profile. Do not replace an explicitly selected profile with another site's data.
-For an expired/revoked PAT, reopen the browser form for the saved site. For a network
-failure, report the connectivity issue rather than treating it as invalid credentials.
-Report malformed or inaccessible local configuration instead of silently overwriting it.
-Connection alone does not authorize unrelated content mutations. If the user only
-activated the skill, report readiness and ask what they want to do on the site.
+Follow the user's language. Resolve a supplied page URL to its origin, requiring
+HTTPS except for loopback development sites. Do not invent an address or inspect
+unrelated credentials. Keep the chosen origin and profile directory in task context;
+only ask again if the user changes sites or the target becomes ambiguous.
+
+## Reuse or configure the chosen site's connection
+
+1. Find a saved profile whose origin exactly matches the chosen site, even when
+   the user supplied its URL directly. Follow README's site-profile convention for
+   new sites. A successful status check for another origin does not select that site.
+2. For a matching saved profile, run:
+   `ULVIA_CLIENT_CONFIG_DIR="<selected-profile-directory>" node "<skill-directory>/dist/cli.js" status`.
+   This tests access to the selected site's capability catalogue. On success, reuse
+   it without asking for the PAT or opening a new form. `status` currently returns
+   `connected: true` without the origin; identify the origin from profile metadata.
+3. If no matching profile exists, or its PAT is explicitly rejected or expired, run:
+   `ULVIA_CLIENT_CONFIG_DIR="<selected-profile-directory>" node "<skill-directory>/dist/cli.js" connect <origin> --browser`.
+   Tell the user which site is being configured and open the local connection page
+   for their existing administrator PAT. The user must not run a command or paste
+   the PAT into chat. Present the returned `connectionUrl` as a clickable link if
+   automatic browser opening fails. Keep the command running while the user fills
+   the form. It expires after five minutes. Do not inspect, screenshot or automate
+   the token form while the user enters their secret. This does not create a PAT;
+   the user supplies one already created on that site.
+4. Continue only after `connected: true` for the chosen origin. Cancellation,
+   expiry or refusal is not a successful connection. Do not automatically reopen
+   a cancelled or expired form. Failed attempts preserve the saved profile.
+   Report malformed/inaccessible configuration and network failures;
+   do not overwrite a profile or request another PAT merely because a site is down.
+
+Use the selected directory for every CLI call and Node `connect({configDirectory})`;
+never replace another site's profile or forward its credentials to the chosen site.
+The browser helper must run on the same computer as the user's browser. For a
+remote-only executor, explain that limitation; do not provide an unusable local
+link or request a PAT in chat. Explicit automation with an authorized same-origin
+private credential file can use `--token-stdin`; never put tokens in arguments/output.
+Connection alone does not authorize content changes. If the user only activates
+the skill, report readiness with the exact site address and ask what to do there.
 
 ## Discover and execute
 
@@ -54,7 +74,7 @@ Use the Node adapter from the bundle with an absolute file path:
 
 ```js
 const { connect } = await import("<skill-directory>/dist/node.js");
-const client = await connect();
+const client = await connect({ configDirectory: "<selected-profile-directory>" });
 console.log(JSON.stringify(await client.search("read page", { includeInput: true })));
 ```
 
@@ -78,5 +98,5 @@ changes. Never blindly replay an uncertain command. Open capture images when
 visual verification is required. Report refusals and incomplete operations accurately.
 
 [README.md](README.md) covers PAT connection, advanced API and binary I/O.
-After context compaction, retain the installed package path and reread this skill
-if its instructions are no longer available.
+After context compaction, retain the chosen origin, profile directory and installed
+package path; reread this skill if its instructions are no longer available.

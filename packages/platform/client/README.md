@@ -11,9 +11,11 @@ After this SDK version has been published, paste:
 ```text
 Install @cyaxis/ulvia-sdk@latest with npm --ignore-scripts in a persistent directory
 outside my current project. Read and follow the installed package's SKILL.md;
-keep its bundled runtime files together. Reuse an existing valid connection,
-or ask for my Ulvia site's address and open the local browser form for my PAT.
-Never ask for the PAT in chat. Report readiness after connection succeeds.
+keep its bundled runtime files together. Ask which site to use if several are known;
+if only one is known, name it and ask for confirmation. An explicit site URL selects
+that site. Test its saved connection; if its PAT is missing or rejected, open the
+local form for my existing administrator PAT. Report network failures separately.
+Never ask for the PAT in chat. Report the connected site.
 ```
 
 Before npm publication, supply the agent with the release's local SDK `.tgz`
@@ -23,18 +25,32 @@ execution on the browser's computer are required for interactive connection.
 ## Skill onboarding
 
 The complete distribution can be installed as one local agent skill: SKILL.md,
-README.md and the bundled dist files stay together. The skill first runs the
-bundled CLI status command. With no saved profile it asks for the site address,
-then opens a local browser form for an administrator PAT. The user pastes the
-token there, never in the conversation or a terminal. The helper validates and
-saves the connection, and reuses it on later invocations. No project folder
-or global npm installation is required for this bundled-skill mode.
+README.md and bundled dist files stay together. The agent first chooses the site:
+ask among several known addresses, or confirm the named address when only one is
+known. An explicit user-provided URL already selects its origin. Check that site's
+saved connection before opening any PAT form. The helper accepts an existing PAT,
+validates it and saves it; it does not create the PAT. No project folder or global
+npm installation is required. Tokens never appear in chat or command arguments.
 
-The default connection is one origin/PAT pair under ~/.config/ulvia-client.
-An explicit ULVIA_CLIENT_CONFIG_DIR or Node configDirectory selects another profile.
-A supplied saved profile must match the requested origin; never forward its token
-to another site. Missing credentials, rejected credentials and network failures
-are distinct onboarding conditions. Tokens are never printed or passed as arguments.
+## Site profiles
+
+The CLI stores one origin/PAT pair per configuration directory; it has no built-in
+site list or automatic origin lookup. The skill uses this directory convention:
+
+- Base directory: explicit `ULVIA_CLIENT_CONFIG_DIR`, otherwise `~/.config/ulvia-client`.
+  Include its existing `connection.json` as a candidate, without moving it.
+- Additional sites: immediate directories under `<base>/sites/`. Read only their
+  `connection.json` metadata and any profile directories explicitly supplied by the
+  user. Never search unrelated folders, follow symlinks or print stored credentials.
+- Deduplicate candidates by canonical origin. For a chosen origin, reuse its matching
+  directory. New sites use `<base>/sites/<encodeURIComponent(origin)>`; verify the
+  stored origin when reusing that path. Do not overwrite another site's profile.
+- An explicitly selected profile must match the requested origin; report a mismatch
+  rather than replacing it. Authentication failures, unavailable sites and malformed
+  configuration are different conditions. Never change credentials for a network error.
+- Pass the selected absolute directory to every CLI command through
+  `ULVIA_CLIENT_CONFIG_DIR` and to Node `connect({configDirectory})`. Keep the original
+  base directory in task context; this per-command override does not redefine it.
 
 ## Install and connect
 
