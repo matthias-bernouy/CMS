@@ -8,16 +8,20 @@ local connection form for the user.
 ## Copy into the agent conversation
 
 ```text
-Install @cyaxis/ulvia-sdk@1.0.26 in a persistent directory dedicated to Ulvia,
+Install @cyaxis/ulvia-sdk@1.0.27 in a persistent directory dedicated to Ulvia,
 without modifying the current project's dependencies. Use npm with --ignore-scripts.
 Then read and follow the installed package's SKILL.md, resolving its directory
 from the actual installed path. Use the SDK and CLI bundled beside that file.
 
-Reuse an existing valid connection. Otherwise, ask me for my Ulvia site's address,
-then open the browser connection form described in the skill. I will enter my PAT
-in that form; never ask me to paste it into this conversation. If local execution
-or browser onboarding is unavailable, explain the limitation and stop setup.
-After connecting, report readiness and ask what I want to do on the site.
+If several sites are known, ask which to use and list their addresses. If only one
+is known, name it and ask for confirmation. An explicit URL from me selects that
+site. If none is known, ask for my site's address. Look up that site's saved profile
+and test it. If its PAT is missing or rejected, open the local browser form for my
+existing PAT. Report network failures separately.
+Keep different sites in separate profiles. Never ask for the PAT in this conversation.
+If local execution or browser onboarding is unavailable, explain the limitation
+and stop setup.
+After connecting, name the exact site and ask what I want to do there.
 ```
 
 This text installs and activates the packaged skill; copying only SKILL.md would
@@ -37,7 +41,7 @@ and follow node_modules/@cyaxis/ulvia-sdk/SKILL.md under that directory.
 ```
 
 The versioned build produces
-`artifacts/distributions/1.0.26/sdk/cyaxis-ulvia-sdk-1.0.26.tgz`.
+`artifacts/distributions/1.0.27/sdk/cyaxis-ulvia-sdk-1.0.27.tgz`.
 The placeholder must be replaced with a real, accessible absolute file path.
 Do not send a PAT or saved connection file with the archive.
 
@@ -48,7 +52,7 @@ current project and run:
 
 ```sh
 mkdir -p "$HOME/.local/share/ulvia-agent"
-npm install --prefix "$HOME/.local/share/ulvia-agent" --ignore-scripts --no-audit --no-fund @cyaxis/ulvia-sdk@1.0.26
+npm install --prefix "$HOME/.local/share/ulvia-agent" --ignore-scripts --no-audit --no-fund @cyaxis/ulvia-sdk@1.0.27
 cat "$HOME/.local/share/ulvia-agent/node_modules/@cyaxis/ulvia-sdk/SKILL.md"
 ```
 
