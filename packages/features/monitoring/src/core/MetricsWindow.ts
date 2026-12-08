@@ -11,6 +11,7 @@ export class MetricsWindow {
     private readonly receipts = new Map<string, { fingerprint: string; expires: number }>();
     private readonly processes = new Map<string, ProcessSample>();
     private rejectedBatches = 0;
+    private prunedAt = -Infinity;
     constructor(private readonly now: () => number = Date.now) {
         this.startedAt = new Date(now()).toISOString();
     }
@@ -28,7 +29,7 @@ export class MetricsWindow {
             return { accepted: true as const };
         }
         if (
-            this.receipts.size >= 8192 ||
+            this.receipts.size >= 131072 ||
             (!this.sources.has(instanceId) && this.sources.size >= 256) ||
             (!this.processes.has(batch.process.nodeId) && this.processes.size >= 32)
         ) {
@@ -82,6 +83,10 @@ export class MetricsWindow {
         };
     }
     private prune(now: number) {
+        if (Math.floor(now / 1000) === this.prunedAt) {
+            return;
+        }
+        this.prunedAt = Math.floor(now / 1000);
         for (const [key, receipt] of this.receipts) {
             if (receipt.expires <= now) {
                 this.receipts.delete(key);

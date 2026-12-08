@@ -5,7 +5,7 @@ import type { NodeGatewayHttpNetworkFactory } from "@bernouy/cms-gateway/http/no
 import { createMachinePreparer } from "./providers/authority/prepareMachine";
 import { createDispatchPreparer } from "./providers/authority/prepareDispatch";
 import { gatewayObservability } from "@bernouy/cms-gateway/observability/node";
-import { ContractUpgradeService } from "@bernouy/repository/providers/selections";
+import { createNativeContractUpgrades } from "./native/contractUpgrades";
 import { capabilityGranted } from "@bernouy/ulvia-providers/selections";
 import { ProviderIdentityAliases } from "@bernouy/cms-gateway/identity";
 import {
@@ -157,12 +157,11 @@ export async function createProviderGateway(
         { capture: captureAuthority, check: (route, capabilityId) => catalogue.checkAuthority(route, capabilityId) },
     );
 
-    const contractUpgrades = new ContractUpgradeService(
+    const contractUpgrades = createNativeContractUpgrades(
         stores.selectionChanges.store,
         stores.selectionChanges.dependencies,
         stores.upgradeStorage,
         {
-            protectedContracts: ["ulvia/cms.installations"],
             usage: async () => {
                 const inventory = await stores.collectionUpgrades.inventory(siteId);
                 return {

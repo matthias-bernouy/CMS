@@ -38,7 +38,8 @@ function processSample(): ProcessSample {
 }
 export async function connectMetrics(
     gateway: ReturnType<typeof createEdgeGateway>,
-    report: Pick<ProviderRuntimeReport, "implementations">,
+    report: Pick<ProviderRuntimeReport, "implementations" | "providerId" | "instanceId" | "account">,
+    hostingOrigin: string,
 ) {
     const native = report.implementations.find(
         (pin) => pin.contractId === "ulvia/cms.monitoring" && pin.status === "ready",
@@ -46,17 +47,27 @@ export async function connectMetrics(
     if (!native) {
         return undefined;
     }
-    const route = await gateway.resolveCapability("ulvia/cms.monitoring", "metrics.append");
-    if (!route || route.version !== native.version) {
+    const route = await gateway.resolveTarget("ulvia/cms.monitoring");
+    if (
+        !route ||
+        route.providerId !== report.providerId ||
+        route.endpoint !== hostingOrigin ||
+        route.accountId !== report.account.id ||
+        route.instanceId !== report.instanceId ||
+        route.version !== native.version ||
+        route.digest !== native.digest
+    ) {
         // Host process telemetry must stay on the exact protected native selection.
         return undefined;
     }
+    const { providerId: _, ...expectedTarget } = route;
     return runWithoutRequestContext(
         () =>
             new MetricCollector({
                 process: processSample,
                 send: async (batch) => {
                     const result = await gateway.invoker.invoke({
+                        expectedTarget,
                         siteId: "default",
                         contractId: "ulvia/cms.monitoring",
                         capabilityId: "metrics.append",

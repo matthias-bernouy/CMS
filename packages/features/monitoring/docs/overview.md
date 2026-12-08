@@ -31,7 +31,9 @@ source freshness, `droppedRequests`, `rejectedBatches` and `partial`. Collection
 is a bounded process-local rolling window, lost on Provider restart; it is not
 a durable historical monitoring database. A source unseen for 90 seconds is
 unavailable. The implementation retains at most 256 instance sources, 32 Edge
-processes, 8192 idempotency receipts and one hour of minute buckets.
+processes, 131072 idempotency receipts and one hour of minute buckets. The receipt budget
+covers 512 emitters reporting up to three batches per minute for an hour. Larger
+combinations of per-Edge context limits share that global budget and can be refused.
 
 Send each immutable batch with its original ID and exact bytes when retrying an
 uncertain acknowledgement. A conflicting ID is refused without changing counts.

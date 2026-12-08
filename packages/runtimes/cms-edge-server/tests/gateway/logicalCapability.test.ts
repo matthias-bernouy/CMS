@@ -28,6 +28,7 @@ function routeSnapshot() {
         },
         release: {
             admission: {
+                digest,
                 release: {
                     version: "1.0.0",
                     capabilities: [
@@ -59,10 +60,17 @@ function routeSnapshot() {
         ],
         manifest: {},
         installation: {
-            installation: { id: "installation-a", endpoint: "http://provider.internal:5103", status: "enabled" },
+            installation: {
+                id: "installation-a",
+                providerId: "ulvia/primary-provider",
+                accountId: "instance:test",
+                endpoint: "http://provider.internal:5103",
+                status: "enabled",
+            },
             observation: {
                 observedAt: "2026-10-24T10:00:00.000Z",
                 report: {
+                    instanceId: "instance:test",
                     implementations: [
                         {
                             contractId: "ulvia/cms.installations",
@@ -114,4 +122,19 @@ test("malformed credentials cannot block an explicitly public immutable asset", 
             }),
         ),
     ).toEqual({ kind: "anonymous" });
+});
+
+test("trusted runtime target resolution captures the exact Provider audience and release", async () => {
+    const gateway = createEdgeGateway({
+        getGatewayRoute: async () => JSON.stringify(routeSnapshot()),
+    } as ControlProviderClient);
+    expect(await gateway.resolveTarget("ulvia/cms.installations")).toEqual({
+        providerId: "ulvia/primary-provider",
+        installationId: "installation-a",
+        accountId: "instance:test",
+        instanceId: "instance:test",
+        endpoint: "http://provider.internal:5103",
+        version: "1.0.0",
+        digest: `sha256:${"a".repeat(64)}`,
+    });
 });

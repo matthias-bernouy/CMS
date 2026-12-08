@@ -10,6 +10,8 @@ test("a resource association fences target installation, endpoint and account be
         endpoint: installed.endpoint,
         accountId: installed.accountId,
         instanceId: route.installation.observation!.report.instanceId,
+        version: route.requestedRelease.admission.release.version,
+        digest: route.requestedRelease.admission.digest,
     };
     let dispatches = 0;
     const gateway = new CapabilityGateway({
@@ -35,6 +37,8 @@ test("a resource association fences target installation, endpoint and account be
         { ...target, endpoint: "https://foreign.test" },
         { ...target, accountId: "foreign" },
         { ...target, instanceId: "foreign" },
+        { ...target, version: "9.0.0" },
+        { ...target, digest: `sha256:${"f".repeat(64)}` },
     ]) {
         await expect(gateway.invoke({ ...invocation, expectedTarget })).rejects.toMatchObject({ code: "stale_route" });
     }

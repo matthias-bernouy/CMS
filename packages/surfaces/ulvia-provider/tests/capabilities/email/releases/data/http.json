@@ -49,7 +49,7 @@
     },
     "ulvia/cms.monitoring": {
         "version": "1.0.0",
-        "digest": "sha256:7fc7d7a977da12f3d3e7399fe1193d4ec36bbd76c1100deda8303720406fafd4"
+        "digest": "sha256:22acd5d343a9e7a575085757cf33a5754b3fb794c5422a99d3bd7380ea99ff63"
     },
     "ulvia/cms.observability": {
         "version": "2.0.0",

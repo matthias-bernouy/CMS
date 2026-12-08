@@ -95,6 +95,22 @@ export function createEdgeGateway(
         invoker: gateway,
         invokeProvider: machineInvocation(control, routes, gatewayOptions, makeTransport),
         authenticateProvider: (token: string) => control.authenticateProvider(token),
+        resolveTarget: async (contractId: string) => {
+            const route = await logicalRoutes.resolve("default", contractId);
+            const installed = route?.installation.installation;
+            const observed = route?.installation.observation?.report;
+            return route && installed && observed
+                ? {
+                      providerId: installed.providerId,
+                      installationId: installed.id,
+                      endpoint: installed.endpoint,
+                      accountId: installed.accountId,
+                      instanceId: observed.instanceId,
+                      version: route.requestedRelease.admission.release.version,
+                      digest: route.requestedRelease.admission.digest,
+                  }
+                : null;
+        },
         resolveCapability,
         createInvocationScope: (contractId: string) =>
             logicalInvocationScope(gatewayOptions, contractId, () => logicalRoutes.resolve("default", contractId)),

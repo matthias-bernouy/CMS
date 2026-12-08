@@ -51,7 +51,7 @@ export async function createTenantContext(env: RuntimeEnv, route: EdgeRoute, cli
             },
         );
         await connectEdgeDiagnostics(diagnostics, gateway);
-        const metrics = await connectMetrics(gateway, report);
+        const metrics = await connectMetrics(gateway, report, env.CMS_HOSTING_PROVIDER_URL);
         const edge = createTenantEdge({ env: { ...env, CMS_PUBLIC_URL: route.origin }, gateway, logger, cache });
         return {
             handle: async (request: Request) => {

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { createProtectedProviderManagement } from "../../../src/runtime/gateway/protectedManagement";
+import { createProtectedProviderManagement } from "../../../../src/runtime/gateway/protectedManagement";
 
 const control = {
     contractId: "ulvia/cms.installations",

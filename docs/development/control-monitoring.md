@@ -42,7 +42,9 @@ Shutdown waits at most five seconds for its final flush; one already dispatched
 command retains the Gateway's own transport deadline.
 
 The Provider retains a process-local rolling hour, at most 256 instance sources,
-32 reporting Edge processes, 8192 idempotency receipts and minute buckets. State
+32 reporting Edge processes, 131072 idempotency receipts and minute buckets. This supports 512 emitters
+at three batches per minute for an hour; larger context/process combinations
+share the same receipt budget. Expiration work runs at most once per second. State
 is lost on Provider restart, with a new collection start timestamp. This is
 operational monitoring, not a durable historical metrics database. Missing
 points and stale sources must never be rendered as measured zero traffic.
