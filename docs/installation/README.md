@@ -1,5 +1,9 @@
 # Install Ulvia
 
+To connect an existing agent to an instance, use the
+[copy-and-paste SDK instructions](../agents/README.md). This guide installs and
+operates the CMS infrastructure.
+
 This guide describes the shared-hosting implementation in this checkout. Use a
 CLI release paired with Provider and Edge images supporting hosting API v1;
 older images using the per-site Edge model are incompatible. See
@@ -88,7 +92,7 @@ Use an authenticated current Control administrator and the site's ordinary
 Origin/session protections. Each new creation needs its own UUID; an exact retry
 with the same UUID recovers that operation. Check `instance.status`: provisioning
 acceptance alone is not readiness. The contract also exposes bounded listing,
-state inspection, disable and domain administration through HTTP/MCP bindings.
+state inspection, disable and domain administration through admitted HTTP bindings.
 An ordinary site's administrator cannot manage hosting.
 
 All logical sites use the shared pool. Their creation launches no additional

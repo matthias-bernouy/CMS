@@ -4,6 +4,10 @@ Ulvia agents use `@cyaxis/ulvia-sdk` in their own JavaScript environment. The
 package contains human documentation and an agent skill. The Ulvia plugin only
 bootstraps that package and skill; Ulvia supplies no remote script executor.
 
+Use [Connect an agent](../agents/README.md) for the copy-and-paste installation
+text and local archive alternative. Repository source describes the current
+implementation; package publication and installed instance pins are separate.
+
 ## Connection and credentials
 
 The agent confirms the chosen site's origin before reusing its saved profile.

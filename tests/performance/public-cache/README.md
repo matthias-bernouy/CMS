@@ -20,8 +20,8 @@ needed scenarios. This command is separate from `verify` and the exhaustive
 capability campaign. Ordinary verification checks its types and harness tests,
 without performing these timed journeys.
 
-Both candidate images can be supplied through `ULVIA_MCP_EDGE_DOCKER_IMAGE` and
-`ULVIA_MCP_PROVIDER_DOCKER_IMAGE`; both must carry the current HEAD revision.
+Both candidate images can be supplied through `ULVIA_INSTANCE_EDGE_DOCKER_IMAGE` and
+`ULVIA_INSTANCE_PROVIDER_DOCKER_IMAGE`; both must carry the current HEAD revision.
 Without overrides, the command builds local `0.1.0-public-cache` images after
 bootstrap and browser preparation. No publication or deployment occurs.
 
@@ -34,7 +34,7 @@ bootstrap and browser preparation. No publication or deployment occurs.
 | `public.context-idle` | Prime, no tenant traffic for 65 seconds, first request and five following reads |
 | `public.edge-restart` | Restart only Edge; global readiness, first page and five following reads |
 | `public.provider-edge-restart` | Restart Provider and Edge; persisted Mongo retained; first page and following reads |
-| `public.write-invalidation` | Warm two independent Edges, write through MCP/Gateway, measure fresh reads on both |
+| `public.write-invalidation` | Warm two independent Edges, write through HTTP/Gateway, measure fresh reads on both |
 | `public.styles-after-restart` | Capture exact HTML/CSS URLs, restart Provider/Edge, replay old and new styles |
 | `public.private-response` | Authenticated draft/public reads stay private; anonymous draft access is refused |
 

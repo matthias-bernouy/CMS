@@ -1,7 +1,7 @@
 # Workspace tests
 
 Cross-component and image tests live here. Package-owned unit and integration
-tests remain in `packages/*/tests`; architecture and CI tooling tests remain in
+tests remain in the owning package's `tests/` directory; architecture and CI tooling tests remain in
 `quality/`.
 
 - [`performance/delivery`](performance/delivery): candidate-image and network-probe checks; the full Docker budget runs with `bun run tests/performance/delivery/run.ts`.
@@ -17,8 +17,11 @@ tests remain in `packages/*/tests`; architecture and CI tooling tests remain in
 Run from the workspace root:
 
 ```sh
-bun test ./tests
+bun run test ./tests
 ```
+
+`bun run verify` includes the shared-hosting browser/TLS acceptance and static
+performance-plan guards. Timed delivery budgets run separately under `bun run perf`.
 
 Static image checks run without Docker. Container journeys are opt-in and skip
 unless their image variables are supplied. With matching local images built:
@@ -26,7 +29,7 @@ unless their image variables are supplied. With matching local images built:
 ```sh
 ULVIA_INSTANCE_EDGE_DOCKER_IMAGE=docker.io/cyaxis/ulvia-edge:0.1.0-integration \
 ULVIA_INSTANCE_PROVIDER_DOCKER_IMAGE=docker.io/cyaxis/ulvia-provider:0.1.0-integration \
-bun test ./tests
+bun run test ./tests
 ```
 
 See the [instance suite guide](integration/instance/README.md) for prerequisites

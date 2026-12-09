@@ -1,7 +1,7 @@
 # Visual capture runtime
 
-Content `1.3.0` exposes `pages.capture`, `examples.capture`, `captures.image`;
-Authoring `1.3.0` exposes `capture-prepared-example`. Installed contract selection
+Content `2.0.0` exposes `pages.capture`, `examples.capture`, `captures.image`;
+Authoring `2.0.0` exposes `capture-prepared-example`. Installed contract selection
 and exact runtime support still apply. Building source does not upgrade or deploy
 existing sites. DOM inspection and persistent browser sessions remain deferred.
 

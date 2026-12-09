@@ -58,7 +58,7 @@ client behaved correctly. Failures still write the available report and clean up
 
 For the complete CMS workflow, run `sdk.ts` with the same four arguments. It adds
 real browser session login and PAT authentication, configured authoring, source preparation and preflight, durable
-MCP publication and status polling. It checks exact source/digest preservation,
+SDK publication and status polling. It checks exact source/digest preservation,
 receipt replay without another remote build and unchanged site installations.
 Preparation and publication durations are recorded separately. It is intentionally
 not mixed into the matched Registry-client before/after comparison.

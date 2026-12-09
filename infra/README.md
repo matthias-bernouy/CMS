@@ -22,20 +22,26 @@ release with exact deployment definitions. Executable composition and environmen
 
 ```sh
 bun run build
-bun run build --version <version>
-bun run publish --version <version>
+bun run verify
+# Commit reviewed executable sources before a distribution build.
+bun run build --version VERSION
+bun run validate-upgrade --version VERSION
+bun run publish --version VERSION
 ```
 
 Without `--version`, `build` generates the official bootstrap and runtime metadata,
 then compiles the workspace and browser assets. A versioned build also creates
-both images and the CLI under one distribution version and seals their identities,
+both images, the CLI, the SDK and its plugin under one distribution version and seals their identities,
 contracts and assets under `artifacts/distributions/<version>/`.
+
+Select a real `VERSION` and review its predecessor/native upgrade journey first.
+A complete native proof for the exact build is required before publication.
 
 `distribution/` completes the existing CLI receipt with image identities and a
 single catalogue fingerprint, then orchestrates publication. The archive and sole
 receipt are written directly under the versioned distribution; there is no separate
 distribution manifest or duplicated CLI output. `publish` uses only that snapshot.
-Its `runtime` phase publishes and verifies the images and exact CLI archive under
+Its `runtime` phase publishes and verifies the images and exact CLI/SDK archives under
 a preparation npm tag, without contacting the Ulvia Repository. Its `catalogue`
 phase verifies the published runtime, sends declarations through the saved
 Repository publisher connection, then promotes the npm release channel. The

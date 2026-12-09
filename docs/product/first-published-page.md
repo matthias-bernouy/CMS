@@ -7,8 +7,8 @@ editing journey.
 
 ## Current Development Flow
 
-1. Start shared services, create a named instance and retrieve its credentials
-   through the CLI. See [installation](../installation/README.md).
+1. Start shared services and complete Control setup. Create a logical site
+   through Control's Hosting capabilities. See [installation](../installation/README.md).
 2. Open `/.cms/setup`, authenticate and complete an empty site, or explicitly
    review a recipe from a published collection. Setup is separate from provisioning.
 3. Publish and install a collection through the Repository and Installations APIs
@@ -36,12 +36,13 @@ instance separation, persistence after restart and HTTP 410 after deletion.
 It does not certify a visual editing or upload-to-Page browser journey.
 
 The [instance integration harness](../../tests/integration/instance/README.md)
-contains separate API, media, MCP and delivery journeys. These tests require
+contains separate SDK/PAT, media, publication and delivery journeys. These tests require
 matching local images and explicit activation; ordinary unit verification does
 not establish their execution.
 
 Run `ULVIA_RUN_EDGE_SMOKE=1 bun run test -- packages/runtimes/ulvia-cli/tests/stack/edge-smoke.browser.test.ts` for the fresh local browser journey or
-`bun run verify` to include static, unit and delivery performance checks.
+`bun run verify` for static checks, ordinary tests, the browser journey and TLS.
+Measured delivery budgets run separately with `bun run perf`.
 See [development](../development/README.md#checks-and-build) for prerequisites.
 
 ## Visual Authoring Boundary

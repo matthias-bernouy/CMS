@@ -44,7 +44,7 @@ Repository connection are removed. Repository settings are mandatory persisted
 state: missing or malformed settings refuse without substituting a default or
 repairing the record. Creation explicitly persists the initial settings.
 
-The `ulvia/cms.installations@1.4.0` setup capabilities are:
+The `ulvia/cms.installations@2.0.1` setup capabilities are:
 
 - `initialization.repository.get`: `GET /initialization/repository` reads settings
   and projects Registry creation status from its instance transition.

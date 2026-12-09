@@ -76,7 +76,6 @@ After repair, an administrator validates and explicitly reactivates through `tri
 
 This is an API and runtime implementation. The administration collection must render its diagnostics and provide the editor, resource selection and reactivation controls.
 
-
 ## Delivery and retention policy
 
 The official runtime retries transient delivery failures for 24 hours from acceptance. Delays grow from five seconds to one hour; there is no earlier fixed attempt-count cutoff. Expired pending deliveries expose `DELIVERY_EXPIRED`. The administrator-only `deliveries.list` projects owner-scoped delivery metadata without loading event payloads or exposing selectors/targets. It is a diagnostic API, not an event-history reader.
@@ -89,7 +88,6 @@ Old subscription-generation deliveries are acknowledged without runs and cannot 
 
 Terminal succeeded/failed/cancelled runs are purged after seven days, including encrypted roots, chunks and orphan writes within that run scope. A durable purge marker fences resumes and late writers before deletion. Checkpoint CAS prevents a purge from deleting a concurrently resumed run. Queued/running/waiting/suspended/uncertain runs retain their recovery data. A payload-free inbox tombstone preserves event deduplication for 30 days from run acceptance. Definitions, installed parameters, plans, source declarations, schema seals and current subscription configuration have separate domain lifecycles. There is no automatic erasure of those configurations when a business resource is deleted.
 
-
 Run-value scopes are registered before encrypted chunk writes and marked accepted after durable run/inbox insertion. Unaccepted scopes older than seven days are checked in bounded pages. Cleanup first reserves an otherwise absent run identity with a durable tombstone; a concurrent real run insert wins or is refused atomically. Existing accepted/waiting/suspended runs are preserved even if their scope-acceptance update was interrupted. Orphan cleanup resumes from its pending marker and also removes chunks whose root write never completed. The same cold-instance metadata discovery opens instances with due orphan scopes or interrupted cleanup.
 
 ## Shared authoring and optional official workflows
@@ -101,8 +99,8 @@ depends on a feature runtime. Contract requirements still require catalogue
 witnesses, and instance publication still resolves current dynamic schemas.
 
 `@bernouy/official-workflows` supplies the optional
-`ulvia/form-submission-email@1.0.0` artifact through the CLI-generated catalogue.
-Its presence does not install or activate a trigger. Forms 2.x emits Events and
+`ulvia/form-submission-email@2.0.0` artifact through the CLI-generated catalogue.
+Its presence does not install or activate a trigger. Forms 3.x emits Events and
 retains answers without any Emailer worker or notification settings. The official
 workflow renders an explicitly selected Email Template publication before invoking
 Emailer. It passes submission metadata; approved answer mappings require an
@@ -110,7 +108,7 @@ explicit custom variant. See [catalogue usage](../../packages/features/workflow-
 
 ## Access business facts
 
-Access 1.2 owns two typed business facts. All new CMS memberships emit
+Access 2.0 owns two typed business facts. All new CMS memberships emit
 `account.created`; only a first real link/reset proof emits
 `account.email-verified`. Account security emails and token/session recovery remain
 Access operations. Optional catalogue workflows notify a team or welcome a proven
@@ -134,8 +132,8 @@ to an existing membership without backfilling creation events. Concurrent
 registrations use one CAS and read the winning reference.
 
 The runtime enables capture from the exact admitted Access event declarations,
-not merely a version range. Retained Access 1.0/1.1 preserve their dependency lists
-and acquire no publication behavior. Recovery discovers a mandatory format marker
+not merely a version range. Historical Access artifacts remain verification
+evidence and do not grant executable support. Recovery discovers a mandatory format marker
 then probes indexed due intents without loading account profiles. A cold database
 without that marker is left untouched. A hydrated worker reads two projected
 pages of at most 13 intents each, handles at most 25, and checks current membership

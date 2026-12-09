@@ -5,12 +5,18 @@ version. The root release workflow builds and seals their archives alongside
 the server CLI, images and catalogue:
 
 ```sh
-bun run build --version 1.0.26
-bun run publish --version 1.0.26
+bun run verify
+# Commit reviewed executable sources before this build.
+bun run build --version VERSION
+bun run validate-upgrade --version VERSION
+bun run publish --version VERSION
 ```
 
-The release produces `artifacts/distributions/1.0.26/sdk/cyaxis-ulvia-sdk-1.0.26.tgz`
-and `artifacts/distributions/1.0.26/plugins/ulvia-sdk-1.0.26.tar.gz`. The existing
+Choose an exact target with a reviewed predecessor/native journey; see
+[publication](../../docs/development/publication.md).
+
+The release produces `artifacts/distributions/VERSION/sdk/cyaxis-ulvia-sdk-VERSION.tgz`
+and `artifacts/distributions/VERSION/plugins/ulvia-sdk-VERSION.tar.gz`. The existing
 CLI receipt records their version and hashes. Publication reads only these
 sealed files, publishes both npm packages and promotes their release channels
 only after the catalogue succeeds. It never regenerates the plugin at publish time.
@@ -21,7 +27,7 @@ recursive archive. No credentials or saved connection are packaged. Plugin
 catalogue submission and updates to installed plugins remain separate operations.
 No dedicated Claude package is currently generated.
 
-For setup without a plugin, use the [copy-and-paste installation text](../../docs/development/agent-installation.md).
+For setup without a plugin, use the [copy-and-paste installation text](../../docs/agents/README.md).
 
 ## Build and test only the clients
 
@@ -29,8 +35,8 @@ This command avoids building Docker images and does not create a complete
 publishable distribution receipt:
 
 ```sh
-bun run infra/distribution/clients/build.ts --version 1.0.26
-npm install ./artifacts/distributions/1.0.26/sdk/cyaxis-ulvia-sdk-1.0.26.tgz --prefix ./artifacts/client-sdk/consumer --ignore-scripts --offline
+bun run infra/distribution/clients/build.ts --version VERSION
+npm install ./artifacts/distributions/VERSION/sdk/cyaxis-ulvia-sdk-VERSION.tgz --prefix ./artifacts/client-sdk/consumer --ignore-scripts --offline
 node infra/client-sdk/consumer.mjs
 bun run infra/client-sdk/native.ts
 ```
@@ -40,8 +46,8 @@ and logout against a local refusal server. The native journey verifies actual
 HTTP operations with a PAT on disposable Edge/Provider/Mongo processes. These
 checks do not publish or change live instances.
 
-For standalone development, run `infra/client-sdk/build.ts --version <version>`,
-then `infra/client-sdk/plugin/build.ts --version <version>`. Both require an
+For standalone development, run `infra/client-sdk/build.ts --version VERSION`,
+then `infra/client-sdk/plugin/build.ts --version VERSION`. Both require an
 explicit valid release version; the plugin refuses a mismatched SDK version.
 The versionless plugin template, README and icon are in `infra/client-sdk/plugin`.
 The skill and runtime are copied from the freshly built SDK. Node.js 22 or later

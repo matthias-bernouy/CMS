@@ -4,13 +4,16 @@ This image contains only the official multi-instance Provider runtime. Build
 and publish the complete official distribution from the workspace root:
 
 ```bash
-bun run build --version 1.0.7
-bun run publish --version 1.0.7
+bun run verify
+# Commit reviewed executable sources before this build.
+bun run build --version VERSION
+bun run validate-upgrade --version VERSION
+bun run publish --version VERSION
 ```
 
 The Provider owns database access, instance provisioning and file storage. It
 does not contain an Edge listener or a separate Repository server.
-Explicit Registry instances run through the same Provider and their own Edge.
+Explicit Registry instances use the same Provider, shared Edge pool and proxy.
 Exact admitted bootstrap resources are bundled with the image, so provisioning
 does not depend on an available remote Repository.
 

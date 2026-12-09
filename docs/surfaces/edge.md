@@ -4,8 +4,9 @@
 `@bernouy/cms-edge-server`; it is stateless and has no Content rendering or
 persistence dependency in its configuration.
 
-Edge mounts MCP/OAuth, generic `/.cms/call`, `/.cms/query` and `/.cms/mutation`
-protocols, plus runtime health/readiness. Other public GET/HEAD requests resolve
+Edge mounts SDK discovery under `/.cms/client/`, binding-derived `/.cms/call/`
+routes and the browser `/.cms/query` and `/.cms/mutation` protocols. The surface also mounts native setup; its runtime adds
+health/readiness endpoints. Other public GET/HEAD requests resolve
 through the selected `ulvia/cms.content/delivery.resolve-resource` capability.
 Authentication remains owned by Access. Content receives a verified actor class
 and Provider-scoped alias in signed invocation context, never browser cookies.

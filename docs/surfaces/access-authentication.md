@@ -72,8 +72,7 @@ oldest retained login when full.
 
 Logout revokes the selected session before clearing its cookie. Password reset,
 password change and account deletion invalidate the account's sessions, including
-password proofs started before invalidation. PAT and MCP OAuth lifetimes are
-independent. Authentication refuses old signed session cookies; there is no
+password proofs started before invalidation. PAT lifetimes are independent. Authentication refuses old signed session cookies; there is no
 legacy-session import path.
 
 `login-password` and `logout` declare the contract-level `session` response
@@ -89,8 +88,8 @@ Provider `Set-Cookie` headers never pass through. A provider cannot select a
 cookie name, domain or policy.
 
 No authentication Pages are bundled. A collection or site can author login,
-confirmation and recovery Pages using these capabilities. Native setup and OAuth
-consent supply their own protocol screens. Local password authentication is implemented. OIDC is intentionally absent; magic links, passkeys or
+confirmation and recovery Pages using these capabilities. Native setup supplies its own protocol screen; the agent SDK owns its local
+browser connection form. Local password authentication is implemented. OIDC is intentionally absent; magic links, passkeys or
 OIDC can later be added as Access capabilities without adding Edge-owned
 authentication endpoints, provided they resolve through the same actor and
 session-effect boundary.

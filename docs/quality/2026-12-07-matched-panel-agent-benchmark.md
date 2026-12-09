@@ -212,5 +212,5 @@ No public registry publication, Git push, merge or production deployment occurre
 Verification uses ephemeral local registries for its publication tests.
 
 See the [runner](../../infra/client-agent/README.md),
-[previous multi-workflow campaign](2026-12-07-multi-workflow-agent-benchmark.md) and
-[SDK optimization experiments](2026-12-07-sdk-optimization-experiments.md).
+[previous multi-workflow campaign](README.md#historical-records) and
+[SDK optimization experiments](README.md#historical-records).

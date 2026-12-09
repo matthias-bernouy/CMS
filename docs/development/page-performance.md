@@ -101,8 +101,8 @@ It combines identity resolution, optional root delegation and token issuance.
 The Edge sends the resulting business request through ordinary pinned HTTP.
 Commands still resolve identity before their start audit. Failed preparation or
 transport closes any issued root ticket; a binary response retains it until
-completion or cancellation. New system installations use manifest and Installations
-`1.4.0`; Registry is enabled explicitly during native setup. Shared Edges resolve
+completion or cancellation. New system installations use exact pins from the shipped manifest and SDK
+bootstrap; Registry is enabled explicitly during native setup. Shared Edges resolve
 current instance revisions at each ingress and reopen affected contexts after an
 explicit system upgrade. No named profile catalogue exists.
 
@@ -138,7 +138,6 @@ thumbnails. Catalogue callers retain those fields by default. Root constraints,
 browser permissions, dependency tags, behavior presence and styles stay in both
 projections; executable behavior bytes still use the dedicated view readers.
 
-
 Authenticated resource preparation keeps its root ticket inside an opaque
 `PreparedDelegation` until the final Access inspection. Identity and root
 preparation can run concurrently; secret and source authority loads finish before
@@ -155,7 +154,6 @@ stored. This is an internal coordination API, with no new wire authority or
 cross-request authorization cache. Receiving Providers and delegated child calls
 retain their own current authorization checks.
 
-
 Root finalization shares its final route/grant read with token signing. The
 Provider injects `CatalogueGatewayRouteResolver.checkAuthority`, so this phase
 uses one fresh execution-metadata capture after the actor inspection. The signing
@@ -164,7 +162,6 @@ installation configuration, instance audience, manifest and requested release to
 the root's prepared route before accepting that shared fence. Standalone token
 issuance retains its own independent final route/grant check; the receiving
 Provider still performs its separate authorization phases.
-
 
 Native receipt lazily prepares the report's exact ready contract pins and their
 admitted ancestry once per instance composition. Concurrent preparation shares
@@ -188,7 +185,6 @@ concrete grants at issuance and on the control channel. Failed immutable
 preparation is never reused. Failed authority reads cannot authorize a control
 request. No secret values enter the execution-metadata cache. Cross-request actor decisions are not cached.
 
-
 ## Host authentication material
 
 The Provider host joins the enabled credential, its encrypted secret and the
@@ -209,7 +205,6 @@ join before use. Revocation during decryption denies the call; rotation retries
 once and persistent instability fails closed. A warm authentication uses one
 command, while a cold one normally uses two. Mongo still performs indexed joins;
 one wire command does not mean one physical document read.
-
 
 ## Named secret resolution
 
@@ -254,7 +249,6 @@ is closed after success or failure, rejects late reads and is recreated for the
 next rendering. Collection and text revisions remain part of the render cache
 identity; removing a collection or hiding a Page remains visible on subsequent
 requests.
-
 
 The delivery performance journey also measures response caching and sustained
 quota behavior. See [Content delivery](../architecture/content-delivery.md#shared-edge-response-cache)

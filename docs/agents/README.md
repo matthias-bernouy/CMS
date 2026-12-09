@@ -1,13 +1,21 @@
-# Install Ulvia in an existing agent
+# Connect an agent to an Ulvia instance
 
 Use an agent with local JavaScript execution, Node.js 22 or newer, npm and network
 access to the selected Ulvia site. The browser connection helper must run on the
 same computer as the user's browser. A remote-only executor cannot open that
 local connection form for the user.
 
-The SDK-owned form with both sign-in and PAT modes is prepared for 1.0.28.
-Until that package is published, use the local SDK archive described below.
-The already published 1.0.27 package is unchanged.
+## Choose the SDK artifact
+
+The browser form described here is prepared for SDK 1.0.28. Source code and a
+local build do not establish npm publication. Use the pinned prompt below only
+when that exact package is available; otherwise provide a local SDK archive.
+An already published older package does not acquire new onboarding code from
+these repository edits. See [client distributions](../../infra/client-sdk/README.md).
+
+An explicit instance URL selects the site; include it with your task to avoid
+an extra site-selection exchange. The connection profile is local to the agent's
+executor, not to the CMS server or the current project.
 
 ## Copy into the agent conversation
 
@@ -44,8 +52,16 @@ persistent directory dedicated to Ulvia. Use npm with --ignore-scripts, then rea
 and follow node_modules/@cyaxis/ulvia-sdk/SKILL.md under that directory.
 ```
 
-The versioned build produces
+For local client testing, a client-only build creates the archive without
+building server images or publishing a distribution:
+
+```sh
+bun run infra/distribution/clients/build.ts --version 1.0.28
+```
+
+The archive is
 `artifacts/distributions/1.0.28/sdk/cyaxis-ulvia-sdk-1.0.28.tgz`.
+A complete versioned distribution build also produces this artifact.
 The placeholder must be replaced with a real, accessible absolute file path.
 Do not send a PAT or saved connection file with the archive.
 
@@ -66,7 +82,17 @@ beside this repository document. Installation alone does not connect to a site
 or authorize content changes. The skill owns discovery, PAT handling, credential
 reuse and result verification.
 
-The connection is stored separately from the package under
-`~/.config/ulvia-client`, unless the user explicitly selects another profile.
+## Saved connections and permissions
+
+The base configuration directory is `~/.config/ulvia-client`, or the explicit
+`ULVIA_CLIENT_CONFIG_DIR`. The skill reuses matching origin profiles and keeps
+additional sites under `<base>/sites/`; the CLI itself opens one profile at a
+time. Always use the selected profile directory for later calls.
+
+Administrator sign-in authorizes a dedicated 30-day PAT; an existing PAT is also
+accepted. Only the validated PAT is saved, in a private local file. Disconnecting
+removes that local connection; server-side revocation is separate. A PAT inherits
+its account's current rights. Connecting does not authorize unrelated content
+changes.
 After context compaction, retain the installed package path and reread SKILL.md
 when its instructions are no longer available.

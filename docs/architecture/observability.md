@@ -1,6 +1,6 @@
 # CMS observability
 
-`ulvia/cms.observability@1.0.0` is a required selection in the official CMS system plan. Providers implementing unrelated contracts need not implement it.
+`ulvia/cms.observability@2.0.0` is a required selection in the official CMS system plan. Providers implementing unrelated contracts need not implement it.
 
 The official Provider composes `CmsObservability` from `@bernouy/observability` with `MongoJournalStore` from `@bernouy/observability/mongo`. Each instance uses its existing private database and an instance-bound service. Core feature code chooses neither environment configuration nor network adapters.
 
@@ -19,7 +19,9 @@ Time windows use occurrence time by default; `timeField: "receivedAt"` explicitl
 
 Instance and emitter identity are not ingestion input. The instance service is constructed by the runtime; the emitter is supplied through verified invocation claims. The Edge requests a short-lived source-bound token through the selected Installations contract. Only the actual control authentication boundary can request this identity; ordinary administrator invocations cannot impersonate the Edge.
 
-The Edge system identity can append diagnostic records and retains its established Content delivery queries. It cannot query or administer the journal. Browser reads use the ordinary administrator authorization path. Local CLI operators may read the named instance using its private control connection, which issues scoped invocation tokens; that control Bearer never reaches a selected capability Provider.
+The Edge system identity can append diagnostic records and retains its established Content delivery queries. It cannot query or administer the journal. Instance reads use the ordinary administrator authorization path through the SDK.
+Host operators can use the separate Cluster Logs contract below; `ulvia logs`
+reads container output rather than an instance journal.
 
 Third-party Providers use a separate return credential and an explicit approved
 `requires` for `logs.append`, through the [generic Provider SDK](../providers/connections.md).
@@ -82,7 +84,6 @@ use original durations. Responses contain at most 500 points. Empty windows have
 no points. No ingestion, metrics collection, persisted rollup or new telemetry
 format is introduced. Coverage and deployment attribution remain limited by
 the original journals.
-
 
 Declared Provider refusals record their stable error code and, when known, a
 bounded diagnostic `reason`, such as `page.multiple_h1`. The official surface
@@ -147,7 +148,7 @@ shared container stdout/stderr for operator diagnosis. A Registry is a logical
 instance in the Provider, with its own instance journal. No application journal
 files or logging bind mounts are created.
 
-The instance-scoped `ulvia/cms.observability@1.0.0` contract does not implement
+The instance-scoped `ulvia/cms.observability@2.0.0` contract does not implement
 exports, alerts, arbitrary full-text searches, distributed spans or performance
 percentiles. The separate operator contract computes latency estimates from
 existing recorded durations as described above.

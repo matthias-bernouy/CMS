@@ -71,7 +71,7 @@ These checks do not establish a distributed snapshot or guarantee that another
 write cannot later change a destination.
 
 Collection preparation also checks expanded example structure. The CLI prints
-preparation diagnostics; MCP and Content mutations return structured feedback
+preparation diagnostics; SDK calls and Content mutations return structured feedback
 for authoring clients. No visual Page editor is bundled. These checks do not add a capability or change the
 release digest based on diagnostics.
 

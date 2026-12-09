@@ -9,10 +9,10 @@ execute the UI or establish visual or end-to-end correctness.
 From the workspace root:
 
 ```sh
-bun run check:ui-contracts
-bun run check:ui-contracts --json
-bun run check:ui-contracts --markdown
-bun run check:ui-contracts --root /path/to/another/worktree --json
+bun run quality/ui-contracts/check.ts
+bun run quality/ui-contracts/check.ts --json
+bun run quality/ui-contracts/check.ts --markdown
+bun run quality/ui-contracts/check.ts --root /path/to/another/worktree --json
 bun test quality/ui-contracts quality/ci/tests/check-all.test.ts
 ```
 

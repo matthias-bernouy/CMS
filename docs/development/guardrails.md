@@ -98,12 +98,11 @@ candidate images. The full `bun run perf` campaign runs this Docker budget
 journey; exact `--scenario` selections skip supplementary benchmarks. See [Content delivery](../architecture/content-delivery.md#shared-edge-response-cache)
 for the implemented response cache, invalidation and process-local limits.
 
-
 The Docker freshness journey also primes anonymous Page hits before collection
 installation/configuration, a reviewed selection-grant operation and Files
 completion/rename/visibility/deletion. It checks a revoked grant refuses a real
 command without changing its state, invalid configuration is unchanged, and
 private/deleted file bytes are not returned by fresh origin reads. These checks
 run in the delivery budget and in `tests/integration/instance/freshness.docker.test.ts`.
-The fixture uses the mounted HTTP and MCP bindings; it does not bypass authority
+The fixture uses the mounted HTTP bindings; it does not bypass authority
 or publish to the public Repository.

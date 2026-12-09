@@ -16,6 +16,8 @@ rendering pipeline serve public and administration Pages.
 ## Guides
 
 - [Collections](collections.md): immutable resources, dependencies and installation.
+- [Examples and previews](examples.md): insertion documents and local browser captures.
+- [Native video](native-video.md): admitted media markup and playback constraints.
 - [Collection texts](texts.md): definitions, locales and fallback.
 - [Create a Bloc](authoring.md): source layout, native roots, CSS and behavior.
 - [Bindings](data-bindings.md): declarative queries, rendering and forms.

@@ -1,16 +1,16 @@
-# Optional Forms 2.x
+# Optional Forms 3.x
 
 `@bernouy/forms` owns configurable drafts, immutable publications, retained
-submissions and durable `submission.created` intents. `ulvia/cms.forms@2.0.0`
-has sixteen capabilities. Administration uses HTTP/MCP; public submission and
+submissions and durable `submission.created` intents. `ulvia/cms.forms@3.0.0`
+has sixteen capabilities. Administration uses HTTP; public submission and
 schema resolution use their declared HTTP bindings. No form editor is bundled.
 
 ## Selection and breaking change
 
 Forms remains optional. Discover and select an exact approved implementation
 through Installations. Forms requires Events publication, not Emailer. The
-2.0.0 contract removes `draft.notification`, notification outcomes,
-`submissions.retry-notification`, `EMAILER_UNAVAILABLE` and the email-specific
+current contract has no `draft.notification`, notification outcomes,
+`submissions.retry-notification`, `EMAILER_UNAVAILABLE` or the email-specific
 `deliveryMayComplete` deletion result. Forms retains no recipient/template state.
 
 Ordinary startup and readers do not convert Forms 1.x state or introduce aliases. Existing
@@ -21,8 +21,11 @@ image before administration is available. Historical 1.x release bytes
 remain archived under the surface's `compatibility/archived/forms-v1.json`,
 outside the active retained-executor inventory. `ulvia upgrade` now owns an explicit offline migration for the exact archived
 Forms 1.0.0 and 1.1.0 releases. Unknown versions/digests refuse. Merely replacing
-an image outside that protected command remains insufficient. New installations use the fresh
-2.x contract and state format.
+an image outside that protected command remains insufficient. New installations
+select Forms 3.x with HTTP-only bindings. The 2.x transition
+removed direct notification delivery; the 3.x release retires its MCP exposure.
+The stored Forms domain format remains independent of contract major versions.
+Reviewed system migration, rather than a reader fallback, handles older pins.
 
 ## Persistence and recovery
 
@@ -48,8 +51,8 @@ or authorizes Emailer. All notification calls move to an explicitly active Workf
 
 ## Optional notification workflow
 
-The generated local catalogue includes `ulvia/form-submission-email@1.0.0` from
-`@bernouy/official-workflows`. It requires Forms 2.x, Email Templates 1.x and Emailer
+The generated local catalogue includes `ulvia/form-submission-email@2.0.0` from
+`@bernouy/official-workflows`. It requires Forms 3.x, Email Templates 2.x and Emailer
 1.x. Configure the form, recipient and an exact template publication, then validate,
 publish and activate using the ordinary Workflow administration APIs. No automatic
 activation or remote publication occurs. Template variables are `submissionId`,
@@ -63,8 +66,7 @@ Forms acceptance is independent of those effects. See the
 Forms/Event/Workflow/SMTP browser journey, including isolation, replay and Provider
 restart. Real performance measurements remain separate under `bun run perf`.
 
-
-## Explicit Forms 1.x migration
+## Explicit migration from Forms 1.x
 
 Use `ulvia upgrade --version VERSION --plan` to inspect the target image's plan,
 then `ulvia upgrade --version VERSION` to perform its cold-backup migration.
@@ -86,12 +88,12 @@ instance/form/publication references and settings, not submission answers.
 Nothing automatically creates or activates notification Workflows. Administrators
 must configure the official optional notification Workflow and verify its result.
 
-Capability identity is stable across releases: Forms 2 operations whose wire
-schema/error set changed use new `*-v2` IDs and `/forms/v2/...` or
+During the reviewed 1.x migration, operations with breaking wire schema/error
+changes use new `*-v2` IDs and `/forms/v2/...` or
 `/submissions/v2/...` HTTP bindings. Dynamic-schema resolver/choice capabilities
 and `submission.created` retain their compatible IDs. The migration admits a
-catalogue-only Forms 1.2.0 retirement release before Forms 2; it does not select or
-execute it. Historical immutable releases are retained and ordinary catalogue
+catalogue-only Forms 1.2.0 retirement release before the replacement contract;
+it does not select or execute it. Historical immutable releases are retained and ordinary catalogue
 lifecycle checks remain enabled. SDK-generated metadata and current authored
 callers use the new IDs. Old collection consumers and active Forms 1.x Workflow
 call plans must be upgraded/retired and their runs finished before migration.

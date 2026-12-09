@@ -15,7 +15,7 @@ keep its bundled runtime files together. Ask which site to use if several are kn
 if only one is known, name it and ask for confirmation. An explicit site URL selects
 that site. Test its saved connection; if its PAT is missing or rejected, open the
 SDK connection form for sign-in or an existing PAT. Report network failures separately.
-Never ask for the PAT in chat. Report the connected site.
+Never ask for passwords or PATs in chat. Report the connected site.
 ```
 
 Before npm publication, supply the agent with the release's local SDK `.tgz`
@@ -72,7 +72,9 @@ import { connectForm, connect } from "@cyaxis/ulvia-sdk/node";
 const form = await connectForm({ origin: "https://example.com" });
 console.log({ connectionUrl: form.connectionUrl, browserOpened: form.browserOpened });
 const result = await form.completion;
-if (!result.connected) throw new Error("Connection not completed");
+if (!result.connected) {
+    throw new Error("Connection not completed");
+}
 const client = await connect({ configDirectory: form.configDirectory });
 ```
 

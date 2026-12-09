@@ -1,115 +1,78 @@
-# CmsCore Documentation
+# CmsCore documentation
 
-These guides describe the current workspace and contracts shared by its
-packages. Package `AGENTS.md` files supply local implementation rules. Planned
-work is identified explicitly; a domain API does not imply a mounted product flow.
+Start with the task you need to perform. These guides describe repository
+sources; deployed instances retain their own exact selected releases. Package
+`AGENTS.md` files define implementation rules, and `package.json` export maps
+define public imports.
 
-## Architecture And Development
+## Use Ulvia
 
-- [Install Ulvia](installation/README.md): prerequisites, automatic empty Control,
-  shared services, public HTTPS, upgrades and backups.
-- [Workspace architecture](architecture/README.md): layers, dependency rules,
-  domain boundaries and runtime composition.
-- [Events and Workflow manifests](architecture/events-workflows.md): typed business events, resource schemas, portable installations and suspension/recovery.
-- [Contract documentation](architecture/contract-documentation.md): versioned
-  Markdown, capability links, hybrid search and agent verification guidance.
-- [Package map](architecture/packages.md): every current workspace package and
-  its responsibility.
-- [Imports](architecture/imports.md): public exports, local aliases, adapters and
-  browser boundaries.
-- [Resolved schemas](development/resolved-schemas.md): shared event/capability typing, typed resolvers and host guarantees.
-- [Development](development/README.md): local startup, builds and validation.
-- [Phased distribution publication](development/publication.md): publish the exact runtime before catalogue admission and promote the npm channel after completion.
-- [Shared hosting validation](development/shared-hosting-validation.md): requirement
-  evidence, reproducible checks and deployment limits for the fresh baseline.
-- [Infrastructure tooling](../infra/README.md): release packaging, images, models
-  and optional host operations.
-- [Workspace tests](../tests/README.md): cross-component journeys and image checks.
-- [Commit messages](development/commits.md): the recommended message convention.
-- [First published Page](product/first-published-page.md): the current setup-to-publication API
-  journey, its checks and the visual editing boundary.
-- [Provider instance initialization](architecture/provider-instance-initialization.md):
-  Control bootstrap, admitted Hosting management, exact system plans, isolated
-  instance contexts, native setup and recovery.
+- [Install Ulvia](installation/README.md): prerequisites, Control, shared services,
+  public domains, HTTPS, upgrades and backups.
+- [Connect an agent — copy this prompt](agents/README.md): install the SDK, choose
+  an instance, sign in privately and reuse the correct site profile.
+- [First published Page](product/first-published-page.md): current setup-to-publication
+  workflow and the boundary of visual authoring.
+- [Bloc authoring](blocs/README.md): collections, examples, bindings, texts,
+  themes, native video and validation.
+- [Files and images](images/README.md): uploads, immutable generations, private
+  access and responsive representations.
 
-## Providers And Collections
+Agents should discover the connected instance's selected capabilities and read
+its versioned guides through the SDK. Feature-package `docs/` sources are compiled
+into immutable contract documentation; repository guides explain implementation
+and operation. Updating this folder does not update a running instance's releases.
 
-- [Resource identities and release channels](architecture/repository-resources.md):
-  official names, stable/beta discovery, exact pins and the fresh baseline.
+## Develop and operate
 
-- [Repository and gateway flows](providers/README.md): artifact admission, site
-  state, live invocation, identities and remaining integration gaps.
-- [Community Repository](architecture/community-repository.md): CMS-hosted Registry,
-  account-owned namespaces, PAT publication, discovery and deployment limits.
-- [Agent authoring](development/agent-authoring.md): current collection tooling,
-  compiler boundaries and executable verification.
-- [Bloc authoring](blocs/README.md): collection Blocs, site-owned content
-  contracts, bindings and themes.
-- [Collection API and admission](blocs/collections.md): the generic collection
-  lifecycle and the `ulvia-collection/v1` authored bundle format.
-- [Runtime diagnostics](development/README.md#runtime-logs): structured events,
-  request correlation, local journals, redaction and CLI inspection.
+- [Development](development/README.md): source startup, commands and verification.
+- [Publication](development/publication.md): exact build receipts, native upgrade
+  proof, runtime/catalogue phases and npm promotion.
+- [Deployment lifecycle](development/deployment-lifecycle.md): desired/applied state,
+  maintenance, complete backups, protected upgrades and rollback.
+- [Runtime logs](development/runtime-logs.md), [Control monitoring](development/control-monitoring.md)
+  and [key rotation](development/key-rotation.md).
+- [Storage maintenance](development/content-storage.md) and [Forms](development/forms.md).
+- [SDK feature authoring](development/sdk-authoring.md), [SDK releases](development/sdk-releases.md),
+  [runtime metadata](development/sdk-runtime.md),
+  [Provider HTTP](development/provider-http.md) and [resolved schemas](development/resolved-schemas.md).
+- [Security and performance guardrails](development/guardrails.md),
+  [workspace tests](../tests/README.md) and [infrastructure](../infra/README.md).
 
-Use the architecture guides and their referenced source code to establish
-current behavior. An implemented API or passing local suite does not establish a
-completed browser journey or deployment.
+The development index links the remaining focused implementation guides.
 
-## HTTP Applications
+## Architecture
 
-- [Edge routing](surfaces/edge.md): the unified Page, administration,
-  capability and asset application.
-- [Page languages and routes](surfaces/page-routes.md): localized URLs,
-  redirects, deletion and recovery.
-- [Dynamic page indexing](surfaces/page-indexing.md): metadata projection and
-  sitemap discovery through selected gateway capabilities.
-- [Email templates](architecture/email-templates.md): immutable publications, account
-  associations, selected Providers and explicit default installation.
-- [Access and authentication](surfaces/access-authentication.md): provider-owned
-  identity, account flows, administrator grants and Edge-applied session effects.
+- [Workspace architecture](architecture/README.md), [package map](architecture/packages.md)
+  and [import boundaries](architecture/imports.md).
+- [Agent access](architecture/agent-access.md) and
+  [contract documentation](architecture/contract-documentation.md).
+- [Repository and Gateway flows](providers/README.md), [Provider connections](providers/connections.md)
+  and [delegation](providers/delegation.md).
+- [Community Repository](architecture/community-repository.md),
+  [resource identities](architecture/repository-resources.md),
+  [capability lifecycle](architecture/capability-lifecycle.md) and
+  [reviewed release upgrades](architecture/release-upgrades.md).
+- [Shared hosting](architecture/shared-hosting.md),
+  [instance initialization](architecture/provider-instance-initialization.md) and
+  [Content delivery](architecture/content-delivery.md).
+- [Events and Workflows](architecture/events-workflows.md),
+  [email templates](architecture/email-templates.md) and
+  [observability](architecture/observability.md).
+- [Edge routing](surfaces/edge.md), [Page routes](surfaces/page-routes.md),
+  [indexing](surfaces/page-indexing.md) and [authentication](surfaces/access-authentication.md).
 
-## Images And UI Quality
+## Proposed work
 
-- [Ulvia SDK review fixes — 2026-12-07](quality/2026-12-07-ulvia-sdk-review-fixes.md): private browser connection, cancellation, stream cleanup and HTTP error evidence.
+- [Instance agent platform proposal](architecture/agent-platform/README.md):
+  planned Sandbox, Browser and LLM contracts, private persistent environments,
+  Control allocations and the complete 81-capability implementation plan.
 
-- [Repository availability — 2026-12-07](quality/2026-12-07-repository-availability-implementation.md): measured corrections, durable publication recovery and validation limits; [incident diagnosis](quality/2026-12-07-repository-availability-root-cause.md).
-- [Complete incident build replay — 2026-12-07](quality/2026-12-07-repository-full-build-replay.md): exact incident sources, published history, matched full builds and complete CMS publication measurements.
+This proposal describes future work, not currently mounted capabilities.
 
-- [Agent feedback corrections — 2026-12-06](quality/2026-12-06-agent-feedback-corrections.md): collection refusals, publication history, Page indexing and full runtime verification.
+## Historical evidence
 
-- [Files and responsive images](images/README.md).
-- [UI contracts](quality/ui-contracts.md): binding ownership, browser request
-  diagnostics, source/form checks and current scanner limitations.
-- [npm publication confirmation (2026-11-25)](quality/2026-11-25-npm-publication-confirmation.md): delayed availability, bounded read retries and immutable recovery.
-- [Docker publication identity correction (2026-11-25)](quality/2026-11-25-docker-publication-identity.md): real registry publication and exact-build retry coverage.
-- [Phased publication verification (2026-11-25)](quality/2026-11-25-publication-phases.md)
-- [Publication refusal diagnostics (2026-11-25)](quality/2026-11-25-publication-diagnostics.md)
-- [Default HTTP error documents — 2026-11-25](quality/2026-11-25-default-error-pages.md): unbranded offline design, French/English negotiation, host isolation and maintenance fallbacks.
-- [System upgrade maintenance Pages — 2026-11-25](quality/2026-11-25-system-upgrade-maintenance-pages.md): independent proxy snapshots, public capture, TLS and crash recovery evidence.
-- [Access business Events review — 2026-11-24](quality/2026-11-24-access-business-events.md): opaque account references, ADMIN profile reads, optional email workflows, atomic capture and recovery evidence.
-- [Events and Workflow end-to-end verification — 2026-11-24](quality/2026-11-24-workflows-e2e.md): functional journeys, corrections, browser evidence and unresolved measured-performance failures.
-- [Shared resolved schemas review — 2026-11-24](quality/2026-11-24-resolved-schemas.md): shared Event/capability typing, durable authority, explicit filters and validation evidence.
-- [Events and Workflow reliability review — 2026-11-24](quality/2026-11-24-events-workflows-reliability.md): trigger generations, source identity, publication recovery, batched fanout, schema seals and retention evidence.
-- [Events and Workflow implementation review — 2026-11-23](quality/2026-11-23-events-workflows-review.md): scope, tested authority/recovery boundaries and full verification evidence.
-- [Email Templates upgrade and rendering review — 2026-11-21](quality/2026-11-21-email-templates-upgrade-review.md):
-  previous-release upgrades, durable initialization, disabled email and render allocation bounds.
-- [Email Templates storage review — 2026-11-21](quality/2026-11-21-email-templates-storage-review.md):
-  removal of total count quotas, separate publications and interrupted-write recovery.
-- [Email Templates implementation review — 2026-11-21](quality/2026-11-21-email-templates-review.md):
-  account integration, isolation, storage bounds and complete validation evidence.
-- [Content correction evidence — 2026-11-18](quality/2026-11-18-content-recovery.md):
-  dated review fixes, regression coverage and verification limits.
-
-- [Reviewed Release Upgrades](architecture/release-upgrades.md): resource identity,
-  usage inventories, reviewed switches, grants and Provider retention.
-
-- [HTTP client and Code Mode experiment — 2026-12-06](quality/2026-12-06-http-client-experiment.md): isolated SDK/CLI prototype, native PAT journey, discovery-size measurements and migration limits.
-
-- [Real-agent MCP, Code Mode and SDK benchmark — 2026-12-06](quality/2026-12-06-agent-integration-benchmark.md): 90 real model trials, token/latency measurements, scoring review and catalogue-pagination limits.
-
-- [SDK economy and context validation — 2026-12-07](quality/2026-12-07-sdk-economy-validation.md): same-model SDK/MCP comparison, 1,000-Page aggregation, fresh-context recovery, unfamiliar APIs and final verification.
-
-- [Multi-workflow agent benchmark — 2026-12-07](quality/2026-12-07-multi-workflow-agent-benchmark.md): 21 trials across seven workflows, token/latency measurements, tool-call counting limits and Docker verification failures.
-
-- [SDK optimization experiments — 2026-12-07](quality/2026-12-07-sdk-optimization-experiments.md): 42 incremental agent attempts/phases, rich discovery, optional cache/helpers, checkpoint recovery and final validation limits.
-
-- [Matched-panel MCP and SDK benchmark — 2026-12-07](quality/2026-12-07-matched-panel-agent-benchmark.md): 42 trials, identical workloads for classic MCP and both SDK versions, preserved failures, token/cost/latency measurements and green verification.
+[Retained evidence](quality/README.md) links active incident, benchmark and release
+records, plus instructions for retrieving completed reviews from Git. Their counts, commands,
+failures and deployment observations apply to the revisions they record.
+Use current guides and a fresh verification run to assess current sources.

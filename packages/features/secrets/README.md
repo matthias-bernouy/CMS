@@ -18,8 +18,8 @@ internal.
 Reusable Zod data models live in `src/schemas/`. Capability descriptors are grouped
 under `src/capabilities/namespaces/` and `secrets/`; each owns its bindings, errors
 and default `execute`. `docs/overview.md` remains ordinary Markdown, scanned only
-by the build. Public v1 schemas, bindings, error ordering, document bytes and digests
-are unchanged by the SDK migration.
+by the build. The feature definition owns the current contract version; emitted document bytes
+and bindings participate in its immutable release digest.
 
 Executors receive a structural `SecretsService` port, not its private backing stores.
 The Provider surface selects the complete feature, maps injected ports and localizes

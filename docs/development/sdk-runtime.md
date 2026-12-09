@@ -97,11 +97,56 @@ their own checks for direct callers. A successful new create/rotate performs two
 namespace credential reads and one value write; replay performs one credential read
 and no value write. A rejected replay performs one credential read and no receipt IO.
 
-The durable receipt path remains one insert/one completion update for a new command,
-and a duplicate insert/one indexed lookup for replay. It retains input/principal
-hashes and small metadata outcomes, never values or namespace keys. Namespace/key
-creation returns credentials and is unkeyed. HTTP authentication, administrator
-policy and official error localization remain in the Provider host/surface.
+Namespace/key creation returns credentials and is unkeyed. HTTP authentication,
+administrator policy and official error localization remain in the Provider host.
+Synchronous receipt bounds and operation counts are specified below.
+
+## Durable commands and operations
+
+The host supplies `executeKeyed` for synchronous keyed commands and an
+`operations: ProviderOperationAdapter` for default durable operations. There is no
+SDK in-memory fallback. Operation `execute` returns a terminal JSON DTO; the
+adapter returns the public handle, owns queue/leases/receipts and rechecks scope,
+exact version/digest, selected binding evidence and persisted input after restart.
+Missing binding metadata is refused, never replaced with an invented Request.
+
+Workers preserve declaring error policy and host failure presentation before
+persisting terminal results. They check cancellation before/after business work
+and validate terminal output. The operation port owns its receipts once; default
+operations are not wrapped in synchronous keyed receipts. Complete alternative
+operation implementations retain their handle-returning API and own lifecycle.
+Stream-backed operations require such an alternative implementation.
+
+`registerProviderHandlers` mounts all compiled implementations unless exact
+`options.implementations` are supplied. Unknown/duplicate pins fail before service
+construction; an empty selection mounts nothing. Only mounted capabilities project
+services or require durable ports. `createProvider` always mounts its complete
+manifest. Mounted host authentication/authorization applies to every invocation.
+
+## SMTP replay and uncertain delivery
+
+The runtime claims a Mongo receipt with majority journaled writes before sending.
+Keys bind Provider, instance, site, concrete contract/version and capability.
+A fingerprint binds the input and authenticated principal; reusing a key for a
+different message or actor refuses without another send. The parent alias and
+concrete SMTP route share the same concrete execution receipt.
+
+A completed result or declared failure replays after runtime recreation. A pending
+receipt never expires or transfers ownership. A crash after SMTP acceptance but
+before completion leaves delivery uncertain and refuses automatic resend. This
+avoids silently duplicating mail; it does not promise exactly-once SMTP delivery.
+No operator resolution API is implemented yet. Reconciliation requires checking
+the external delivery outcome before deliberately initiating a new command.
+
+Receipts retain hashes and small outcomes, never mail bodies or SMTP credentials.
+They are not automatically pruned because expiry would permit duplicate sends.
+Each instance admits at most 128 pending executions in memory; receipts have a
+16 KiB outcome bound. A successful new command uses one insert and one update;
+a replay or conflict uses a duplicate insert attempt and one indexed lookup.
+SMTP adds no receipt scan, process cache or extra authentication/authorization pass.
+The synchronous JSON adapter covers Emailer send and Secrets creation/rotation.
+Secrets adds a fresh namespace permission check before receipt access, including
+replay. Streamed keyed commands and general receipt administration remain outside this adapter.
 
 ## Evidence
 

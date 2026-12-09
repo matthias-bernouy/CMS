@@ -1,166 +1,110 @@
-# CmsCore — Bernouy CMS platform
+# CmsCore — Ulvia CMS platform
 
-Bun + TypeScript monorepo (`@bernouy/cms-workspace`). Reusable CMS packages are
-organized in five layers with a one-way dependency rule:
+Bun and TypeScript workspace for Ulvia: contract-driven CMS features, a shared
+HTTP Edge pool, a multi-instance Provider and the installation CLI. Reusable
+packages follow one dependency direction:
 
-> **runtimes → surfaces → features → platform → foundation**
+```text
+runtimes -> surfaces -> features -> platform -> foundation
+```
 
-- **foundation/** — generic, zero CMS knowledge; a non-CMS product could use
-  these as-is (no `cms-` prefix).
-- **platform/** — contract language, Provider models, generic execution and the SDK.
-- **features/** — reusable CMS domain modules with explicit ownership. Packages
-  expose adapter-light roots and declare optional persistence, HTTP, browser or
-  tooling subpaths explicitly in their export maps.
-- **surfaces/** — mountable HTTP modules: define behavior, decide nothing
-  (everything injected; no `process.env`, no `listen`).
-- **runtimes/** — executables: read env, pick adapters, mount surfaces, listen.
+## Start here
 
-Direct products that are not reusable CMS layers live under `packages/`.
-Official contracts and the Provider manifest are generated from SDK features.
-Collections are authored and published explicitly; no starter collection or
-administration Page corpus is bundled.
+- [Install and operate Ulvia](docs/installation/README.md): local Control, public
+  domains and HTTPS, upgrades and backups.
+- [Connect an agent](docs/agents/README.md): the copy-and-paste SDK instructions,
+  private browser sign-in, PATs and separate site profiles.
+- [Create a first Page](docs/product/first-published-page.md): setup, collections,
+  revision-checked editing, publication and browser verification.
+- [Develop the workspace](docs/development/README.md): source startup, commands,
+  tests, release preparation and operator diagnostics.
+- [All documentation](docs/README.md): maintained guides, proposals and dated evidence.
 
 ## Install Ulvia
 
-The [installation guide](docs/installation/README.md) covers Ubuntu prerequisites,
-the first local instance, public domains and HTTPS, upgrades, backups, and
-troubleshooting. The released CLI is installed with:
+Install the released CLI with Bun, after completing the prerequisites in the
+[installation guide](docs/installation/README.md):
 
 ```bash
 bun add --global @cyaxis/ulvia@latest
-ulvia start --domain control.localhost
-ulvia services status
+ulvia configure --domain control.localhost --edges 1
+ulvia apply
+ulvia status
 ```
 
-Stable releases use the npm `latest` tag. An explicitly tested prerelease may
-instead be installed through `next`. Workspace contributors can run the same
-CLI through the development commands below.
+Startup prints the path to the protected initial administrator file. Open the
+Control URL it reports, complete `/.cms/setup`, then create logical sites through
+Control's admitted Hosting capabilities. Fresh instances contain system APIs and
+an administrator, with zero Pages and collections. Collections are authored,
+published and installed explicitly; no administration Page collection is bundled.
 
-Use a CLI and images supporting shared hosting (`io.ulvia.hosting-api=1`); this
-flow requires fresh installation state. Control is created automatically. Read
-its protected initial administrator file, open `http://control.localhost/.cms/setup`,
-and create sites through its admitted Hosting API. Source startup requires an
-explicit compatible image version; see the development guide.
+Agents use `@cyaxis/ulvia-sdk` with a site/account PAT. The SDK supplies a local
+browser connection form; passwords and PATs stay outside the conversation. CMS
+capabilities execute through admitted HTTP bindings. See the
+[agent guide](docs/agents/README.md) for release prerequisites and the exact prompt.
 
-## Layout
+## Workspace
 
-```
-CmsCore/
-|-- packages/
-|   |-- foundation/
-|   |   |-- binary-media/      @bernouy/binary-media
-|   |   |-- blob-store/        @bernouy/blob-store
-|   |   |-- http-runner/       @bernouy/http-runner
-|   |   |-- envelope-crypto/   @bernouy/envelope-crypto
-|   |   |-- logging/           @bernouy/logging
-|   |   |-- resource-identity/ @bernouy/resource-identity
-|   |   |-- zip/               @bernouy/zip
-|   |   |-- rate-limiter/      @bernouy/rate-limiter
-|   |   |-- image-processing/  @bernouy/image-processing
-|   |   |-- secret-store/      @bernouy/secret-store
-|   |   |-- text-search/       @bernouy/text-search
-|   |   `-- text-embeddings/   @bernouy/text-embeddings
-|   |-- platform/
-|   |   |-- contracts/         @bernouy/ulvia-contracts
-|   |   |-- providers/         @bernouy/ulvia-providers
-|   |   |-- gateway/           @bernouy/cms-gateway
-|   |   `-- sdk/               @bernouy/ulvia-sdk
-|   |-- features/
-|   |   |-- content/           @bernouy/content (pages, blocs, settings, themes, SEO)
-|   |   |-- auth/              @bernouy/auth
-|   |   |-- documentation/     @bernouy/documentation
-|   |   |-- observability/     @bernouy/observability
-|   |   |-- email/
-|   |   |   |-- base/          @bernouy/email
-|   |   |   `-- smtp/          @bernouy/email-smtp
-|   |   |-- files/             @bernouy/files
-|   |   |-- repository/        @bernouy/repository (including collection build tooling)
-|   |   `-- secrets/           @bernouy/secrets
-|   |-- surfaces/
-|   |   |-- ulvia-provider/    @bernouy/ulvia-provider
-|   |   `-- cms-edge/          @bernouy/cms-edge
-|   `-- runtimes/
-|       |-- ulvia-cli/         @bernouy/ulvia-cli
-|       |-- cms-edge-server/   @bernouy/cms-edge-server
-|       `-- ulvia-provider-server/
-|
-|-- infra/
-|   |-- cli/                Bundled npm CLI releases
-|   |-- images/             Separate Edge and Provider images
-|   |-- models/             Pinned local embedding model
-|   |-- operations/         Optional host maintenance
-|   |-- releases/           Trusted SDK release entry
-|   |-- bootstrap.ts        Offline system artifact generation
-|   `-- execution-support.ts Exact executable contract pins
-|
-|-- build.ts
-|-- tsconfig.base.json
-|-- tsconfig.json
-`-- package.json
-```
+| Path | Responsibility |
+| --- | --- |
+| `packages/foundation/` | Generic binary, storage, crypto, HTTP, logging, image and search utilities. |
+| `packages/platform/` | Contracts, Provider models, Gateway, authoring SDK, HTTP client and Workflow language. |
+| `packages/features/` | Content, authentication, files, repository, hosting, monitoring, events, workflows, forms, email and documentation. |
+| `packages/surfaces/` | Injectable CMS Edge and official Ulvia Provider HTTP applications. |
+| `packages/runtimes/` | CLI, HTTP client CLI/Node adapter and separate Edge/Provider composition roots. |
+| `infra/` | Bootstrap, images, SDK/plugin archives, release qualification and distribution publication. |
+| `tests/` | Cross-package integration, browser/TLS journeys and measured performance harnesses. |
+| `quality/` | Static architecture, style, types, logging, dead-code and repository-shape checks. |
+| `docs/` | Current guides, explicitly proposed work and dated validation evidence. |
 
-## Dependency rules
+The [package map](docs/architecture/packages.md) names every package. Import
+workspace packages through declared exports. Features own business rules;
+surfaces receive dependencies; runtimes read environment, choose adapters and
+start listeners. Platform depends only on Platform and Foundation. Package-local
+`AGENTS.md` files define implementation invariants.
 
-- One direction only: `runtimes → surfaces → features → platform → foundation`. Never
-  upward, never surface→surface (compose through features).
-- Lateral feature→feature edges are allowed when one feature consumes
-  another's published contract (e.g. email-smtp → email for outbound
-  delivery). Features may consume generic Foundation contracts such as
-  `@bernouy/secret-store` for `SecretReader`.
-- Network adapters are only imported by runtimes (`./mongo`, `./s3`
-  subpaths); surfaces consume contracts and receive instances injected.
-- Features may define HTTP values (handlers, registrars under `src/http/`)
-  but never hold a runner, read env, or pick their own guards — surfaces and
-  runtimes decide the composition.
-- Domain errors remain feature-owned. Surface adapters map them to declared
-  capability failures and HTTP outcomes; features never depend on surface errors.
+The Provider owns persistent state and serves many logical instances. Shared
+Edges resolve the hostname at every ingress and forward Content-owned resources.
+Creating a site starts no process. Registry is an explicitly enabled capability
+on an ordinary instance, using the same Provider, Edge pool and proxy.
 
-## Working in the workspace
+## Work from source
+
+Run commands from the workspace root with the Bun version pinned in `package.json`:
 
 ```bash
-bun install --frozen-lockfile # links workspace packages + installs locked externals
-bun run build               # types, browser runtimes and official bootstrap
-bun run check               # all static diagnostics, including types
-bun run clean               # cleans TypeScript state, package dist and tsbuildinfo
-bun run test                # maintained workspace tests
-bun run verify              # checks, tests, static performance guards, browser and TLS
-bun run perf --list         # list exact performance scenario IDs without Docker
-bun run perf                # measured performance campaign and budgets
-bun run perf --scenario <id> # measure only the selected scenario
+bun install --frozen-lockfile
+bun run build
+bun run check
+bun run test
+bun run verify
+bun run perf --list
 ```
 
-The source CLI has no embedded initial image version. On an empty installation,
-use `bun run ulvia -- apply --version <published-stack-version>`, then
-create logical sites through Control. Later starts reuse persisted image digests. Running
-from source does not build or deploy the current workspace's server code.
+`build` prepares admitted bootstrap/runtime metadata, TypeScript outputs and
+Content's browser runtimes. `verify` runs functional validation, including real
+Mongo, browser and TLS journeys, plus static performance-plan guards. Docker
+Compose, npm, Chromium and local listeners are required. Timed measurements run
+separately with `bun run perf`, optionally selecting exact `--scenario` IDs.
 
-See the [development guide](docs/development/README.md) for current checks and
-the [documentation index](docs/README.md) for architecture and product boundaries.
+The source CLI requires an explicit compatible image version on first apply:
+`bun run ulvia -- apply --version <stack-version>`. Building TypeScript alone does
+not update running containers. See [source startup](docs/development/README.md#local-cms).
 
-`build.ts` first prepares the admitted system API snapshot and runtime metadata
-from SDK feature definitions, then runs `tsc --build` and builds the Bloc behavior
-and binding-core runtimes owned by `@bernouy/content`. There is no
-separate visual-component package or generated component distribution.
+## Releases
 
-Packages ship **source** through their `exports` fields; consumers resolve
-straight to `src/` outside the explicit `content` browser bundles.
+The distribution versions the installation CLI, SDK/plugin and Edge/Provider
+images together. Contract, Provider manifest and collection versions are
+independent. Verify and commit reviewed executable sources before a versioned
+build, qualify that exact build with `bun run validate-upgrade --version <version>`,
+then publish its sealed artifacts. Each new target requires a reviewed predecessor
+and native upgrade journey; rebuilding invalidates the proof.
 
-## Deployment
-
-`infra/images/` ships distinct Edge and Provider images. A Repository runs as
-an explicitly enabled Registry on these same images, with ordinary accounts
-and account-owned namespaces; see the [Repository setup](docs/installation/README.md#7-publish-to-a-repository).
-The Provider boots from exact admitted resources bundled in its image, without
-a running Repository. Remote discovery and publication use the separately
-configured Repository connection; creating a Registry instance does not replace it.
-The Ulvia CLI owns one parameterized Compose definition for loopback and public
-installations. The design hosts **many instances on one server**: durable
-instance data and files remain behind the Provider, while domains select logical
-tenants on a shared Edge pool. Creating a site starts no process. Fresh instances start with zero Pages
-and collections; native initialization lives at `/.cms/setup`. Network binding,
-ports and ACME TLS are persisted installation configuration rather than a
-runtime development/production switch.
+Build and publication do not deploy an installation. Follow the
+[publication guide](docs/development/publication.md) and
+[deployment lifecycle](docs/development/deployment-lifecycle.md) for upgrades,
+maintenance, rollback and recovery.
 
 ## License
 
-MIT — see [`LICENSE`](./LICENSE).
+MIT — see [LICENSE](LICENSE).

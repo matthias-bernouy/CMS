@@ -100,10 +100,11 @@ present. A verified compatible collection release can widen that range. The
 safe order is: select the transition contract, install consumers using the new
 capability, then select a removal major accepted by their declared ranges.
 
-The official development baseline starts at 1.0.0 with only
-`delivery.resolve-resource`. It contains no authored capability deprecation or
-retained profile from the preceding development iterations. Future changes use
-the lifecycle above; a clean baseline does not weaken immutable publication.
+Official definitions use the fresh Ulvia v1 protocol baseline. Contract versions
+evolve independently and current sources include explicit retirement releases
+for withdrawn integrations. Immutable historical artifacts remain verification
+evidence; only exact releases in the runtime support matrix are executable.
+See [agent access](agent-access.md) and [reviewed upgrades](release-upgrades.md).
 
 ## External Sources
 

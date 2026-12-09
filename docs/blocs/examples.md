@@ -112,7 +112,7 @@ part of this version.
 From the workspace:
 
 ```bash
-bun run build:browser
+bun run build
 bunx playwright@1.65.1 install chromium
 bun run ulvia -- preview /path/to/collection --output /path/to/new-output --locale fr --theme-mode dark --serve
 ```
@@ -141,7 +141,7 @@ frames. Stop it with Ctrl+C. Frames cannot access the explorer's DOM.
 Capture contexts allow only local export requests; there are no live API
 fixtures for data-dependent examples.
 
-Installed examples and private collection preparations can also be captured through MCP; see [visual captures](../development/visual-captures.md). Generated CLI captures are not uploaded or mounted in the CMS catalogue.
+Installed examples and private collection preparations can also be captured through the SDK; see [visual captures](../development/visual-captures.md). Generated CLI captures are not uploaded or mounted in the CMS catalogue.
 Public preview distribution and the integrated catalogue UI remain separate
 work. Content's authoring catalogue exposes default insertion metadata and
 category memberships for clients; no visual catalogue/editor is bundled.

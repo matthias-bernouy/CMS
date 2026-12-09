@@ -102,7 +102,7 @@ When capture falls back to the code-owned default document, Caddy negotiates its
 French/English version from `Accept-Language`, including quality and zero-weight
 preferences. Authored snapshots remain unchanged. Only code-owned fallback HTML
 enters the templates handler; user-authored markup is never evaluated. See the
-[default error document review](../quality/2026-11-25-default-error-pages.md).
+[default error document review](../quality/README.md#historical-records).
 
 A separate Caddy container, pinned to the applied release, serves GET/HEAD with
 503, `Retry-After: 60`, no-store and noindex. Frozen resources return 200 with their
@@ -210,5 +210,5 @@ recovery and restart. The exact versioned distribution must separately pass
 `bun run validate-upgrade --version VERSION` before any publication phase; see
 [publication](publication.md) for proof binding and predecessor policy.
 Pinned historical Git objects and Linux `setsid` remain required. See the dated
-[historical reproduction and limits](../quality/2026-11-25-historical-upgrade-crashes.md)
+[historical reproduction and limits](../quality/README.md#historical-records)
 for the earlier Forms migration evidence.

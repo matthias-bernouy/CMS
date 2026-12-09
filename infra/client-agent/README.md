@@ -3,13 +3,14 @@
 This runner uses the actual logged-in Codex CLI. Model and reasoning are explicit
 run options; use the same settings across variants. The original historical pilot
 used `gpt-6-sol/high` for 90 trials; optimization calibration uses
-`gpt-6-luna/medium`, as authorized by the user. Cross-model differences are never
+`gpt-6-luna/medium` in the recorded experiments. Running these commands makes
+real model calls; select model, reasoning and scope explicitly for each new run. Cross-model differences are never
 reported as integration savings. Published credit rates produce estimates, not bills.
 
 ## Run and follow
 
 Prepare the SDK package and installed consumer using
-[the client experiment](../../docs/quality/2026-12-06-http-client-experiment.md).
+[client distributions](../client-sdk/README.md).
 Linux, Docker, the existing Codex login, Bun and Node are required. No account
 credential is copied into a worker. Source scripts are English; mission text is
 identical across variants except for integration access instructions and fresh IDs.
@@ -21,7 +22,7 @@ bun run infra/client-agent/launch.ts artifacts/client-agent/my-campaign
 ```
 
 `launch.ts` first runs `bun run verify`, retaining both logs. Only a successful
-verification starts the configured model trials (90 with defaults), so verification load does not contaminate
+verification starts the configured model trials (30 SDK trials with defaults), so verification load does not contaminate
 measured durations. `job.json` reports that phase, PID and exit status. During the
 campaign, `trials/progress.json` reports completion counts; `results.jsonl` retains
 each actual attempt; `summary.json` retains totals by variant. Existing output locks
@@ -101,7 +102,6 @@ bounded, credential-scoped and independent of fresh server authorization. Each
 manifest pins source provenance and the installed SDK version/digest. Preserve
 older raw trials and score corrections rather than rewriting their outcomes.
 
-
 ## Final validation and package identity
 
 The [2026-12-07 validation report](../../docs/quality/2026-12-07-sdk-economy-validation.md)
@@ -127,13 +127,11 @@ without following worker-written symlinks. Checkpoints must be bounded regular
 files. This tests explicit recovery from saved files; it does not measure native
 model compaction or guarantee permanent retention of the packaged skill.
 
-
 ## Multi-topic workflow campaign
 
 `bun run infra/client-agent/workflows/campaign.ts <new-output-directory>` runs
-five mechanical native workload checks, full verification, then 21 Luna/medium
-trials: five topics across three integrations, and Page bulk edits at sizes 5 and
-50. Topics cover full-Page metadata audits, conditional edits, 120 managed files with the normal 100-file page limit,
+five mechanical native workload checks, full verification, then seven Luna/medium
+SDK trials: five topics and Page bulk edits at sizes 5 and 50. Topics cover full-Page metadata audits, conditional edits, 120 managed files with the normal 100-file page limit,
 file metadata, installed collection details and complete guides from three contracts.
 The model receives no private solution code or oracle. All timed trials start a
 fresh context; packages are installed in advance. File bytes are uploaded during
@@ -148,20 +146,16 @@ not model inference requests. `toolWaitMs` is their interval union, while
 `outsideToolWaitMs` includes CLI startup, generation, orchestration and all other
 time. Neither number is pure backend CPU time or isolated inference latency.
 
-
-Results and validation limits are retained in the
-[2026-12-07 multi-workflow report](../../docs/quality/2026-12-07-multi-workflow-agent-benchmark.md).
+Original multi-workflow measurements and validation limits are available in the
+[Git history](../../docs/quality/README.md#historical-records).
 Disjoint tool-execution intervals can also result from streaming/scheduling within
 one logical batch. They must not be interpreted as model decision rounds or a
 reliable inference-request proxy. Native Gateway requests remain separate from
 agent tool calls: SDK orchestration can reduce the latter while increasing the former.
 
-
 ## Incremental SDK optimization
 
-The [2026-12-07 optimization report](../../docs/quality/2026-12-07-sdk-optimization-experiments.md)
-compares SDK packages on the same server with Luna/medium. `optimization/run.ts`
-accepts a JSON plan with `stages: [{name, variant?, sdkPackage?}]`,
+`optimization/run.ts` accepts a JSON plan with `stages: [{name, variant?, sdkPackage?}]`,
 `cases: [{name, records?}]` and `repetitions`. A stage defaults to `variant:"sdk"`
 and requires an immutable package directory. Only SDK stages are executable.
 Use a new output:
@@ -174,9 +168,8 @@ bun run infra/client-agent/continuation/run.ts artifacts/client-agent/new-recove
 These commands make paid model calls. Validate the candidate first; the optimization
 runner itself does not run full verification. It rotates stage order, verifies each
 worker's mounted package, retains failed work and never retries provider failures.
-The report preserves the final full-suite failures and targeted follow-up rather
-than presenting the campaign as a green full verification.
-
+The [original experiment records](../../docs/quality/README.md#historical-records)
+retain failed verification and targeted reruns separately.
 
 The [matched-panel report](../../docs/quality/2026-12-07-matched-panel-agent-benchmark.md)
 compares classic MCP with both SDK versions on seven identical scenarios, twice

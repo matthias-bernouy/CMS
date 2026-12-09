@@ -153,15 +153,12 @@ support is generated in
 An image update never silently changes selected release pins. Adding support
 requires exact executor linkage and contract tests; SemVer alone grants nothing.
 
-Compatibility evidence recorded on 2026-11-07 also covers the exact published
-`cyaxis/ulvia-provider:1.0.11` digests of `cms.authoring`, `cms.content` and
-`repository`. Their installed `1.0.0` artifacts differ from the current authored
-baseline. The fixture records executable capability signatures from that image:
-access, behavior, schemas, tool names and HTTP mappings must remain unchanged.
-The explicit retained metadata snapshot now links these verified historical pins
-to current SDK executors after comparing their execution signatures. Generated
-support includes only those exact verified claims; unlisted old digests refuse. Existing coordinates are never
-rewritten or republished. Future artifact changes require new release versions.
+Historical admitted snapshots remain immutable verification and upgrade evidence.
+The runtime filters unsupported transport descriptors from executable claims;
+retaining an artifact does not expose its old routes. Current source/target
+migration rules are explicit in the Provider maintenance code, and publication
+requires an exact-build native proof. See [agent access](agent-access.md) and
+[deployment lifecycle](../development/deployment-lifecycle.md).
 
 Expired worker leases can be reclaimed for an exact intent. Normal write permits
 are not erased merely because their heartbeat expired: a delayed writer may

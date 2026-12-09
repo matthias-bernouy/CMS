@@ -63,12 +63,12 @@ subsequent restart. No test publishes to or reads from the public Repository.
 ## Delivery work budgets
 
 `bun run tests/performance/delivery/run.ts` builds matching candidate images and runs
-`performance.docker.test.ts` explicitly. It also runs in `verify`.
+`performance.docker.test.ts` explicitly. The full `bun run perf` command also runs it;
+`verify` checks its harness without running the timed campaign.
 The ordinary suite skips this case unless
 `ULVIA_RUN_DELIVERY_PERFORMANCE=1`; the explicit runner refuses missing partial
 image sets. See [guardrails](../../../docs/development/guardrails.md) for
 instrumentation, budgets, timing interpretation and cache freshness limits.
-
 
 `freshness.docker.test.ts` separately exercises warmed anonymous Pages across
 collection installation/configuration, reviewed selection-grant changes and

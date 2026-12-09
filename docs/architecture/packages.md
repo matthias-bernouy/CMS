@@ -8,9 +8,9 @@ files explain implementation invariants.
 
 All workspace packages use the repository MIT license. Foundation, Platform, feature, and
 surface packages are publishable libraries unless their manifest explicitly sets
-`"private": true`. The CLI source package `@bernouy/ulvia-cli` stays private;
-the release toolchain bundles it into the public `@cyaxis/ulvia` command-line
-package without workspace dependencies.
+`"private": true`. The CLI source packages `@bernouy/ulvia-cli` and `@bernouy/ulvia-client-cli` stay private;
+the release toolchain bundles them into the public `@cyaxis/ulvia` installation
+CLI and `@cyaxis/ulvia-sdk` agent distribution without workspace dependencies.
 
 Server composition roots are deployment units rather than reusable packages:
 `@bernouy/cms-edge-server` and `@bernouy/ulvia-provider-server` are private.
@@ -44,6 +44,8 @@ already been published to a registry.
 | `platform/contracts` | `@bernouy/ulvia-contracts` | Contract schemas, parsing, validation, admission, bindings, compatibility and release read ports. |
 | `platform/providers` | `@bernouy/ulvia-providers` | Manifest admission, Provider execution models, selection validation, readiness and read ports. |
 | `platform/gateway` | `@bernouy/cms-gateway` | Authorized generic capability invocation, HTTP transport, Provider SDK, authority, identities and audit. |
+| `platform/client` | `@bernouy/ulvia-client` | Browser-safe HTTP discovery/invocation client with injected credentials; distributed as part of `@cyaxis/ulvia-sdk`. |
+| `platform/workflow-language` | `@bernouy/ulvia-workflows` | Shared declarative Workflow language, validation and manifest admission. |
 | `platform/sdk` | `@bernouy/ulvia-sdk` | Zod-backed feature capabilities, inferred types, default executors, mocks, Markdown scanning, contract generation, Provider assembly and Gateway HTTP receivers. |
 
 Platform depends only on Platform and Foundation. Catalogue publication, installation
@@ -62,6 +64,7 @@ Provider remain surfaces; documentation search remains a feature.
 | `@bernouy/files` | SDK feature and default implementation for namespaces, credentials, streaming uploads, immutable files, private signatures and image representations. |
 | `@bernouy/repository` | Persistent release catalogues, publication, installation/selection workflows, authored collection admission, content projections, upgrades and build tooling. |
 | `@bernouy/secrets` | Credential-scoped secret namespaces, metadata and lifecycle over an injected generic encrypted secret store. |
+| `@bernouy/email-templates` | Reusable email drafts, immutable publications and bounded pure rendering; consumers own associations and delivery. |
 | `@bernouy/email` (`features/email/base`) | Provider-neutral outbound email delivery interface. |
 | `@bernouy/cms-events` | Contract-derived event sources, authorized publication, owner-scoped subscriptions and durable asynchronous delivery; explicit Mongo adapter. |
 | `@bernouy/workflows` | Portable Workflow manifests, instance installation, typed immutable plans, administrator-owned triggers and recoverable JSON execution; explicit Mongo adapters. |
@@ -80,8 +83,7 @@ Collection Bloc compilation is available only through the explicit
 source serialization remains in `content` because it publishes mutable CMS
 content rather than an immutable collection release.
 
-The old `cms-sources`, `cms-source-images` and `cms-identities` packages are
-absent. Provider invocation and identities belong to Gateway; file and image
+Provider invocation and identities belong to Gateway; file and image
 semantics belong to Files providers; generic binary inspection, encrypted value
 storage and image processing belong to Foundation.
 Declarative reads use `cms-query`; native form commands use `cms-mutation`.
@@ -95,7 +97,7 @@ contracts and exact manifest claims through the [SDK release workflow](../develo
 The build bundles system API artifacts only. Collections are authored, built and
 published explicitly through the generic Repository APIs and CLI.
 The official Provider implements Registry operations for explicitly enabled CMS
-instances, exposed through their independent Edge.
+instances, exposed through the shared Edge pool.
 
 ## Surfaces And Runtimes
 
@@ -103,15 +105,10 @@ instances, exposed through their independent Edge.
 | --- | --- |
 | `@bernouy/ulvia-provider` | Authenticated provider report, binding-derived HTTP transport, cross-domain official capability adapters and durable asynchronous operation execution for admitted `ulvia/cms.*` contracts. |
 | `@bernouy/cms-edge` | Stateless HTTP protocols, request-actor resolution, public resource streaming and final security/cache policy. |
-| `@bernouy/cms-edge-server` | Stateless HTTP composition for one pre-provisioned instance, connected only by Provider URL and opaque instance access token. |
+| `@bernouy/cms-edge-server` | Shared stateless Edge listener, hostname routing, bounded tenant contexts, scoped control leases and coherent public resource caches. |
 | `@bernouy/ulvia-provider-server` | Durable instance registry and credentials, instance-scoped persistence/auth/gateway/files, exact system installation transitions and recovery, operator API and Ulvia Provider listener. |
-| `@bernouy/ulvia-cli` | Persistent local release cache and Provider/Edge container stack, including idempotent instance provisioning. |
+| `@bernouy/ulvia-cli` | Installation CLI, local release cache, publisher PAT connection and shared Compose lifecycle; sites are created through Control Hosting APIs. |
+| `@bernouy/ulvia-client-cli` | Private client CLI and Node composition root: private PAT profiles and local browser onboarding, bundled into `@cyaxis/ulvia-sdk`. |
 
 See [workspace architecture](README.md) for dependency direction and
 [repository and gateway flows](../providers/README.md) for runtime wiring.
-
-`@bernouy/email-templates` owns reusable email drafts, immutable publications and
-bounded pure rendering. Access owns account-purpose associations and installation
-sources; Emailer owns delivery. See [email templates](email-templates.md).
-
-`@bernouy/ulvia-workflows` (Platform) owns the shared declarative Workflow language and manifest admission used by SDK builds and the feature engine.

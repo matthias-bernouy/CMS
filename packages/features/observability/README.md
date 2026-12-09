@@ -15,7 +15,7 @@ journal, not a durable business audit.
 - `./logging` exports the bounded collector and injected logging transport.
 - `./memory` is the test adapter; `./mongo` is a runtime composition import.
 
-`src/feature.ts` owns the contract identity/version, four capability definitions,
+`src/capabilities/feature.ts` owns the contract identity/version, four capability definitions,
 ordinary Markdown documents and default error classification. Reusable Zod
 models live under `src/schemas/`; capabilities own their HTTP bindings and
 execute injected service calls. Build generates the contract and manifest claim.

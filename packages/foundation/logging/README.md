@@ -25,6 +25,6 @@ retention, and pending entries can be lost on process exit.
 Diagnostic logs are not durable audit records, metrics or traces. Never log
 credentials, cookies, tokens, request bodies, personal data or provider inputs.
 
-See the [development logging guide](../../../docs/development/README.md#runtime-logs)
+See the [development logging guide](../../../docs/development/runtime-logs.md)
 and [workspace package map](../../../docs/architecture/packages.md). Licensed
 under the repository [MIT License](../../../LICENSE).

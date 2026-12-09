@@ -78,8 +78,8 @@ an older release receive only its declared fields, or no details when it declare
 no error output. Missing required fields, invalid values and unknown error codes
 remain invalid Provider responses. The same rules apply to protocol-neutral calls.
 
-Every declared error in the official 1.0.0 baseline requires
-`output: { message: string }`, bounded to 2,048 characters. The official surface
+Always follow the selected capability's declared error schema. Official localized
+`message` values are bounded to 2,048 characters. The official surface
 chooses French or English from `Accept-Language`, including regional preferences
 and quality weights, and falls back to English. These preferences are independent
 of the site’s configured content languages. The response carries `Content-Language`.
@@ -117,7 +117,7 @@ when the caller supplied `If-None-Match` or `If-Modified-Since`. The HTTP adapte
 represents this as `kind: "not-modified"`, with no fabricated business output.
 The browser receives 304; the provider client receives `notModified: true`.
 Unsolicited 304, commands and operation handles cannot use this outcome. Other
-3xx transport responses remain forbidden. MCP calls have no HTTP revalidation.
+3xx transport responses remain forbidden.
 
 ETag, Last-Modified, Content-Language, Content-Disposition, cache directives,
 Expires, Vary, Link, Location, Retry-After and range metadata survive their
@@ -181,9 +181,10 @@ validate missing outputs, rather than accepting an incomplete declared failure.
 ## Official baseline
 
 Official contracts and the Provider manifest are generated from SDK features.
-The current manifest and Installations are `1.4.0`, Registry and Authoring are
-`1.2.0`, Content is `1.1.0`, and the remaining contracts are `1.0.0`. No administration
-collection is bundled. For native delivery, Content exposes
+Each feature owns its contract version and the Provider manifest owns its own
+version. The inventory and build receipt supply exact pins; a distribution
+version is not a contract version. No administration collection is bundled.
+For native delivery, Content exposes
 `delivery.resolve-resource`, carrying path/method/query as business input and
 HTTP metadata through the common context. Edge follows exact parent pins and
 invokes the declaring contract. There is no historical Delivery fallback or

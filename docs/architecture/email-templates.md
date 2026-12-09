@@ -1,12 +1,13 @@
 # Email templates and account composition
 
-The official `ulvia/cms.email-templates@1.0.0` contract belongs to
+The official `ulvia/cms.email-templates@2.0.0` contract belongs to
 `@bernouy/email-templates`. Templates owns drafts, immutable publications and pure
 rendering. Consumers own purpose-specific associations and delivery decisions.
-`ulvia/cms.access@1.1.0` adds administrator association reads/writes. Its official
+`ulvia/cms.access@2.0.0` exposes administrator association reads/writes. Its official
 implementation requires `templates.get-version`, `templates.render` and
 `emailer.send`; it does not require access to template drafts or administration.
-The generated primary Provider manifest is version `1.10.0`.
+Exact implementation claims come from the SDK inventory; the Provider manifest
+source owns its independent release version.
 
 ## Isolation and lifecycle
 

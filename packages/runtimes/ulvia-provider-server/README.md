@@ -24,7 +24,7 @@ starter collections. `ULVIA_BOOTSTRAP_DIR` may select an absolute prebuilt snaps
 Ready sites reopen approved persisted execution without their original image kit.
 
 Native Edge setup at `/.cms/setup` uses ordinary Access login and
-`ulvia/cms.installations@1.3.0`. The Repository URL is persisted per instance;
+`ulvia/cms.installations@2.0.1`. The Repository URL is persisted per instance;
 Registry creation has one durable instance transition and rechecks current
 administrator authority. It uses the already approved manifest, including after
 an image update; URL-only changes are atomic synchronous commands. Changing sources preserves installed pins and Pages. Starting empty
@@ -61,8 +61,8 @@ covers collection verification, not every authoring/compiler or documentation ta
 
 ## Paged collection catalogue
 
-New instances select Installations and Provider manifest `1.3.0`.
-Explicit Registry activation adds `ulvia/repository@1.1.0`. Existing sites retain
+New instances select exact SDK-generated system pins. Explicit Registry
+activation adds the shipped `ulvia/repository` implementation. Existing sites retain
 their approved pins; replacing an image does not adopt the new releases.
 
 Latest discovery indexes coordinate heads from filenames, excluding yanked and

@@ -1,8 +1,9 @@
 # Capability Performance Assessment
 
-The inventory, scenarios, instrumentation and reports live here. Application
-handlers, runtimes and contract definitions must remain unchanged during the
-initial assessment. Test fixtures mutate disposable local instances only.
+The inventory, scenarios, instrumentation and reports live here. Test fixtures
+mutate disposable local instances only. For before/after comparisons, pin each
+candidate's exact application and harness sources and preserve failed attempts;
+changing an implementation requires a new measured source identity.
 
 ## Execution
 
@@ -12,14 +13,13 @@ It is a separately selectable supplementary command, outside `verify` and the
 capability campaign.
 
 For a focused `initialization.plan` campaign, see
-[initialization scenario details](scenarios/initialization/README.md) and the
-[2026-11-17 measurements](../../docs/development/initialization-plan-performance-2026-11-17.md).
+[initialization scenario details](scenarios/initialization/README.md).
 This scope does not resume or certify the exhaustive assessment.
 
-For 15 sequential cold Mossa invocations over HTTP, using matching local images:
+For 15 sequential cold Mossa invocations over HTTP, using matching local images (replace `IMAGE_VERSION` with their exact tag):
 
 ```sh
-bun run tests/performance/assessment/stability.ts 0.1.0-initialization-cold-2
+bun run tests/performance/assessment/stability.ts IMAGE_VERSION
 ```
 
 The Provider restarts before each invocation; restart time is outside client
@@ -29,7 +29,7 @@ Post-response cgroup memory/peak/OOM observations are sealed separately under
 being a test of long-lived Provider heap growth. Shared Edge/Mongo processes
 remain running across the campaign. Missing memory observations remain explicit.
 The exit status follows the assessment budgets and coverage, even when all 30
-business calls succeed. See the [30-call observations](../../docs/development/initialization-plan-stability-2026-11-17.md).
+business calls succeed.
 
 `bun run verify` runs the ordinary validation pipeline, checks this tree's types
 and tests, and rejects missing scenario definitions, bindings or budgets. It
@@ -50,7 +50,7 @@ Listing and exact-ID validation happen before any Docker image build, browser
 journey or measured stack. Repeated IDs run once in canonical plan order; unknown
 IDs and unsupported arguments fail without silently widening the selection.
 The command prepares browser outputs and builds its local candidate images once
-under `0.1.0-perf`. The full command also runs the supplementary compiler,
+under a unique `0.1.0-perf-<id>` tag. The full command also runs the supplementary compiler,
 Repository and Docker-delivery benchmarks; selected runs skip those unrelated
 journeys. No image is published and no production site is contacted.
 
@@ -208,63 +208,3 @@ a campaign. Such runs retain full evidence but carry an explicit
 `measurement-contaminated` finding. Comparisons reject that marker, failed stack
 preparation and changing source trees on either side; a diagnostic report is
 never silently promoted to a timing regression reference.
-
-## Initial Assessment Status
-
-On 2026-11-18 the user clarified the scope: performance is required for distinct
-Provider execution paths; older contracts sharing those handlers need light
-compatibility checks. The historical counts below preserve the earlier, broader
-assessment and must not be interpreted as the current performance requirement.
-
-The exhaustive goal was resumed after the focused initialization work. See the
-[resumption work log](../../docs/development/performance-resumption-2026-11-17.md)
-for the current plan, execution conditions and outstanding gaps. Its counts
-distinguish scenario definitions, distinct obligations and measured success.
-
-The 2026-11-17 diagnostic run
-`20261117T124020Z-4b12e777358e-69a23911` tested revision
-`4b12e777358e302d23d0d6647a6445e5ed3530a6` with a modified test tree.
-Its 210 declared scenarios recorded 2,100 measured requests and 210 separate
-warm-up requests. Of those scenarios, 208 had complete successful execution
-evidence. Two concurrent Repository discovery scenarios failed; budgets produced
-42 findings. These counts describe that historical run only.
-
-That run covers 208 of 5,306 mandatory binding/variant obligations across 219
-current and 452 retained execution targets. It is an incomplete assessment and
-has no regression reference. Mutations, async completion, cold states, large
-datasets, history, invalidation, controlled third-party services and retained
-release fixtures required expansion under that earlier scope. Current completion
-uses the executor performance matrix and the separate compatibility check described
-above; historical alias counts are not current performance omissions.
-
-The subsequent diagnostic run `20261117T125402Z-4b12e777358e-15057d8d`
-attempted 258 scenarios, including 48 Page lifecycle scenarios. All 48 Page
-scenarios had valid business results and persisted-state postconditions. The
-two concurrent Repository discovery scenarios still failed; the run recorded
-69 budget findings. Its source tree changed while running, so it cannot serve
-as a stable regression reference.
-
-The focused secrets run `20261117T130206Z-4b12e777358e-f3139de4`
-attempted 52 scenarios, including three process restarts per cold scenario.
-Forty obligations had valid invocation evidence, but every scenario was blocked
-by namespace cleanup failures. Provider diagnostics showed missing JSON input
-on DELETE calls. The independent transport test in
-`harness/transport/payload.test.ts` reproduces this without instrumentation:
-POST delivers 45 expected bytes; DELETE delivers zero. This application defect
-is deliberately left unfixed and the test remains enabled and failing.
-
-## Historical 1.0.21 integration — 2026-11-18
-
-The 2026-11-18 integration adds detailed composition reads, identity reads,
-draft updates, permanent deletion and favicon reads/updates. Both HTTP and MCP
-receive the ordinary cold/warm/concurrent matrix; readers also prime and mutate
-before invalidation measurements. Detailed and identity reads add large Unicode
-snapshots and eight draft revisions diverging from an unchanged publication.
-These are declared cases, not evidence that their measured execution passed.
-
-Composition fixtures use unique tags and check foreign sessions, cross-instance
-visibility, malformed requests, optimistic revisions and replacement identities.
-Favicon cases lease independent settings tenants, check unsafe references and
-stale revisions, and restore the original reference before releasing the lease.
-Only the selected invocation is timed; preparation, refusals and postconditions
-remain outside nominal coverage.

@@ -1,6 +1,6 @@
 # Gateway control representations and native invocation
 
-The current Installations 2.0.0 contract exposes HTTP control capabilities. Edge
+The current Installations 2.0.1 contract exposes HTTP control capabilities. Edge
 negotiates an explicit supported pin from the authenticated runtime report. Pins
 containing retired transports are not executable in the new runtime; archived
 contract bytes remain available only for verification and upgrade diagnostics.

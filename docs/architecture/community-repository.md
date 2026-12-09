@@ -66,13 +66,13 @@ not distributed storage.
 
 ## Contract and clients
 
-`ulvia/repository@1.1.0` declares the registry's public and authenticated
+`ulvia/repository@1.6.0` declares the registry's public and authenticated
 capabilities. Edge mounts selected bindings below `/.cms/call/ulvia/repository`.
 Protected operations use `access: "authenticated"` and domain ownership checks.
 Installing a contract definition alone does not load an implementation.
 The old root `/v1` endpoints and namespace proof headers are not accepted.
 
-`ulvia/cms.authoring@1.0.0` prepares, validates and publishes collections,
+`ulvia/cms.authoring@2.0.0` prepares, validates and publishes collections,
 contracts and Provider manifests from a CMS to its configured Repository. The
 CLI can also release and publish all three resource kinds.
 CMS publishing stores a shared PAT in the authoring contract's encrypted secret
@@ -118,6 +118,21 @@ sessions and account recovery remain ordinary Access capabilities.
 
 See [agent access](agent-access.md) for onboarding, HTTP endpoints, script
 composition and the explicit limits of updating an existing instance.
+
+## Filesystem persistence
+
+The reference `repository/filesystem` adapter runs on Bun and targets one shared
+local root. Native process leases use an empty exclusive SQLite transaction;
+business data is not stored in SQLite. Retaining the lock inode prevents competing
+processes from acquiring different locks, and process death releases the lease.
+This does not establish safety on multi-replica network storage.
+
+Upload creation resumes an identical account/namespace/revision-bound manifest
+through a derived SHA-256 pointer. Cleanup visits at most eight queued sessions
+per invocation and persists its position without parsing committed history.
+Asset transfers and commits hold the same upload lock; closing waits for pending
+maintenance. The source [adapter](../../packages/features/repository/src/repository/filesystem/)
+is the implementation reference.
 
 ## Limits and next work
 

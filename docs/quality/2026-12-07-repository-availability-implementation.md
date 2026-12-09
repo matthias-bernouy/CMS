@@ -145,7 +145,7 @@ Representative regression evidence:
 - [Real MCP journey](../../tests/integration/instance/publication/availability.docker.test.ts):
   seven failed status reads, one build submission, Provider restart, same-operation
   recovery, exact private sources and a real publication delayed beyond 16 seconds.
-- [Compatibility](../../packages/surfaces/ulvia-provider/tests/capabilities/email/availability-releases.test.ts):
+- `packages/surfaces/ulvia-provider/tests/capabilities/email/availability-releases.test.ts` (historical path):
   preceding digests, exact executable retention and compatible minor evolution.
 
 The full-kit test fixture now admits its immutable catalogue once instead of six

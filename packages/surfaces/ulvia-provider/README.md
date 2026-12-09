@@ -1,91 +1,33 @@
 # @bernouy/ulvia-provider
 
-Provider-facing surface for the official `ulvia/cms.*` contracts and explicitly
-enabled `ulvia/repository` capabilities. It publishes
-the authenticated runtime report and serves the exact HTTP bindings declared by
-admitted contract releases.
+Provider-facing HTTP surface for the official `ulvia/cms.*` contracts and explicitly
+enabled `ulvia/repository`. It serves authenticated runtime reports and exact
+admitted bindings, with feature-owned business operations injected through ports.
 
 ## Public API
 
-- `@bernouy/ulvia-provider` exposes the surface, dispatch registry, operation executor,
-  and injected dependency contracts.
-- `/capabilities` exposes registration helpers for official capability adapters.
-- `/build` exposes `compileOfficialFeatures` and `compileOfficialManifest` for release preparation.
-- `/sdk/node` exposes `createConnectedProviderLogger`; the runtime injects its client.
+| Export | Purpose |
+| --- | --- |
+| `.` | Surface, dispatch registry, operation executor and dependency contracts. |
+| `./capabilities` | Official registration helpers. |
+| `./build` | `compileOfficialFeatures` and `compileOfficialManifest`. |
+| `./sdk/node` | Connected Provider logging adapter with an injected client. |
 
-The surface maps transport to injected feature operations, including the
-official Access capabilities. Login and logout may return a typed semantic
-session effect; they never set a browser cookie directly. It does not select
-persistence, read environment configuration, start listeners, or bypass the
-normal gateway used by the site Edge.
+See [package.json](package.json) for exact exports. The surface chooses no storage,
+reads no environment and starts no listener. Login/logout return semantic effects;
+Edge owns browser cookie policy. Domain errors stay feature-owned and official
+HTTP localization stays here.
 
-See the [workspace package map](../../../docs/architecture/packages.md). Licensed
-under the repository [MIT License](../../../LICENSE).
+## Implementation references
 
-## SDK feature assembly
-
-`src/capabilities/features/inventory.ts` lists selected SDK implementations and
-published protocol templates once. Templates generate releases without claiming execution.
-SMTP's entry projects the injected Emailer service and declares its Secrets
-requirements. Generated releases include the base Emailer contract and exact SMTP
-parent pin; the manifest claims only the complete SMTP implementation. Its inherited
-send capability serves both concrete and parent invocations.
-
-Build-only compilation feeds release claims and the generated runtime artifact.
-`loadOfficialFeatures` verifies that shipped metadata once per process and attaches
-executors without scanning docs or compiling schemas. `registerOfficialFeatures`
-mounts only approved implementation pins.
-The runtime supplies approved `{ contractId, version, digest }` releases, exact
-site/instance scope and durable keyed execution. Unknown SMTP pins and missing
-Emailer services refuse mounting. Disabled SMTP requires neither its service nor
-its execution options. Official error localization belongs to this surface.
-Concrete Nodemailer and namespaced SecretStore wiring stay in the runtime.
-Access, Content, Authoring, Installations and Registry also use this inventory;
-there is no parallel family registrar or handwritten implementation claim list.
-
-Secrets is selected through the same inventory and receives an injected structural
-service port. Its 13 capabilities own their schemas, bindings and execution in the
-feature; the former surface registrars are removed. Keyed creation/rotation verify
-namespace write permission before every receipt lookup, including replay. Namespace
-credential checks are domain-owned; Provider authorization/localization stay here.
-
-Files uses the same inventory for its complete 27-capability implementation.
-Its entry under `src/capabilities/features/implementations/` projects injected
-`files` and `workspace` ports and preserves its Secrets requirements. Feature-owned
-executors adapt binary reads to streaming responses, preserving range/cache headers.
-The surface preserves domain response headers when localizing declared errors,
-including the required `Content-Range` on a `416` response. The former Files registrar
-and handwritten manifest claim are removed. Files has no keyed capabilities.
-
-Observability is selected from the same inventory through a structural journal
-port. Its feature owns the four executors, ingestion machine-context guard,
-Zod-derived DTOs and domain error policy. Read authorization and official failure
-presentation stay in this surface. The legacy diagnostic registrar is removed.
-
-Provider return-channel pairing is authored under
-`src/capabilities/features/provider/connections/`. Its capability checks the signed
-connection identity and rejects user, system-service and source-Provider actors
-before calling the injected `providerConnections.configure` port. Natural
-idempotency remains in that service; no keyed receipt adapter is used. The old
-connection registrar and handwritten manifest claim are removed.
-
-`provider.cms-instances` is authored alongside it as a declarative protocol
-template. Its generated release and Markdown are published, but the official
-Provider has no implementation claim, routes or discovery service. Selecting its
-exact release for execution fails before handlers or services are constructed.
-Private host lifecycle records are not an account-visible discovery API.
-
-Repository uses the same generated inventory and exact-pin registration. Its
-implementation is mounted only by an explicit installed Registry contract, with
-an injected typed domain facade and authenticated account-alias resolver. Public
-reads need no account lookup; private methods retain their domain ownership checks.
-The old registry registrar and handwritten manifest claim are removed. Native
-streamed downloads retain immutable cache/ETag headers and admitted byte limits.
-
-`createProviderOperationAdapter(executor)` connects SDK default terminal executors
-to the host's existing `ProviderOperationExecutor`. The runtime still supplies its
-durable store and recovery lifecycle. Worker registration derives from selected
-SDK implementations, with exact version/error metadata and inherited routes. The
-receiver-selected binding ID survives context snapshots so recovered failures keep
-their admitted binding and request language. Missing binding evidence refuses; it
-is never replaced with a fabricated Request or an implicit default.
+- [Inventory](src/capabilities/features/inventory.ts): complete implementations
+  and separately published protocol templates. `provider.cms-instances` has no
+  executable discovery claim; admitted metadata alone cannot mount it.
+- [SDK release workflow](../../../docs/development/sdk-releases.md): generated
+  contracts, manifest and exact supported pins.
+- [Runtime attachment](../../../docs/development/sdk-runtime.md): verified shipped
+  metadata, selected service ports, durable operation adapters and replay authority.
+- [Provider HTTP](../../../docs/development/provider-http.md): validated envelopes,
+  binary streams, session effects and failure presentation.
+- [Provider connections](../../../docs/providers/connections.md): signed return-channel pairing.
+- [AGENTS.md](AGENTS.md): surface ownership and registration invariants.

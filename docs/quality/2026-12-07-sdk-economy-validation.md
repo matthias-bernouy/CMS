@@ -40,7 +40,7 @@ connection setup, loops and read-back code. Of its 478 observed Gateway requests
 251 requested discovery/schema metadata. Its initial `call()` discovered before
 every invocation, and the short workloads did not amortize bootstrap overhead.
 Most direct-MCP input was cached; serialized catalogue size therefore did not
-predict task cost. See the [historical diagnostic](2026-12-06-agent-integration-benchmark.md#follow-up-diagnostic-avoidable-prototype-overhead).
+predict task cost. See the [historical diagnostic](README.md#historical-records).
 
 Writing code can reduce round trips and keep bulk data out of model context, but
 that code itself consumes output tokens. The final same-model pair reported here measures

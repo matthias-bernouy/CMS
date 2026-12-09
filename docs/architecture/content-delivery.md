@@ -14,7 +14,7 @@ Browser -> Edge -> Gateway -> Content.resolvePath()
 
 ## Request and authority
 
-Content 1.0.0 exposes `delivery.resolve-resource` with only `path`, `method`
+The current Content contract exposes `delivery.resolve-resource` with only `path`, `method`
 and ordered `query` entries as business input. A bounded common request context
 carries representation headers, including language, validators and byte ranges.
 
@@ -103,7 +103,6 @@ General execution of declarative browser queries during SSR remains planned.
 The existing Content service can resolve public schemas from its local admitted
 catalogue; this lookup grants no invocation authority. Live downstream calls
 always use the connection-bound Provider SDK through Edge.
-
 
 ## Invocation and cache costs
 
@@ -234,7 +233,6 @@ single-use host proof binds the source, request ID, installation, release,
 capability and audience before ordinary pinned HTTP dispatch. Commands retain
 input validation, durable audit and post-dispatch invalidation. Delegated user
 calls retain their live actor inspection path. No Provider-to-Provider business shortcut is added.
-
 
 Browser compression and conditional streaming share Foundation negotiation with
 the cache. Already-encoded responses are not recompressed. Browser max-age,

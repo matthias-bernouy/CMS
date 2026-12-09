@@ -79,8 +79,8 @@ successful trial does not estimate reliability or establish good visual design.
 The private Repository uses real signed feature operations; production Linux
 ownership and Docker images remain separate validation targets.
 
-The [historical MCP and Code Mode proposal](../../../../../docs/development/code-mode-benchmark.md)
-records the original design and links to completed real-agent measurements.
+The [matched-panel agent benchmark](../../../../../docs/quality/2026-12-07-matched-panel-agent-benchmark.md)
+records the completed comparison and its measurement limits.
 Those later campaigns have their own runners, protocols and limits; the
 interactive trials in this document do not measure comparative model-token usage.
 

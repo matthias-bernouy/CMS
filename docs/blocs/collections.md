@@ -167,8 +167,8 @@ bun run ulvia -- release /path/to/new-collection-version
 ```
 
 `release` assembles, compiles and admits canonical bytes into the local
-repository. `1.0.0` is an example published stack version required on first
-startup from the unbundled source CLI. The Repository container serves stored
+repository. The source CLI requires an explicit compatible image version on first
+apply; the example above uses a locally built candidate. The Repository container serves stored
 releases; it never scans authored folders. `dev` is no longer a CLI command.
 Releasing or rebuilding locally does not replace the running server images or
 an installed collection; installation and upgrade remain explicit actions.
@@ -223,13 +223,11 @@ coordinate, origin or digest. Editing, replacing, upgrading a collection or
 removing an example never synchronizes the copy. Live Bloc, asset and text
 references still participate in the usual reviewed upgrade checks.
 
-The official profile copies its administration and system examples into ordinary
-published Content Pages during provisioning. Durable provisioning receipts prevent
-reseeding edited, renamed or deleted Pages; receipts are outside Page content.
-There is no collection Page reader, migration or second route registry. Old
-`pages` fields, Page imports/exports and `pages/` source directories are rejected.
-Use fresh instance storage for this incompatible development format change.
-
+Native setup can explicitly apply a reviewed published recipe and copy its
+examples into ordinary Content Pages. Fresh provisioning creates no Pages or
+collections, and a collection install/upgrade does not run initialization.
+[Instance initialization](../architecture/provider-instance-initialization.md)
+is the reference for receipts, scope and interrupted-operation recovery.
 
 ### Reusing capability output schemas in authored state
 
