@@ -4,8 +4,8 @@ import { analyzePageLinkReport } from "@bernouy/content";
 import { assertContentRefsExist, PageFragmentIndexCache } from "@bernouy/content/page-document";
 import type { CollectionRelease } from "../../../interfaces/CollectionRelease";
 import type { UsageSnapshot } from "../usage/snapshot";
-import { localBlocDocuments } from "../usage/localDocuments";
 import type { UpgradeIssue } from "../interfaces";
+import { validateLocalBlocTemplates } from "./localBlocs";
 
 export async function validateUpgradeContent(
     repository: ContentRepository,
@@ -29,7 +29,7 @@ export async function validateUpgradeContent(
     );
     const finalBlocs = [...current.filter((bloc) => !installedIds.has(bloc.id)), ...targetBlocs];
     const fragmentIndexes = new PageFragmentIndexCache(finalBlocs);
-    const issues: UpgradeIssue[] = [];
+    const issues: UpgradeIssue[] = await validateLocalBlocTemplates(snapshot, finalBlocs);
     const documents = snapshot.pages.map((page) => ({ location: `page:${page.id}:${page.path}`, html: page.content }));
     const byLocation = new Map(snapshot.pages.map((page) => [`page:${page.id}:${page.path}`, page]));
     const byId = new Map(snapshot.pages.map((page) => [page.id, page]));
@@ -57,11 +57,6 @@ export async function validateUpgradeContent(
             return paths.flatMap((path) => (routes.get(path) ? [routes.get(path)!] : []));
         },
     };
-    for (const record of snapshot.records.filter(({ contributionId }) => !contributionId)) {
-        for (const [name, html] of Object.entries(localBlocDocuments(record))) {
-            documents.push({ location: `local-bloc:${record.tag}/${name}`, html });
-        }
-    }
     for (const { location, html } of documents) {
         try {
             const page = byLocation.get(location);

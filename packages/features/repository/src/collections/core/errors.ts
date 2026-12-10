@@ -74,7 +74,7 @@ export class CollectionPublicationError extends CollectionValidationError {
             detail
                 ? `${detail}. ${COLLECTION_PUBLICATION_ISSUES[publicationCode]}`
                 : COLLECTION_PUBLICATION_ISSUES[publicationCode],
-            "$.version",
+            publicationResource ? `$.resources[${publicationResource.kind}:${publicationResource.id}]` : "$.version",
         );
         this.publicationResource = publicationResource
             ? Object.freeze({ kind: publicationResource.kind, id: publicationResource.id })

@@ -16,7 +16,12 @@ function release(version: string, extra = false, narrowed = false) {
         (source.blocs as unknown[]).push({ ...component(), id: "atlas-dofficial--atlas--card" });
     }
     if (narrowed) {
-        (source.blocs as Record<string, unknown>[])[0]!.slots = { body: { max: 1 } };
+        (source.blocs as Record<string, unknown>[])[0]!.slots = {
+            body: { accepts: [{ kind: "native-content", profile: "prose" }], max: 1 },
+        };
+        (source.blocs as Record<string, unknown>[])[1]!.slots = {
+            main: { accepts: [{ kind: "native-content", profile: "prose" }], max: 1 },
+        };
     }
     return parseCollectionRelease(collectionFixture(source));
 }

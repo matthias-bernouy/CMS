@@ -33,7 +33,12 @@ test("retained incompatible resources require new identities even in a major rel
     const initial = release("1.0.0");
     for (const version of ["1.1.0", "2.0.0"]) {
         const incompatible = release(version, (source) => {
-            (source.blocs as Record<string, unknown>[])[0]!.slots = { body: { max: 1 } };
+            (source.blocs as Record<string, unknown>[])[0]!.slots = {
+                body: { accepts: [{ kind: "native-content", profile: "prose" }], max: 1 },
+            };
+            (source.blocs as Record<string, unknown>[])[1]!.slots = {
+                main: { accepts: [{ kind: "native-content", profile: "prose" }], max: 1 },
+            };
         });
         await expect(verifyCollectionPublicationEvolution(initial, incompatible)).rejects.toThrow(
             "new resource identity",

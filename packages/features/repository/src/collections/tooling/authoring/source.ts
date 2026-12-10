@@ -56,7 +56,7 @@ export async function prepareCollectionRelease(directory: string, contracts?: Re
     }
     const assets = await loadCollectionAssets(join(collectionRoot, "assets"));
     const exports = expandCollectionSourceExports(definition.exports, {
-        blocs: ids(blocs, (bloc) => bloc.catalogue !== "hidden"),
+        blocs: ids(blocs),
         themeTokens: themeTokenIds(theme),
         texts: ids(texts),
         assets: ids(assets.definitions),
@@ -94,10 +94,10 @@ export class CollectionAuthoringValidationError extends Error {
     }
 }
 
-function ids(values: readonly unknown[], include: (value: Record<string, unknown>) => boolean = () => true): string[] {
+function ids(values: readonly unknown[]): string[] {
     return values.flatMap((value) => {
         const record = value as Record<string, unknown>;
-        return typeof record?.id === "string" && include(record) ? [record.id] : [];
+        return typeof record?.id === "string" ? [record.id] : [];
     });
 }
 

@@ -23,12 +23,18 @@ export class UsageCollector {
     private blocs = 0;
     private edges = 0;
 
+    constructor(
+        private readonly enrich: (reference: UsageReference, context: string) => UsageReference = (reference) =>
+            reference,
+    ) {}
+
     unknown(message: string) {
         if (this.reasons.size < 1024) {
             this.reasons.add(message.slice(0, 4096));
         }
     }
     add(reference: UsageReference, context = reference.location) {
+        reference = this.enrich(reference, context);
         const { location, ...identity } = reference;
         if (location.length > 4096) {
             throw new UsageLimitExceeded("Usage location limit exceeded (4096 UTF-16 units)");

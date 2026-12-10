@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { contractString } from "@bernouy/ulvia-sdk";
+import { usageConsumerSchema, usageResourceSchema } from "../../common/usage";
 export const planCollectionUpgradeInputSchema = z.strictObject({
     targets: z
         .array(
@@ -31,6 +32,8 @@ export const planCollectionUpgradeOutputSchema = z.strictObject({
                 location: contractString({ maxLength: 4096 }),
                 message: contractString({ maxLength: 4096 }),
                 replacement: contractString({ maxLength: 512 }).optional(),
+                consumer: usageConsumerSchema.optional(),
+                resource: usageResourceSchema.optional(),
             }),
         )
         .max(1024)

@@ -8,6 +8,7 @@ import { readUsageSnapshot, usageDigest, type UsageSnapshot } from "./snapshot";
 import { UsageCollector, UsageLimitExceeded } from "./analysis/collector";
 import { usageGraph } from "./analysis/graph";
 import { collectSiteValues } from "./analysis/values";
+import { usageProvenance } from "./analysis/provenance";
 
 export async function siteUsageInventory(
     repository: ContentRepository,
@@ -34,7 +35,7 @@ export function inventoryFromSnapshot(
 ): UsageInventory {
     const releases = snapshot.installed.collections.map(({ release }) => release);
     const referenceReleases = [...releases, ...fallbackReleases];
-    const collector = new UsageCollector();
+    const collector = new UsageCollector(usageProvenance(snapshot));
     for (const issue of snapshot.scanIssues ?? []) {
         collector.unknown(issue);
     }

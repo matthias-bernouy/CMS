@@ -76,6 +76,8 @@ export function validateResourceUses(
             {
                 code: "missing-resource",
                 location: reference.location,
+                consumer: reference.consumer,
+                resource: { collectionId: reference.collectionId, kind: reference.kind, id: reference.id },
                 message: `Required ${reference.kind} ${reference.collectionId}:${reference.id} is absent from the target releases`,
                 ...(removed?.replacement ? { replacement: removed.replacement } : {}),
             },

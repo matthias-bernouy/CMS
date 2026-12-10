@@ -22,6 +22,7 @@ import {
     validateResourceUses,
 } from "repository/collections/installations/upgrades/planning/resources";
 import { validateUpgradeContent } from "./content";
+import { CollectionPublicationError } from "../../../core/errors";
 
 export type CollectionUpgradeAnalysis = Readonly<{
     verifyEvolution?: typeof verifyCollectionPublicationEvolution;
@@ -83,10 +84,14 @@ export async function prepareCollectionUpgrade(
                 artifact.release,
             );
         } catch (error) {
+            const resource = error instanceof CollectionPublicationError ? error.publicationResource : undefined;
             issues.push({
                 code: "invalid-dependency",
-                location: `collection:${previous.collectionId}`,
+                location: resource
+                    ? `collection:${previous.collectionId}/resources/${resource.kind}/${resource.id}`
+                    : `collection:${previous.collectionId}`,
                 message: error instanceof Error ? error.message : "Invalid collection evolution",
+                ...(resource ? { resource: { collectionId: previous.collectionId, ...resource } } : {}),
             });
         }
         const replacement = {

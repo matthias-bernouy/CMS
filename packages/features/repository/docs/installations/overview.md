@@ -176,3 +176,19 @@ creates no upgrade intent or maintenance fence. A changed plan digest remains
 `REVISION_CONFLICT`. Read the plan's issues, resolve them, then obtain and review
 a fresh applicable plan. Neither a manual switch nor raising a pagination limit
 can replace a complete dependency proof.
+
+## Review resource consumers before migration
+
+Use `list-site-usage` with optional `collectionId`, `resourceKind`, `resourceId`
+and `consumerKind` (`page`, `bloc`, `collection`) filters. Follow the returned
+cursor with the same filters; changing filters or analysed state invalidates it.
+`total` counts matching references, not distinct consumers. Page provenance names
+its path, revision and publication state; site Bloc provenance carries definition,
+draft and published revisions; collection provenance carries version and digest.
+All metadata comes from the same bounded inventory snapshot.
+
+`plan-collection-upgrade` identifies removed-resource consumers and replacements
+before application. Issues may carry structured `resource` and `consumer`
+identities. Inspect `issueCount`/`resourceCount` when a bounded report omits entries,
+and use the paginated inventory for detail. An incomplete inventory still blocks
+application. Site analysis has no authority over another site's private consumers.

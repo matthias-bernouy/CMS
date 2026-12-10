@@ -1,6 +1,6 @@
 import type { CollectionInstallation } from "../interfaces/store";
 import type { LifecycleResource } from "../../core/validation/lifecycle/resources";
-import type { UsageInventory } from "./usage/interfaces";
+import type { UsageInventory, UsageConsumer } from "./usage/interfaces";
 
 export type CollectionUpgradeTarget = Readonly<{
     digest: string;
@@ -19,6 +19,8 @@ export type UpgradeIssue = Readonly<{
     location: string;
     message: string;
     replacement?: string;
+    consumer?: UsageConsumer;
+    resource?: Readonly<{ collectionId: string; kind: string; id: string }>;
 }>;
 export type CollectionResourceChange = Readonly<{
     collectionId: string;

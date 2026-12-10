@@ -37,7 +37,6 @@ function resourceProjections(release: CollectionRelease): ResourceProjection[] {
         contract: {
             id: bloc.id,
             kind: bloc.kind,
-            catalogue: bloc.catalogue ?? "listed",
             uses: bloc.uses,
             requires: bloc.requires,
             slots: bloc.slots,

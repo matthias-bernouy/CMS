@@ -195,3 +195,20 @@ ownership checks authoritative. Status reads retry transient failures within
 bounded budgets; they never retry a business refusal. If the saved operation or
 upload is no longer available, prepare the exact sources again against the same
 Repository and retain the same version. Never edit or repair the saved receipt.
+
+## Change catalogue visibility
+
+`listed` and `hidden` control general catalogue/search visibility. A hidden
+component retains its rendering identity and may be used wherever its ordinary
+root and slot contracts permit, including `any-component`. Changing visibility
+alone is an implementation-metadata change and can use a patch release; it does
+not require a new Bloc ID or Page migration. Keep existing examples, translations
+and runtime contracts intact when changing only visibility. Authoring wildcard
+exports include hidden resources too; use explicit export lists to restrict
+dependency imports. Catalogue visibility never grants or removes import authority.
+
+Structural incompatibilities under a stable resource ID still refuse with
+`stable_resource`, including across major releases. Read `publicationResource`
+and the indicated resource path, inspect the site's `list-site-usage` inventory
+filtered by that resource ID, and introduce a replacement identity where required.
+Publication cannot enumerate other sites' consumers or waive a stable contract.

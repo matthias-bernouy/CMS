@@ -214,7 +214,7 @@ test("collection source assets keep their verified bytes through the repository 
         });
         expect(artifact.release.assets[0]).not.toHaveProperty("source");
         expect(artifact.release.exports).toEqual({
-            blocs: ["ulvia--asset-example--card"],
+            blocs: ["ulvia--asset-example--card", "ulvia--asset-example--card-frame"],
             themeTokens: [],
             assets: ["icons/brand/mark.svg"],
         });

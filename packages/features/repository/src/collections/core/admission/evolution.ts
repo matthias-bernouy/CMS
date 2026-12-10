@@ -47,15 +47,17 @@ export async function verifyCollectionPublicationEvolution(
         if (resource.kind !== "configuration" && afterByKey.has(`${resource.kind}:${id}`)) {
             throw new CollectionPublicationError(
                 "stable_resource",
-                `Incompatible ${resource.kind} ${resource.id} requires a new resource identity`,
+                `Incompatible ${resource.kind} ${resource.id} requires a new resource identity: ${resource.reason}. Use list-site-usage filtered by resourceId to inspect site consumers before planning a migration`,
                 resource,
             );
         }
     }
-    if (collectionRequirementBreaks(previous, next).length) {
+    const requirementBreaks = collectionRequirementBreaks(previous, next);
+    if (requirementBreaks.length) {
         throw new CollectionPublicationError(
             "stable_resource",
-            "Incompatible resource requirements require a new resource identity",
+            `Incompatible resource requirements require a new resource identity. Use list-site-usage filtered by resourceId to inspect site consumers before planning a migration`,
+            { kind: "bloc", id: requirementBreaks[0]!.slice("bloc:".length) },
         );
     }
     const removedExports = removedCollectionExports(previous.exports, next.exports);
@@ -118,9 +120,6 @@ export function collectionRequirementBreaks(previous: CollectionRelease, next: C
         const replacement = nextBlocs.get(bloc.id);
         if (replacement) {
             compare(`bloc:${bloc.id}`, bloc.requires, replacement.requires);
-            if (bloc.catalogue !== "hidden" && replacement.catalogue === "hidden") {
-                breaks.push(`bloc:${bloc.id}`);
-            }
         }
     }
     return breaks;
