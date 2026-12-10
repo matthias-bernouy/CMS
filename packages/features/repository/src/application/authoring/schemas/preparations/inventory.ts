@@ -2,6 +2,7 @@ import { z } from "zod";
 import { contractString } from "@bernouy/ulvia-sdk";
 
 export const preparationQuotaSchema = z.strictObject({
+    scope: contractString({ enum: ["instance"], maxLength: 8 }).optional(),
     limit: z.int().min(1),
     count: z.int().min(0),
     listCapability: contractString({ enum: ["list-preparations"], maxLength: 32 }),
@@ -34,6 +35,7 @@ export const preparationInventorySchema = z.strictObject({
         .max(8),
     nextCursor: contractString({ maxLength: 36 }).nullable(),
     quota: z.strictObject({
+        scope: contractString({ enum: ["instance"], maxLength: 8 }).optional(),
         limit: z.int().min(1),
         count: z.int().min(0),
         inProgress: z.int().min(0),

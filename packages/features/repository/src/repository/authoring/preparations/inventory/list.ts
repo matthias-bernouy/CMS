@@ -52,7 +52,7 @@ export async function listPreparations(
         return {
             items,
             nextCursor: candidates.length > limit ? selected.at(-1)!.id : null,
-            quota: { limit: PREPARATION_LIMIT, count, inProgress },
+            quota: { scope: "instance", limit: PREPARATION_LIMIT, count, inProgress },
         };
     });
 }

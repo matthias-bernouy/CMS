@@ -15,7 +15,7 @@ export class CollectionPreparationError extends Error {
 export class PreparationQuotaError extends CollectionPreparationError {
     readonly limit = PREPARATION_LIMIT;
     constructor(readonly count: number) {
-        const message = `Prepared resource limit reached (${count}/${PREPARATION_LIMIT}). Call list-preparations, then discard-preparation with an explicitly selected preparationId; retry after in-progress preparations finish if no completed preparation is listed.`;
+        const message = `Instance preparation limit reached (${count}/${PREPARATION_LIMIT}); all resource kinds share this quota and workspaces expire after seven days. Call list-preparations, then discard-preparation with an explicitly selected preparationId; retry after in-progress preparations finish if no completed preparation is listed.`;
         super(message, [{ code: "preparation.quota_exceeded", severity: "error", message }]);
         this.name = "PreparationQuotaError";
     }

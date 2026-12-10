@@ -67,7 +67,7 @@ Preserve immutable fixture references when preparing the next version. Contract
 fixture references retain the exact published contract, release digest and asset
 ID instead of depending on another site's private file generation.
 
-All preparations share the existing limit of 64 unexpired workspaces and expire
+Within one CMS instance, all preparation kinds share 64 unexpired workspaces (`quota.scope: instance`), independently of the Repository account, and expire
 after seven days. Use `list-preparations` to find preparation IDs and their
 resource, expiry and publication state. `discard-preparation` explicitly removes
 one selected preparation; remote published releases and sources remain intact.

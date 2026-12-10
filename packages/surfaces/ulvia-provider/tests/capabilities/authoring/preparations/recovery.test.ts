@@ -21,6 +21,7 @@ test("an administrator recovers a saturated preparation quota using signed HTTP 
         expect(rejected.valid).toBe(false);
         expect(rejected.diagnostics[0].code).toBe("preparation.quota_exceeded");
         expect(rejected.quota).toEqual({
+            scope: "instance",
             limit: 64,
             count: 64,
             listCapability: "list-preparations",

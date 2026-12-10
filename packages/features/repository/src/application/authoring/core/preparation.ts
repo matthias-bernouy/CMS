@@ -21,6 +21,7 @@ export async function prepareCandidate(
             ...(error instanceof PreparationQuotaError
                 ? {
                       quota: {
+                          scope: "instance" as const,
                           limit: error.limit,
                           count: error.count,
                           listCapability: "list-preparations" as const,

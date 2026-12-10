@@ -23,7 +23,7 @@ test("preparation pages read only selected bounded records and preserve progress
             join(root, preparationId(2), "publication.json"),
         ]);
         expect(first.items.map((item) => item.preparationId)).toEqual([preparationId(1), preparationId(2)]);
-        expect(first.quota).toEqual({ limit: 64, count: 6, inProgress: 1 });
+        expect(first.quota).toEqual({ scope: "instance", limit: 64, count: 6, inProgress: 1 });
         expect(JSON.stringify(first)).not.toContain("private sources");
         await fs.rm(join(root, first.nextCursor!), { recursive: true });
         const second = await listPreparations(root, { cursor: first.nextCursor!, limit: 2 });

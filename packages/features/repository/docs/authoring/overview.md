@@ -32,7 +32,7 @@ The remote Repository checks account ownership and namespace revision for every 
 
 ## Errors and verification
 
-All authoring kinds share 64 unexpired workspaces, including work in progress.
+All authoring kinds in one CMS instance share 64 unexpired workspaces, including work in progress. The quota is neither per collection nor per Repository account; `quota.scope` is `instance`. Workspaces expire after seven days.
 On `valid: false` with diagnostic code `preparation.quota_exceeded`, inspect
 `quota.limit` and `quota.count`, then call `list-preparations`. Prefer a completed
 `published` preparation after verifying its remote release and sources. Select
