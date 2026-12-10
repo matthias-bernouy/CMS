@@ -170,7 +170,7 @@ describe("collection markup admission", () => {
         expect(() => check([nested, composition()])).toThrow("declared in uses");
     });
 
-    test("any-component slots reject compositions", () => {
+    test("any-component slots reject native outputs from compositions", () => {
         expect(() =>
             check([
                 component({ slots: { body: { accepts: [{ kind: "any-component" }] } } }),
@@ -181,7 +181,7 @@ describe("collection markup admission", () => {
                     markup: '<div cms-bloc="example--demo--card"><div cms-bloc="example--demo--nested" slot="body"></div></div>',
                 }),
             ]),
-        ).toThrow("does not accept Bloc example--demo--nested");
+        ).toThrow("does not accept native <div>");
     });
 
     test("allows structural classes only in component markup", () => {

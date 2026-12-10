@@ -35,40 +35,60 @@ export function expandCompositions(
     definitions: readonly CompositionDefinition[],
     mode: CompositionExpansionMode = "render",
     origins?: WeakMap<Element, string>,
+    beforeExpand?: (host: Element) => void,
 ): void {
+    createCompositionExpander(definitions)(root, mode, origins, beforeExpand);
+}
+
+export function createCompositionExpander(definitions: readonly CompositionDefinition[]) {
     const markups = new Map<string, ExpansionMarkup>(
         definitions.map((definition) => [
             definition.id.toLowerCase(),
             { html: definition.markupHTML, retainHost: definition.kind === "component" },
         ]),
     );
-    if (markups.size === 0) {
-        return;
-    }
+    return (
+        root: ParentNode,
+        mode: CompositionExpansionMode = "render",
+        origins?: WeakMap<Element, string>,
+        beforeExpand?: (host: Element) => void,
+    ): void => {
+        if (markups.size === 0) {
+            return;
+        }
 
-    const expanded = new WeakSet<Element>();
-    const idScope = createTemplateIdScope(root);
-    const budget = origins ? { remaining: 50_000, characters: 4 * 1024 * 1024 } : undefined;
-    const expansionLimit = markups.size * 100 + 1_000;
-    const pending: Element[] = [];
-    pushElements(pending, Array.from(root.childNodes));
-    let count = 0;
-    while (pending.length) {
-        const host = pending.pop()!;
-        const id = host.getAttribute("cms-bloc")?.toLowerCase();
-        if (!id || !markups.has(id) || expanded.has(host) || host.hasAttribute(COMPOSITION_RUNTIME_ATTRIBUTE)) {
-            pushElements(pending, Array.from(host.childNodes));
-            continue;
-        }
-        expanded.add(host);
-        const inserted = expandHost(host, markups.get(host.getAttribute("cms-bloc")!)!, mode, idScope, origins, budget);
-        if (++count === expansionLimit) {
-            throw new Error(
-                "Composition expansion exceeded its safety limit; check for a recursive composition dependency",
+        const expanded = new WeakSet<Element>();
+        const idScope = createTemplateIdScope(root);
+        const budget = origins ? { remaining: 50_000, characters: 4 * 1024 * 1024 } : undefined;
+        const expansionLimit = markups.size * 100 + 1_000;
+        const pending: Element[] = [];
+        pushElements(pending, Array.from(root.childNodes));
+        let count = 0;
+        while (pending.length) {
+            const host = pending.pop()!;
+            const id = host.getAttribute("cms-bloc")?.toLowerCase();
+            if (!id || !markups.has(id) || expanded.has(host) || host.hasAttribute(COMPOSITION_RUNTIME_ATTRIBUTE)) {
+                pushElements(pending, Array.from(host.childNodes));
+                continue;
+            }
+            expanded.add(host);
+            beforeExpand?.(host);
+            const inserted = expandHost(
+                host,
+                markups.get(host.getAttribute("cms-bloc")!)!,
+                mode,
+                idScope,
+                origins,
+                budget,
             );
+            if (++count === expansionLimit) {
+                throw new Error(
+                    "Composition expansion exceeded its safety limit; check for a recursive composition dependency",
+                );
+            }
+            pushElements(pending, inserted);
         }
-        pushElements(pending, inserted);
-    }
+    };
 }
 
 /** Depth-first order preserves slot/ID behavior while visiting each inserted subtree once. */

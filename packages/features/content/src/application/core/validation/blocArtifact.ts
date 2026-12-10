@@ -28,6 +28,7 @@ export async function validateBlocArtifact(
     const catalogueBlocs = (await repository.getBlocsList({ includeHidden: true })).filter(({ id }) => id !== bloc.id);
     const catalogue = catalogueBlocs.map(pageDocumentContract);
     const contract = pageDocumentContract(bloc);
+    assertAcyclicBlocDependencies([...catalogueBlocs, bloc]);
     if (bloc.initialDocument) {
         const initial = validatePageDocument(bloc.initialDocument.html, [...catalogue, contract]);
         const { document } = parseHTML("<html><body></body></html>");
@@ -70,7 +71,6 @@ export async function validateBlocArtifact(
         markupHTML: validated.fixedContent ?? bloc.markupHTML,
         ...(validated.defaultContent === undefined ? {} : { defaultContent: validated.defaultContent }),
     };
-    assertAcyclicBlocDependencies([...catalogueBlocs, artifact]);
     validateComposedStateQueries([...catalogueBlocs, artifact], artifact);
     return artifact;
 }
@@ -91,11 +91,12 @@ function validateComposedStateQueries(catalogue: readonly CompositionDefinition[
 }
 
 function pageDocumentContract(
-    bloc: Pick<TBloc, "id" | "kind" | "root" | "settings" | "slots">,
+    bloc: Pick<TBloc, "id" | "kind" | "root" | "settings" | "slots" | "markupHTML">,
 ): PageDocumentBlocContract {
     return {
         id: bloc.id,
         kind: bloc.kind,
+        markupHTML: bloc.markupHTML,
         slots: bloc.slots ?? {},
         root: bloc.root,
         ...(bloc.settings === undefined ? {} : { settings: bloc.settings }),

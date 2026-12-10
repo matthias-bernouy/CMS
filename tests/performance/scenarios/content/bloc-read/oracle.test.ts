@@ -64,16 +64,16 @@ test("Bloc reader oracles distinguish drafts, publications, retained archives an
     ).not.toThrow();
 });
 
-test("all three native Bloc readers have every required current HTTP variant", async () => {
+test("all four native Bloc readers have every required current HTTP variant", async () => {
     const inventory = await performanceCapabilityInventory();
     const advanced = blocReadScenarios(inventory, "unit");
-    expect(advanced).toHaveLength(7);
+    expect(advanced).toHaveLength(10);
     const keys = new Set(advanced.flatMap((row) => row.definition.obligations.map((item) => item.target)));
     const targets = inventory.targets.filter((target) => keys.has(target.key));
     const plan = assessmentScenarios(inventory, "unit")
         .map((row) => row.definition)
         .filter((row) => row.obligations.every((item) => keys.has(item.target)));
-    expect(targets).toHaveLength(3);
+    expect(targets).toHaveLength(4);
     expect(auditPlan({ ...inventory, targets }, plan)).toEqual([]);
     expect(
         auditPlan(

@@ -40,23 +40,17 @@ export async function assertContentRefsExist(
         return;
     }
 
-    const [registeredBlocs, completeCatalogue] = await Promise.all([
-        repository.getBlocsList(),
-        repository.getBlocsList({ includeHidden: true }),
-    ]);
-    const visibleIds = new Set(registeredBlocs.map(({ id }) => id));
-    const hiddenBlocs = completeCatalogue.filter(({ id }) => !visibleIds.has(id));
+    const completeCatalogue = await repository.getBlocsList({ includeHidden: true });
     const contracts = (blocs: typeof completeCatalogue) =>
         blocs.map((bloc) => ({
             id: bloc.id,
             kind: bloc.kind,
+            markupHTML: bloc.markupHTML,
             slots: bloc.slots ?? {},
             root: bloc.root,
             ...(bloc.settings ? { settings: bloc.settings } : {}),
         }));
-    const visibleContracts = contracts(registeredBlocs);
-    const hiddenContracts = contracts(hiddenBlocs);
-    const document = validatePageDocument(content, visibleContracts, { hiddenBlocs: hiddenContracts });
+    const document = validatePageDocument(content, contracts(completeCatalogue));
     await validateSvgCapabilityReferences([document.html], bindingOptions);
     if (
         bindingOptions.resolveCapabilities ||

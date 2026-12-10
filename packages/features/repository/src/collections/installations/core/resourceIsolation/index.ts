@@ -37,7 +37,10 @@ function validateInstalledExampleDocuments(releases: readonly CollectionRelease[
             const path = `Collection example ${release.collectionId}.${example.id}`;
             try {
                 const html = collectionExampleDocument(release, example.id, releases).html;
-                const document = validatePageDocument(html, blocs);
+                const document = validatePageDocument(
+                    html,
+                    blocs.map((bloc) => ({ ...bloc, markupHTML: bloc.markup })),
+                );
                 validateExpandedPageDocument(document.html, definitions);
             } catch (error) {
                 reject(`${path} is invalid: ${error instanceof Error ? error.message : "invalid example document"}`);

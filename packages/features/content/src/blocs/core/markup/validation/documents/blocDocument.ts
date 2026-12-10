@@ -1,7 +1,8 @@
 import { ContentValidationError } from "content/application/core/validation/errors";
 import { extractRefs } from "content/blocs/core/markup/contentRefs";
 import { pageBlocHostAttributesIssue } from "content/blocs/core/markup/validation/contracts/hostAttributes";
-import { blocHostContractIssue } from "content/blocs/core/markup/validation/contracts/pageSlotContracts";
+import { blocHostContractIssue, createSlotValidator } from "content/blocs/core/markup/validation/contracts/slots";
+import { rejectSlot } from "content/blocs/core/markup/validation/contracts/slots/diagnostics";
 import { managedNativeDocumentIssue } from "content/blocs/core/markup/validation/managedNativeElements";
 import {
     validateBlocContentMarkup,
@@ -37,7 +38,8 @@ export function validateBlocDocument(
     bindingOptions: BindingAnalysisOptions = {},
 ): BlocDocumentValidationResult {
     const known = new Map(catalogue.map((entry) => [entry.id, entry]));
-    known.set(bloc.id, bloc);
+    const owner = { ...bloc, markupHTML: bloc.fixedContent ?? bloc.markupHTML };
+    known.set(bloc.id, owner);
     const unresolved = new Set(unresolvedBlocs.map(({ id }) => id));
     let fixed: BlocContentMarkupResult | undefined;
     let defaultResult: BlocContentMarkupResult | undefined;
@@ -53,7 +55,7 @@ export function validateBlocDocument(
                     ? "video"
                     : undefined,
         });
-        validateFragment(fixed.html, bloc.id, known, unresolved, bloc.kind === "component");
+        validateFragment(fixed.html, owner, known, unresolved, bloc.kind === "component");
         validateBindings(fixed.html, bindingOptions);
     }
     if (bloc.defaultContent !== undefined) {
@@ -64,7 +66,7 @@ export function validateBlocDocument(
         });
         defaultResult = validated;
         defaultContent = validated.html;
-        validateDefaultContent(bloc, defaultContent, known, unresolved);
+        validateDefaultContent(owner, defaultContent, known, unresolved);
         validateBindings(defaultContent, bindingOptions);
     }
     return {
@@ -86,14 +88,14 @@ function validateBindings(html: string, options: BindingAnalysisOptions): void {
 
 function validateFragment(
     html: string,
-    ownerTag: string,
+    owner: BlocDocumentContract,
     known: ReadonlyMap<string, PageDocumentBlocContract>,
     unresolved: ReadonlySet<string>,
     allowOwnedNative: boolean,
 ): void {
     const { document } = parseHTML("<!DOCTYPE html><html><head></head><body></body></html>");
     document.body.innerHTML = html;
-    validateReferences(html, document, ownerTag, known, unresolved);
+    validateReferences(html, document, owner.id, known, unresolved);
     validateHostAttributes(document, known, unresolved, true, true);
     validateManagedNative(document.body, known);
     for (const heading of Array.from(document.body.querySelectorAll("h1, h2, h3, h4, h5, h6"))) {
@@ -104,15 +106,16 @@ function validateFragment(
             );
         }
     }
+    const validateSlots = createSlotValidator(known, unresolved, true, allowOwnedNative, owner);
     for (const host of Array.from(document.body.querySelectorAll("*"))) {
         const tag = host.getAttribute("cms-bloc")?.toLowerCase();
         const contract = tag ? known.get(tag) : undefined;
         if (!contract) {
             continue;
         }
-        const issue = blocHostContractIssue(host, contract, known, unresolved, true, allowOwnedNative);
+        const issue = validateSlots(host, contract);
         if (issue) {
-            throw new ContentValidationError("fixedContent", issue);
+            rejectSlot("fixedContent", issue);
         }
     }
 }
@@ -138,7 +141,7 @@ function validateDefaultContent(
     const host = document.body.firstElementChild!;
     const issue = blocHostContractIssue(host, owner, known, unresolved);
     if (issue) {
-        throw new ContentValidationError("defaultContent", issue);
+        rejectSlot("defaultContent", issue);
     }
 }
 

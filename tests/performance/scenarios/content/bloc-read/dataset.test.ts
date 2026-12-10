@@ -22,9 +22,9 @@ test("Bloc read data retains 64 published or archived compositions and cleanup p
 
 test("each Bloc reader primes before publication and refuses foreign sessions and stale writes without mutation", async () => {
     const fixture = await inventoryFixture();
-    for (const capability of ["site-blocs.list", "site-blocs.get", "pages.editor-catalogue"]) {
+    for (const capability of ["site-blocs.list", "site-blocs.get", "pages.editor-catalogue", "pages.slot-catalogue"]) {
         const mock = blocMock(fixture.measurement);
-        const dataset = blocReadDataset(mock.client);
+        const dataset = blocReadDataset(mock.client, capability === "pages.slot-catalogue");
         await dataset.initialize("invalidation");
         let denied = 0;
         let invalid = 0;

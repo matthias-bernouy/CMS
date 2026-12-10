@@ -23,6 +23,12 @@ export const contentQueries: readonly QueryCase[] = [
         capability: "pages.editor-catalogue",
         assert: (out) => assertCondition(Array.isArray(out.items) && out.items.length > 0),
     },
+    {
+        family: "content",
+        capability: "pages.slot-catalogue",
+        input: () => ({ parentBlocId: "ulvia-dtest--smoke-kit--card", slot: "content" }),
+        assert: (out) => assertCondition(Array.isArray(out.items) && out.items.length === 0),
+    },
     { family: "content", capability: "site-blocs.list", assert: (out) => assertCondition(Array.isArray(out.items)) },
     ...["theme.get", "theme.read"].map(
         (capability): QueryCase => ({

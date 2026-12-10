@@ -151,9 +151,24 @@ export const mapContentError: FeatureErrorMapper = (cause, capability) => {
     return {
         code,
         output: {
-            message: "The Content service could not complete the request.",
-            ...(code === "INVALID_PAGE" && cause instanceof ContentValidationError && cause.diagnostics.length
-                ? { diagnostics: cause.diagnostics }
+            message:
+                cause instanceof ContentValidationError && ["INVALID_PAGE", "INVALID_SITE_BLOC"].includes(code)
+                    ? "Content validation failed. Correct the reported diagnostics before retrying."
+                    : "The Content service could not complete the request.",
+            ...(["INVALID_PAGE", "INVALID_SITE_BLOC"].includes(code) && cause instanceof ContentValidationError
+                ? {
+                      diagnostics: cause.diagnostics.length
+                          ? cause.diagnostics
+                          : [
+                                {
+                                    code: cause.issue.code,
+                                    severity: "error",
+                                    message: cause.publicMessage.slice(0, 2048),
+                                    location: { path: cause.field.slice(0, 2048) },
+                                    suggestion: "Check the field and the declared content contract.",
+                                },
+                            ],
+                  }
                 : {}),
         },
     };

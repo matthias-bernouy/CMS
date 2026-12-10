@@ -26,7 +26,7 @@ function claims(
     };
 }
 
-test("official HTTP errors preserve codes and localized messages, while technical diagnostics stay in logs", async () => {
+test("official HTTP errors preserve actionable validation diagnostics while technical faults stay in logs", async () => {
     const contract = await resolvedContract("ulvia/cms.content");
     const dispatcher = new DefaultProviderCapabilityDispatcher();
     let attempts = 0;
@@ -72,7 +72,21 @@ test("official HTTP errors preserve codes and localized messages, while technica
     expect(invalid.status).toBe(422);
     expect(invalid.headers.get("content-language")).toBe("fr");
     expect(await invalid.json()).toEqual({
-        error: { code: "INVALID_PAGE", output: { message: "Le titre de la page ne peut pas être vide." } },
+        error: {
+            code: "INVALID_PAGE",
+            output: {
+                message: "Le titre de la page ne peut pas être vide.",
+                diagnostics: [
+                    {
+                        code: "page.title_empty",
+                        severity: "error",
+                        message: "Invalid title: cannot be empty",
+                        location: { path: "title" },
+                        suggestion: "Check the field and the declared content contract.",
+                    },
+                ],
+            },
+        },
     });
     expect(attempts).toBe(0);
     expect(observed).toHaveLength(0);

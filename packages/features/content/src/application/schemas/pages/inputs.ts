@@ -1,5 +1,10 @@
 import { z } from "zod";
 import { contractString } from "@bernouy/ulvia-sdk";
+export const slotCatalogueInputSchema = z.strictObject({
+    parentBlocId: contractString({ minLength: 1, maxLength: 512 }),
+    slot: contractString({ maxLength: 64 }).optional(),
+});
+
 export const pagesCreateInputSchema = z.strictObject({
     path: contractString({ minLength: 1, maxLength: 2048 }),
     title: contractString({ minLength: 1, maxLength: 70 }),

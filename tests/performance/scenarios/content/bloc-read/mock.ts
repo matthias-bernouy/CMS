@@ -3,6 +3,17 @@ import type { ScenarioClient } from "../../../harness/clients/session";
 import type { Observation } from "../../../harness/clients/types";
 
 export function blocMock(observation: Observation) {
+    const component = {
+        id: "fixture-card",
+        name: "Card",
+        group: "Fixtures",
+        description: "",
+        kind: "component",
+        ownership: "collection",
+        order: 0,
+        defaultContent: "",
+        authoringJson: "{}",
+    };
     const rows = new Map<string, Readonly<Record<string, unknown>>>();
     const events: string[] = [];
     let loseCreate = false;
@@ -28,6 +39,11 @@ export function blocMock(observation: Observation) {
                 loseCreate = false;
                 throw Error("Owned create response lost");
             }
+        } else if (capability === "site-blocs.read") {
+            output = { ...before, definitionId: tag, draftJson: "{}" };
+        } else if (capability === "site-blocs.update") {
+            output = { ...before, draftRevision: Number(before!.draftRevision) + 1 };
+            rows.set(tag, output as Readonly<Record<string, unknown>>);
         } else if (["site-blocs.publish", "site-blocs.archive"].includes(capability)) {
             expect(before).toBeDefined();
             if (input.revision !== before!.draftRevision) {
@@ -53,28 +69,32 @@ export function blocMock(observation: Observation) {
                         String(a.name).localeCompare(String(b.name)) || String(a.tag).localeCompare(String(b.tag)),
                 ),
             };
+        } else if (capability === "pages.slot-catalogue") {
+            output = { items: rows.get(String(input.parentBlocId))?.publishedRevision ? [component] : [] };
         } else {
             expect(capability).toBe("pages.editor-catalogue");
             output = {
-                items: [...rows.values()]
-                    .filter((row) => row.publishedRevision !== null)
-                    .map((row) => ({
-                        id: row.tag,
-                        name: row.name,
-                        group: row.group,
-                        description: row.description,
-                        kind: "composition",
-                        ownership: "site-builder",
-                        order: 0,
-                        defaultContent: "",
-                        authoringJson: '{"root":{"accepts":["div"]},"settings":[],"slots":{}}',
-                    }))
-                    .sort(
-                        (a, b) =>
-                            String(a.group).localeCompare(String(b.group)) ||
-                            String(a.name).localeCompare(String(b.name)) ||
-                            String(a.id).localeCompare(String(b.id)),
-                    ),
+                items: [
+                    component,
+                    ...[...rows.values()]
+                        .filter((row) => row.publishedRevision !== null)
+                        .map((row) => ({
+                            id: row.tag,
+                            name: row.name,
+                            group: row.group,
+                            description: row.description,
+                            kind: "composition",
+                            ownership: "site-builder",
+                            order: 0,
+                            defaultContent: "",
+                            authoringJson: '{"root":{"accepts":["div"]},"settings":[],"slots":{}}',
+                        })),
+                ].sort(
+                    (a, b) =>
+                        String(a.group).localeCompare(String(b.group)) ||
+                        String(a.name).localeCompare(String(b.name)) ||
+                        String(a.id).localeCompare(String(b.id)),
+                ),
             };
         }
         const copy = structuredClone(output);

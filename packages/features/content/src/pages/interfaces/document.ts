@@ -138,6 +138,8 @@ export type BlocSettings = readonly BlocSettingItem[];
 
 /** Normalized Page-facing contract for a Bloc host. */
 export interface PageBlocContract {
+    /** Optional assembly used to resolve transparent composition outputs during validation. */
+    readonly markupHTML?: string;
     readonly id: string;
     readonly kind: "component" | "composition";
     readonly slots: Readonly<Record<string, PageSlot>>;

@@ -26,6 +26,7 @@ import { pagesUpdateRoute } from "content/application/capabilities/pages/command
 import { pagesUpdateIndexing } from "./capabilities/pages/commands/update-indexing";
 import { pagesUpdateSeo } from "content/application/capabilities/pages/commands/update-seo";
 import { pagesUpdate } from "content/application/capabilities/pages/commands/update";
+import { pagesSlotCatalogue } from "content/application/capabilities/pages/queries/slot-catalogue";
 import { pagesEditorCatalogue } from "content/application/capabilities/pages/queries/editor-catalogue";
 import { pagesGet } from "content/application/capabilities/pages/queries/get";
 import { pagesList } from "content/application/capabilities/pages/queries/list";
@@ -45,7 +46,7 @@ export const contentFeature = defineFeature({
     "contractId": "ulvia/cms.content",
     "name": "CMS Content",
     "description": "Manage site settings, pages, localization and themes for one provider-selected CMS instance.",
-    "version": "2.0.0",
+    "version": "2.1.0",
     "publisherId": "ulvia",
     "catalogue": { "icon": "pages", "categories": ["administration", "content"] },
     documents: new URL("../../docs/", import.meta.url),
@@ -78,6 +79,7 @@ export const contentFeature = defineFeature({
         pagesUpdateIndexing,
         pagesUpdate,
         pagesEditorCatalogue,
+        pagesSlotCatalogue,
         pagesGet,
         pagesList,
         siteUpdate,

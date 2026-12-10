@@ -2,14 +2,14 @@ import { messageErrorSchema, pageValidationErrorSchema } from "content/applicati
 import { siteBlocReferencedSchema } from "content/application/schemas/site";
 export const siteBlocsReadErrors = {
     NOT_FOUND: { retryable: false, output: messageErrorSchema },
-    INVALID_SITE_BLOC: { retryable: false, output: messageErrorSchema },
+    INVALID_SITE_BLOC: { retryable: false, output: pageValidationErrorSchema },
     CORE_UNAVAILABLE: { retryable: true, output: messageErrorSchema },
 };
 export const siteBlocsUpdateErrors = {
     NOT_FOUND: { retryable: false, output: messageErrorSchema },
     REVISION_CONFLICT: { retryable: true, output: messageErrorSchema },
     STATE_CONFLICT: { retryable: true, output: messageErrorSchema },
-    INVALID_SITE_BLOC: { retryable: false, output: messageErrorSchema },
+    INVALID_SITE_BLOC: { retryable: false, output: pageValidationErrorSchema },
     UPGRADE_IN_PROGRESS: { retryable: true, output: messageErrorSchema },
     CORE_UNAVAILABLE: { retryable: true, output: messageErrorSchema },
 };
@@ -18,7 +18,7 @@ export const siteBlocsDeleteErrors = {
     NOT_FOUND: { retryable: false, output: messageErrorSchema },
     REVISION_CONFLICT: { retryable: true, output: messageErrorSchema },
     STATE_CONFLICT: { retryable: true, output: messageErrorSchema },
-    INVALID_SITE_BLOC: { retryable: false, output: messageErrorSchema },
+    INVALID_SITE_BLOC: { retryable: false, output: pageValidationErrorSchema },
     BLOC_REFERENCED: { retryable: false, output: siteBlocReferencedSchema },
     UPGRADE_IN_PROGRESS: { retryable: true, output: messageErrorSchema },
     CORE_UNAVAILABLE: { retryable: true, output: messageErrorSchema },
@@ -96,13 +96,13 @@ export const siteBlocsArchiveErrors = {
 };
 export const siteBlocsCreateErrors = {
     TAG_CONFLICT: { retryable: false, output: messageErrorSchema },
-    INVALID_SITE_BLOC: { retryable: false, output: messageErrorSchema },
+    INVALID_SITE_BLOC: { retryable: false, output: pageValidationErrorSchema },
     CORE_UNAVAILABLE: { retryable: true, output: messageErrorSchema },
 };
 export const siteBlocsPublishErrors = {
     NOT_FOUND: { retryable: false, output: messageErrorSchema },
     REVISION_CONFLICT: { retryable: false, output: messageErrorSchema },
-    INVALID_SITE_BLOC: { retryable: false, output: messageErrorSchema },
+    INVALID_SITE_BLOC: { retryable: false, output: pageValidationErrorSchema },
     CORE_UNAVAILABLE: { retryable: true, output: messageErrorSchema },
 };
 export const themeActivateErrors = {

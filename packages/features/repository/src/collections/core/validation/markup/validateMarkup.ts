@@ -46,7 +46,7 @@ export function validateMarkup(
         try {
             canonical = validateBlocDocument(
                 { ...bloc, fixedContent: bloc.markup },
-                blocs,
+                blocs.map((entry) => ({ ...entry, markupHTML: entry.markup })),
                 [...importedBlocs].map((id) => ({ id })),
             );
         } catch (error) {

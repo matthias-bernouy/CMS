@@ -28,3 +28,17 @@ If publication is part of the user's request, call `pages.publish` with the curr
 
 For Pages that should stay published without appearing in search results, see
 [Control Page indexing](indexing.md). Publication and indexing are separate.
+
+## Catalogue visibility
+
+`catalogue: hidden` controls discovery, not document validity. Hidden components
+remain valid at Page roots, in explicitly typed slots and in `any-component`
+slots, subject to the same ordinary contracts as listed components. Hiding an
+installed Bloc never rewrites Page content or changes its identity.
+
+`pages.editor-catalogue` omits hidden resources. Use `pages.slot-catalogue` with
+`parentBlocId` and optional `slot` (omission means default) for contextual choices.
+Explicit component accepts include matching hidden components. Generic
+`any-component` suggestions remain limited to listed components, while existing
+or explicitly authored hidden references remain valid. Unknown parents or slots
+produce no contextual choices.

@@ -55,7 +55,14 @@ test("upgrades preserve existing slot contracts and theme token types", async ()
     await store.install("site", initial.digest, 0, "local");
 
     const changedSlot = release("1.1.0");
-    ((changedSlot.blocs as Record<string, unknown>[])[0]!.slots as Record<string, unknown>).body = { max: 1 };
+    ((changedSlot.blocs as Record<string, unknown>[])[0]!.slots as Record<string, unknown>).body = {
+        accepts: [{ kind: "native-content", profile: "prose" }],
+        max: 1,
+    };
+    ((changedSlot.blocs as Record<string, unknown>[])[1]!.slots as Record<string, unknown>).main = {
+        accepts: [{ kind: "native-content", profile: "prose" }],
+        max: 1,
+    };
     const withChangedSlot = await store.importRelease(collectionFixture(changedSlot));
     await expect(reviewedUpgrade(store, "site", withChangedSlot.digest, 1, "local")).rejects.toThrow(
         "new resource identity",
@@ -165,6 +172,9 @@ test("upgrades accept wider slot and managed native contracts", async () => {
     )!;
     panel.defaultExample = undefined;
     panel.slots = { body: { accepts: [{ kind: "native-content", profile: "prose" }], min: 1, max: 1 } };
+    (initial.blocs as Record<string, unknown>[])[1]!.slots = {
+        main: { accepts: [{ kind: "native-content", profile: "prose" }], max: 1 },
+    };
     const managed = {
         description: "bloc.panel.label",
         categories: ["bloc.panel.label"],

@@ -62,22 +62,20 @@ describe("assertContentRefsExist", () => {
         await assertFixtureContentRefsExist(cms, `<div cms-bloc=\"fixture-card\"></div>`);
     });
 
-    test("rejects hidden Blocs as Page roots", async () => {
+    test("accepts hidden Blocs as Page roots", async () => {
         let includeHidden = false;
         const cms = {
             getBlocsList: async (options?: { includeHidden?: boolean }) => {
                 includeHidden = options?.includeHidden === true;
-                return includeHidden ? [{ id: "basic-button" }] : [];
+                return includeHidden ? [{ id: "basic-button", root: { accepts: ["div"] } }] : [];
             },
         };
 
-        await expect(assertFixtureContentRefsExist(cms, '<div cms-bloc="basic-button"></div>')).rejects.toThrow(
-            "available cms-bloc identity",
-        );
+        await assertFixtureContentRefsExist(cms, '<div cms-bloc="basic-button"></div>');
         expect(includeHidden).toBeTrue();
     });
 
-    test("allows a hidden implementation Bloc only in an explicitly typed parent slot", async () => {
+    test("allows hidden Blocs in explicit and generic slots", async () => {
         const visible = [
             {
                 id: "fixture-file-input",
@@ -111,13 +109,13 @@ describe("assertContentRefsExist", () => {
                 cms,
                 '<div cms-bloc="fixture-generic"><div cms-bloc="fixture-native-file" slot="content"></div></div>',
             ),
-        ).rejects.toThrow("must be nested in a slot that explicitly accepts it");
+        ).resolves.toBeUndefined();
     });
 
     test("rejects unknown bloc tag", async () => {
         const cms = makeSystem({ blocs: ["fixture-card"] });
         await expect(assertFixtureContentRefsExist(cms, `<div cms-bloc=\"fixture-mystery\"></div>`)).rejects.toThrow(
-            /unknown or hidden reference\(s\): bloc "fixture-mystery"/,
+            /unknown reference\(s\): bloc "fixture-mystery"/,
         );
     });
 
@@ -224,7 +222,7 @@ describe("assertContentRefsExist", () => {
         await expect(
             assertFixtureContentRefsExist(cms, `<div cms-bloc=\"w13c-reserved-example\" data-id="header"></div>`),
         ).rejects.toThrow();
-        expect(blocCalls).toBe(2);
+        expect(blocCalls).toBe(1);
     });
 
     test("enforces named slot accepts and cardinality", async () => {
@@ -266,7 +264,7 @@ describe("assertContentRefsExist", () => {
                 cms,
                 '<div cms-bloc=\"fixture-card\"><div cms-bloc=\"fixture-composition\" slot="actions"></div></div>',
             ),
-        ).rejects.toThrow("does not accept Bloc");
+        ).rejects.toThrow("requires at least 1 item");
         await expect(assertFixtureContentRefsExist(cms, '<div cms-bloc="fixture-card"></div>')).rejects.toThrow(
             "requires at least 1 item",
         );

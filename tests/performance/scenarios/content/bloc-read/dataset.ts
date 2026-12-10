@@ -3,7 +3,7 @@ import { ClientFailure } from "../../../harness/clients/failure";
 import { assertCondition, requireRecord } from "../../queries/types";
 import type { ScenarioClient } from "../../../harness/clients/session";
 
-export function blocReadDataset(client: ScenarioClient) {
+export function blocReadDataset(client: ScenarioClient, contextual = false) {
     const marker = `site-perf-${randomUUID()}`;
     const attempted = new Set<string>();
     const receipts = new Map<string, Readonly<Record<string, unknown>>>();
@@ -31,7 +31,7 @@ export function blocReadDataset(client: ScenarioClient) {
             description: `Owned composition ${suffix}`,
             content: "<section><p>Controlled composition</p></section>",
         };
-        const row = await fixture("site-blocs.create", input);
+        let row = await fixture("site-blocs.create", input);
         assertCondition(
             row.tag === tag &&
                 row.name === input.name &&
@@ -43,6 +43,23 @@ export function blocReadDataset(client: ScenarioClient) {
             "bloc-read-create-receipt",
         );
         receipts.set(tag, structuredClone(row));
+        if (contextual) {
+            const read = await fixture("site-blocs.read", { tag });
+            const draft = JSON.parse(String(read.draftJson));
+            const updated = await fixture("site-blocs.update", {
+                tag,
+                definitionId: read.definitionId,
+                revision: row.draftRevision,
+                draftJson: JSON.stringify({
+                    ...draft,
+                    structure: [{ kind: "slot", slotId: "body" }],
+                    slots: [{ id: "body", label: "Components", accepts: [{ kind: "any-component" }] }],
+                }),
+            });
+            row = await fixture("site-blocs.get", { tag });
+            assertCondition(updated.draftRevision === row.draftRevision, "bloc-read-slot-update-receipt");
+            receipts.set(tag, structuredClone(row));
+        }
         return row;
     };
     const publish = async (tag: string) => {

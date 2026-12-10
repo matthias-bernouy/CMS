@@ -9,7 +9,8 @@ import {
     type ContentQuery,
 } from "content/blocs/core/markup/validation/nativeContent";
 import { pageBlocHostAttributesIssue } from "content/blocs/core/markup/validation/contracts/hostAttributes";
-import { blocHostContractIssue } from "content/blocs/core/markup/validation/contracts/pageSlotContracts";
+import { createSlotValidator } from "content/blocs/core/markup/validation/contracts/slots";
+import { rejectSlot } from "content/blocs/core/markup/validation/contracts/slots/diagnostics";
 import type { PageBlocContract } from "content/pages/interfaces/document";
 import {
     validateDocumentBindings,
@@ -61,7 +62,7 @@ export function validatePageDocument(
     if (missing.length > 0) {
         throw new ContentValidationError(
             "content",
-            `unknown or hidden reference(s): ${missing.map((tag) => `bloc "${tag}"`).join(", ")}`,
+            `unknown reference(s): ${missing.map((tag) => `bloc "${tag}"`).join(", ")}`,
             { code: "page.bloc_unknown", parameters: { bloc: missing.join(", ") } },
         );
     }
@@ -71,39 +72,11 @@ export function validatePageDocument(
     if (options.capabilities || options.requireCapabilityResolution) {
         validateDocumentBindings(document, options);
     }
-    validateRoots(document, available, new Set(visible.keys()), new Set(unresolved.keys()));
-    validateHiddenNesting(document, hidden, available);
+    validateRoots(document, available, new Set(unresolved.keys()));
     validateHosts(document, available, unresolved);
     validateManagedNative(document.body, [...blocs, ...(options.hiddenBlocs ?? [])]);
 
     return { html: document.body.innerHTML, queries, mutations, uses };
-}
-
-function validateHiddenNesting(
-    document: Document,
-    hidden: ReadonlyMap<string, PageDocumentBlocContract>,
-    available: ReadonlyMap<string, PageDocumentBlocContract>,
-): void {
-    for (const element of Array.from(document.body.querySelectorAll("[cms-bloc]"))) {
-        const id = element.getAttribute("cms-bloc")?.toLowerCase();
-        if (!id || !hidden.has(id)) {
-            continue;
-        }
-        const parent = element.parentElement;
-        const parentId = parent?.getAttribute("cms-bloc")?.toLowerCase();
-        const parentBloc = parentId ? available.get(parentId) : undefined;
-        const slotName = element.getAttribute("slot") ?? "";
-        const explicitlyAccepted = parentBloc?.slots?.[slotName]?.accepts?.some(
-            (accept) => accept.kind === "component" && accept.tag === id,
-        );
-        if (!explicitlyAccepted) {
-            throw new ContentValidationError(
-                "content",
-                `hidden Bloc <${id}> must be nested in a slot that explicitly accepts it`,
-                { code: "page.bloc_hidden", parameters: { bloc: id } },
-            );
-        }
-    }
 }
 
 function validateHosts(
@@ -122,7 +95,7 @@ function validateHosts(
             if (allowUnknown) {
                 continue;
             }
-            throw new ContentValidationError("content", `unknown or hidden reference: bloc "${tag}"`, {
+            throw new ContentValidationError("content", `unknown reference: bloc "${tag}"`, {
                 code: "page.bloc_unknown",
                 parameters: { bloc: tag },
             });
@@ -154,9 +127,9 @@ function validateManagedNative(root: ParentNode, blocs: readonly PageDocumentBlo
 function validateRoots(
     document: Document,
     known: ReadonlyMap<string, PageDocumentBlocContract>,
-    visible: ReadonlySet<string>,
     unresolved: ReadonlySet<string>,
 ): void {
+    const validateSlots = createSlotValidator(known, unresolved);
     for (const node of Array.from(document.body.childNodes)) {
         if (node.nodeType !== 1) {
             continue;
@@ -167,15 +140,15 @@ function validateRoots(
             continue;
         }
         const bloc = id ? known.get(id) : undefined;
-        if (!id || !bloc || !visible.has(id)) {
+        if (!id || !bloc) {
             throw new ContentValidationError(
                 "content",
-                `Page roots must declare an available cms-bloc identity; unknown or hidden roots are forbidden`,
+                `Page roots must declare an available cms-bloc identity; unknown roots are forbidden`,
             );
         }
-        const issue = blocHostContractIssue(root, bloc, known, unresolved);
+        const issue = validateSlots(root, bloc);
         if (issue) {
-            throw new ContentValidationError("content", issue);
+            rejectSlot("content", issue);
         }
     }
 }

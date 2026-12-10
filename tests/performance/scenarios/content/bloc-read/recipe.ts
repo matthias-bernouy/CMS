@@ -15,14 +15,19 @@ export async function prepareBlocRead(
     invalid: (tag: string, revision: unknown) => Promise<void>,
 ): Promise<PreparedSample> {
     let anchor = dataset.rows().find((row) => row.lifecycle === "active");
+    const contextual = capability === "pages.slot-catalogue";
+    const choices = contextual ? (await dataset.fixture("pages.editor-catalogue", {})).items : undefined;
+    assertCondition(!contextual || Array.isArray(choices), "bloc-read-component-choices");
+    const components = Array.isArray(choices) ? choices.filter((item) => item.kind === "component") : [];
+    assertCondition(!contextual || components.length > 0, "bloc-read-component-fixture-missing");
     if (variant === "invalidation") {
         anchor = await dataset.create(`sample-${String(index).padStart(3, "0")}`);
         const tag = String(anchor.tag);
         const primed = await dataset.call(
             capability,
             binding,
-            capability === "site-blocs.get" ? { tag } : {},
-            (output) => assertBlocRead(capability, output, dataset.rows(), dataset.marker, tag),
+            contextual ? { parentBlocId: tag } : capability === "site-blocs.get" ? { tag } : {},
+            (output) => assertBlocRead(capability, output, dataset.rows(), dataset.marker, tag, components),
         );
         assertCondition(primed.observation.validated, "bloc-read-prime-failed");
         await dataset.publish(tag);
@@ -31,12 +36,12 @@ export async function prepareBlocRead(
     const tag = anchor.tag;
     const rows = dataset.rows();
     const expected = rows.find((row) => row.tag === tag)!;
-    const input = capability === "site-blocs.get" ? { tag } : {};
+    const input = contextual ? { parentBlocId: tag } : capability === "site-blocs.get" ? { tag } : {};
     return {
         async send() {
             return (
                 await dataset.call(capability, binding, input, (output) =>
-                    assertBlocRead(capability, output, rows, dataset.marker, tag),
+                    assertBlocRead(capability, output, rows, dataset.marker, tag, components),
                 )
             ).observation;
         },
@@ -59,7 +64,7 @@ export async function prepareBlocRead(
             );
             const after = await dataset.fixture("site-blocs.get", { tag });
             assertCondition(canonicalizeIJson(after) === before, "bloc-read-refusal-mutated-state");
-            assertBlocRead(capability, await dataset.fixture(capability, input), rows, dataset.marker, tag);
+            assertBlocRead(capability, await dataset.fixture(capability, input), rows, dataset.marker, tag, components);
         },
     };
 }

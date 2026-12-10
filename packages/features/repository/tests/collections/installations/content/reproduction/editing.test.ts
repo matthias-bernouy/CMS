@@ -122,7 +122,7 @@ test("semantic composition and component-slot refusals leave stored content unch
         repository.insertPage(
             "/invalid",
             "Invalid",
-            '<main cms-bloc="example--studio--main"><div slot="content" cms-bloc="site-cedar-header"></div></main>',
+            '<main cms-bloc="example--studio--main"><div slot="missing" cms-bloc="site-cedar-header"></div></main>',
         ),
     ).rejects.toThrow();
     expect(await repository.getPage("/invalid")).toBeNull();

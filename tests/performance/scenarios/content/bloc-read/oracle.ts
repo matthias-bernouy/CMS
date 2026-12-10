@@ -7,8 +7,17 @@ export function assertBlocRead(
     receipts: readonly Readonly<Record<string, unknown>>[],
     marker: string,
     tag?: string,
+    components: readonly Readonly<Record<string, unknown>>[] = [],
 ) {
     const row = requireRecord(output);
+    if (capability === "pages.slot-catalogue") {
+        const published = receipts.find((receipt) => receipt.tag === tag)?.publishedRevision;
+        assertCondition(
+            canonicalizeIJson(row) === canonicalizeIJson({ items: published ? components : [] }),
+            "bloc-read-exact-contextual-choices",
+        );
+        return;
+    }
     if (capability === "site-blocs.get") {
         const expected = receipts.find((receipt) => receipt.tag === tag);
         assertCondition(expected && canonicalizeIJson(row) === canonicalizeIJson(expected), "bloc-read-exact-details");

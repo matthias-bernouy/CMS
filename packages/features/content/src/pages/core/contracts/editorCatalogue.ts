@@ -8,8 +8,23 @@ export type CmsEditorCatalogue = z.output<typeof editorCatalogueSchema>;
 
 export async function getCmsEditorCatalogue(
     repository: Pick<ContentRepository, "getBlocsList">,
+    input: { parentBlocId?: string; slot?: string } = {},
 ): Promise<CmsEditorCatalogue> {
-    const blocs = await repository.getBlocsList();
+    const catalogue = await repository.getBlocsList(input.parentBlocId ? { includeHidden: true } : undefined);
+    const target = input.parentBlocId
+        ? catalogue.find(({ id }) => id === input.parentBlocId)?.slots?.[input.slot ?? ""]
+        : undefined;
+    const blocs = input.parentBlocId
+        ? catalogue.filter(
+              (bloc) =>
+                  bloc.kind === "component" &&
+                  target?.accepts?.some(
+                      (accept) =>
+                          (accept.kind === "component" && accept.tag === bloc.id) ||
+                          (accept.kind === "any-component" && bloc.catalogue !== "hidden"),
+                  ),
+          )
+        : catalogue;
     const items = blocs.map(
         (bloc): CmsEditorBloc => ({
             id: bloc.id,

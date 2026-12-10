@@ -17,7 +17,11 @@ export function validateCollectionExamples(release: CollectionRelease, limits: R
         const path = `$.examples[${example.id}]`;
         try {
             const materialized = collectionExampleDocument(release, example.id);
-            const document = validatePageDocument(materialized.html, release.blocs, { unresolvedBlocs: imported });
+            const document = validatePageDocument(
+                materialized.html,
+                release.blocs.map((bloc) => ({ ...bloc, markupHTML: bloc.markup })),
+                { unresolvedBlocs: imported },
+            );
             validateExpandedPageDocument(document.html, collectionDocumentDefinitions(release.blocs));
             documents.push({ id: example.id, document: materialized });
         } catch (error) {

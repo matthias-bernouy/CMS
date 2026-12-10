@@ -8,6 +8,7 @@ import { randomUUIDv7 } from "bun";
 import type { ContentRepository } from "content/application/interfaces/ContentRepository";
 import { ContentValidationError, SiteBlocNotFoundError } from "content/application/core/validation/errors";
 import { generateSiteBlocSourceBundle } from "content/blocs/core/publication/source/generateSiteBlocSourceBundle";
+import { siteBlocSlotContracts } from "content/blocs/core/publication/source/siteBlocSlots";
 import { serializeSiteBlocMarkup } from "content/blocs/core/publication/source/siteBlocHtml";
 import { siteBlocStructureFromMarkup } from "content/blocs/core/catalogue/siteBlocMarkup";
 import { validateSiteBlocSnapshot } from "content/blocs/core/validation";
@@ -121,6 +122,8 @@ function siteBlocArtifact(definition: SiteBlocDefinition): TBlocWrite {
         group: snapshot.group,
         description: snapshot.description,
         uses: snapshot.dependencies,
+        slots: siteBlocSlotContracts(snapshot),
+        defaultContent: snapshot.defaultContent || undefined,
         root: { accepts: ["div"] },
         viewJS: "",
         markupHTML: serializeSiteBlocMarkup(snapshot, { controller: false }),

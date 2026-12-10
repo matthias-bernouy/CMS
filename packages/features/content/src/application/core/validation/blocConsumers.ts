@@ -5,12 +5,16 @@ import { assertContentRefsExist } from "content/blocs/core/markup/validation/ass
 import { analyzePageLinks } from "content/pages/core/routing/analysis/analyze";
 import { assertContentDiagnostics } from "./diagnostics";
 import { ContentValidationError } from "./errors";
+import { validateBlocDocument } from "content/blocs/core/markup/validation/documents/blocDocument";
 
 /** Validate indexed direct and indirect Page consumers before replacing a published Bloc. */
 export async function assertBlocPageConsumers(repository: ContentRepository, artifact: TBloc): Promise<void> {
     const catalogue = await repository.getBlocsList({ includeHidden: true });
     const affected = new Set([artifact.id]);
-    const references = catalogue.map((bloc) => ({ id: bloc.id, uses: [...extractRefs(bloc.markupHTML).blocs] }));
+    const references = catalogue.map((bloc) => ({
+        id: bloc.id,
+        uses: [...extractRefs(`${bloc.markupHTML}${bloc.defaultContent ?? ""}`).blocs],
+    }));
     let changed = true;
     while (changed) {
         changed = false;
@@ -22,6 +26,22 @@ export async function assertBlocPageConsumers(repository: ContentRepository, art
         }
     }
     const definitions = [...catalogue.filter((bloc) => bloc.id !== artifact.id), artifact];
+    const contracts = definitions.map((bloc) => ({ ...bloc, slots: bloc.slots ?? {} }));
+    let markupVolume = 0;
+    for (const consumer of contracts) {
+        if (consumer.id === artifact.id || !affected.has(consumer.id)) {
+            continue;
+        }
+        markupVolume += consumer.markupHTML.length + (consumer.defaultContent?.length ?? 0);
+        if (markupVolume > 16 * 1024 * 1024) {
+            throw new ContentValidationError(
+                "fixedContent",
+                "Bloc consumer analysis exceeded its bounded markup budget.",
+                { code: "bloc.consumer_analysis_budget" },
+            );
+        }
+        validateBlocDocument({ ...consumer, fixedContent: consumer.markupHTML }, contracts);
+    }
     const seen = new Set<string>();
     let volume = 0;
     for (const tag of affected) {

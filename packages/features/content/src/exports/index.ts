@@ -214,6 +214,7 @@ export {
 export { nextSiteBlocUpdatedAt } from "content/blocs/core/catalogue/timestamps";
 export { SiteBlocPublicationQueue } from "content/blocs/core/publication/SiteBlocPublicationQueue";
 export { generateSiteBlocSourceBundle } from "content/blocs/core/publication/source/generateSiteBlocSourceBundle";
+export { siteBlocSlotContracts } from "content/blocs/core/publication/source/siteBlocSlots";
 export {
     serializeSiteBlocDefault,
     serializeSiteBlocMarkup,

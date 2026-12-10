@@ -56,3 +56,29 @@ correcting the draft; retrying the same document does not fix it.
 it does not authorize deletion. Retry later. If `CORE_UNAVAILABLE` persists,
 report the failure to the site operator. A transport failure can leave a mutation
 outcome unknown: read the current state before repeating the command.
+
+## Typed slots and shared navigation
+
+A site composition may be inserted into a component slot when its effective
+output satisfies that slot. Each produced child counts separately, together with
+adjacent children. A composition producing four Nav Groups counts as four items,
+not one. Nested compositions obey the same rules; retained component hosts keep
+their own slot boundaries. Missing dependencies, recursive expansion, disallowed
+types and cardinality violations refuse the write.
+
+For a shared Shell, publish a site composition containing the Shell and navigation,
+then expose the Page content through a declared placeholder. Its public `slot`
+name must match the receiving Shell slot; omitting it targets the default slot.
+Forwarding declarations must admit a possible compatible input, including fallback
+content. Concrete Pages enforce exact effective types and aggregate cardinalities. Published artifacts retain slot contracts and default insertion
+content. Defaults are insertion data: a Page must supply required children.
+
+Publishing a shared change revalidates affected published compositions and direct
+or indirect Page consumers. A refusal preserves the active artifact and Pages;
+the edited draft remains available for correction. Republish existing compositions
+explicitly to emit corrected artifacts; reads never repair stored publications.
+
+Inspect `diagnostics` on `INVALID_SITE_BLOC` and `INVALID_PAGE`. Slot errors name
+the receiving Bloc and slot, report the rule and count/type, and include an
+authored node path plus related composition IDs. Correct the reported source
+before retrying; public diagnostics do not grant publication authority.

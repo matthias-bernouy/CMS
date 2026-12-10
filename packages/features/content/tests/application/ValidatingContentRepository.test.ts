@@ -161,7 +161,7 @@ describe("ValidatingContentRepository — pages", () => {
         await expect(repo.updatePage({ id: "p1", content: '<div cms-bloc="fixture-ghost"></div>' })).rejects.toThrow();
     });
 
-    test("publish revalidates the stored document against the active catalogue", async () => {
+    test("hiding a Bloc preserves existing Page publication", async () => {
         const repo = new ValidatingContentRepository(new InMemoryContentRepository());
         const bloc = {
             id: "fixture-card",
@@ -180,9 +180,9 @@ describe("ValidatingContentRepository — pages", () => {
         const page = (await repo.getPage("/draft"))!;
         await repo.replaceBloc({ ...bloc, catalogue: "hidden" });
 
-        await expect(repo.updatePage({ id: page.id, visible: true }, page.revision)).rejects.toThrow(
-            "unknown or hidden",
-        );
+        await expect(repo.updatePage({ id: page.id, visible: true }, page.revision)).resolves.toMatchObject({
+            visible: true,
+        });
     });
 
     test("rejects invalid native HTML at both page-write boundaries", async () => {
