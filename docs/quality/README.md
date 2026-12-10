@@ -7,6 +7,8 @@ evidence still referenced by active release, incident or benchmark work.
 
 ## Retained reports
 
+- [Site compositions and catalogue visibility: implementation — 2026-12-10](2026-12-10-slots-catalogue-implementation.md).
+- [Site compositions, catalogue visibility and preparation quotas — 2026-12-10](2026-12-10-slots-catalogue-investigation.md).
 - [Release 1.0.27 qualification — 2026-12-08](2026-12-08-release-1.0.27-validation.md).
 - [SDK economy and context validation — 2026-12-07](2026-12-07-sdk-economy-validation.md).
 - [Repository availability: complete incident build replay](2026-12-07-repository-full-build-replay.md).
