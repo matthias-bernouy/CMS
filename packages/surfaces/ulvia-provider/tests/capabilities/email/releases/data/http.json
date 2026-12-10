@@ -8,12 +8,12 @@
         "digest": "sha256:14956d6ff267788b8e7068ef30dca495d8bc5731e4de831e8a632acd306124e6"
     },
     "ulvia/cms.authoring": {
-        "version": "2.0.0",
-        "digest": "sha256:4d14ffc37365b655c403b6dddb15eaccee4cb0275a59b31046d3600f8266890b"
+        "version": "2.1.0",
+        "digest": "sha256:6e55b6e2b56f60a42180e4bdf6dd41463ea500096a8e791ad5443aa83603cf47"
     },
     "ulvia/cms.content": {
-        "version": "2.0.0",
-        "digest": "sha256:0d63ac98cd564d199a0292dc094aa6d0f6978a311dafe2e68ec65bee21e81ec4"
+        "version": "2.1.0",
+        "digest": "sha256:25b573c68affc10c77fffb1d5461ed9d8e2beb865387cac952f45d926d104cfb"
     },
     "ulvia/cms.email-templates": {
         "version": "2.0.0",
@@ -44,8 +44,8 @@
         "digest": "sha256:b09d0716a1c93ba93dd3718e9bbb67c0d762158668de76954eade10715134ac2"
     },
     "ulvia/cms.installations": {
-        "version": "2.0.1",
-        "digest": "sha256:a076d0f738156169d84ccb56d72fed9ab7e13575d7c312e61d8eea1f451f3f3a"
+        "version": "2.1.0",
+        "digest": "sha256:7a7e41b55117dd73ac73598db3b3ad55aeb6dbe684887288f787e3ea727b7ea0"
     },
     "ulvia/cms.monitoring": {
         "version": "1.0.0",
