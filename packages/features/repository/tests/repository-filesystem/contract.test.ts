@@ -23,9 +23,9 @@ const publicCapabilities = new Set([
 
 test("the official Registry release uses authenticated account operations and has no signing bindings", async () => {
     const artifact = await admitContractReleaseJson(await readFile(compiled));
-    expect(artifact.release.version).toBe("1.6.0");
-    expect(artifact.release.capabilities).toHaveLength(30);
-    expect(artifact.bindings).toHaveLength(30);
+    expect(artifact.release.version).toBe("1.7.0");
+    expect(artifact.release.capabilities).toHaveLength(35);
+    expect(artifact.bindings).toHaveLength(35);
     for (const capability of artifact.release.capabilities) {
         expect(capability.access).toBe(publicCapabilities.has(capability.id) ? "public" : "authenticated");
         expect(capability.bindings.every((binding) => binding.transport === "http")).toBe(true);
@@ -38,7 +38,7 @@ test("the official Registry release uses authenticated account operations and ha
     );
 });
 
-test("Registry SDK generation pins the reviewed availability-diagnostics release digest", async () => {
+test("Registry SDK generation pins the reviewed collection-lifecycle release digest", async () => {
     const artifact = await admitContractReleaseJson(await readFile(compiled));
-    expect(artifact.digest).toBe("sha256:55ad112d89e38915ccb21fc6cc7ebe65d43d670c76da79be6d465f79758e0ce5");
+    expect(artifact.digest).toBe("sha256:16456c59ce15b4ba43fdf2d02909d548cd72e2a6a3a6aeea676d3f47af6c0e8f");
 });

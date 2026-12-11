@@ -179,7 +179,7 @@ for (;;) {
                         `ULVIA_TEST_TLS_ADDRESSES=${JSON.stringify(addresses)}`,
                         image,
                         "test",
-                        "packages/runtimes/ulvia-provider-server/tests/hosting/tls/acme.docker.test.ts",
+                        "./packages/runtimes/ulvia-provider-server/tests/hosting/tls/acme.docker.test.ts",
                     ],
                     180_000,
                     false,

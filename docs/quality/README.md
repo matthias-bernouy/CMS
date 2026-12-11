@@ -7,6 +7,7 @@ evidence still referenced by active release, incident or benchmark work.
 
 ## Retained reports
 
+- [Collection lifecycle implementation and validation — 2026-12-11](2026-12-11-collection-lifecycle.md).
 - [Site compositions and catalogue visibility: implementation — 2026-12-10](2026-12-10-slots-catalogue-implementation.md).
 - [Site compositions, catalogue visibility and preparation quotas — 2026-12-10](2026-12-10-slots-catalogue-investigation.md).
 - [Release 1.0.27 qualification — 2026-12-08](2026-12-08-release-1.0.27-validation.md).

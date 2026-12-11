@@ -15,6 +15,7 @@ export type ProviderRuntimeEnv = Readonly<{
     ULVIA_EMBEDDING_MODEL_DIR?: string;
     ULVIA_BOOTSTRAP_DIR?: string;
     ULVIA_CAPTURE_SOCKET?: string;
+    ULVIA_REPOSITORY_ARCHIVE_RETENTION_DAYS?: number;
     ULVIA_MAINTENANCE_FILE?: string;
 }>;
 
@@ -51,7 +52,15 @@ export function readProviderRuntimeEnv(source: RuntimeEnvSource): ProviderRuntim
     } catch {
         throw new Error("ULVIA_PROVIDER_OPERATOR_TOKEN is invalid");
     }
+    const retention = source.ULVIA_REPOSITORY_ARCHIVE_RETENTION_DAYS;
+    if (
+        retention !== undefined &&
+        (!/^[0-9]+$/u.test(retention) || Number(retention) < 1 || Number(retention) > 3650)
+    ) {
+        throw new Error("ULVIA_REPOSITORY_ARCHIVE_RETENTION_DAYS must be between 1 and 3650");
+    }
     return {
+        ...(retention === undefined ? {} : { ULVIA_REPOSITORY_ARCHIVE_RETENTION_DAYS: Number(retention) }),
         ULVIA_PROVIDER_PORT,
         ULVIA_PROVIDER_HOST: parseListenerHost(source.ULVIA_PROVIDER_HOST),
         ULVIA_PROVIDER_PUBLIC_URL,

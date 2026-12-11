@@ -59,7 +59,10 @@ namespace metadata does not expose internal account identifiers.
 
 Publication preserves bounded metadata and streamed assets, SHA-256 verification,
 admission, evolution rules, immutable coordinates, retry receipts and artifact-last
-visibility. Yank/restore changes catalogue metadata rather than immutable bytes.
+visibility. Yank metadata changes do not delete immutable bytes. Collection
+archive/restore uses separate owner-authorized APIs for a version or an entire
+collection, with dependency-checked deletion after a fixed retention window.
+See [collection lifecycle](../../packages/features/repository/docs/repository/collection-lifecycle.md).
 The filesystem adapters retain their atomic-write and recovery responsibilities;
 Mongo stores instance-scoped account ownership. This is a single-replica design,
 not distributed storage.

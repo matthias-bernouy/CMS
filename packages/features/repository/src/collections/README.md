@@ -46,6 +46,8 @@ example nor an admitted recipe creates a live Page by itself.
 | Publication and exact reviewed switches | [Release upgrades](../../../../../docs/architecture/release-upgrades.md) |
 
 The [test fixture](../../fixtures/collections/v1/README.md) exercises admission
-without a running Provider. A collection uninstall is not exposed by the official
-Installations API: dependency checks alone do not account for Pages, local Blocs
-and theme overrides.
+without a running Provider. The official Installations API exposes
+`uninstall-collection` and `uninstall-contract`, with current revisions and
+complete authoritative usage checks. See [uninstallation](../../docs/installations/uninstallation.md).
+Repository archiving and delayed deletion are separate operations; see
+[collection lifecycle](../../docs/repository/collection-lifecycle.md).

@@ -1,10 +1,22 @@
 import { describe, expect, test } from "bun:test";
 import { checkWorkspaceArchitecture } from "../../core/checkWorkspace";
 import { createWorkspaceFixture, manifest, ofKind } from "../checkWorkspace.fixture";
+import { repositoryArchitectureOptions } from "../../repository/repositoryPolicy";
 
 const { createWorkspace } = createWorkspaceFixture();
 
 describe("workspace source policies", () => {
+    test("repository policy excludes generated worktree copies while retaining maintained source checks", async () => {
+        const root = await createWorkspace({
+            "quality/current.test.ts": "test.only('current', () => {});\n",
+            "artifacts/worktrees/another/quality/copied.test.ts": "test.only('copy', () => {});\n",
+        });
+        const violations = await checkWorkspaceArchitecture({
+            ...repositoryArchitectureOptions(root),
+            browserEntryPaths: [],
+        });
+        expect(ofKind(violations, "focused-test").map(({ file }) => file)).toEqual(["quality/current.test.ts"]);
+    });
     test("ratchets environment reads and reports only new occurrences", async () => {
         const root = await createWorkspace({
             "packages/features/domain/package.json": manifest("@fixture/domain", {

@@ -21,8 +21,6 @@ Usage:
   ulvia capture-worker --socket <absolute-path> [--browser-path <absolute-path>]
   ulvia push <publisher/id@version | all> [--repository <url>]
   ulvia pull <kind> <publisher/id@version> --repository <url>
-  ulvia yank <kind> <publisher/id@version> --repository <url> --reason <text>
-  ulvia restore <kind> <publisher/id@version> --repository <url>
   ulvia prune
 
 Commands:
@@ -42,8 +40,6 @@ Commands:
   release      Validate and store one resource or a recursive resource batch
   push         Publish one local release or all non-yanked local releases
   pull         Validate and store one exact remote release locally
-  yank         Hide a remote release from new catalogue resolutions
-  restore      Make a yanked remote release resolvable again
   prune        Remove all local repository contents
 
 Environment:
@@ -80,18 +76,7 @@ export async function runCli(args: readonly string[], options: CliOptions = {}):
         return;
     }
     if (
-        ![
-            ...LOCAL_COMMANDS,
-            "repository",
-            "namespace",
-            "release",
-            "preview",
-            "push",
-            "pull",
-            "yank",
-            "restore",
-            "prune",
-        ].includes(command)
+        ![...LOCAL_COMMANDS, "repository", "namespace", "release", "preview", "push", "pull", "prune"].includes(command)
     ) {
         throw new Error(`Unknown command: ${command}`);
     }
@@ -101,7 +86,7 @@ export async function runCli(args: readonly string[], options: CliOptions = {}):
     const cwd = options.cwd ?? process.cwd();
     const paths = resolveUlviaPaths(environment, options.home);
     await ensureUlviaPaths(paths);
-    if (["namespace", "push", "pull", "yank", "restore"].includes(command)) {
+    if (["namespace", "push", "pull"].includes(command)) {
         environment.ULVIA_REPOSITORY_URL =
             environment.ULVIA_REPOSITORY_URL?.trim() ||
             (await readClientConfig(environment.ULVIA_CONFIG_DIR)).repository?.url;
@@ -131,7 +116,7 @@ export async function runCli(args: readonly string[], options: CliOptions = {}):
         await releaseCommand(args.slice(1), cwd, paths.repository, log);
         return;
     }
-    if (command === "push" || command === "pull" || command === "yank" || command === "restore") {
+    if (command === "push" || command === "pull") {
         const { remoteCommand } = await import("./commands/remote");
         await remoteCommand(command, args.slice(1), paths.repository, environment, log);
         return;

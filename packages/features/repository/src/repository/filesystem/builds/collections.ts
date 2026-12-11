@@ -1,3 +1,4 @@
+import { assertCollectionPublication } from "../mutations/lifecycle/guards";
 import type { CollectionVerifier } from "repository/collections/sources/verification";
 import { admitCollectionReleaseJson } from "repository/collections/core/admission/admitCollectionRelease";
 import { withRepositoryWriteLock } from "../core/lock";
@@ -27,6 +28,7 @@ export async function publishCollectionBundle(
     if (envelope.sourceJson === undefined) {
         // Exact historical replays only verify immutable bytes, independent of current dependency yanks.
         const release = parseCollectionReleaseJson(envelope.canonicalJson);
+        await assertCollectionPublication(root, release);
         const existing = await repository.getMetadata(release.publisherId, release.collectionId, release.version);
         if (!existing || existing.canonicalJson !== envelope.canonicalJson) {
             throw new RepositoryRequestError("REJECTED", "New collection publications require editable sources");

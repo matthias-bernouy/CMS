@@ -19,8 +19,8 @@ test("CLI login, publication, transfer and suspension use the authenticated acco
         const definition = JSON.parse(await readFile(join(source, "definition.json"), "utf8"));
         const coordinate = `${definition.contractId}@${definition.version}`;
         await f.run(["push", "contract", coordinate]);
-        await f.run(["yank", "contract", coordinate, "--reason", "Test account publication"]);
-        await f.run(["restore", "contract", coordinate]);
+        await expect(f.run(["yank", "contract", coordinate, "--reason", "Test"])).rejects.toThrow("Unknown command");
+        await expect(f.run(["restore", "contract", coordinate])).rejects.toThrow("Unknown command");
         const other = await f.application.account("example--other--owner");
         await f.run(["namespace", "transfer", "ulvia", "--account", other.accountId]);
         expect((await f.application.namespaces.get("ulvia"))?.revision).toBe(2);

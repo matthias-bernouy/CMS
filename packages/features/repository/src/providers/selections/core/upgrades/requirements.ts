@@ -38,6 +38,15 @@ export async function validateCapabilityUsage(
     const before = source === selections ? nodes : await selectedContractNodes(source, releases);
     const comparisons = new Map<string, boolean>();
     const issues: ContractUpgradeIssue[] = [];
+    for (const reference of usage.contracts ?? []) {
+        if (!nodes.some((node) => node.lineage.some((release) => release.contractId === reference.contractId))) {
+            issues.push({
+                code: "required-contract",
+                location: reference.location,
+                message: `Contract ${reference.contractId} is still used`,
+            });
+        }
+    }
     const pending = [...usage.requirements];
     const expanded = new Set<string>();
     for (const denial of grants.denied) {

@@ -4,7 +4,6 @@ import { formatCoordinate, parseRemoteArguments, remoteUsage, type RemoteAction 
 import { RemoteAssetFileSink } from "./assetSink";
 import { storeLocal } from "./storage";
 import { pushCommand } from "./push";
-import { remoteRepositoryCredential } from "../namespace/credentials";
 
 export async function remoteCommand(
     action: RemoteAction,
@@ -17,7 +16,7 @@ export async function remoteCommand(
         log(remoteUsage(action));
         return;
     }
-    const { selection, repositoryUrl, reason } = parseRemoteArguments(action, args, environment);
+    const { selection, repositoryUrl } = parseRemoteArguments(action, args, environment);
     if (action === "push") {
         await pushCommand(selection, repositoryUrl, repositoryRoot, environment, log);
         return;
@@ -31,17 +30,7 @@ export async function remoteCommand(
         id: selection.id,
         version: selection.version,
     };
-    const client = new RemoteRepositoryClient(
-        repositoryUrl,
-        action === "pull"
-            ? undefined
-            : await remoteRepositoryCredential(repositoryUrl, coordinate.publisherId, environment),
-    );
-    if (action === "yank" || action === "restore") {
-        await client.yank(coordinate, action === "restore" ? null : reason!);
-        log(`${action === "restore" ? "Restored" : "Yanked"} ${formatCoordinate(coordinate)}`);
-        return;
-    }
+    const client = new RemoteRepositoryClient(repositoryUrl);
     const sink = new RemoteAssetFileSink(repositoryRoot);
     const remote = await client.pull(coordinate, sink);
     let added: boolean;

@@ -1,3 +1,5 @@
+import { CollectionLifecycleStorage } from "../../mutations/lifecycle/storage";
+import { effectiveArchive } from "../../mutations/lifecycle/state";
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { compareSemVer, isCanonicalSemVer, releaseChannel } from "@bernouy/ulvia-contracts/compatibility";
@@ -50,9 +52,14 @@ export async function collectionReferences(
         }
         versions.sort((a, b) => compareSemVer(a, b) || (a < b ? -1 : a > b ? 1 : 0));
     }
+    const lifecycle = await new CollectionLifecycleStorage(root).read({
+        publisherId,
+        collectionId: input.collectionId,
+    });
     return versions
         .filter(
             (version) =>
+                !effectiveArchive(lifecycle, version) &&
                 (input.channel === "all" || releaseChannel(version) === input.channel) &&
                 !yanked.has(`collection\0${publisherId}\0${input.collectionId}\0${version}`),
         )

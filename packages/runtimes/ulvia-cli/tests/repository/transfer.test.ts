@@ -3,6 +3,7 @@ import { expect, test } from "bun:test";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { RemoteRepositoryClient } from "@bernouy/repository/repository/publication";
 import { runCli } from "../../src/cli";
 import { LocalArtifactFiles, LocalCollectionRepository } from "@bernouy/repository/repository/filesystem";
 import { startTestRepository } from "./fixture";
@@ -72,11 +73,14 @@ test("CLI push and pull preserve every official artifact kind through a remote r
             log: () => undefined,
         });
         const accessVersion = await definitionVersion(join(repositoryRoot, "contracts", "cms", "cms.access"));
-        const accessCoordinate = `ulvia/cms.access@${accessVersion}`;
-        await runCli(["yank", "contract", accessCoordinate, "--reason", "Temporarily unavailable"], {
-            environment: environment(sourceData),
-            log: () => undefined,
-        });
+        const client = new RemoteRepositoryClient(server.url, await server.claim());
+        const accessCoordinate = {
+            kind: "contract",
+            publisherId: "ulvia",
+            id: "ulvia/cms.access",
+            version: accessVersion,
+        } as const;
+        await client.yank(accessCoordinate, "Temporarily unavailable");
         expect(
             (
                 (await (
@@ -95,10 +99,7 @@ test("CLI push and pull preserve every official artifact kind through a remote r
                 )
             ).status,
         ).toBe(200);
-        await runCli(["restore", "contract", accessCoordinate], {
-            environment: environment(sourceData),
-            log: () => undefined,
-        });
+        await client.yank(accessCoordinate, null);
 
         const collectionDirectory = resolve(import.meta.dir, "../stack/fixtures/smoke-kit");
         const collectionVersion = await definitionVersion(collectionDirectory);
@@ -122,15 +123,19 @@ test("CLI push and pull preserve every official artifact kind through a remote r
         expect(await new LocalArtifactFiles(join(targetData, "repository")).list("providers")).toHaveLength(1);
         expect(await new LocalCollectionRepository(join(targetData, "repository")).list()).toHaveLength(1);
 
-        await runCli(["yank", "collection", collectionCoordinate, "--reason", "Superseded"], {
-            environment: environment(sourceData),
-            log: () => undefined,
-        });
+        const archive = {
+            publisherId: "ulvia.test",
+            collectionId: "ulvia.test/smoke-kit",
+            version: collectionVersion,
+            namespaceRevision: 1,
+        };
+        await server.application.service.archives.change(
+            { ...archive, expectedRevision: 0, reason: "Superseded" },
+            true,
+            "fixture-owner",
+        );
         expect((await catalogue("collection")).releases).toEqual([]);
-        await runCli(["restore", "collection", collectionCoordinate], {
-            environment: environment(sourceData),
-            log: () => undefined,
-        });
+        await server.application.service.archives.change({ ...archive, expectedRevision: 1 }, false, "fixture-owner");
         expect((await catalogue("collection")).releases).toHaveLength(1);
     } finally {
         await server.stop();

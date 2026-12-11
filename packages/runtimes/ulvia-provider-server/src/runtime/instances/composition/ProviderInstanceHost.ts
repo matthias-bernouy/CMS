@@ -416,6 +416,7 @@ export class ProviderInstanceHost {
                     this.#documentation.model,
                     this.#registryVectors,
                     this.#verification,
+                    this.env.ULVIA_REPOSITORY_ARCHIVE_RETENTION_DAYS ?? 30,
                 );
             }
             const readReport = async (endpoint: string, token: string) =>

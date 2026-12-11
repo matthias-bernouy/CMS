@@ -56,3 +56,7 @@ The [package manifest](package.json) defines internal exports. Distribution bund
 workspace dependencies into the public CLI; `dist/types/` stays separate from the
 generated `dist/bootstrap/` system snapshot. [AGENTS.md](AGENTS.md) defines local
 implementation invariants.
+
+Collection archive/restore and contract/collection uninstallation use the CMS
+API. The CLI has no `yank` or root `restore` command. Infrastructure
+`backup restore` remains a separate installation recovery operation.

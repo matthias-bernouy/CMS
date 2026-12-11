@@ -7,6 +7,7 @@ import { prepareCollectionPublication } from "./publication/collection-cases";
 import { preparePublicationRead, PUBLICATION_READERS } from "./publication/read/contract";
 import { prepareCollectionRead } from "./publication/read/collection";
 import { registryReadScenarios } from "./catalogue-read/plan";
+import { COLLECTION_LIFECYCLE, prepareCollectionLifecycle } from "./lifecycle/cases";
 import type { CapabilityInventory } from "../../capabilities/types";
 
 export function repositoryScenarios(inventory: CapabilityInventory, fixture: string) {
@@ -58,6 +59,25 @@ export function repositoryScenarios(inventory: CapabilityInventory, fixture: str
         ["invalidation"],
     );
     return [
+        ...lifecycleScenarios(
+            inventory,
+            fixture,
+            "repository-archive",
+            "ulvia/repository",
+            COLLECTION_LIFECYCLE,
+            (environment, capability, obligation) =>
+                prepareCollectionLifecycle(inventory, environment, capability, obligation.binding, obligation.variant),
+        ),
+        ...lifecycleScenarios(
+            inventory,
+            fixture,
+            "repository-archive-read",
+            "ulvia/repository",
+            ["get-collection-archive-state"],
+            (environment, capability, obligation) =>
+                prepareCollectionLifecycle(inventory, environment, capability, obligation.binding, obligation.variant),
+            ["nominal", "cold", "warm", "concurrent", "invalidation"],
+        ),
         ...namespaces,
         ...publications,
         ...collections,

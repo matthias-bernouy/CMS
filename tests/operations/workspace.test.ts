@@ -16,7 +16,7 @@ test("verify retains functional acceptance and static performance guards without
         continueOnFailure: true,
     });
     expect(steps.find(({ env }) => env?.ULVIA_RUN_EDGE_SMOKE === "1")?.args).toContain(
-        "packages/runtimes/ulvia-cli/tests/stack/edge-smoke.browser.test.ts",
+        "./packages/runtimes/ulvia-cli/tests/stack/edge-smoke.browser.test.ts",
     );
     expect(steps.find(({ env }) => env?.ULVIA_RUN_COLLECTION_STYLE_BROWSER === "1")).toMatchObject({
         args: ["bun", "test", "./tests/integration/collections/animations.browser.test.ts"],
@@ -35,19 +35,19 @@ test("verify retains functional acceptance and static performance guards without
         continueOnFailure: true,
     });
     expect(steps.find(({ env }) => env?.ULVIA_RUN_FORMS_MONGO === "1")?.args).toContain(
-        "packages/features/forms/tests/mongo.test.ts",
+        "./packages/features/forms/tests/mongo.test.ts",
     );
     expect(steps.find(({ env }) => env?.ULVIA_RUN_FORMS_JOURNEY === "1")?.args).toContain(
-        "tests/integration/instance/forms/journey.test.ts",
+        "./tests/integration/instance/forms/journey.test.ts",
     );
     expect(steps.find(({ env }) => env?.ULVIA_RUN_ACCESS_EVENTS_MONGO === "1")?.args).toContain(
-        "packages/features/auth/tests/accounts/events/mongo.test.ts",
+        "./packages/features/auth/tests/accounts/events/mongo.test.ts",
     );
     expect(steps.find(({ env }) => env?.ULVIA_RUN_ACCESS_EVENTS_JOURNEY === "1")?.args).toContain(
-        "tests/integration/instance/accounts/journey.test.ts",
+        "./tests/integration/instance/accounts/journey.test.ts",
     );
     expect(steps.find(({ env }) => env?.ULVIA_RUN_PUBLICATION_AVAILABILITY === "1")?.args).toContain(
-        "tests/integration/instance/publication/availability.docker.test.ts",
+        "./tests/integration/instance/publication/availability.docker.test.ts",
     );
     expect(steps.filter(({ args }) => args.includes("infra/images/build.ts"))).toHaveLength(1);
     const version = steps.find(({ args }) => args.includes("infra/images/build.ts"))!.args.at(-1)!;
@@ -65,6 +65,14 @@ test("verify retains functional acceptance and static performance guards without
         "tests/performance/benchmarks/collections/repository/run.ts",
     ]) {
         expect(steps.some(({ args }) => args.includes(removed))).toBe(false);
+    }
+});
+
+test("verify uses explicit filesystem paths instead of matching archived worktree test names", () => {
+    const steps = workspaceSteps("verify", []).filter(({ args }) => args[0] === "bun" && args[1] === "test");
+    expect(steps.length).toBeGreaterThan(0);
+    for (const step of steps) {
+        expect(step.args.slice(2).every((path) => path.startsWith("./"))).toBe(true);
     }
 });
 

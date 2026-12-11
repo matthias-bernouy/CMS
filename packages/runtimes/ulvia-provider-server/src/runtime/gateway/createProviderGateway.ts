@@ -6,6 +6,7 @@ import { createMachinePreparer } from "./providers/authority/prepareMachine";
 import { createDispatchPreparer } from "./providers/authority/prepareDispatch";
 import { gatewayObservability } from "@bernouy/cms-gateway/observability/node";
 import { createNativeContractUpgrades } from "./native/contractUpgrades";
+import { workflowUsage } from "../recovery/workflows/usage";
 import { capabilityGranted } from "@bernouy/ulvia-providers/selections";
 import { ProviderIdentityAliases } from "@bernouy/cms-gateway/identity";
 import {
@@ -164,13 +165,18 @@ export async function createProviderGateway(
         {
             usage: async () => {
                 const inventory = await stores.collectionUpgrades.inventory(siteId);
+                const workflows = await workflowUsage(stores.db);
                 return {
-                    complete: inventory.complete,
-                    revision: inventory.digest,
-                    unknown: inventory.unknown,
-                    requirements: inventory.references.flatMap((reference) =>
-                        reference.type !== "resource" && reference.scope === "runtime" ? [reference] : [],
-                    ),
+                    complete: inventory.complete && workflows.complete,
+                    revision: JSON.stringify([inventory.digest, workflows.revision]),
+                    unknown: [...inventory.unknown, ...workflows.unknown],
+                    contracts: workflows.contracts,
+                    requirements: [
+                        ...workflows.requirements,
+                        ...inventory.references.flatMap((reference) =>
+                            reference.type !== "resource" && reference.scope === "runtime" ? [reference] : [],
+                        ),
+                    ],
                 };
             },
             served: async (selection) => {

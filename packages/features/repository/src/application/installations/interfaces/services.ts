@@ -58,7 +58,8 @@ export interface InstallationServices {
         CollectionStore,
         "listInstalled" | "readInstalled" | "revision" | "getRelease" | "installMany" | "saveConfiguration"
     >;
-    readonly collectionUpgrades: Pick<CollectionUpgradeService, "inventory" | "storage" | "plan" | "apply" | "resume">;
+    readonly collectionUpgrades: Pick<CollectionUpgradeService, "inventory" | "storage" | "plan" | "apply" | "resume"> &
+        Partial<Pick<CollectionUpgradeService, "uninstall">>;
     readonly gateway?: InstallationGateway;
     readonly management?: InstallationManagement;
     readonly sources?: CollectionSourceReader;

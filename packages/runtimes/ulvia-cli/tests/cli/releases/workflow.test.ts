@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { RemoteRepositoryClient } from "@bernouy/repository/repository/publication";
 import { runCli } from "../../../src/cli";
 import {
     LocalArtifactFiles,
@@ -10,7 +11,7 @@ import {
 } from "@bernouy/repository/repository/filesystem";
 import { startTestRepository } from "../../repository/fixture";
 
-test("portable workflows survive CLI release, push, pull, yank and immutable retries", async () => {
+test("portable workflows survive CLI release, push, pull and API withdrawal with immutable retries", async () => {
     const root = await mkdtemp(join(tmpdir(), "ulvia-workflow-transfer-"));
     const source = join(root, "source");
     const target = join(root, "target");
@@ -61,7 +62,9 @@ test("portable workflows survive CLI release, push, pull, yank and immutable ret
         await runCli(["push", "all"], options(source));
         await runCli(["pull", "workflow", "ulvia/check@1.0.0"], options(target));
         expect(await releases(target).getMetadata("ulvia", "ulvia/check", "1.0.0")).toEqual(original);
-        await runCli(["yank", "workflow", "ulvia/check@1.0.0", "--reason", "Review"], options(source));
+        const client = new RemoteRepositoryClient(server.url, await server.claim());
+        const coordinate = { kind: "workflow", publisherId: "ulvia", id: "ulvia/check", version: "1.0.0" } as const;
+        await client.yank(coordinate, "Review");
         const catalogue = () =>
             fetch(`${server.url}/.cms/call/ulvia/repository/v1/artifacts/catalogue`, {
                 method: "QUERY",
@@ -69,7 +72,7 @@ test("portable workflows survive CLI release, push, pull, yank and immutable ret
                 body: JSON.stringify({ kind: "workflow", limit: 10 }),
             }).then((response) => response.json()) as Promise<{ releases: unknown[] }>;
         expect((await catalogue()).releases).toHaveLength(0);
-        await runCli(["restore", "workflow", "ulvia/check@1.0.0"], options(source));
+        await client.yank(coordinate, null);
         expect((await catalogue()).releases).toHaveLength(1);
         await writeFile(join(folder, "definition.json"), JSON.stringify({ ...manifest, name: "Changed" }));
         await expect(runCli(["release", folder], options(source))).rejects.toThrow(/different|already|immutable/);

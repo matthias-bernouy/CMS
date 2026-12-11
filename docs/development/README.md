@@ -41,6 +41,9 @@ Building workspace sources alone does not update a running image. Use
 [deployment lifecycle](deployment-lifecycle.md) for state paths, upgrade planning,
 maintenance, backups, rollback and interrupted-operation recovery.
 
+See [collection lifecycle maintenance](collection-lifecycle.md) for Repository
+archive retention, automatic purge and instance uninstallation controls.
+
 ## Checks and build
 
 | Command | Purpose |

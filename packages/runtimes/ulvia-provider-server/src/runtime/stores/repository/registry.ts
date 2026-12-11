@@ -6,6 +6,7 @@ import { RepositoryCapabilityService, RepositoryCapabilityError } from "@bernouy
 import { RepositoryNamespaces } from "@bernouy/repository/repository/namespaces";
 import { MongoRepositoryNamespaces } from "@bernouy/repository/repository/namespaces/mongo";
 import {
+    FilesystemCollectionLifecycle,
     FilesystemRegistryReads,
     FilesystemRepositoryCatalogueIndex,
     FilesystemRepositoryPublicationRegistry,
@@ -18,16 +19,18 @@ import { FilesystemRepositorySourceStore } from "@bernouy/repository/repository/
 import { RepositorySearch } from "@bernouy/repository/repository/search";
 import { FilesystemRepositorySearchSource } from "@bernouy/repository/repository/search/filesystem";
 import { ProviderCapabilityDispatchError } from "@bernouy/ulvia-provider";
+import { RecoverySupervisor } from "../../recovery/RecoverySupervisor";
 import type { ProviderStores } from "../providerStores";
 
 /** One explicitly enabled registry, isolated by the Provider instance's database and files. */
 export async function createInstanceRepository(
-    stores: Pick<ProviderStores, "db" | "users">,
+    stores: Pick<ProviderStores, "db" | "users" | "logger">,
     filesDirectory: string,
     instanceId: string,
     model: Embeddings,
     vectors: VectorStore,
     verifier?: CollectionVerifier,
+    retentionDays = 30,
 ) {
     const root = join(filesDirectory, "repository");
     await recoverRepositoryStorage(root);
@@ -59,7 +62,19 @@ export async function createInstanceRepository(
         throw error;
     }
     const search = new RepositorySearch(new FilesystemRepositorySearchSource(root, index), model, vectors);
+    const lifecycle = new FilesystemCollectionLifecycle(root, () => index.invalidate(), retentionDays);
+    const purge = new RecoverySupervisor(
+        async () => {
+            await lifecycle.purgeDue();
+            return 0;
+        },
+        60_000,
+        25,
+        (error) => stores.logger.error("repository.collection.purge.failed", {}, error),
+    );
+    await purge.start(false);
     const service = new RepositoryCapabilityService({
+        collectionLifecycle: lifecycle,
         repositoryId: instanceId,
         namespaces,
         uploads,
@@ -75,10 +90,21 @@ export async function createInstanceRepository(
         service,
         namespaces,
         close: async () => {
-            try {
-                await search.close();
-            } finally {
-                await uploads.close();
+            const errors: unknown[] = [];
+            for (const close of [
+                () => purge.stop(),
+                () => lifecycle.close(),
+                () => search.close(),
+                () => uploads.close(),
+            ]) {
+                try {
+                    await close();
+                } catch (error) {
+                    errors.push(error);
+                }
+            }
+            if (errors.length) {
+                throw new AggregateError(errors, "Repository shutdown failed");
             }
         },
         async withUserDeletion(sub: string, deletion: () => Promise<void>) {

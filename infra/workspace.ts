@@ -157,7 +157,17 @@ export function workspaceSteps(action: string | undefined, args: string[]): Work
             args: ["bun", "run", "packages/runtimes/ulvia-provider-server/tests/hosting/tls/run.ts"],
             env: candidateImages,
         },
-    ];
+    ].map((step) => {
+        if (step.args[0] !== "bun" || step.args[1] !== "test") {
+            return step;
+        }
+        return {
+            ...step,
+            args: step.args.map((argument, index) =>
+                index > 1 && /^(packages|tests)\//u.test(argument) ? `./${argument}` : argument,
+            ),
+        };
+    });
 }
 
 /** Diagnostic stage failures remain fatal overall, but must not hide later acceptance evidence. */

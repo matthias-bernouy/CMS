@@ -4,6 +4,7 @@ import { join, resolve } from "node:path";
 import { runCli } from "../../../../packages/runtimes/ulvia-cli/src/cli";
 import { readClientConfig } from "../../../../packages/runtimes/ulvia-cli/src/runtime/repository/config";
 import { writeAuthoredContractFixture } from "../../../../packages/runtimes/ulvia-cli/tests/authoredContractFixture";
+import { RepositoryNamespaceClient } from "@bernouy/repository/repository/namespaces";
 import { RemoteRepositoryClient } from "@bernouy/repository/repository/publication";
 import { HttpCollectionRepository } from "@bernouy/repository/collections/http";
 import { HttpProviderRepository } from "@bernouy/repository/providers/http";
@@ -72,11 +73,22 @@ export async function exerciseCli(root: string, origin: string, token: string) {
     expect((await contracts.list("ulvia/contract")).some((entry) => entry.id === "journey.cli/journey.cli.ping")).toBe(
         true,
     );
-    await run(["yank", "contract", coordinate, "--reason", "Integration verification"]);
+    const repositoryId = (await readClientConfig(join(data, "config"))).repository!.repositoryId;
+    const namespaces = new RepositoryNamespaceClient(origin, {
+        credential: { origin, repositoryId, resolveToken: async () => token },
+    });
+    const publisher = new RemoteRepositoryClient(origin, await namespaces.ownedCredential("journey.cli"));
+    const reference = {
+        kind: "contract",
+        publisherId: "journey.cli",
+        id: "journey.cli/journey.cli.ping",
+        version: "1.0.0",
+    } as const;
+    await publisher.yank(reference, "Integration verification");
     expect((await contracts.list("ulvia/contract")).some((entry) => entry.id === "journey.cli/journey.cli.ping")).toBe(
         false,
     );
-    await run(["restore", "contract", coordinate]);
+    await publisher.yank(reference, null);
     expect((await contracts.list("ulvia/contract")).some((entry) => entry.id === "journey.cli/journey.cli.ping")).toBe(
         true,
     );

@@ -1,3 +1,4 @@
+import { collectionArchive } from "./mutations/lifecycle/guards";
 import { LocalWorkflowReleases } from "./artifacts/workflows";
 import type { CollectionReferenceScope } from "./artifacts/discovery/collectionReferences";
 import type { CollectionVerifier } from "repository/collections/sources/verification";
@@ -62,7 +63,11 @@ export class FilesystemRepositoryCatalogueIndex implements RepositoryCatalogueRe
     private revision = 0;
     private readonly refreshing = new Map<RepositoryCatalogueType, Promise<Snapshot>>();
 
-    constructor(root: string, verifier?: CollectionVerifier) {
+    constructor(
+        private readonly collectionsRoot: string,
+        verifier?: CollectionVerifier,
+    ) {
+        const root = this.collectionsRoot;
         const files = new LocalArtifactFiles(root);
         this.yanks = new LocalRepositoryYanks(root);
         this.collections = new LocalCollectionRepository(root, verifier);
@@ -155,7 +160,10 @@ export class FilesystemRepositoryCatalogueIndex implements RepositoryCatalogueRe
     private async collectionEntries(): Promise<readonly RepositoryCatalogueEntry[]> {
         const entries: RepositoryCatalogueEntry[] = [];
         for (const { release, digest } of await this.collections.listMetadata()) {
-            if (await this.yanks.get("collection", release.publisherId, release.collectionId, release.version)) {
+            if (
+                (await collectionArchive(this.collectionsRoot, release)) ||
+                (await this.yanks.get("collection", release.publisherId, release.collectionId, release.version))
+            ) {
                 continue;
             }
             const browser = collectionBrowserRisk(release);

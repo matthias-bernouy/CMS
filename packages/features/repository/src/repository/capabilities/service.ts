@@ -3,6 +3,7 @@ import { repositoryReads } from "./reads";
 import { repositoryNamespaces } from "./namespaces";
 import { repositorySources } from "./sources";
 import { repositoryPublications } from "./uploads";
+import { repositoryCollectionArchives } from "./collectionArchives";
 
 export { RepositoryRequestError as RepositoryCapabilityError } from "../core/errors";
 
@@ -12,10 +13,12 @@ export class RepositoryCapabilityService {
     readonly namespaces;
     readonly sources;
     readonly publications;
+    readonly archives;
     constructor(ports: RepositoryCapabilityPorts) {
         this.reads = repositoryReads(ports);
         this.namespaces = repositoryNamespaces(ports);
         this.sources = repositorySources(ports);
         this.publications = repositoryPublications(ports);
+        this.archives = repositoryCollectionArchives(ports);
     }
 }

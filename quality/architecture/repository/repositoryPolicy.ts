@@ -13,6 +13,7 @@ export const ENVIRONMENT_READ_BASELINE = {
 export function repositoryArchitectureOptions(rootDir: string): WorkspaceCheckOptions {
     return {
         rootDir,
+        ignoredPaths: ["artifacts"],
         browserEntryPaths: [
             "packages/features/content/src/browser/entries/blocRuntime.entry.ts",
             "packages/features/content/src/browser/entries/bindingCore.entry.ts",

@@ -4,7 +4,9 @@ The Repository publishes immutable contract, provider and collection releases. P
 
 ## Public catalogue
 
-Use `catalogue-list` for bounded pages of public release metadata. Optional `publisherId`, `id` and `version` filters match exact coordinates and apply before pagination. A cursor belongs to its resource kind and filters; changing those values requires starting a new page sequence. Resource details and a namespace's public publications use this same metadata API. Exact immutable downloads remain available through the release and asset capabilities, including after a release is yanked from new catalogue discovery.
+Use `catalogue-list` for bounded pages of public release metadata. Optional `publisherId`, `id` and `version` filters match exact coordinates and apply before pagination. A cursor belongs to its resource kind and filters; changing those values requires starting a new page sequence. Resource details and a namespace's public publications use this same metadata API. Exact immutable downloads remain available through the release and asset capabilities, including after a release is yanked from new catalogue discovery. Collection
+[archiving](collection-lifecycle.md) additionally schedules permanent deletion
+after a restoration window; exact downloads stop when that purge begins.
 
 ## Accounts and namespaces
 

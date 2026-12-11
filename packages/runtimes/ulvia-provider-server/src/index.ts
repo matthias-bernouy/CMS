@@ -213,8 +213,12 @@ try {
             (error) => logger.error("provider.transition.recovery.failed", {}, error),
         );
         await transitionRecovery.start(false);
-        formsDiscovery = new FormsDiscovery(instances, mongo, instanceHost, (error) =>
-            logger.error("forms.discovery.failed", {}, error),
+        formsDiscovery = new FormsDiscovery(
+            instances,
+            mongo,
+            instanceHost,
+            (error) => logger.error("forms.discovery.failed", {}, error),
+            env.CMS_FILES_DIR,
         );
         formsDiscovery.start();
         operationRecovery = waitForMaintenanceRelease(lifetime.signal)

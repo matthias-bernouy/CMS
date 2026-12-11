@@ -17,6 +17,7 @@ import { initializationList } from "repository/application/installations/capabil
 import { initializationPlan } from "repository/application/installations/capabilities/initialization/plan";
 import { initializationStatus } from "repository/application/installations/capabilities/initialization/status";
 import { defineFeature } from "@bernouy/ulvia-sdk";
+import { uninstallCollection, uninstallContract } from "./capabilities/upgrades/uninstallation/definitions";
 import { mapInstallationError } from "repository/application/installations/capabilities/policy/mapError";
 import { gatewayAuditAppend } from "repository/application/installations/capabilities/gateway/routing/gateway.audit.append";
 import { applyCollectionUpgrade } from "repository/application/installations/capabilities/upgrades/collections/apply-collection-upgrade";
@@ -68,12 +69,14 @@ export const installationsFeature = defineFeature({
     name: "CMS Installations",
     description:
         "Inspect and administer the collection installations, provider installations and contract selections of one CMS instance.",
-    version: "2.1.0",
+    version: "2.2.0",
     publisherId: "ulvia",
     catalogue: { icon: "installations", categories: ["administration", "content", "infrastructure"] },
     documents: new URL("../../../docs/installations/", import.meta.url),
     mapError: mapInstallationError,
     capabilities: [
+        uninstallCollection,
+        uninstallContract,
         repositoryArtifactsSearch,
         repositoryArtifactsGet,
         selectContract,

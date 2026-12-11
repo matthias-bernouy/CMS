@@ -1,6 +1,6 @@
 import type { RemoteCoordinate, RepositoryArtifactKind } from "@bernouy/repository/repository/publication";
 
-export type RemoteAction = "pull" | "push" | "restore" | "yank";
+export type RemoteAction = "pull" | "push";
 export type RemoteSelection =
     | { mode: "all" }
     | ({ mode: "one"; kind?: RepositoryArtifactKind } & Omit<RemoteCoordinate, "kind">);
@@ -16,22 +16,13 @@ export function parseRemoteArguments(
         const argument = args[index]!;
         if (argument.startsWith("--")) {
             const value = args[++index];
-            if (
-                !["--repository", "--reason"].includes(argument) ||
-                options.has(argument) ||
-                !value ||
-                value.startsWith("--")
-            ) {
+            if (!["--repository"].includes(argument) || options.has(argument) || !value || value.startsWith("--")) {
                 throw new Error(remoteUsage(action));
             }
             options.set(argument, value);
         } else {
             positional.push(argument);
         }
-    }
-    const reason = options.get("--reason");
-    if ((action === "yank" && !reason) || (action !== "yank" && reason)) {
-        throw new Error(remoteUsage(action));
     }
     let selection: RemoteSelection;
     if (action === "push" && positional.length === 1 && positional[0] === "all") {
@@ -47,7 +38,7 @@ export function parseRemoteArguments(
     if (!repositoryUrl) {
         throw new Error("No Repository selected. Run ulvia repository login <url> or use --repository <url>.");
     }
-    return { selection, repositoryUrl, reason };
+    return { selection, repositoryUrl };
 }
 
 export function formatCoordinate(value: RemoteCoordinate): string {
@@ -57,7 +48,7 @@ export function formatCoordinate(value: RemoteCoordinate): string {
 export function remoteUsage(action: RemoteAction): string {
     return action === "push"
         ? "Usage: ulvia push <publisher/id@version | all> [--repository <url>] (add a kind before the coordinate only to resolve ambiguity)"
-        : `Usage: ulvia ${action} <collection|contract|provider|workflow> <publisher/id@version> [--repository <url>]${action === "yank" ? " --reason <text>" : ""}`;
+        : `Usage: ulvia ${action} <collection|contract|provider|workflow> <publisher/id@version> [--repository <url>]`;
 }
 
 function parseCoordinate(value: string): Omit<RemoteCoordinate, "kind"> {

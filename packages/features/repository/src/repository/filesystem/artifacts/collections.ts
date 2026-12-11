@@ -1,7 +1,7 @@
 import type { CollectionVerifier } from "repository/collections/sources/verification";
 import { RepositoryRequestError } from "../../core/errors";
 import { createHash, randomUUID } from "node:crypto";
-import { link, readFile, readdir, rm } from "node:fs/promises";
+import { link, readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { isCollectionNamespace } from "repository/collections/core/namespace";
 import { CollectionPublicationError } from "repository/collections/core/errors";
@@ -15,13 +15,17 @@ import type { CollectionAssetDefinition } from "repository/collections/interface
 import type { VerifiedCollectionReleaseMetadata } from "repository/collections/interfaces/CollectionAdmission";
 import { isRepositoryIdentifier } from "@bernouy/ulvia-contracts/compatibility";
 import { durableWriteFile, ensureDurableDirectory, syncDirectory } from "repository/repository/filesystem/core/durable";
-import { listDirectories, writeImmutableFile } from "../core/immutableFiles";
+import { writeImmutableFile } from "../core/immutableFiles";
+import { collectionDirectories, collectionEntries } from "../mutations/lifecycle/evidence/entries";
 import { pruneRepository } from "../core/recovery";
 import { assetFileName } from "../core/assetFiles";
 import { ImmutableJsonCache } from "../core/immutableJsonCache";
 import { RecipeProjections } from "./discovery/projections";
 import { readCollectionHistory } from "./collectionHistory";
 import { VerifiedCollectionDocuments } from "./discovery/verifiedDocuments";
+import { CollectionLifecycleStorage } from "../mutations/lifecycle/storage";
+import { effectiveArchive } from "../mutations/lifecycle/state";
+import { collectionArchive, assertCollectionPublication } from "../mutations/lifecycle/guards";
 import type { CollectionRelease } from "repository/collections/interfaces/CollectionRelease";
 
 export class LocalCollectionRepository {
@@ -35,6 +39,7 @@ export class LocalCollectionRepository {
 
     async store(artifact: AdmittedCollectionRelease, beforeVisibility?: () => Promise<void>): Promise<boolean> {
         const { publisherId, collectionId, version } = artifact.release;
+        await assertCollectionPublication(this.root, artifact.release);
         const path = this.releasePath(publisherId, collectionId, version);
         const existing = await this.getMetadata(publisherId, collectionId, version);
         if (existing) {
@@ -96,19 +101,38 @@ export class LocalCollectionRepository {
         );
     }
 
-    async listMetadata(): Promise<VerifiedCollectionReleaseMetadata[]> {
+    async listMetadata(
+        limits: { maxDocuments?: number; maxBytes?: number; maxEntries?: number } = {},
+    ): Promise<VerifiedCollectionReleaseMetadata[]> {
+        let loadedBytes = 0;
+        const budget = limits.maxEntries === undefined ? undefined : { remaining: limits.maxEntries };
         const releases: VerifiedCollectionReleaseMetadata[] = [];
-        for (const publisher of await listDirectories(join(this.root, "releases"))) {
-            for (const collection of await listDirectories(join(this.root, "releases", publisher))) {
+        for (const publisher of await collectionDirectories(join(this.root, "releases"), budget)) {
+            for (const collection of await collectionDirectories(join(this.root, "releases", publisher), budget)) {
                 const folder = join(this.root, "releases", publisher, collection);
-                for (const entry of await readdir(folder, { withFileTypes: true })) {
+                const lifecycle = await new CollectionLifecycleStorage(this.root).read({
+                    publisherId: publisher,
+                    collectionId: `${publisher}/${collection}`,
+                });
+                for (const entry of await collectionEntries(folder, budget)) {
                     if (!entry.isFile() || !entry.name.endsWith(".json")) {
                         continue;
                     }
                     const version = entry.name.slice(0, -5);
-                    const artifact = await this.getMetadata(publisher, `${publisher}/${collection}`, version);
+                    const archive = effectiveArchive(lifecycle, version);
+                    if (archive?.status === "purging" || archive?.status === "deleted") {
+                        continue;
+                    }
+                    const artifact = await this.readMetadata(publisher, `${publisher}/${collection}`, version);
                     if (!artifact) {
                         throw new Error(`Release disappeared: ${publisher}/${collection}/${version}`);
+                    }
+                    loadedBytes += Buffer.byteLength(artifact.canonicalJson);
+                    if (
+                        releases.length >= (limits.maxDocuments ?? Infinity) ||
+                        loadedBytes > (limits.maxBytes ?? Infinity)
+                    ) {
+                        throw new Error("Collection metadata inventory exceeds its bounds");
                     }
                     releases.push(artifact);
                 }
@@ -135,6 +159,21 @@ export class LocalCollectionRepository {
     }
 
     async getMetadata(
+        publisherId: string,
+        collectionId: string,
+        version: string,
+        signal?: AbortSignal,
+    ): Promise<VerifiedCollectionReleaseMetadata | null> {
+        if (!validCoordinate(publisherId, collectionId, version)) {
+            return null;
+        }
+        const archive = await collectionArchive(this.root, { publisherId, collectionId, version });
+        if (archive?.status === "purging" || archive?.status === "deleted") {
+            return null;
+        }
+        return this.readMetadata(publisherId, collectionId, version, signal);
+    }
+    private async readMetadata(
         publisherId: string,
         collectionId: string,
         version: string,
@@ -190,6 +229,10 @@ export class LocalCollectionRepository {
         if (!document) {
             return null;
         }
+        const archive = await collectionArchive(this.root, { publisherId, collectionId, version });
+        if (archive?.status === "purging" || archive?.status === "deleted") {
+            return null;
+        }
         const project = (metadata: VerifiedCollectionReleaseMetadata) => ({
             definition: metadata.release.assets.find((asset) => asset.id === assetId),
             digest: metadata.digest,
@@ -225,12 +268,7 @@ export class LocalCollectionRepository {
     }
 
     private async readDocument(publisherId: string, collectionId: string, version: string) {
-        if (
-            !isRepositoryIdentifier(publisherId) ||
-            !isCollectionNamespace(collectionId) ||
-            resourcePublisher(collectionId) !== publisherId ||
-            !VERSION.test(version)
-        ) {
+        if (!validCoordinate(publisherId, collectionId, version)) {
             return null;
         }
         const path = this.releasePath(publisherId, collectionId, version);
@@ -281,4 +319,13 @@ function coordinate(artifact: CollectionIdentity): string {
 
 function releaseHash(value: string | Uint8Array): string {
     return createHash("sha256").update(value).digest("hex");
+}
+
+function validCoordinate(publisherId: string, collectionId: string, version: string): boolean {
+    return (
+        isRepositoryIdentifier(publisherId) &&
+        isCollectionNamespace(collectionId) &&
+        resourcePublisher(collectionId) === publisherId &&
+        VERSION.test(version)
+    );
 }

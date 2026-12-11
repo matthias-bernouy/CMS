@@ -50,6 +50,10 @@ const COMMANDS: Readonly<Record<string, Readonly<Record<string, "purge" | "neutr
         "connections.configure": "neutral",
     },
     "ulvia/repository": {
+        "archive-collection": "neutral",
+        "archive-collection-version": "neutral",
+        "restore-collection": "neutral",
+        "restore-collection-version": "neutral",
         "namespace-claim": "neutral",
         "namespace-suspend": "neutral",
         "namespace-transfer": "neutral",
@@ -139,6 +143,8 @@ const COMMANDS: Readonly<Record<string, Readonly<Record<string, "purge" | "neutr
         "site-blocs.archive": "purge",
     },
     "ulvia/cms.installations": {
+        "uninstall-collection": "purge",
+        "uninstall-contract": "purge",
         "select-contract": "purge",
         "initialization.apply": "purge",
         "initialization.repository.configure": "purge",

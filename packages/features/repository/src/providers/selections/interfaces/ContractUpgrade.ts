@@ -3,6 +3,7 @@ import type { ContractSelection } from "@bernouy/ulvia-providers/selections";
 import type { CapabilityGrantPolicy } from "@bernouy/ulvia-providers/selections";
 
 export type CapabilityUsageEvidence = Readonly<{
+    contracts?: readonly Readonly<{ contractId: string; location: string }>[];
     complete: boolean;
     revision: string;
     requirements: readonly Readonly<{

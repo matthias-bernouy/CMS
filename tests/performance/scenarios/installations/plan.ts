@@ -1,4 +1,6 @@
 import { lifecycleScenarios } from "../lifecycle";
+import { prepareCollectionRemoval } from "./removal/collections";
+import { prepareContractRemoval } from "./removal/contracts";
 import { sampleCollectionResources } from "./resources/samples";
 import { prepareCollectionMutation, COLLECTION_MUTATIONS } from "./collections";
 import { prepareRepositoryConfiguration, prepareRepositoryCreation } from "./repository";
@@ -68,6 +70,29 @@ export function installationScenarios(
             ),
     );
     return [
+        ...lifecycleScenarios(
+            inventory,
+            fixture,
+            "installation-removal",
+            "ulvia/cms.installations",
+            ["uninstall-collection"],
+            async (environment, _capability, obligation, sampleIndex) =>
+                prepareCollectionRemoval(
+                    await lease(environment),
+                    environment,
+                    await resources(environment, `uninstall-${obligation.binding}-${obligation.variant}`, sampleIndex),
+                    obligation.binding,
+                ),
+        ),
+        ...lifecycleScenarios(
+            inventory,
+            fixture,
+            "installation-removal",
+            "ulvia/cms.installations",
+            ["uninstall-contract"],
+            async (environment, _capability, obligation) =>
+                prepareContractRemoval(await lease(environment), environment, obligation.binding),
+        ),
         ...collections,
         ...repository,
         ...contractUpgradeScenarios(inventory, fixture, lease),

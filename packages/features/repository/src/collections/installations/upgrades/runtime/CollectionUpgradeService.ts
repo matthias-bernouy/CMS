@@ -19,6 +19,7 @@ import {
 } from "repository/collections/installations/upgrades/planning/plan";
 import { usageDigest } from "../usage/snapshot";
 import { issueUpgradePermit } from "./permit";
+import { uninstallCollection } from "./uninstall";
 
 export class CollectionUpgradeService {
     constructor(
@@ -35,6 +36,17 @@ export class CollectionUpgradeService {
             siteId,
             this.analysis.contributors,
             this.analysis.requiredConsumers,
+        );
+    }
+    uninstall(siteId: string, collectionId: string, expectedRevision: number) {
+        return uninstallCollection(
+            this.collections,
+            this.storage,
+            () => this.inventory(siteId),
+            siteId,
+            collectionId,
+            expectedRevision,
+            () => this.onCommitted(siteId),
         );
     }
     plan(
@@ -106,6 +118,18 @@ export class CollectionUpgradeService {
         return this.run(intent);
     }
     private run(intent: UpgradeIntent): Promise<UpgradeIntent> {
+        if (intent.payload.uninstall) {
+            return uninstallCollection(
+                this.collections,
+                this.storage,
+                () => this.inventory(intent.siteId),
+                intent.siteId,
+                intent.payload.uninstall,
+                intent.expectedRevision,
+                () => this.onCommitted(intent.siteId),
+                intent,
+            );
+        }
         return runSiteUpgrade(this.storage, intent, {
             validatePrepared: async (current) => {
                 const fresh = await this.plan(current.siteId, current.payload.targets);

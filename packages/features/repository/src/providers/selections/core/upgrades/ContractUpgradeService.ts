@@ -1,6 +1,8 @@
 import { parseContractSelections } from "@bernouy/ulvia-providers/selections";
 import type { ContractSelectionStore } from "repository/providers/selections/interfaces/ContractSelectionStore";
 import type { ContractSelectionDependencySource, CapabilityGrantPolicy } from "@bernouy/ulvia-providers/selections";
+import { refuseUninstallation, uninstallationAttempt } from "repository/site-upgrades/validation";
+import type { ContractUpgradePlan } from "../../interfaces/ContractUpgrade";
 import type { ContractUpgradeAnalysis } from "../../interfaces/ContractUpgrade";
 import type { ContractSelection } from "@bernouy/ulvia-providers/selections";
 import type { SiteUpgradeStorage, SiteUpgradeIntent } from "repository/site-upgrades/interfaces";
@@ -38,12 +40,49 @@ export class ContractUpgradeService {
         if (plan.status !== "applicable" || plan.planDigest !== planDigest) {
             throw conflict("The contract upgrade plan is stale, blocked or incomplete");
         }
+        return this.applyPlan(plan, id);
+    }
+    async uninstall(siteId: string, contractId: string, expectedRevision: number) {
+        const { id, intent: existing } = await uninstallationAttempt<ContractUpgradePayload>(
+            this.storage,
+            siteId,
+            await catalogueRevision({ siteId, contractId, expectedRevision, action: "uninstall" }),
+            "contracts",
+        );
+        if (existing) {
+            return this.run(existing);
+        }
         const current = await this.store.get(siteId);
+        if ((current?.revision ?? 0) !== expectedRevision) {
+            throw conflict("Contract selection revision changed");
+        }
+        if (!current?.plan.selections.some((selection) => selection.contractId === contractId)) {
+            throw Object.assign(new Error("Contract is not installed"), { status: 404 });
+        }
+        const plan = await this.plan(
+            siteId,
+            current.plan.selections.filter((selection) => selection.contractId !== contractId),
+            { ...current.grants, denied: current.grants.denied.filter((entry) => entry.contractId !== contractId) },
+        );
+        if (plan.expectedRevision !== expectedRevision) {
+            throw conflict("Contract selection revision changed");
+        }
+        if (plan.status !== "applicable") {
+            refuseUninstallation(plan.issues);
+        }
+        return this.applyPlan(plan, id);
+    }
+    private async applyPlan(plan: ContractUpgradePlan, id: string) {
+        const siteId = plan.siteId;
+        const current = await this.store.get(siteId);
+        if ((current?.revision ?? 0) !== plan.expectedRevision) {
+            throw conflict("Contract selection revision changed");
+        }
         const intent = await this.storage.begin({
             id,
             kind: "contracts",
             siteId,
-            planDigest,
+            planDigest: plan.planDigest,
             expectedRevision: plan.expectedRevision,
             sourceStateDigest: await stateDigest(current),
             targetStateDigest: await catalogueRevision({
@@ -94,5 +133,5 @@ async function stateDigest(current: Awaited<ReturnType<ContractSelectionStore["g
     });
 }
 function conflict(message: string): Error {
-    return Object.assign(new Error(message), { status: 409 });
+    return Object.assign(new Error(message), { status: 409, code: "revision_conflict" });
 }

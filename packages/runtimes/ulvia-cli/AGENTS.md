@@ -109,9 +109,10 @@ Ulvia CMS installation runtime.
   an invalid cached image must refuse rather than silently replace itself.
   Explicit image upgrades still pull their requested tag. The fresh Compose
   smoke test must not pre-seed installation or image-pin state.
-- A yank is reversible repository metadata. It removes a release from new
-  catalogue resolution without deleting immutable bytes or breaking historical
-  exact-coordinate reads.
+- Repository archive/restore and yank metadata administration are API-only. Do not
+  add `yank` or `restore` root commands. Collection archives have a restoration
+  window followed by dependency-checked deletion; non-collection yanks retain
+  immutable exact-coordinate reads.
 - `prune` clears local repository data without touching shared services or instances.
   Retain the shared native lock file's inode so concurrent CLI processes cannot
   acquire locks on different files while pruning.

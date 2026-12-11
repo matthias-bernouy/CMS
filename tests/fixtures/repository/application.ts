@@ -4,6 +4,7 @@ import type { RepositoryPublicationRegistry } from "@bernouy/repository/reposito
 import { join } from "node:path";
 import { InMemoryPatRepository } from "@bernouy/auth";
 import {
+    FilesystemCollectionLifecycle,
     FilesystemRegistryReads,
     FilesystemRepositoryCatalogueIndex,
     FilesystemRepositoryPublicationRegistry,
@@ -35,7 +36,9 @@ export function repositoryApplication(
     const uploads = new FilesystemRepositoryPublicationUploadStore(root);
     const reads = new FilesystemRegistryReads(root, index);
     const search = new RepositorySearch(new FilesystemRepositorySearchSource(root, index));
+    const lifecycle = new FilesystemCollectionLifecycle(root, () => index.invalidate());
     const service = new RepositoryCapabilityService({
+        collectionLifecycle: lifecycle,
         repositoryId,
         namespaces,
         registry,
@@ -57,6 +60,7 @@ export function repositoryApplication(
     );
     return {
         operations,
+        lifecycle,
         index,
         handle: async (request: Request) => (await ready)(request),
         service,
@@ -73,6 +77,7 @@ export function repositoryApplication(
         },
         close: async () => {
             await operations.stop();
+            await lifecycle.close();
             try {
                 await search.close();
             } finally {

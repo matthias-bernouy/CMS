@@ -44,8 +44,8 @@
         "digest": "sha256:b09d0716a1c93ba93dd3718e9bbb67c0d762158668de76954eade10715134ac2"
     },
     "ulvia/cms.installations": {
-        "version": "2.1.0",
-        "digest": "sha256:7a7e41b55117dd73ac73598db3b3ad55aeb6dbe684887288f787e3ea727b7ea0"
+        "version": "2.2.0",
+        "digest": "sha256:ac8b804b67061a4e1c769e8191774757d8a78577f6789bb83531078ce4b90a15"
     },
     "ulvia/cms.monitoring": {
         "version": "1.0.0",
@@ -80,7 +80,7 @@
         "digest": "sha256:41dbd3a81aa4d4d6eea2053c5dc7f097ac7003cd683a0c86341fbc4fb5bafa01"
     },
     "ulvia/repository": {
-        "version": "1.6.0",
-        "digest": "sha256:55ad112d89e38915ccb21fc6cc7ebe65d43d670c76da79be6d465f79758e0ce5"
+        "version": "1.7.0",
+        "digest": "sha256:16456c59ce15b4ba43fdf2d02909d548cd72e2a6a3a6aeea676d3f47af6c0e8f"
     }
 }

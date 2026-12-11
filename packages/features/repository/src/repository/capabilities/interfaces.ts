@@ -1,6 +1,12 @@
 import type { CatalogueListInput, RecipeCatalogueInput } from "repository/application/registry/interfaces/inputs";
 import type { CatalogueListOutput, RecipeCatalogueOutput } from "repository/application/registry/interfaces/outputs";
 import type { RepositorySearch } from "../search/core/service";
+import type { z } from "zod";
+import type {
+    collectionArchiveQuery,
+    collectionArchiveMutation,
+    collectionArchiveOutput,
+} from "repository/application/registry/schemas/publications/collections/lifecycle";
 import type { RepositorySourceStore } from "../sources/interfaces";
 import type { RepositoryNamespaces } from "../namespaces/accounts/RepositoryNamespaces";
 import type {
@@ -10,6 +16,15 @@ import type {
 } from "../publication/types";
 
 export interface RepositoryCapabilityPorts {
+    readonly collectionLifecycle?: {
+        get(
+            input: Omit<CollectionArchiveQuery, "namespaceRevision">,
+        ): Promise<z.output<typeof collectionArchiveOutput>>;
+        change(
+            input: Omit<CollectionArchiveMutation, "namespaceRevision">,
+            archive: boolean,
+        ): Promise<z.output<typeof collectionArchiveOutput>>;
+    };
     readonly repositoryId: string;
     readonly search?: RepositorySearch;
     readonly sources?: RepositorySourceStore;
@@ -31,3 +46,6 @@ export interface RepositoryCapabilityPorts {
 }
 
 export type RepositoryBinaryInput = Readonly<{ stream: ReadableStream<Uint8Array>; contentLength?: number }>;
+export type CollectionArchiveQuery = z.output<typeof collectionArchiveQuery>;
+export type CollectionArchiveMutation = z.output<typeof collectionArchiveMutation> &
+    Readonly<{ version?: string; reason?: string }>;

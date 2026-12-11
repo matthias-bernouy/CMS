@@ -33,3 +33,6 @@ export {
 } from "repository/repository/filesystem/yanks";
 
 export { LocalWorkflowReleases } from "repository/repository/filesystem/artifacts/workflows";
+
+export { FilesystemCollectionLifecycle } from "repository/repository/filesystem/mutations/lifecycle/service";
+export { hasCollectionArchiveWork } from "repository/repository/filesystem/mutations/lifecycle/storage";

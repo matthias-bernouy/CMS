@@ -28,3 +28,5 @@ export interface SiteUpgradeStorage extends SiteWriteFence {
         to: SiteUpgradeActive["status"],
     ): Promise<void>;
 }
+
+export type UninstallationIssue = Readonly<{ code: string; location: string; message: string }>;

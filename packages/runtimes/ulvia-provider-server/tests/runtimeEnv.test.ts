@@ -16,6 +16,17 @@ function validEnv(): Record<string, string> {
 }
 
 describe("Ulvia Provider server environment", () => {
+    test("archive retention accepts bounded whole days and rejects malformed configuration", () => {
+        expect(
+            readProviderRuntimeEnv({ ...validEnv(), ULVIA_REPOSITORY_ARCHIVE_RETENTION_DAYS: "45" })
+                .ULVIA_REPOSITORY_ARCHIVE_RETENTION_DAYS,
+        ).toBe(45);
+        for (const value of ["0", "-1", "1.5", "3651", "", "30 days"]) {
+            expect(() =>
+                readProviderRuntimeEnv({ ...validEnv(), ULVIA_REPOSITORY_ARCHIVE_RETENTION_DAYS: value }),
+            ).toThrow("RETENTION_DAYS");
+        }
+    });
     test("accepts an independent Provider listener", () => {
         expect(readProviderRuntimeEnv(validEnv())).toMatchObject({
             ULVIA_PROVIDER_PORT: 5103,

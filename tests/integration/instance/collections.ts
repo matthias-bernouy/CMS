@@ -1,6 +1,7 @@
 import { expect } from "bun:test";
 import { docker } from "./containers";
 import { exerciseCollectionCatalogue, observeRepositoryCall } from "./collection-catalogue";
+import { exerciseUninstallation } from "./uninstallation";
 
 type Call = (contract: string, capability: string, input?: Record<string, unknown>) => Promise<any>;
 
@@ -111,6 +112,14 @@ export async function exerciseCollections(invoke: Call, namespace: string, provi
         version: "1.0.0",
     });
     expect(sources.releaseDigest).toBe(prepared.digest);
+    await exerciseUninstallation(call, {
+        repositoryId: prepared.repositoryId,
+        publisherId: namespace,
+        collectionId: prepared.collectionId,
+        version: prepared.version,
+        digest: prepared.digest,
+        approvedBrowserRiskDigest: prepared.approvedBrowserRiskDigest,
+    });
     return connection;
 }
 

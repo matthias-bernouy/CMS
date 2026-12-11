@@ -106,8 +106,10 @@ for capture, TLS, restart and listener-handoff limits.
 
 The switch does not rewrite, republish or roll back Page documents. Replacing
 Page-authored Blocs remains a separate future editorial operation. Site changes
-between review and apply invalidate the plan. A collection uninstall is not yet
-exposed by the official Installations contract; dependency checks alone are insufficient for removal.
+between review and apply invalidate the plan. The official Installations contract
+also exposes `uninstall-collection` and `uninstall-contract`, using complete usage
+evidence, current revisions and the same durable maintenance fence. See
+[uninstallation](../../packages/features/repository/docs/installations/uninstallation.md).
 
 ## Selections, Grants And Actor Rights
 

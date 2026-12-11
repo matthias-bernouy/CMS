@@ -176,8 +176,10 @@ The local release cache and a running Repository catalogue are separate stores.
 Use `ulvia push` explicitly to publish locally prepared artifacts to a Repository.
 Fresh Repository instances contain system APIs but no collection releases.
 Push and pull transfer exact immutable releases and the receiving repository
-re-runs admission. A yank hides a release from new selection without deleting
-historical bytes.
+re-runs admission. Repository collection archival hides one version or an entire
+collection, retaining exact downloads during a fixed restoration window before
+automatic deletion. Lifecycle administration uses the API, not CLI commands.
+See [collection lifecycle](../../packages/features/repository/docs/repository/collection-lifecycle.md).
 
 Installation validates the entire selected dependency graph. Release switches
 require a current applicable plan proving compatibility with actual site usage.

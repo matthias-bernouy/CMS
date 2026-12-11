@@ -7,6 +7,13 @@ import { publicationBuild } from "./capabilities/builds/publication-build";
 import { publicationBuildStatus } from "./capabilities/builds/publication-build-status";
 import { collectionCatalogue } from "repository/application/registry/capabilities/catalogue/collection-catalogue";
 import { defineFeature } from "@bernouy/ulvia-sdk";
+import {
+    archiveCollectionVersion,
+    restoreCollectionVersion,
+    archiveCollection,
+    restoreCollection,
+    getCollectionArchiveState,
+} from "./capabilities/publications/collections/lifecycle";
 import { mapRepositoryError } from "repository/application/registry/capabilities/mapError";
 import { namespaceClaim } from "repository/application/registry/capabilities/namespaces/namespace-claim";
 import { namespaceSuspend } from "repository/application/registry/capabilities/namespaces/namespace-suspend";
@@ -34,11 +41,16 @@ export const repositoryFeature = defineFeature({
     contractId: "ulvia/repository",
     name: "Ulvia Repository",
     description: "Public discovery and account-owned namespaces for immutable contracts, providers and collections.",
-    version: "1.6.0",
+    version: "1.7.0",
     publisherId: "ulvia",
     documents: new URL("../../../docs/repository/", import.meta.url),
     mapError: mapRepositoryError,
     capabilities: [
+        archiveCollectionVersion,
+        restoreCollectionVersion,
+        archiveCollection,
+        restoreCollection,
+        getCollectionArchiveState,
         artifactsList,
         artifactsSearch,
         artifactCommit,

@@ -1,4 +1,8 @@
 export const installationMessages = {
+    IN_USE: [
+        "This resource is still used or its usage inventory is incomplete. Review the blocking references before uninstalling it.",
+        "Cette ressource est encore utilisée ou son inventaire d’utilisation est incomplet. Consultez les références bloquantes avant de la désinstaller.",
+    ],
     "collection.installation.dependency_missing": [
         "Collection {collectionId} requires {dependencyCollectionId} to be installed.",
         "La collection {collectionId} nécessite l’installation de {dependencyCollectionId}.",

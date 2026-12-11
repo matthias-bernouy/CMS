@@ -7,6 +7,8 @@ import { DocumentationError } from "@bernouy/documentation";
 import { RepositoryDiscoveryError } from "repository/repository/search/core/errors";
 import { repositoryFailureDetails, repositoryFailureMessage } from "repository/repository-http/failure";
 const collectionCommands = new Set([
+    "uninstall-collection",
+    "uninstall-contract",
     "get-collection-release",
     "list-site-usage",
     "install-collection",
@@ -69,6 +71,22 @@ export const mapInstallationError: FeatureErrorMapper = (cause, capability) => {
     const record = cause && typeof cause === "object" ? cause : undefined;
     const status = record && "status" in record ? Number(record.status) : 0;
     const reason = record && "code" in record ? String(record.code) : "";
+    if (
+        capability.id.startsWith("uninstall-") &&
+        reason === "uninstallation_blocked" &&
+        record &&
+        "issues" in record &&
+        "issueCount" in record
+    ) {
+        return {
+            code: "IN_USE",
+            output: {
+                message: "Uninstallation is blocked by resource usage or incomplete evidence.",
+                issues: record.issues,
+                issueCount: record.issueCount,
+            },
+        };
+    }
     if (
         cause instanceof InstallationError ||
         (capability.id.startsWith("documentation.") && cause instanceof DocumentationError) ||

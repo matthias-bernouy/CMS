@@ -1,3 +1,5 @@
+import { hasCollectionArchiveWork } from "@bernouy/repository/repository/filesystem";
+import { join } from "node:path";
 import { maintenancePaused } from "../maintenance";
 import { MongoAccountEventStore } from "@bernouy/auth/mongo";
 import type { Db } from "mongodb";
@@ -42,6 +44,7 @@ export class FormsDiscovery {
         private readonly mongo: MongoClient,
         private readonly host: ProviderInstanceHost,
         private readonly report: (error: unknown) => void,
+        private readonly filesRoot?: string,
     ) {}
     start() {
         this.timer = setInterval(() => void this.tick(), 10000);
@@ -72,7 +75,11 @@ export class FormsDiscovery {
                 if (
                     !(await MongoFormsRepository.hasWork(db)) &&
                     !(await MongoAccountEventStore.hasWork(db)) &&
-                    !(await automationWork(db))
+                    !(await automationWork(db)) &&
+                    !(
+                        this.filesRoot &&
+                        (await hasCollectionArchiveWork(join(this.filesRoot, instance.storageKey, "repository")))
+                    )
                 ) {
                     continue;
                 }
