@@ -1,4 +1,4 @@
-import type { ProviderOperationRegistration } from "@bernouy/ulvia-sdk/provider";
+import type { ProviderOperationRegistration } from "@bernouy/ulvia-sdk/runtime";
 import { defineFeature } from "@bernouy/ulvia-sdk";
 import { expect, test } from "bun:test";
 import { contractBinary, capabilitiesFor, implementFeature, z } from "@bernouy/ulvia-sdk";

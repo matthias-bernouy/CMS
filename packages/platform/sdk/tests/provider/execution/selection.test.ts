@@ -3,7 +3,7 @@ import { unitProvider } from "../support/runtime";
 import { expect, test } from "bun:test";
 import { defineCapability, defineFeature, implementFeature, z } from "@bernouy/ulvia-sdk";
 import { compileProvider, compileImplementations } from "@bernouy/ulvia-sdk/build";
-import { registerProviderHandlers } from "@bernouy/ulvia-sdk/provider";
+import { registerProviderHandlers } from "@bernouy/ulvia-sdk/runtime";
 import { DefaultProviderCapabilityDispatcher } from "@bernouy/cms-gateway/provider/server";
 
 const scope = { siteId: "site-test", instanceId: "instance-test" };

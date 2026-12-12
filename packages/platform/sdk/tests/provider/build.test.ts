@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { compileProvider } from "@bernouy/ulvia-sdk/build";
-import { createProvider } from "@bernouy/ulvia-sdk/provider";
+import { createProvider } from "@bernouy/ulvia-sdk/runtime";
 import { implementContract } from "@bernouy/ulvia-sdk";
 import { notesProviderDefinition } from "../../examples/provider";
 import { notesFeature } from "../../examples/notes";

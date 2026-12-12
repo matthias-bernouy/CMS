@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
 import { implementFeature } from "@bernouy/ulvia-sdk";
 import { compileImplementations, createImplementationArtifact } from "@bernouy/ulvia-sdk/build";
-import { loadImplementations, registerProviderHandlers } from "@bernouy/ulvia-sdk/provider";
-import type { ProviderOperationRegistration, ProviderOperationAdapter } from "@bernouy/ulvia-sdk/provider";
+import { loadImplementations, registerProviderHandlers } from "@bernouy/ulvia-sdk/runtime";
+import type { ProviderOperationRegistration, ProviderOperationAdapter } from "@bernouy/ulvia-sdk/runtime";
 import { DefaultProviderCapabilityDispatcher } from "@bernouy/ulvia-provider";
 import { jobFeature, contractId, providerId } from "./feature";
 

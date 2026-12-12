@@ -1,11 +1,15 @@
 import { implementFeature } from "ulvia-sdk/definitions/implementFeature";
-import type { SourceDefinition, SourceImplementation, SourceServices } from "./interfaces";
+import type { SourceDefinition, SourceImplementation, SourceServices, SourceFeature } from "./interfaces";
+import type { FeatureServiceCompatibility } from "ulvia-sdk/interfaces/features";
 import { sourceFeature } from "./feature";
 
-export function defineSource<const Definition extends SourceDefinition>(definition: Definition): Readonly<Definition> {
+export function defineSource<const Definition extends SourceDefinition>(
+    definition: Definition & FeatureServiceCompatibility<NoInfer<SourceFeature<Definition>>>,
+): Readonly<Definition> {
     const source = Object.freeze({
         ...definition,
         capabilities: Object.freeze([...definition.capabilities]),
+        ...(definition.events === undefined ? {} : { events: Object.freeze([...definition.events]) }),
         requires: Object.freeze(definition.requires.map((requirement) => Object.freeze({ ...requirement }))),
     }) as Readonly<Definition>;
     sourceFeature(source);

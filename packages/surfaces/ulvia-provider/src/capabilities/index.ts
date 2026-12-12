@@ -75,4 +75,4 @@ export type {
     UlviaProviderManagement,
 } from "../ports/index";
 
-import type { ImplementationRelease, ProviderRegistrationOptions } from "@bernouy/ulvia-sdk/provider";
+import type { ImplementationRelease, ProviderRegistrationOptions } from "@bernouy/ulvia-sdk/runtime";

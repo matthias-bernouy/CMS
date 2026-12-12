@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { implementFeature } from "@bernouy/ulvia-sdk";
-import { loadImplementations } from "@bernouy/ulvia-sdk/provider";
+import { loadImplementations } from "@bernouy/ulvia-sdk/runtime";
 import { artifactFixture, mounted } from "./fixture";
 
 test("runtime loading verifies metadata without touching authored docs, fixtures or Zod input schemas", async () => {

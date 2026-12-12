@@ -5,7 +5,7 @@ import { RepositoryRequestError, CollectionPublicationBuildError } from "@bernou
 import { repositoryFailureDetails } from "@bernouy/repository/repository/publication";
 import { CmsFilesError } from "@bernouy/files";
 import type { CapabilityFailure } from "@bernouy/ulvia-sdk";
-import type { CapabilityFailurePresentation, CapabilityFailurePresentationContext } from "@bernouy/ulvia-sdk/provider";
+import type { CapabilityFailurePresentation, CapabilityFailurePresentationContext } from "@bernouy/ulvia-sdk/runtime";
 import { officialFailure } from "../../dispatch/errors/failure";
 import { localizeOfficialError } from "../../dispatch/errors/localize";
 

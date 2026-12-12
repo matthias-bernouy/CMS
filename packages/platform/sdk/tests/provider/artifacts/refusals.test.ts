@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { implementFeature } from "@bernouy/ulvia-sdk";
-import { loadImplementations } from "@bernouy/ulvia-sdk/provider";
+import { loadImplementations } from "@bernouy/ulvia-sdk/runtime";
 import { artifactFixture } from "./fixture";
 
 test("missing fields, wrong formats, duplicate releases and corrupt metadata fail before service construction", async () => {

@@ -13,3 +13,5 @@ export {
     verifySourceReleaseGraphJson,
 } from "ulvia-sources/core/json";
 export { compareSourceReleases } from "ulvia-sources/core/compatibility";
+export { resolveSource } from "ulvia-sources/core/execution/resolve";
+export type { ResolvedSource } from "ulvia-sources/interfaces/ResolvedSource";

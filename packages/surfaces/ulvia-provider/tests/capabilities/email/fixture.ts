@@ -1,5 +1,5 @@
 import { loadOfficialFeatures } from "@bernouy/ulvia-provider/capabilities";
-import type { ProviderRegistrationOptions } from "@bernouy/ulvia-sdk/provider";
+import type { ProviderRegistrationOptions } from "@bernouy/ulvia-sdk/runtime";
 
 /** Test-only no-storage adapter; durable replay is covered in the runtime suite. */
 export function smtpOptions(siteId = "site-a", instanceId = "instance-a"): ProviderRegistrationOptions {

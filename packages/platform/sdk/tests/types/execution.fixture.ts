@@ -2,7 +2,7 @@ import { defineFeature } from "@bernouy/ulvia-sdk";
 import { contractString, capabilitiesFor, implementFeature, z } from "@bernouy/ulvia-sdk";
 import { notesProviderDefinition } from "../../examples/provider";
 import { compileProvider } from "@bernouy/ulvia-sdk/build";
-import { createProvider } from "@bernouy/ulvia-sdk/provider";
+import { createProvider } from "@bernouy/ulvia-sdk/runtime";
 import { executeCapability } from "@bernouy/ulvia-sdk/local";
 
 interface Services {

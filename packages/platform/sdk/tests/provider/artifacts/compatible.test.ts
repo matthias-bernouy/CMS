@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { admitContractRelease } from "@bernouy/ulvia-sources/language";
-import { loadCompatibleImplementation, selectImplementationBuilds } from "@bernouy/ulvia-sdk/provider";
+import { loadCompatibleImplementation, selectImplementationBuilds } from "@bernouy/ulvia-sdk/runtime";
 import { artifactFixture, mounted } from "./fixture";
 
 async function retainedFixture() {

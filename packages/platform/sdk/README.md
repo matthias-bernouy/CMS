@@ -1,7 +1,7 @@
 # @bernouy/ulvia-sdk
 
-Typed feature authoring and Provider assembly for Ulvia. Platform-only definitions
-produce immutable contracts and exact implementation claims. Hosts inject runtime
+Typed Source authoring and runtime assembly for Ulvia. Platform-only definitions
+produce immutable Source descriptions and exact implementation claims. Hosts inject runtime
 ports, credentials, authorization and durable execution.
 
 This is the authoring SDK. Agents connecting to an existing site use the separate
@@ -11,9 +11,9 @@ This is the authoring SDK. Agents connecting to an existing site use the separat
 
 | Export | Purpose |
 | --- | --- |
-| `.` | Feature/capability definitions, native schema helpers, inferred types, mocks, Events and Workflow authoring. |
-| `./build` | Contract/Workflow admission, Provider compilation and serializable runtime metadata. |
-| `./provider` | Verified runtime attachment and Gateway HTTP receiver registration. |
+| `.` | Source/capability definitions, native schema helpers, inferred types, mocks, Events and Workflow authoring. |
+| `./build` | Source/Workflow admission, compilation and serializable runtime metadata. |
+| `./runtime` | Verified runtime attachment and Gateway HTTP receiver registration. |
 | `./local` | Explicit validated local synchronous JSON execution. |
 
 The [package manifest](package.json) defines the complete export map. Root
@@ -22,7 +22,12 @@ executors; installed metadata alone never grants execution support.
 
 ## Examples
 
-Start with [Notes](examples/notes.ts) and its [Provider](examples/provider.ts).
+The [Source fixture](tests/sources/support.ts) demonstrates `defineSource`,
+`implementSource` and `compileSource`. The [signed Source journey](tests/sources/journey.test.ts)
+mounts `createSource` with host-owned scope, authentication and authorization.
+Compilation and mounting require no separately admitted Provider manifest.
+Retained feature/Provider assembly remains an internal transition while the
+[Source refactor gates](../../../docs/development/source-refactor.md) are completed.
 The [example tests](tests/) cover inferred types, exact parent pins, signed HTTP,
 cross-instance refusal, binary cancellation and host-owned keyed execution.
 

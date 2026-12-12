@@ -9,9 +9,9 @@ code, credentials, installation state or runtime readiness report.
 hostnames and comparison. `@bernouy/ulvia-sdk` exposes `defineSource`,
 `implementSource`, `compileSource`, `compileSourceDescriptions` and `createSource`.
 The [signed SDK journey](../../packages/platform/sdk/tests/sources/journey.test.ts)
-shows host-owned authentication, authorization and service injection. Hosts can use
-`sourceExecutionManifest` from the SDK `provider` subpath to construct the existing
-readiness report without accessing SDK internals or publishing a second artifact. The
+shows host-owned authentication, authorization and service injection. `createSource`
+is exported from the SDK `runtime` subpath. Its code-owned build supplies the handler
+without assembling or admitting a separate Provider manifest. The
 [input-dependent schema journey](../../packages/platform/sdk/tests/schema/resolution/gateway.test.ts)
 runs through both Source and retained Provider authoring APIs. Dynamic descriptors
 remain bounded, authorized and sealed by resource/version; a SQL query is not

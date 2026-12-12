@@ -4,8 +4,8 @@ import { HttpGatewayTransport } from "@bernouy/cms-gateway/http";
 import { NodeGatewayHttpNetwork } from "@bernouy/cms-gateway/http/node";
 import { verifyProviderInvocationToken, signProviderInvocationToken } from "@bernouy/cms-gateway/protocol";
 import type { ProviderInvocationClaims } from "@bernouy/cms-gateway/protocol";
-import type { ProviderRuntimeOptions } from "@bernouy/ulvia-sdk/provider";
-import { createProvider } from "@bernouy/ulvia-sdk/provider";
+import type { ProviderRuntimeOptions } from "@bernouy/ulvia-sdk/runtime";
+import { createProvider } from "@bernouy/ulvia-sdk/runtime";
 import { compileProvider } from "@bernouy/ulvia-sdk/build";
 import { notesProviderDefinition } from "../../../examples/provider";
 

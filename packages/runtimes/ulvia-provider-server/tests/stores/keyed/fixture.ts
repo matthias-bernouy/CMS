@@ -1,5 +1,5 @@
 import type { Db } from "mongodb";
-import type { KeyedExecution } from "@bernouy/ulvia-sdk/provider";
+import type { KeyedExecution } from "@bernouy/ulvia-sdk/runtime";
 import { MongoKeyedReceiptStore } from "../../../src/runtime/provider-operations/keyed/MongoKeyedReceiptStore";
 import { DurableKeyedExecution } from "../../../src/runtime/provider-operations/keyed/DurableKeyedExecution";
 

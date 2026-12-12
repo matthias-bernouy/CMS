@@ -2,8 +2,8 @@ import {
     loadSourceImplementations,
     selectImplementationBuilds,
     registerProviderHandlers,
-} from "@bernouy/ulvia-sdk/provider";
-import type { ImplementationRelease, ProviderRegistrationOptions } from "@bernouy/ulvia-sdk/provider";
+} from "@bernouy/ulvia-sdk/runtime";
+import type { ImplementationRelease, ProviderRegistrationOptions } from "@bernouy/ulvia-sdk/runtime";
 import type { ProviderCapabilityRegistry } from "../../dispatch/registry";
 import type { UlviaProviderFeatureServices } from "../../ports/index";
 import { officialFeatureImplementations } from "./inventory";

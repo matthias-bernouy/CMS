@@ -1,9 +1,9 @@
 import { expect, test } from "bun:test";
 import { DefaultProviderCapabilityDispatcher } from "@bernouy/ulvia-provider";
-import { registerProviderHandlers } from "@bernouy/ulvia-sdk/provider";
+import { registerProviderHandlers } from "@bernouy/ulvia-sdk/runtime";
 import { compileImplementations } from "@bernouy/ulvia-sdk/build";
 import { implementFeature, defineFeature, contractBinary } from "@bernouy/ulvia-sdk";
-import type { ProviderOperationAdapter } from "@bernouy/ulvia-sdk/provider";
+import type { ProviderOperationAdapter } from "@bernouy/ulvia-sdk/runtime";
 import { jobFeature } from "./feature";
 
 const options = { providerId: "example/job-provider", scope: { siteId: "site-a", instanceId: "instance-a" } };

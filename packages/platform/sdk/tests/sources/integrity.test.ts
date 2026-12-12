@@ -1,16 +1,17 @@
 import { expect, test } from "bun:test";
 import { compileSourceDescriptions } from "@bernouy/ulvia-sdk/build";
-import { createSource, sourceExecutionManifest } from "@bernouy/ulvia-sdk/provider";
+import { createSource } from "@bernouy/ulvia-sdk/runtime";
+import { sourceBuild } from "../../src/sources/plan";
 import { sourceExecutionProjection } from "@bernouy/ulvia-sources/execution";
 import { compileNotes, notesSource } from "./support";
 
 test("source descriptions publish connection and API as one canonical release without executing services", async () => {
     const build = await compileNotes();
     expect(build.source.release.kind).toBe("source");
-    const execution = sourceExecutionManifest(build);
-    expect(execution.manifest.source?.digest).toBe(build.source.digest);
-    expect(execution.manifest.implementations[0]?.digest).toBe(sourceExecutionProjection(build.source).api.digest);
-    expect(() => sourceExecutionManifest({ ...build })).toThrow("code-owned build");
+    const execution = sourceBuild(build);
+    expect(Object.hasOwn(execution, "manifest")).toBe(false);
+    expect(execution.implementations[0]?.digest).toBe(sourceExecutionProjection(build.source).api.digest);
+    expect(() => sourceBuild({ ...build })).toThrow("code-owned build");
     expect(build.source.release.hostname).toBe("notes.example.cluster");
     expect(sourceExecutionProjection(build.source).api.release.capabilities).toHaveLength(2);
     expect(build.source.canonicalJson).not.toContain('"providerId"');

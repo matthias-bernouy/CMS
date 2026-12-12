@@ -1,6 +1,6 @@
 import { createProviderHandler, DefaultProviderCapabilityDispatcher } from "@bernouy/cms-gateway/provider/server";
-import type { ProviderRuntimeOptions } from "@bernouy/ulvia-sdk/provider";
-import { createProvider } from "@bernouy/ulvia-sdk/provider";
+import type { ProviderRuntimeOptions } from "@bernouy/ulvia-sdk/runtime";
+import { createProvider } from "@bernouy/ulvia-sdk/runtime";
 import { compileProvider } from "@bernouy/ulvia-sdk/build";
 import { notesProviderDefinition } from "../../examples/provider";
 import { expect, test } from "bun:test";

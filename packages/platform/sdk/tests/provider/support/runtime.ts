@@ -1,5 +1,5 @@
-import { createProvider } from "@bernouy/ulvia-sdk/provider";
-import type { ProviderRuntimeOptions } from "@bernouy/ulvia-sdk/provider";
+import { createProvider } from "@bernouy/ulvia-sdk/runtime";
+import type { ProviderRuntimeOptions } from "@bernouy/ulvia-sdk/runtime";
 import type { CompiledProvider } from "@bernouy/ulvia-sdk";
 import type { ProviderInvocationClaims } from "@bernouy/cms-gateway/protocol";
 

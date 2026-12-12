@@ -1,8 +1,8 @@
 import { capabilitiesFor, contractString, defineFeature, implementFeature, z } from "@bernouy/ulvia-sdk";
 import type { CompiledImplementations } from "@bernouy/ulvia-sdk";
 import { compileImplementations, createImplementationArtifact } from "@bernouy/ulvia-sdk/build";
-import { registerProviderHandlers } from "@bernouy/ulvia-sdk/provider";
-import type { ProviderRegistrationOptions } from "@bernouy/ulvia-sdk/provider";
+import { registerProviderHandlers } from "@bernouy/ulvia-sdk/runtime";
+import type { ProviderRegistrationOptions } from "@bernouy/ulvia-sdk/runtime";
 import { DefaultProviderCapabilityDispatcher } from "@bernouy/cms-gateway/provider/server";
 
 export interface Services {

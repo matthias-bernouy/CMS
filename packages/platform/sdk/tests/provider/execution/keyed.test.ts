@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { defineFeature, defineCapability, implementContract, capabilityError, z } from "@bernouy/ulvia-sdk";
 import { compileProvider } from "@bernouy/ulvia-sdk/build";
-import { createProvider } from "@bernouy/ulvia-sdk/provider";
+import { createProvider } from "@bernouy/ulvia-sdk/runtime";
 import { notesProviderDefinition } from "../../../examples/provider";
 import { unitProvider } from "../support/runtime";
 const command = defineFeature({

@@ -1,11 +1,11 @@
 import { defineSource, implementSource } from "@bernouy/ulvia-sdk";
 import { compileSource } from "@bernouy/ulvia-sdk/build";
-import { createSource } from "@bernouy/ulvia-sdk/provider";
-import { sourceBuild } from "../../../src/sources/plan";
+import { createSource } from "@bernouy/ulvia-sdk/runtime";
+import { sourceRouteBuild } from "../../sources/runtimeRoute";
 import { expect, test } from "bun:test";
 import { compileProvider } from "@bernouy/ulvia-sdk/build";
 import type { ProviderRuntimeOptions } from "../../../src/interfaces/runtime";
-import { createProvider } from "@bernouy/ulvia-sdk/provider";
+import { createProvider } from "@bernouy/ulvia-sdk/runtime";
 import { CapabilityGateway } from "@bernouy/cms-gateway";
 import { HttpGatewayTransport } from "@bernouy/cms-gateway/http";
 import { NodeGatewayHttpNetwork } from "@bernouy/cms-gateway/http/node";
@@ -44,7 +44,7 @@ for (const mode of ["provider", "source"] as const) {
                       )
                     : undefined;
             const build = source
-                ? sourceBuild(source)
+                ? await sourceRouteBuild(source)
                 : await compileProvider({
                       ...f.provider,
                       endpoint: { defaultOrigin: origin, allowedOrigins: [origin] },

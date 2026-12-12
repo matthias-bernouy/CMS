@@ -1,6 +1,6 @@
-import { implementSource } from "@bernouy/ulvia-sdk";
+import { implementSource, defineSource, capabilitiesFor } from "@bernouy/ulvia-sdk";
 import { compileSource } from "@bernouy/ulvia-sdk/build";
-import { createSource } from "@bernouy/ulvia-sdk/provider";
+import { createSource } from "@bernouy/ulvia-sdk/runtime";
 import { notesSource } from "../sources/support";
 import {
     contractBinary,
@@ -11,7 +11,7 @@ import {
     z,
 } from "@bernouy/ulvia-sdk";
 import { compileProvider } from "@bernouy/ulvia-sdk/build";
-import { createProvider } from "@bernouy/ulvia-sdk/provider";
+import { createProvider } from "@bernouy/ulvia-sdk/runtime";
 import { notesFeature, readNote } from "../../examples/notes";
 import { notesProviderDefinition } from "../../examples/provider";
 // @ts-expect-error Every effective capability requires a handler factory.
@@ -119,3 +119,29 @@ async function sourceDependencyTypes(): Promise<void> {
     );
 }
 void sourceDependencyTypes;
+
+const parentSource = notesSource();
+const incompatibleSourceCapability = capabilitiesFor<{ notes: number }>()({
+    id: "notes.status",
+    access: "public",
+    behavior: { effect: "query", execution: "sync", sensitive: false },
+    bindings: [],
+    input: z.strictObject({}),
+    output: z.boolean(),
+    errors: {},
+    execute: ({ services }) => services.notes > 0,
+});
+const incompatibleSource = {
+    ...parentSource,
+    sourceId: "example/incompatible",
+    extends: parentSource,
+    capabilities: [incompatibleSourceCapability],
+};
+// @ts-expect-error Source inheritance cannot redefine an inherited service port incompatibly.
+defineSource(incompatibleSource);
+defineSource({
+    ...parentSource,
+    sourceId: "example/compatible",
+    extends: parentSource,
+    capabilities: [],
+});

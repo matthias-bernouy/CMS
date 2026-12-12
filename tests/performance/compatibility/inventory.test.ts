@@ -1,5 +1,5 @@
 import { admitContractRelease } from "@bernouy/ulvia-sources/language";
-import { loadCompatibleImplementation } from "@bernouy/ulvia-sdk/provider";
+import { loadCompatibleImplementation } from "@bernouy/ulvia-sdk/runtime";
 import { expect, test } from "bun:test";
 import { compileOfficialFeatures, compileRetainedFeatures } from "@bernouy/ulvia-provider/build";
 import { inventoryFromBuilds, performanceCapabilityInventory } from "../capabilities/inventory";

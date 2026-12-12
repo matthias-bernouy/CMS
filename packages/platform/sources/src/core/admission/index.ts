@@ -9,6 +9,7 @@ import type { SourceRelease } from "ulvia-sources/interfaces/SourceRelease";
 import { sourceDigest } from "../canonical";
 import { assertSourceHostname, assertSourceOrigin } from "../hostname";
 import { retainSourceProjection, sourceExecutionProjection } from "../projections";
+import { retainSourceAdmission } from "./registry";
 
 const MAX_BYTES = 8 * 1024 * 1024;
 
@@ -153,5 +154,6 @@ export async function prepareSourceRelease(
               }
             : {}),
     });
+    retainSourceAdmission(admission);
     return admission;
 }

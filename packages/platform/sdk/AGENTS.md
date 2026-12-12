@@ -5,7 +5,7 @@ Typed authoring and Provider assembly SDK. Depend only on Platform and Foundatio
 - Release discovery and publication remain CLI/infrastructure responsibilities.
 - Root definitions perform no filesystem, network, environment or runtime initialization.
   `./build` admits artifacts and emits `ulvia-sdk-runtime/v1` metadata; it does
-  not publish or approve them. `./provider` attaches matching default/alternative
+  not publish or approve them. `./runtime` attaches matching default/alternative
   executors with `loadImplementations`, without scanning source assets or converting
   Zod schemas. Treat runtime artifacts as trusted build output shipped with its code,
   never as executable support supplied by an installed catalogue.
@@ -20,7 +20,7 @@ Typed authoring and Provider assembly SDK. Depend only on Platform and Foundatio
   and executor identities before awaits. Inherited ports are required at mounting; incompatible shared parent ports reject at definition.
 - Preserve exact parent pins, handler coverage, version selection and error ownership.
   Reject ambiguous inherited routes and conflicting coordinates.
-- `./provider` reuses the Gateway receiver. Hosts own authentication, explicit
+- `./runtime` reuses the Gateway receiver. Hosts own authentication, explicit
   authorization, trusted site/instance scope, credentials, quotas and listeners.
 - Synchronous keyed commands require a host-owned durable executeKeyed adapter.
   Default operation executors return terminal JSON DTOs and require a host-owned
@@ -112,7 +112,7 @@ Typed authoring and Provider assembly SDK. Depend only on Platform and Foundatio
   continues to return the validated DTO only.
 
 - `./local` owns explicit local authoring execution, including schema compilation
-  before calling services. Keep it outside the `./provider` dependency graph.
+  before calling services. Keep it outside the `./runtime` dependency graph.
   Map adapters capture Zod child descriptors at definition and compile them only
   under the build/local visitor, sharing its node/depth budget. Provider startup
   must not import that visitor or convert authored schemas.

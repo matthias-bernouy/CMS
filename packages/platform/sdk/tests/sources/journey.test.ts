@@ -1,11 +1,11 @@
 import { expect, test } from "bun:test";
-import { createSource } from "@bernouy/ulvia-sdk/provider";
+import { createSource } from "@bernouy/ulvia-sdk/runtime";
 import { signProviderInvocationToken, verifyProviderInvocationToken } from "@bernouy/cms-gateway/protocol";
 import type { ProviderInvocationClaims } from "@bernouy/cms-gateway/protocol";
 import { CapabilityGateway } from "@bernouy/cms-gateway";
 import { HttpGatewayTransport } from "@bernouy/cms-gateway/http";
 import { NodeGatewayHttpNetwork } from "@bernouy/cms-gateway/http/node";
-import { sourceBuild } from "../../src/sources/plan";
+import { sourceRouteBuild } from "./runtimeRoute";
 import { observedRoute } from "../provider/support/route";
 import { compileNotes } from "./support";
 
@@ -41,7 +41,13 @@ test("a source serves signed Gateway calls and refuses foreign instance, capabil
                 authorize: async () => allow,
             },
         ).fetch;
-        const route = observedRoute(sourceBuild(build), origin, "site-source", "instance:source", "example/notes");
+        const route = observedRoute(
+            await sourceRouteBuild(build),
+            origin,
+            "site-source",
+            "instance:source",
+            "example/notes",
+        );
         const gateway = new CapabilityGateway({
             routes: { resolve: async () => route, isCurrent: async () => true },
             authorize: async () => true,

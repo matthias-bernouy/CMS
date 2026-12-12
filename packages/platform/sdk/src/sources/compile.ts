@@ -1,12 +1,14 @@
-import { admitProviderManifest } from "@bernouy/ulvia-sources/execution";
-import { buildCatalogue } from "ulvia-sdk/compiler/catalogue";
-import { providerPlan, storeProviderPlan } from "ulvia-sdk/compiler/plan";
-import { sourceExecutionProjection } from "@bernouy/ulvia-sources/execution";
+import {
+    sourceExecutionProjection,
+    verifySourceReferences,
+    normalizeSourceRequirements,
+    normalizeSourceDelegation,
+} from "@bernouy/ulvia-sources/execution";
 import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { retainSourceBuild } from "./plan";
 import { admitSourceRelease, sourceHostname } from "@bernouy/ulvia-sources";
 import type { AdmittedSourceRelease } from "@bernouy/ulvia-sources";
-import { compileProvider } from "ulvia-sdk/compiler/providers";
+import { compileImplementations } from "ulvia-sdk/compiler/implementations";
 import { compileContracts } from "ulvia-sdk/compiler/contracts";
 import { compileSchema } from "ulvia-sdk/schema/compile";
 import { sourceFeature } from "./feature";
@@ -20,19 +22,11 @@ export async function compileSource<Dependencies>(
     if (!definition.connection) {
         throw new TypeError("Executable sources require an explicit connection policy");
     }
-    const { configuration, ...metadata } = definition.connection;
     const coordinate = { sourceId: definition.sourceId, version: definition.version };
-    const executionPromise = compileProvider({
-        ...structuredClone(metadata),
-        configuration,
-        providerId: definition.sourceId,
-        name: definition.name,
-        version: definition.version,
-        provenance: { publisherId: definition.publisherId, publishedAt: definition.publishedAt },
-        requires: [],
-        implementations: [binding.implementation],
-        dependencies: dependencies.map((source) => sourceFeature(source)),
-    });
+    const executionPromise = compileImplementations(
+        [binding.implementation],
+        dependencies.map((source) => sourceFeature(source)),
+    );
     const [execution, sources] = await Promise.all([
         executionPromise,
         compileSourceDescriptions([definition, ...dependencies]),
@@ -40,29 +34,26 @@ export async function compileSource<Dependencies>(
     const source = sources.find(
         ({ release }) => release.sourceId === coordinate.sourceId && release.version === coordinate.version,
     )!;
-    const claim = execution.manifest.manifest.implementations[0]!;
+    const claim = execution.implementations[0]!;
+    const requirements = normalizeSourceRequirements(
+        claim.requires.map(({ contractId: sourceId, ...entry }) => ({ ...entry, sourceId })),
+    );
     if (
+        claim.contractId !== coordinate.sourceId ||
+        claim.version !== coordinate.version ||
         sourceExecutionProjection(source).api.digest !== claim.digest ||
-        canonicalizeIJson(
-            source.release.requires.map(({ sourceId: contractId, ...rest }) => ({ ...rest, contractId })),
-        ) !== canonicalizeIJson(claim.requires)
+        canonicalizeIJson(source.release.requires) !== canonicalizeIJson(requirements) ||
+        canonicalizeIJson(source.release.delegation ?? null) !==
+            canonicalizeIJson(normalizeSourceDelegation(claim.delegation) ?? null)
     ) {
         throw new TypeError("Source declaration disagrees with its code-owned implementation");
     }
+    await verifySourceReferences(source, sources);
     const build = Object.freeze({
         source,
         dependencies: Object.freeze(sources.filter((entry) => entry !== source)),
     }) as CompiledSource<Dependencies>;
-    const projected = sourceExecutionProjection(source).provider;
-    if (!projected) {
-        throw new TypeError("Executable Source projection is absent");
-    }
-    const linked = Object.freeze({
-        ...execution,
-        manifest: await admitProviderManifest(projected, buildCatalogue(execution.contracts)),
-    });
-    storeProviderPlan(linked, providerPlan(execution));
-    retainSourceBuild(build, linked);
+    retainSourceBuild(build, execution);
     return build;
 }
 

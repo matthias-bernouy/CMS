@@ -9,7 +9,7 @@ import {
     capabilityResponse,
 } from "@bernouy/ulvia-sdk";
 import { compileImplementations } from "@bernouy/ulvia-sdk/build";
-import { loadCompatibleImplementation, registerProviderHandlers } from "@bernouy/ulvia-sdk/provider";
+import { loadCompatibleImplementation, registerProviderHandlers } from "@bernouy/ulvia-sdk/runtime";
 import { DefaultProviderCapabilityDispatcher, createProviderHandler } from "@bernouy/cms-gateway/provider/server";
 import type { CompiledImplementations } from "@bernouy/ulvia-sdk";
 interface Services {

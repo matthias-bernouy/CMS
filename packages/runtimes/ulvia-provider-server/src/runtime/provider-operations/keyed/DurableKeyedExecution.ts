@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { ProviderCapabilityDispatchError } from "@bernouy/cms-gateway/provider/server";
-import type { KeyedExecution } from "@bernouy/ulvia-sdk/provider";
+import type { KeyedExecution } from "@bernouy/ulvia-sdk/runtime";
 import type { KeyedOutcome, KeyedReceiptStore } from "./interfaces";
 
 /** Durable synchronous JSON commands. Uncertain SMTP delivery is never automatically retried. */

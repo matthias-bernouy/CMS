@@ -28,7 +28,7 @@ production deployment are separate operations requiring the exact release proof.
 | 1 | Model and migration constraints | Reviewed |
 | 2 | Official inventory and version constraints | Reviewed; production inventory remains a deployment preflight |
 | 3 | Consolidate Platform language/execution engines in Sources | Validated; native model removal continues in step 4 |
-| 4 | Source-native SDK and execution without mandatory projections | Pending |
+| 4 | Source-native SDK and execution without mandatory projections | Runtime assembly validated; admission/Gateway projection removal pending |
 | 5 | Source-only public APIs and current storage | Pending |
 | 6 | Stable namespace/Source DNS and external origins | Existing implementation; review in final model |
 | 7 | Explicit known-installation migration, including collection draft exports | Pending updated recipe |
@@ -66,3 +66,26 @@ candidate. Earlier integration evidence does not validate this new implementatio
 - Reviewed runtime impact: no additional invocation, storage operation or network
   hop; this gate changes module ownership/imports only. Legacy descriptor models
   and normal legacy Repository APIs still exist and are not marked complete.
+
+## Source SDK runtime evidence
+
+- `compileSource` links captured implementations directly. `createSource` mounts
+  the shared receiver using the exact Source identity, without creating or
+  admitting an independent Provider manifest. The public entry is `./runtime`;
+  `./provider` and `sourceExecutionManifest` are removed.
+- Native `resolveSource` preserves exact declaring owners through the complete
+  lineage, verifies admissions and coordinates, and limits lineage to 24 nodes
+  and 32 MiB. A three-node chain performs two ancestor reads.
+- Native reference checking preserves dependency witnesses and delegation-origin
+  checks before service projection. Normalization retains dependency order/ranges;
+  code-owned and declared policies must agree. Optional absent witnesses are
+  allowed; they do not prove an executable installation exists.
+- SDK/Source suite: 272 passed, zero failed, 1,208 assertions. This includes
+  signed calls, input-dependent schema resolution, invalid/foreign writes,
+  dependency/permission refusals and compile-time service compatibility.
+- Receiver/Gateway/durable-worker callers: 119 passed, zero failed, 531 assertions.
+- Full static `check`: ten passed. No additional network/storage operation was
+  introduced on invocation paths; the shared receiver retains scope checks,
+  authorization, durable adapter preflight and borrowed resource ownership.
+- Internal admission/API projections and current grouped host descriptors still
+  exist. This gate does not claim their removal, independent deployment or mTLS.

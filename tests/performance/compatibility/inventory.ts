@@ -1,5 +1,5 @@
 import { compileOfficialFeatures, compileRetainedFeatures } from "@bernouy/ulvia-provider/build";
-import { loadCompatibleImplementation } from "@bernouy/ulvia-sdk/provider";
+import { loadCompatibleImplementation } from "@bernouy/ulvia-sdk/runtime";
 import type { CompiledImplementations } from "@bernouy/ulvia-sdk";
 import { capabilityKey, inventoryFromBuilds } from "../capabilities/inventory";
 

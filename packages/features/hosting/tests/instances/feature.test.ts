@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { defineProvider, implementFeature, z } from "@bernouy/ulvia-sdk";
 import { compileContract, compileProvider } from "@bernouy/ulvia-sdk/build";
 import { executeCapability } from "@bernouy/ulvia-sdk/local";
-import { createProvider } from "@bernouy/ulvia-sdk/provider";
+import { createProvider } from "@bernouy/ulvia-sdk/runtime";
 import { signProviderInvocationToken, verifyProviderInvocationToken } from "@bernouy/cms-gateway/protocol";
 import { DomainRegistry } from "@bernouy/hosting";
 import { hostingFeature } from "@bernouy/hosting/feature";

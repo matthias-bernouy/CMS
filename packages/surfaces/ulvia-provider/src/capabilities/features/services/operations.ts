@@ -1,4 +1,4 @@
-import type { ProviderOperationAdapter } from "@bernouy/ulvia-sdk/provider";
+import type { ProviderOperationAdapter } from "@bernouy/ulvia-sdk/runtime";
 import type { ProviderOperationExecutor } from "../../../operations/ProviderOperationExecutor";
 
 /** Attach the SDK's captured workers to the host's durable queue, leases and recovery. */

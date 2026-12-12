@@ -5,8 +5,8 @@ import {
     createProviderOperationAdapter,
 } from "@bernouy/ulvia-provider";
 import type { ProviderOperationRecord } from "@bernouy/ulvia-provider";
-import { createProvider } from "@bernouy/ulvia-sdk/provider";
-import type { ProviderOperationRegistration, ProviderOperationAdapter } from "@bernouy/ulvia-sdk/provider";
+import { createProvider } from "@bernouy/ulvia-sdk/runtime";
+import type { ProviderOperationRegistration, ProviderOperationAdapter } from "@bernouy/ulvia-sdk/runtime";
 import { signProviderInvocationToken, verifyProviderInvocationToken } from "@bernouy/cms-gateway/protocol";
 import type { ProviderInvocationClaims } from "@bernouy/cms-gateway/protocol";
 import { jobBuild, providerId, contractId } from "./feature";

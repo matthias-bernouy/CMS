@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { defineFeature, implementFeature } from "@bernouy/ulvia-sdk";
 import { compileProvider } from "@bernouy/ulvia-sdk/build";
 import { executeCapability } from "@bernouy/ulvia-sdk/local";
-import type { ProviderOperationRegistration, ProviderOperationInvocation } from "@bernouy/ulvia-sdk/provider";
+import type { ProviderOperationRegistration, ProviderOperationInvocation } from "@bernouy/ulvia-sdk/runtime";
 import { resolveSchema } from "@bernouy/ulvia-sources/language/resolution";
 import type { SchemaResolutionOptions } from "@bernouy/ulvia-sources/language/resolution";
 import { unitProvider } from "../../provider/support/runtime";

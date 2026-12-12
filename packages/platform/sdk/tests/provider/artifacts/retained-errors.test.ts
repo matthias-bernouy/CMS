@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { capabilitiesFor, contractString, defineFeature, implementFeature, z } from "@bernouy/ulvia-sdk";
 import { admitContractRelease } from "@bernouy/ulvia-sources/language";
 import { compileImplementations } from "@bernouy/ulvia-sdk/build";
-import { loadCompatibleImplementation } from "@bernouy/ulvia-sdk/provider";
+import { loadCompatibleImplementation } from "@bernouy/ulvia-sdk/runtime";
 import type { Services } from "./fixture";
 import { mounted } from "./fixture";
 
