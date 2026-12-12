@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { admitSourceRelease, resolveSource, verifySourceReleaseGraphJson } from "@bernouy/ulvia-sources";
 import { parseContractRelease } from "@bernouy/ulvia-sources/language";
-import { sourceFixture, emptyReader } from "./fixture";
+import { sourceFixture, emptyReader } from "../fixture";
 
 test("an inherited-only Source retains exact parent capabilities without redeclaring them", async () => {
     const base = await admitSourceRelease(await sourceFixture(), emptyReader);

@@ -14,3 +14,9 @@ policy and outbound requirements. They contain no executable code or credentials
   and hyphens into an ambiguous ownership name or accept another source's cluster name.
 - External HTTPS origins remain supported. An address never grants authority.
 - Historical conversion belongs to an explicit maintenance operation, never parsing.
+
+- `./runtime` introduces strict native installation/report state. Keep Source pins,
+  host-owned authority, CMS instance/site scope and remote runtime/account identity
+  distinct. A report never grants approval. Normal readers reject predecessor
+  aliases and missing mandatory fields; adapters and migration wiring remain
+  tracked acceptance work, not an implicit conversion in these parsers.

@@ -13,7 +13,8 @@ storage adapter, environment reader or listener.
 | `./language/bindings` | HTTP plans and scalar codecs. |
 | `./language/compatibility` | Versions and directional API compatibility. |
 | `./language/protocol` | Strict I-JSON, identities, immutable values and canonical bytes. |
-| `./execution` | Verified execution views and connection/implementation metadata. |
+| `./runtime` | Strict native installation/report state and readiness validation. |
+| `./execution` | Verified execution views and retained connection/implementation metadata. |
 | `./execution/installations` | Installation/report models, validation and readiness. |
 | `./execution/selections` | Exact selections, grants and dependency validation. |
 
@@ -34,3 +35,9 @@ A Source with an exact parent may declare `capabilities: []` and inherit its API
 Root descriptions must still declare capabilities or events. Re-reading retains
 exact owners and pins; inherited declarations cannot be redefined. This does not
 loosen the retained historical Contract parser's empty-declaration rule.
+
+The native runtime state API separates Source approval, host authority, CMS
+instance/site scope, remote account and remote runtime audience. Reports may only
+observe that exact target; they cannot add permissions or approvals. These pure
+validators are not yet the normal Gateway/store path. The refactor gates track
+adapter replacement and actual predecessor upgrade evidence separately.

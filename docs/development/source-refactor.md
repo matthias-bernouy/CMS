@@ -330,3 +330,24 @@ not its labels. Its acceptance must preserve these distinctions:
 - Dependency checks and machine/delegated grants resolve native exact lineages,
   with request-local count/byte bounds and no mandatory Contract/Provider artifact
   projection. Missing mandatory fields and historical formats refuse normally.
+
+## Native runtime state foundation
+
+- `@bernouy/ulvia-sources/runtime` defines strict Source installation, selection,
+  report and observation types. Installation approval contains one exact native
+  Source pin, plus explicit CMS instance/site scope and a distinct pinned remote
+  runtime/account audience. Host-owned `authorityId` preserves the predecessor's
+  alias/receipt authority independently from Source identity. Installation readers
+  require the Source identity as well as scope and opaque installation ID.
+- Pure parsers snapshot/freeze owned data, reject legacy fields/formats and all
+  missing mandatory fields, require separate secret references for credential
+  directions and validate timestamp ordering. Validation checks an admitted exact
+  Source, executable connection, approved origin and configuration schema.
+- Reports cannot assign authority or additional implementations. Exact Source,
+  remote account/audience and build range must match; readiness additionally needs
+  an enabled installation and a fresh, nonfuture CMS observation. Reported build
+  hashes are observations, not remote code attestation or added authority.
+- Initial native state/Source SDK controls: 25 passed/155 assertions. Static checks
+  passed all ten stages after the finite-clock guard review.
+  This is a pure model foundation: production stores, normal Gateway paths, mTLS,
+  alias/receipt migration and native upgrade acceptance are not wired by this gate.

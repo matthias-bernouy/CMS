@@ -6,6 +6,7 @@
     "type": "module",
     "exports": {
         ".": "./src/exports/index.ts",
+        "./runtime": "./src/exports/runtime.ts",
         "./execution": "./src/exports/execution.ts",
         "./assembly": "./src/exports/assembly.ts",
         "./language": "./src/language/exports/index.ts",
