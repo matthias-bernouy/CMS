@@ -10,6 +10,8 @@ import {
 
 /** Verified invocation metadata. Site and provider identity are injected by the runtime. */
 export interface ProviderCapabilityInvocationContext {
+    /** Authenticated native root provenance; internal resolver calls retain the original signed capability. */
+    readonly sourceInvocation?: SourceInvocationClaims;
     readonly http?: ProviderHttpContext;
     readonly signal?: AbortSignal;
     /** Serializable transport snapshot; use http.headers in handlers. */
@@ -153,6 +155,7 @@ function registryMismatch(missing: readonly string[], unexpected: readonly strin
 }
 
 import type { GatewayRequestContext } from "cms-gateway/protocol/http/requestContext";
+import type { SourceInvocationClaims } from "cms-gateway/protocol/source/interfaces";
 
 export {
     ProviderCapabilityResponse,

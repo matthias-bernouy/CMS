@@ -1,3 +1,4 @@
+import { sourceRuntimeFixture } from "./runtime/fixture";
 import { expect, spyOn, test } from "bun:test";
 import { compileSourceDescriptions, createSourceImplementationArtifact } from "@bernouy/ulvia-sdk/build";
 import { createSource } from "@bernouy/ulvia-sdk/runtime";
@@ -53,17 +54,10 @@ test("source descriptions publish connection and API as one canonical release wi
     expect((await sourceExecutionProjection(build.source)).api.release.capabilities).toHaveLength(2);
     expect(build.source.canonicalJson).not.toContain('"providerId"');
     expect(Object.keys(build)).toEqual(["source", "dependencies"]);
-    expect(() =>
-        createSource(
-            { ...build },
-            { notes: { read: () => "", write: () => {} } },
-            {
-                scope: { siteId: "site-source", instanceId: "instance:source" },
-                authenticate: async () => null,
-                authorize: async () => true,
-            },
-        ),
-    ).toThrow("code-owned build");
+    const fixture = await sourceRuntimeFixture(build, "integrity-source-test-key-with-adequate-length");
+    await expect(
+        createSource({ ...build }, { notes: { read: () => "", write: () => {} } }, fixture.options),
+    ).rejects.toThrow("code-owned build");
 });
 
 test("a source-only connection change changes its digest without changing its API projection", async () => {

@@ -1,42 +1,39 @@
 import { implementSource, defineSource, capabilitiesFor } from "@bernouy/ulvia-sdk";
 import { compileSource, createSourceArtifact } from "@bernouy/ulvia-sdk/build";
+import type { SourceRuntimeOptions } from "@bernouy/ulvia-sdk/runtime";
 import { createSource, loadSource } from "@bernouy/ulvia-sdk/runtime";
 import { notesSource } from "../../sources/support";
 import { z } from "@bernouy/ulvia-sdk";
+const sourceOptions: SourceRuntimeOptions = {
+    scope: {
+        siteId: "site",
+        instanceId: "instance",
+        runtimeInstanceId: "runtime",
+        accountId: "account",
+        authorityId: "example/authority",
+    },
+    installations: { get: async () => null, authorityState: async () => [] },
+    authenticate: async () => null,
+    authorize: async () => true,
+};
 async function sourceDependencyTypes(): Promise<void> {
     const source = notesSource("https://notes.example.com");
     const build = await compileSource(implementSource(source));
-    createSource(
-        build,
-        { notes: { read: () => "typed", write: (_value: string) => {} } },
-        {
-            scope: { siteId: "site", instanceId: "instance" },
-            authenticate: async () => null,
-            authorize: async () => true,
-        },
-    );
+    createSource(build, { notes: { read: () => "typed", write: (_value: string) => {} } }, sourceOptions);
     // @ts-expect-error Source service factories must preserve inferred capability dependencies.
     implementSource(source, { services: (_dependencies: {}) => ({ notes: { read: () => 42, write: () => {} } }) });
     createSource(
         build,
         // @ts-expect-error Compiled Source dependencies remain typed at runtime construction.
         {},
-        {
-            scope: { siteId: "site", instanceId: "instance" },
-            authenticate: async () => null,
-            authorize: async () => true,
-        },
+        sourceOptions,
     );
     const loaded = await loadSource(implementSource(source), await createSourceArtifact(build));
     createSource(
         loaded,
         // @ts-expect-error Runtime artifact loading preserves the Source's inferred service ports.
         {},
-        {
-            scope: { siteId: "site", instanceId: "instance" },
-            authenticate: async () => null,
-            authorize: async () => true,
-        },
+        sourceOptions,
     );
 }
 void sourceDependencyTypes;
@@ -97,11 +94,7 @@ async function alternativeServices() {
         build,
         // @ts-expect-error Alternative dependencies survive compilation and artifact loading.
         {},
-        {
-            scope: { siteId: "site", instanceId: "instance" },
-            authenticate: async () => null,
-            authorize: async () => true,
-        },
+        sourceOptions,
     );
 }
 void alternativeServices;

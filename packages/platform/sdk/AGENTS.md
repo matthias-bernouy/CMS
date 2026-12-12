@@ -28,6 +28,18 @@ Typed authoring and Provider assembly SDK. Depend only on Platform and Foundatio
   Reject ambiguous inherited routes and conflicting coordinates.
 - `./runtime` reuses the Gateway receiver. Hosts own authentication, explicit
   authorization, trusted site/instance scope, credentials, quotas and listeners.
+- Native `createSource` is asynchronous and accepts only Source invocation claims.
+  Supply explicit CMS instance/site, remote runtime/account, stable authority and
+  current installation/body and authority-metadata readers. Snapshot host callbacks
+  and adapter methods before asynchronous mounting. Native signed scope and binding
+  preflight precede mutable reads; approval changes and lease expiry refuse before
+  handlers, keyed receipts or operation enqueue. There is no old-token fallback.
+- Native authorization requests retain the signed root in `claims`; an internal
+  schema resolver sets `internalResolver` and exposes the actual `capability` and
+  declaring `owner` for the host's decision. Never manufacture a new signed grant
+  for that internal query. Live handler contexts retain the complete native root
+  in `sourceInvocation`; private execution labels remain subject to the reviewed
+  durable-identity migration. Normal aggregate-host wiring is still tracked work.
 - Synchronous keyed commands require a host-owned durable executeKeyed adapter.
   Default operation executors return terminal JSON DTOs and require a host-owned
   operations adapter for registration, queueing, receipts and recovery. Never add

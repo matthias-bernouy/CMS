@@ -15,3 +15,4 @@ export {
     verifySourceInvocationToken,
 } from "cms-gateway/protocol/source/token";
 export { prepareSourceInvocationVerifier } from "cms-gateway/protocol/source/target";
+export { SourceInvocationRefused } from "cms-gateway/protocol/source/errors";

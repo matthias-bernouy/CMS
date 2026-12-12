@@ -6,6 +6,8 @@ import { runWithTraceContext } from "@bernouy/logging/tracing";
 import { projectSchemaValue, validateSchemaValue } from "@bernouy/ulvia-sources/language/schema";
 import { parseCapabilityOperationHandle } from "@bernouy/ulvia-sources/language/protocol";
 import type { ProviderInvocationClaims } from "cms-gateway/protocol/ProviderInvocationToken";
+import type { SourceInvocationClaims } from "cms-gateway/protocol/source/interfaces";
+import { SourceInvocationRefused } from "cms-gateway/protocol/source/errors";
 import { inputFailureResponse } from "cms-gateway/protocol/http/inputFailure";
 import { RequestBodyTooLargeError } from "@bernouy/http-runner";
 import type { Logger } from "@bernouy/logging";
@@ -23,7 +25,7 @@ import type { ProviderRoute } from "./routes";
 export function createProviderContractRelay(
     routes: readonly ProviderRoute[],
     dispatcher: ProviderCapabilityDispatcher,
-    scope: { readonly siteId: string; readonly providerId: string },
+    scope: { readonly siteId: string; readonly providerId: string; readonly sourceInvocation?: SourceInvocationClaims },
     logger: Logger,
     authorize: (claims: ProviderInvocationClaims, controlAuthority?: boolean) => Promise<boolean> = async () => true,
     transformResponse?: (
@@ -188,6 +190,9 @@ export function createProviderContractRelay(
                     (failure instanceof SchemaResolutionError && failure.code === "INVALID_SELECTOR"))
             ) {
                 return inputFailureResponse(request, 400, failure, claims.requestId, true);
+            }
+            if (failure instanceof SourceInvocationRefused) {
+                return new Response(null, { status: 403, headers: { "Cache-Control": "no-store" } });
             }
             const cause =
                 failure instanceof SchemaResolutionError &&

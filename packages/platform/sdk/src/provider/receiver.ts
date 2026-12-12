@@ -11,6 +11,7 @@ export function createImplementationHandler<Dependencies>(
     providerId: string,
     dependencies: Dependencies,
     options: ProviderRuntimeOptions,
+    assertDispatch?: (context: ProviderCapabilityInvocationContext) => void,
 ): (request: Request) => Promise<Response> {
     const scope = Object.freeze({ ...options.scope });
     if (!scope.siteId || !scope.instanceId || typeof options.authorize !== "function") {
@@ -26,6 +27,7 @@ export function createImplementationHandler<Dependencies>(
     }
     const verifiedRequests = new WeakMap<Request, ProviderInvocationClaims>();
     const claimsFor = (context: ProviderCapabilityInvocationContext) => {
+        assertDispatch?.(context);
         const request = context.http?.transportRequest;
         const claims = request ? verifiedRequests.get(request) : undefined;
         if (!claims) {

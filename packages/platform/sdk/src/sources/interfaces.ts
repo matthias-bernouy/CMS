@@ -8,6 +8,12 @@ import type { FeatureDefinition, FeatureServices } from "ulvia-sdk/interfaces/fe
 import type { ContractImplementation, ProviderDefinition, HandlerFactories } from "ulvia-sdk/interfaces/providers";
 import type { ContractHandlers } from "ulvia-sdk/interfaces/handlers";
 import type { ProviderRuntimeOptions } from "ulvia-sdk/interfaces/runtime";
+import type { SourceInstallationAuthorityReader } from "@bernouy/ulvia-sources/runtime";
+import type {
+    SourceInvocationClaims,
+    SourceInvocationTarget,
+    SourceReceiverScope,
+} from "@bernouy/cms-gateway/source/protocol";
 
 export interface SourceDefinition extends Omit<FeatureDefinition, "contractId" | "extends"> {
     readonly sourceId: string;
@@ -44,7 +50,17 @@ export interface CompiledSource<Dependencies> {
     readonly [compiledSource]: Dependencies;
 }
 
-export type SourceRuntimeOptions = ProviderRuntimeOptions;
+export interface SourceAuthorizationRequest extends SourceInvocationTarget {
+    /** Claims retain the signed root capability; only a declared schema resolver may differ here. */
+    readonly internalResolver: boolean;
+}
+export interface SourceRuntimeOptions extends Omit<ProviderRuntimeOptions, "scope" | "authenticate" | "authorize"> {
+    readonly scope: SourceReceiverScope;
+    readonly installations: SourceInstallationAuthorityReader;
+    authenticate(request: Request): Promise<SourceInvocationClaims | null>;
+    authorize(request: SourceAuthorizationRequest): Promise<boolean>;
+    readonly nowSeconds?: () => number;
+}
 export interface SourceRuntime {
     readonly source: AdmittedSourceRelease;
     readonly fetch: (request: Request) => Promise<Response>;

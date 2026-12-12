@@ -1,12 +1,13 @@
 import type { ProviderCapabilityInvocationContext } from "../dispatch/registry";
 import type { ProviderInvocationClaims } from "cms-gateway/protocol/ProviderInvocationToken";
+import type { SourceInvocationClaims } from "cms-gateway/protocol/source/interfaces";
 import { ACTOR_CREDENTIAL_HEADER, decodeActorCredential } from "cms-gateway/protocol/TrustedCapabilityEffects";
 import { hydrateProviderInvocationContext } from "../dispatch/httpContext";
 
 export function providerInvocationContext(
     request: Request,
     claims: ProviderInvocationClaims,
-    scope: { readonly siteId: string; readonly providerId: string },
+    scope: { readonly siteId: string; readonly providerId: string; readonly sourceInvocation?: SourceInvocationClaims },
     controlAuthority = false,
     bindingId?: string,
 ): ProviderCapabilityInvocationContext {
@@ -33,6 +34,7 @@ export function providerInvocationContext(
         requestContext: metadata,
         signal: request.signal,
         requestId,
+        ...(scope.sourceInvocation ? { sourceInvocation: scope.sourceInvocation } : {}),
         ...(claims.trace ? { trace: claims.trace } : {}),
         ...(claims.actorKind ? { actorKind: claims.actorKind } : {}),
         ...(claims.delegationTicket

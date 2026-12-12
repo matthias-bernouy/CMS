@@ -1,7 +1,9 @@
+import { sourceRuntimeFixture } from "../../sources/runtime/fixture";
+import { sourceAuthorization } from "../../sources/runtime/network";
 import { defineSource, implementSource } from "@bernouy/ulvia-sdk";
 import { compileSource } from "@bernouy/ulvia-sdk/build";
 import { createSource } from "@bernouy/ulvia-sdk/runtime";
-import { sourceRouteBuild } from "../../sources/runtimeRoute";
+import { sourceRouteBuild } from "../../sources/runtime/route";
 import { expect, test } from "bun:test";
 import { compileProvider } from "@bernouy/ulvia-sdk/build";
 import type { ProviderRuntimeOptions } from "../../../src/interfaces/runtime";
@@ -59,7 +61,32 @@ for (const mode of ["provider", "source"] as const) {
                 }),
                 authorize: async () => true,
             };
-            receive = source ? createSource(source, {}, options).fetch : createProvider(build, {}, options).fetch;
+            const native = source
+                ? await sourceRuntimeFixture(source, SECRET, { siteId: SITE, instanceId: INSTANCE })
+                : undefined;
+            let denyNativeResolver = false;
+            const internalRoots: string[] = [];
+            receive =
+                source && native
+                    ? (
+                          await createSource(
+                              source,
+                              {},
+                              {
+                                  ...native.options,
+                                  schemaVersions: f.versions,
+                                  authorize: async (target) => {
+                                      if (target.internalResolver) {
+                                          internalRoots.push(target.claims.capabilityId);
+                                          expect(target.capability.schemaResolver).toBeDefined();
+                                          expect(target.owner.sourceId).toBe(source.source.release.sourceId);
+                                      }
+                                      return !(denyNativeResolver && target.internalResolver);
+                                  },
+                              },
+                          )
+                      ).fetch
+                    : createProvider(build, {}, options).fetch;
             const route = observedRoute(build, origin, SITE, INSTANCE, f.feature.contractId);
             let transports = 0;
             let denyResolver = false;
@@ -82,10 +109,19 @@ for (const mode of ["provider", "source"] as const) {
                 authorize: async (_actor, capability) => !(denyResolver && capability.schemaResolver),
                 transport: new HttpGatewayTransport({
                     network: new NodeGatewayHttpNetwork({
-                        resolveToken: async () => {
-                            transports++;
-                            return SECRET;
-                        },
+                        ...(native
+                            ? {
+                                  authorize: async (request) => {
+                                      transports++;
+                                      return sourceAuthorization(native, SECRET, { kind: "anonymous" })(request);
+                                  },
+                              }
+                            : {
+                                  resolveToken: async () => {
+                                      transports++;
+                                      return SECRET;
+                                  },
+                              }),
                     }),
                 }),
             });
@@ -101,6 +137,14 @@ for (const mode of ["provider", "source"] as const) {
             expect(transports).toBe(3);
             expect(f.state.resolutions).toBe(4);
             expect(f.state.calls).toBe(1);
+            if (source) {
+                expect(internalRoots).toEqual(["read", "read"]);
+                denyNativeResolver = true;
+                await expect(invoke(value)).rejects.toBeInstanceOf(Error);
+                expect(internalRoots).toHaveLength(3);
+                expect(f.state.calls).toBe(1);
+                denyNativeResolver = false;
+            }
             await expect(invoke({ ...value, payload: { email: 42 } })).rejects.toHaveProperty("code", "invalid_input");
             expect(f.state.calls).toBe(1);
             const before = transports;

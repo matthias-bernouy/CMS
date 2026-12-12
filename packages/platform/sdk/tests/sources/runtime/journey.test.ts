@@ -1,13 +1,15 @@
 import { expect, test } from "bun:test";
 import { createSource } from "@bernouy/ulvia-sdk/runtime";
-import { signProviderInvocationToken, verifyProviderInvocationToken } from "@bernouy/cms-gateway/protocol";
-import type { ProviderInvocationClaims } from "@bernouy/cms-gateway/protocol";
+import { signSourceInvocationToken } from "@bernouy/cms-gateway/source/protocol";
+import { sourceRuntimeFixture } from "./fixture";
+import { sourceAuthorization } from "./network";
+import type { SourceInvocationClaims } from "@bernouy/cms-gateway/source/protocol";
 import { CapabilityGateway } from "@bernouy/cms-gateway";
 import { HttpGatewayTransport } from "@bernouy/cms-gateway/http";
 import { NodeGatewayHttpNetwork } from "@bernouy/cms-gateway/http/node";
-import { sourceRouteBuild } from "./runtimeRoute";
-import { observedRoute } from "../provider/support/route";
-import { compileNotes } from "./support";
+import { sourceRouteBuild } from "./route";
+import { observedRoute } from "../../provider/support/route";
+import { compileNotes } from "../support";
 
 const secret = `source-only-test-${"a".repeat(64)}`;
 
@@ -20,26 +22,24 @@ test("a source serves signed Gateway calls and refuses foreign instance, capabil
         let text = "before";
         let writes = 0;
         let allow = true;
-        receive = createSource(
-            build,
-            {
-                notes: {
-                    read: () => text,
-                    write: (value) => {
-                        text = value;
-                        writes++;
+        const fixture = await sourceRuntimeFixture(build, secret);
+        receive = (
+            await createSource(
+                build,
+                {
+                    notes: {
+                        read: () => text,
+                        write: (value) => {
+                            text = value;
+                            writes++;
+                        },
                     },
                 },
-            },
-            {
-                scope: { siteId: "site-source", instanceId: "instance:source" },
-                authenticate: async (request) => ({
-                    siteId: "site-source",
-                    providerId: build.source.release.sourceId,
-                    claims: verifyProviderInvocationToken(request.headers.get("authorization")!.slice(7), secret),
-                }),
-                authorize: async () => allow,
-            },
+                {
+                    ...fixture.options,
+                    authorize: async () => allow,
+                },
+            )
         ).fetch;
         const route = observedRoute(
             await sourceRouteBuild(build),
@@ -52,7 +52,9 @@ test("a source serves signed Gateway calls and refuses foreign instance, capabil
             routes: { resolve: async () => route, isCurrent: async () => true },
             authorize: async () => true,
             transport: new HttpGatewayTransport({
-                network: new NodeGatewayHttpNetwork({ resolveToken: async () => secret }),
+                network: new NodeGatewayHttpNetwork({
+                    authorize: sourceAuthorization(fixture, secret, { kind: "anonymous" }),
+                }),
             }),
         });
         const result = await gateway.invoke({
@@ -63,23 +65,15 @@ test("a source serves signed Gateway calls and refuses foreign instance, capabil
             actor: { kind: "anonymous" },
         });
         expect(result).toMatchObject({ kind: "success", output: { text: "before" } });
-        async function write(input: unknown, patch: Partial<ProviderInvocationClaims> = {}) {
-            const now = Math.floor(Date.now() / 1000);
-            const claims: ProviderInvocationClaims = {
-                version: 1,
-                requestId: crypto.randomUUID(),
-                instanceId: "instance:source",
-                contractId: "example/notes",
-                contractVersion: "1.0.0",
-                capabilityId: "notes.write",
-                issuedAt: now,
-                expiresAt: now + 20,
+        async function write(input: unknown, patch: Partial<SourceInvocationClaims> = {}) {
+            const claims = fixture.claims("notes.write", {
+                actor: { kind: "administrator", subjectId: "admin-alias" },
                 ...patch,
-            };
+            });
             return fetch(`${origin}/notes`, {
                 method: "POST",
                 headers: {
-                    authorization: `Bearer ${signProviderInvocationToken(secret, claims)}`,
+                    authorization: `Bearer ${signSourceInvocationToken(secret, claims)}`,
                     "x-ulvia-request-id": claims.requestId,
                     "content-type": "application/json",
                 },
@@ -91,7 +85,7 @@ test("a source serves signed Gateway calls and refuses foreign instance, capabil
         expect(writes).toBe(1);
         for (const patch of [
             { instanceId: "instance:other" },
-            { contractId: "other/notes" },
+            { source: { ...fixture.pin, sourceId: "other/notes" } },
             { capabilityId: "notes.read" },
         ]) {
             expect((await write({ text: "bad" }, patch)).ok).toBe(false);

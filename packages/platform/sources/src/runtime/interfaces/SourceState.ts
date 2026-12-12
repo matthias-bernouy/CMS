@@ -61,3 +61,10 @@ export interface StoredSourceInstallation {
 export interface SourceInstallationReader {
     get(reference: SourceInstallationReference): Promise<StoredSourceInstallation | null>;
 }
+export interface SourceInstallationAuthority {
+    readonly reference: SourceInstallationReference;
+    readonly authorityDigest: string | null;
+}
+export interface SourceInstallationAuthorityReader extends SourceInstallationReader {
+    authorityState(references: readonly SourceInstallationReference[]): Promise<readonly SourceInstallationAuthority[]>;
+}

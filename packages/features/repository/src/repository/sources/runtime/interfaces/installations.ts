@@ -5,6 +5,7 @@ import type {
     SourceInstallationReference,
     SourceInstallationReader,
     StoredSourceInstallation,
+    SourceInstallationAuthority,
 } from "@bernouy/ulvia-sources/runtime";
 
 export interface SourceInstallationCandidate
@@ -26,10 +27,7 @@ export interface SourceInstallationPage {
     readonly items: readonly StoredSourceInstallation[];
     readonly nextCursor?: string;
 }
-export interface SourceInstallationAuthority {
-    readonly reference: SourceInstallationReference;
-    readonly authorityDigest: string | null;
-}
+export type { SourceInstallationAuthority } from "@bernouy/ulvia-sources/runtime";
 /** Host authorization remains mandatory. This service is permanently bound to one instance/site. */
 export interface SourceInstallationStore extends SourceInstallationReader {
     readonly scope: SourceScope;

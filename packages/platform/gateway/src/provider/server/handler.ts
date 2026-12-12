@@ -2,6 +2,7 @@ import type { SchemaVersionStore } from "cms-gateway/provider/resolution/interfa
 import { NOOP_LOGGER, type Logger } from "@bernouy/logging";
 import type { ResolvedContract } from "@bernouy/ulvia-sources/language";
 import type { ProviderInvocationClaims } from "cms-gateway/protocol/ProviderInvocationToken";
+import type { SourceInvocationClaims } from "cms-gateway/protocol/source/interfaces";
 import type { ProviderCapabilityRegistry } from "./dispatch/registry";
 import { compileProviderRoutes } from "./transport/routes";
 import { createProviderContractRelay } from "./transport/relay";
@@ -16,8 +17,9 @@ export interface ProviderHandlerOptions {
         readonly claims: ProviderInvocationClaims;
         readonly siteId: string;
         readonly providerId: string;
+        readonly sourceInvocation?: SourceInvocationClaims;
     } | null>;
-    authorize?(claims: ProviderInvocationClaims): Promise<boolean>;
+    authorize?(claims: ProviderInvocationClaims, request: Request): Promise<boolean>;
 }
 /** Fetch-compatible HTTP receiver for any admitted contract namespace. The host owns listening and authentication. */
 export function createProviderHandler(options: ProviderHandlerOptions): (request: Request) => Promise<Response> {
@@ -33,7 +35,7 @@ export function createProviderHandler(options: ProviderHandlerOptions): (request
             options.dispatcher,
             verified,
             options.logger ?? NOOP_LOGGER,
-            options.authorize,
+            options.authorize ? (claims) => options.authorize!(claims, request) : undefined,
             undefined,
             options.schemaVersions,
         );

@@ -28,7 +28,7 @@ production deployment are separate operations requiring the exact release proof.
 | 1 | Model and migration constraints | Reviewed |
 | 2 | Official inventory and version constraints | Reviewed; production inventory remains a deployment preflight |
 | 3 | Consolidate Platform language/execution engines in Sources | Validated; native model removal continues in step 4 |
-| 4 | Source-native SDK and execution without mandatory projections | Native admission, compilation and standalone loading validated; Gateway/model cleanup pending |
+| 4 | Source-native SDK and execution without mandatory projections | Native admission, compilation, standalone loading and native receiver validated; generic Gateway/model cleanup pending |
 | 5 | Source-only public APIs and current storage | Native authoring, public catalogue, installation/selection stores validated; normal instance wiring and predecessor archive pending |
 | 6 | Stable namespace/Source DNS and external origins | Existing implementation; review in final model |
 | 7 | Explicit known-installation migration, including collection draft exports | Pending updated recipe |
@@ -534,3 +534,61 @@ not its labels. Its acceptance must preserve these distinctions:
   failures and 2,028 assertions, including the native preflight and existing
   signed HTTP callers. Normal Source SDK callers still used the previous wire in
   this run; their forthcoming native migration is a separate acceptance gate.
+
+## Native Source SDK receiver evidence
+
+- `await createSource(build, dependencies, options)` now requires native signed
+  claims, an explicit `SourceReceiverScope`, a current-installation/body and
+  authority-metadata reader, and explicit host authorization. It rejects the
+  predecessor wire. `SourceRuntimeOptions` no longer aliases Provider runtime
+  options. Scope, callbacks and durable/schema adapter methods are captured before
+  asynchronous native ancestry preparation and before service factories execute.
+- Native Source/binding/tenant/account/audience preflight precedes mutable reads.
+  The actual HTTP method/path must match the signed binding. Current approval
+  is validated before decoding/execution; metadata fences bracket authorization.
+  An additional authority/lease fence precedes keyed receipt access and operation
+  enqueue after a potentially asynchronous domain guard. Receiver-owned late
+  refusals return 403 without requiring an authored capability error declaration.
+- A valid ordinary request performs one bounded installation-body lookup, two
+  authority metadata lookups and one installation hash. Keyed execution or default
+  enqueue adds one metadata lookup immediately before its durable host port.
+  Internal schema resolver checks add their own authorization fences. Foreign
+  scope/binding/old-token controls perform zero installation reads. An explicit
+  policy denial needs the initial body lookup and one metadata lookup. Tests count
+  these library calls; Mongo point-body reads still cost two database operations.
+- Only weak request-keyed immutable snapshots are retained while requests live;
+  there is no global pending-load or mutable-authorization cache. The composition
+  root remains responsible for server concurrency and credential/report transport.
+  Code-owned ancestry/bindings are prepared once, not read on every invocation.
+- Native authorization exposes the actual capability/declaring owner. Internal
+  schema resolvers retain the signed root claims and set `internalResolver`;
+  they do not invent another signed grant. Resolver denial prevents business
+  execution, and input-dependent DTO checks/seals still pass through actual HTTP.
+- Live handler/host-port contexts retain full native root provenance in
+  `sourceInvocation`. Private execution keeps the host-owned stable authority and
+  uses CMS instance scope, separating two CMS tenants sharing one runtime audience.
+  The private v1 JSON-command actor-kind omission is preserved explicitly; complete
+  native actors remain available in root provenance. These choices do not replace
+  the required replay proof for real predecessor receipts and queued operations.
+- Alternative inherited Sources, shipped artifact loading, actual signed HTTP,
+  invalid writes, foreign scopes, denied replays, host-policy mutation during
+  mounting, revoke/expire during host authorization and during a default guard,
+  and native enqueue provenance are covered. Missing native options/durable
+  adapters refuse before service initialization. SDK negative type fixtures pass.
+- Final Gateway/Source/SDK/native-storage acceptance: 464 passed, zero failed,
+  2,419 assertions, including six real Mongo controls. All ten static checks pass.
+  The existing shared relay remains cohesive at 285 lines: the added trusted
+  refusal branch belongs beside its existing wire-error mapping. The 167-line
+  keyed test exercises the same scope/replay/late-guard lifecycle without an
+  artificial split. No directory-fanout error was introduced.
+- The test-only broker supplies native tokens to the existing generic Gateway
+  transport while route storage still uses transitional API/manifest witnesses.
+  This is explicit harness composition, not a production old-token reader or a
+  normal-runtime fallback. Generic native Gateway routes, an 8-KiB-capable native
+  network broker, installation APIs/normal host wiring and native report transport
+  remain pending. Current Source compilation/receiver registration still uses
+  private API execution views; their removal is not marked complete.
+- Persisted queue context/provenance, Source-machine receipt identity inheritance,
+  actual completed-operation/keyed-receipt replay, explicit migration, independent
+  listeners/artifacts, mTLS and final native upgrade/rollback/recovery journeys
+  remain required. Normal aggregate production still calls `createProvider`.

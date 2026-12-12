@@ -2,7 +2,8 @@ import { expect, test } from "bun:test";
 import { defineSource, implementSource } from "@bernouy/ulvia-sdk";
 import { compileSource, createSourceArtifact } from "@bernouy/ulvia-sdk/build";
 import { loadSource, createSource } from "@bernouy/ulvia-sdk/runtime";
-import { signProviderInvocationToken, verifyProviderInvocationToken } from "@bernouy/cms-gateway/protocol";
+import { signSourceInvocationToken } from "@bernouy/cms-gateway/source/protocol";
+import { sourceRuntimeFixture } from "./runtime/fixture";
 import { notesSource } from "./support";
 
 test("an alternative Source replaces inherited execution and survives exact shipped-artifact loading", async () => {
@@ -28,36 +29,19 @@ test("an alternative Source replaces inherited execution and survives exact ship
     expect(projections).toBe(0);
     const secret = "alternative-source-test-secret-".repeat(4);
     let allowed = true;
-    const runtime = createSource(
+    const fixture = await sourceRuntimeFixture(loaded, secret, { siteId: "site", instanceId: "instance" });
+    const runtime = await createSource(
         loaded,
         { text: "alternative" },
-        {
-            scope: { siteId: "site", instanceId: "instance" },
-            authenticate: async (request) => ({
-                siteId: "site",
-                providerId: source.sourceId,
-                claims: verifyProviderInvocationToken(request.headers.get("authorization")!.slice(7), secret),
-            }),
-            authorize: async () => allowed,
-        },
+        { ...fixture.options, authorize: async () => allowed },
     );
     expect(projections).toBe(2);
     const read = (contractId: string, instanceId = "instance") => {
-        const now = Math.floor(Date.now() / 1000);
-        const claims = {
-            version: 1 as const,
-            requestId: crypto.randomUUID(),
-            instanceId,
-            contractId,
-            contractVersion: "1.0.0",
-            capabilityId: "notes.read",
-            issuedAt: now,
-            expiresAt: now + 20,
-        };
+        const claims = fixture.claims("notes.read", { instanceId, requested: fixture.reference(contractId) });
         return runtime.fetch(
             new Request("https://notes.example.com/notes", {
                 headers: {
-                    authorization: `Bearer ${signProviderInvocationToken(secret, claims)}`,
+                    authorization: `Bearer ${signSourceInvocationToken(secret, claims)}`,
                     "x-ulvia-request-id": claims.requestId,
                 },
             }),

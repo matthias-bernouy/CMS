@@ -7,6 +7,8 @@ export type {
     SourceInstallationReader,
     SourceInstallationReference,
     StoredSourceInstallation,
+    SourceInstallationAuthority,
+    SourceInstallationAuthorityReader,
 } from "ulvia-sources/runtime/interfaces/SourceState";
 export {
     parseSourceInstallation,
