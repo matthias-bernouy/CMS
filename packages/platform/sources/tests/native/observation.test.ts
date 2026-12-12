@@ -35,6 +35,21 @@ test("readiness requires an enabled installation and a fresh CMS-owned observati
     const observed = { observedAt: "2026-12-12T00:00:00Z", report };
     const clock = { now: "2026-12-12T00:00:01Z", maxAgeMs: 1000 };
     expect(assertSourceRuntimeReady(installation, source, observed, clock)).toEqual(report);
+    expect(() =>
+        assertSourceRuntimeReady({ ...installation, updatedAt: "2026-12-12T00:00:02Z" }, source, observed, clock),
+    ).toThrow();
+    expect(() =>
+        assertSourceRuntimeReady(
+            {
+                ...installation,
+                approval: { ...installation.approval, approvedAt: "2026-12-12T00:00:01Z" },
+                updatedAt: clock.now,
+            },
+            source,
+            observed,
+            clock,
+        ),
+    ).toThrow();
     for (const patch of [
         { now: "2026-12-12T00:00:01.001Z" },
         { now: "2026-12-11T23:59:59Z" },

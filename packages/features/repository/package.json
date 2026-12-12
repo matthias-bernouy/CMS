@@ -44,6 +44,8 @@
         "./features/authoring": "./src/application/authoring/feature.ts",
         "./features/repository": "./src/application/registry/feature.ts",
         "./features/installations": "./src/application/installations/feature.ts",
+        "./sources/runtime": "./src/exports/providers/sources/runtime/index.ts",
+        "./sources/runtime/mongo": "./src/exports/providers/sources/runtime/mongo.ts",
         "./sources": "./src/exports/providers/sources/index.ts",
         "./sources/execution": "./src/exports/providers/sources/execution.ts",
         "./sources/mongo": "./src/exports/providers/sources/mongo.ts",

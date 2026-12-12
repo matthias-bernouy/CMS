@@ -1,4 +1,4 @@
-import type { SourceInstallation, SourceScope } from "../interfaces/SourceState";
+import type { SourceInstallation, SourceScope, SourceInstallationReference } from "../interfaces/SourceState";
 import type { AdmittedSourceRelease } from "ulvia-sources/interfaces/SourceAdmission";
 import { assertSourceAdmission } from "ulvia-sources/core/admission/registry";
 import { isResourceId, deepFreeze } from "ulvia-sources/language/exports/protocol";
@@ -74,6 +74,19 @@ export function assertSourceScope(value: SourceScope, expected: SourceScope): vo
     if (value.instanceId !== expected.instanceId || value.siteId !== expected.siteId) {
         throw new TypeError("Source state belongs to another instance or site");
     }
+}
+
+export function parseSourceInstallationReference(value: unknown): SourceInstallationReference {
+    const input = record(snapshot(value, 4096), ["instanceId", "siteId", "sourceId", "installationId"]);
+    if (!isResourceId(input.sourceId)) {
+        throw new TypeError("Source installation reference requires a Source identity");
+    }
+    return deepFreeze({
+        instanceId: identifier(input.instanceId),
+        siteId: identifier(input.siteId),
+        sourceId: input.sourceId,
+        installationId: identifier(input.installationId),
+    });
 }
 
 export function validateSourceInstallation(value: unknown, source: AdmittedSourceRelease): SourceInstallation {

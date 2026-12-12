@@ -5,11 +5,14 @@ export type {
     SourceRuntimeReport,
     SourceRuntimeObservation,
     SourceInstallationReader,
+    SourceInstallationReference,
+    StoredSourceInstallation,
 } from "ulvia-sources/runtime/interfaces/SourceState";
 export {
     parseSourceInstallation,
     validateSourceInstallation,
     assertSourceScope,
+    parseSourceInstallationReference,
 } from "ulvia-sources/runtime/core/installation";
 export {
     parseSourceRuntimeReport,

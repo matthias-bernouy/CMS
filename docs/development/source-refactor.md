@@ -29,7 +29,7 @@ production deployment are separate operations requiring the exact release proof.
 | 2 | Official inventory and version constraints | Reviewed; production inventory remains a deployment preflight |
 | 3 | Consolidate Platform language/execution engines in Sources | Validated; native model removal continues in step 4 |
 | 4 | Source-native SDK and execution without mandatory projections | Native admission, compilation and standalone loading validated; Gateway/model cleanup pending |
-| 5 | Source-only public APIs and current storage | Native authoring and Source-only public catalogue validated; native instance storage cleanup pending |
+| 5 | Source-only public APIs and current storage | Native authoring, public catalogue and installation stores validated; native selection storage and normal instance wiring pending |
 | 6 | Stable namespace/Source DNS and external origins | Existing implementation; review in final model |
 | 7 | Explicit known-installation migration, including collection draft exports | Pending updated recipe |
 | 8 | Repository-first and cluster upgrade, crash/recovery and cold rollback | Pending new candidate |
@@ -405,3 +405,45 @@ not its labels. Its acceptance must preserve these distinctions:
 - This pure plan is not persisted or used by normal Gateway routing yet. Stores,
   mutation workflows, invocation protocols and exact predecessor conversion still
   need the next integration gates; the full verify failures remain unresolved.
+
+## Native Source installation persistence evidence
+
+- `@bernouy/repository/sources/runtime` provides an explicitly instance/site-bound
+  installation command service and memory adapter; `./sources/runtime/mongo`
+  provides the composition-root Mongo adapter. The native collection is
+  `cms_source_installations`. Readers neither consult predecessor collections nor
+  synthesize missing state. Composite keys include instance, site, concrete Source
+  and retained opaque installation ID.
+- Approval checks the exact admitted available Source, endpoint/configuration,
+  report Source/account/runtime/build and a five-minute preparation window. Host
+  authorization and authenticated report acquisition remain mandatory; this is a
+  trusted command boundary, not a directly mounted public approval endpoint.
+  Reapproval preserves account, runtime, authority and installation identity and
+  refuses release changes until a reviewed upgrade workflow exists.
+- Atomic insertion and revision CAS produce one winner in concurrent creation and
+  mutation tests on memory and real isolated Mongo. Revocation is terminal.
+  Observation changes advance revision without changing the installation authority
+  digest. Reapproval preserves administrative status and replaces the observation.
+  Refused identity, policy, stale-clock, stale-revision and foreign-tenant changes
+  leave stored business state unchanged. Inputs are captured before asynchronous IO.
+- Mongo reads validate small headers before loading projected canonical bodies.
+  A page issues two reads, at most `limit + 1` headers and `limit` bodies, with a
+  combined 8 MiB body budget. Server-side byte equality prevents hydration of an
+  underdeclared oversized body; explicit projections exclude unknown large fields.
+  Cursors bind instance/site/filter. Empty pages use one read. A single lookup
+  uses two reads when stable, or refuses after three bounded revision attempts.
+  Two compound indexes support scoped and Source-filtered pages.
+- Native readiness now also refuses an observation older than approval and a clock
+  older than installation state. Persisted observations require matching pins,
+  account/audience and non-predating timestamps. Strict body/header integrity,
+  explicit fields and authority digests survive adapter reconstruction.
+- Source/SDK/storage regressions including signed local HTTP calls and four real
+  Mongo installation controls: 328 passed, zero failed, 1,613 assertions. The
+  focused storage suite passed 14 tests/170 assertions. All ten static checks pass.
+  No measurement campaign was needed: the tests count database reads, selected
+  rows and returned body bytes. The memory adapter keeps its development inventory
+  in process; production read bounds above describe the Mongo adapter.
+- Normal production still uses the predecessor installation/selection services.
+  Native selection persistence, host authorization/wiring, authenticated report
+  probing, explicit migration, durable identity replay and final native upgrade
+  proof remain unfinished. These passing adapter tests do not establish cutover.

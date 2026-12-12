@@ -72,6 +72,8 @@ export function assertSourceRuntimeReady(
         clock.maxAgeMs < 0 ||
         age < 0 ||
         age > clock.maxAgeMs ||
+        Date.parse(dateTime(input.observedAt)) < Date.parse(dateTime(installation.approval.approvedAt)) ||
+        Date.parse(dateTime(clock.now)) < Date.parse(dateTime(installation.updatedAt)) ||
         installation.status !== "enabled"
     ) {
         throw new TypeError("Source runtime observation is unavailable or stale");

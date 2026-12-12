@@ -44,6 +44,20 @@ export interface SourceRuntimeObservation {
     readonly report: SourceRuntimeReport;
 }
 
+export interface SourceInstallationReference extends SourceScope {
+    readonly sourceId: string;
+    readonly installationId: string;
+}
+
+export interface StoredSourceInstallation {
+    readonly installation: SourceInstallation;
+    /** Changes on every mutation, including observations. */
+    readonly revision: number;
+    /** Installation state only; an observation refresh cannot change authority. */
+    readonly authorityDigest: string;
+    readonly observation?: SourceRuntimeObservation;
+}
+
 export interface SourceInstallationReader {
-    get(scope: SourceScope, sourceId: string, installationId: string): Promise<SourceInstallation | null>;
+    get(reference: SourceInstallationReference): Promise<StoredSourceInstallation | null>;
 }
