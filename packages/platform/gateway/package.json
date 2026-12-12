@@ -19,6 +19,8 @@
         "./protocol": "./src/exports/protocol/index.ts",
         "./source/protocol": "./src/exports/protocol/source.ts",
         "./source": "./src/exports/protocol/source-routing.ts",
+        "./source/http": "./src/exports/http/source/index.ts",
+        "./source/node": "./src/exports/http/source/node.ts",
         "./access/providers": "./src/exports/access/providers.ts",
         "./access/providers/mongo": "./src/exports/access/provider-mongo.ts",
         "./provider": "./src/exports/http/provider.ts",

@@ -20,7 +20,7 @@ publish releases or choose providers.
 - Resolve one exact selected contract release and approved installation before
   invoking a capability. Recheck administrative status and fresh observations
   at call time.
-- Execute only binding plans admitted by `@bernouy/ulvia-contracts`; do not
+- Execute only binding plans admitted by `@bernouy/ulvia-sources`; do not
   interpret raw author binding documents in runtime code.
 - Reuse the CMS authority-alias store for one user alias per provider ID,
   independent of sites and installations. Keep CMS subject IDs out of provider
@@ -44,6 +44,21 @@ publish releases or choose providers.
 
 Use `cms-gateway/...` aliases inside this package and declared
 `@bernouy/cms-gateway/...` exports outside it.
+
+Native Source routing uses `./source`. Its HTTP transport is `./source/http`;
+the optional DNS-pinned Node client is `./source/node`. These paths consume native
+Source pins, installations and invocation claims without a Provider manifest.
+The host must supply an authorization broker that rechecks current tenant, actor,
+selection and approval authority after DNS, then issues an exact native lease.
+Transport injection and a matching lease envelope alone do not authenticate a user
+or grant capability access. Recipients must verify the signature and current
+approval independently. Normal aggregate runtime wiring still uses the predecessor
+invocation path until the explicit host cutover.
+
+All HTTP paths share bounded response decoding and Node streaming. Borrowed readers
+must release their locks on EOF, refusal and cancellation; an untrusted cancellation
+hook cannot hold an invocation open. Stop partial uploads on early responses and
+keep their sockets out of the reusable pool. Preserve the peer's response body.
 
 Native resources are synchronous binary query outputs with `resource: true`.
 They opt into signed actor context, preserve streams and use a closed resource

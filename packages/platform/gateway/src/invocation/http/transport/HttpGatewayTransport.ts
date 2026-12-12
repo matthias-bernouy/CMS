@@ -1,13 +1,10 @@
-import { RESOURCE_HEADER, decodeResourceMetadata } from "../../resource/metadata";
+import { readCapabilityHttpResponse } from "./readHttpResponse";
 import { httpTransportRequest } from "../route/bindings";
 import { decodeHttpResponse, validateHttpResponse } from "../response/validate";
 import type {
     GatewayHttpTransportRequest,
     GatewayHttpTransportResponse,
 } from "cms-gateway/invocation/http/route/interfaces";
-import { decodeHttpParameter } from "@bernouy/ulvia-sources/language/bindings";
-import { parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
-import { GatewayError } from "cms-gateway/invocation/core/GatewayError";
 import { MAX_GATEWAY_JSON_BYTES } from "cms-gateway/invocation/core/snapshotInvocation";
 import type {
     GatewayTransport,
@@ -18,9 +15,7 @@ import {
     buildPreparedHttpInvocation,
     type PreparedHttpInvocation,
 } from "cms-gateway/invocation/http/transport/buildHttpInvocation";
-import { readBounded } from "cms-gateway/invocation/http/transport/readBounded";
 import { withAbort } from "cms-gateway/invocation/http/transport/withAbort";
-import { decodeSessionEffect } from "cms-gateway/protocol/TrustedCapabilityEffects";
 
 export interface GatewayHttpExchange extends PreparedHttpInvocation {
     /** All admitted input header mappings, including omitted optional properties. */
@@ -166,264 +161,15 @@ export class HttpGatewayTransport implements GatewayTransport {
             clearTimeout(firstByteTimeout);
             throw error;
         }
-        try {
-            if (
-                response.status === 304 &&
-                request.capability.behavior.effect === "query" &&
-                request.capability.behavior.execution === "sync" &&
-                (request.capability.output.type !== "binary" || !request.capability.output.resource) &&
-                isRevalidationRequest(
-                    request.binding.method,
-                    new Headers({ ...prepared.headers, ...request.requestContext?.headers }),
-                )
-            ) {
-                await readBounded(response, 0, signal);
-                clearTimeout(firstByteTimeout);
-                return { status: 304, notModified: true, responseHeaders: allowedResponseHeaders(response.headers) };
-            }
-            if (response.redirected || (response.status >= 300 && response.status < 400)) {
-                throw new TypeError("provider redirects are forbidden");
-            }
-            if (response.headers.has("content-encoding") && response.headers.get("content-encoding") !== "identity") {
-                throw new TypeError("Provider ignored identity transfer encoding negotiation");
-            }
-            const contentType = response.headers.get("content-type") ?? undefined;
-            const responseHeaders = allowedResponseHeaders(response.headers);
-            const responseEffect = decodeSessionEffect(response.headers.get("x-ulvia-session-effect"));
-            const maximum =
-                request.binding.response.kind !== "operation-handle" &&
-                request.capability.output.type === "binary" &&
-                request.binding.response.successStatuses.includes(response.status)
-                    ? Math.min(this.#maxBinaryResponseBytes, request.capability.output.maxBytes)
-                    : this.#maxResponseBytes;
-            const isBinarySuccess =
-                request.binding.response.kind !== "operation-handle" &&
-                request.capability.output.type === "binary" &&
-                request.binding.response.successStatuses.includes(response.status);
-            if (isBinarySuccess) {
-                const resource =
-                    request.capability.output.type === "binary" && request.capability.output.resource
-                        ? decodeResourceMetadata(response.headers.get(RESOURCE_HEADER))
-                        : undefined;
-                if (request.capability.output.type === "binary" && request.capability.output.resource && !resource) {
-                    throw new TypeError("Missing resource metadata");
-                }
-                const contentLength = parseContentLength(response.headers.get("content-length"), maximum);
-                const prefetched =
-                    request.binding.method === "HEAD"
-                        ? emptyPrefetch(response.body)
-                        : await prefetchBody(response.body, signal, contentLength);
-                clearTimeout(firstByteTimeout);
-                return {
-                    status: response.status,
-                    ...(resource ? { resource } : {}),
-                    contentType,
-                    stream: boundedStream(prefetched, maximum, abort, this.#inactivityTimeoutMs, signal),
-                    ...(contentLength === undefined ? {} : { contentLength }),
-                    responseHeaders,
-                    ...(responseEffect ? { responseEffect } : {}),
-                };
-            }
-            const bytes = await readBounded(response, maximum, signal);
-            clearTimeout(firstByteTimeout);
-            if (request.binding.response.successStatuses.includes(response.status)) {
-                return {
-                    status: response.status,
-                    contentType,
-                    responseHeaders,
-                    output: bytes.byteLength ? parseStrictJson(bytes, this.#maxResponseBytes, 64) : null,
-                    ...(responseEffect ? { responseEffect } : {}),
-                };
-            }
-            if (request.binding.response.errorEnvelope.kind === "headers") {
-                return {
-                    ...headError(response, request, bytes),
-                    responseHeaders,
-                    ...(responseEffect ? { responseEffect } : {}),
-                };
-            }
-            if (contentType?.split(";", 1)[0]?.trim().toLowerCase() !== "application/json") {
-                throw new TypeError("provider error content type is invalid");
-            }
-            const envelope = bytes.byteLength ? parseStrictJson(bytes, this.#maxResponseBytes, 64) : null;
-            if (!envelope || typeof envelope !== "object" || Array.isArray(envelope) || !("error" in envelope)) {
-                throw new TypeError("provider error envelope is invalid");
-            }
-            const error = envelope.error;
-            if (!error || typeof error !== "object" || Array.isArray(error)) {
-                throw new TypeError("provider error envelope is invalid");
-            }
-            const fields = error as Record<string, unknown>;
-            if (typeof fields.code !== "string") {
-                throw new TypeError("provider error code is invalid");
-            }
-            return {
-                status: response.status,
-                contentType,
-                responseHeaders,
-                errorCode: fields.code,
-                ...(responseEffect ? { responseEffect } : {}),
-                ...(Object.hasOwn(fields, "output") ? { output: fields.output } : {}),
-            };
-        } catch {
-            await response.body?.cancel().catch(() => undefined);
-            clearTimeout(firstByteTimeout);
-            if (signal.aborted) {
-                throw signal.reason;
-            }
-            throw new GatewayError("invalid_provider_response", "provider returned an invalid HTTP response");
-        }
+        return readCapabilityHttpResponse(request, prepared, response, {
+            abort,
+            signal,
+            firstByteTimeout,
+            maxResponseBytes: this.#maxResponseBytes,
+            maxBinaryResponseBytes: this.#maxBinaryResponseBytes,
+            inactivityTimeoutMs: this.#inactivityTimeoutMs,
+        });
     }
-}
-
-const allowedResponseHeaders = selectResponseHeaders;
-
-function parseContentLength(value: string | null, maximum: number): number | undefined {
-    if (value === null) {
-        return undefined;
-    }
-    const length = Number(value);
-    if (!/^\d+$/.test(value) || !Number.isSafeInteger(length) || length < 0 || length > maximum) {
-        throw new TypeError("provider content length is invalid");
-    }
-    return length;
-}
-
-function boundedStream(
-    prefetched: PrefetchedBody,
-    maximum: number,
-    abort: AbortController,
-    inactivityTimeoutMs: number,
-    signal: AbortSignal,
-): ReadableStream<Uint8Array> {
-    if (!prefetched.reader) {
-        return new ReadableStream({ start: (controller) => controller.close() });
-    }
-    const reader = prefetched.reader;
-    let length = 0;
-    let first = prefetched.first;
-    const onAbort = () => {
-        void reader.cancel(signal.reason).catch(() => undefined);
-    };
-    signal.addEventListener("abort", onAbort, { once: true });
-    const cleanup = () => signal.removeEventListener("abort", onAbort);
-    return new ReadableStream<Uint8Array>({
-        async pull(controller) {
-            if (signal.aborted) {
-                cleanup();
-                await reader.cancel(signal.reason).catch(() => undefined);
-                controller.error(signal.reason);
-                return;
-            }
-            try {
-                const next =
-                    first ?? (await withAbort(() => readWithTimeout(reader, inactivityTimeoutMs, abort), signal));
-                first = undefined;
-                const { done, value } = next;
-                if (done) {
-                    cleanup();
-                    controller.close();
-                    return;
-                }
-                length += value.byteLength;
-                if (length > maximum) {
-                    abort.abort(new TypeError("provider response exceeds gateway limit"));
-                    await reader.cancel("response exceeds gateway limit").catch(() => undefined);
-                    controller.error(new TypeError("provider response exceeds gateway limit"));
-                    return;
-                }
-                controller.enqueue(value);
-            } catch (error) {
-                cleanup();
-                await reader.cancel(error).catch(() => undefined);
-                controller.error(error);
-            }
-        },
-        async cancel(reason) {
-            cleanup();
-            abort.abort(reason);
-            await reader.cancel(reason).catch(() => undefined);
-        },
-    });
-}
-
-type PrefetchedBody = {
-    readonly reader?: ReadableStreamDefaultReader<Uint8Array>;
-    readonly first?:
-        | { readonly done: false; readonly value: Uint8Array }
-        | { readonly done: true; readonly value?: Uint8Array };
-};
-
-function emptyPrefetch(body: ReadableStream<Uint8Array> | null): PrefetchedBody {
-    if (body) {
-        void body.cancel();
-    }
-    return {};
-}
-
-async function prefetchBody(
-    body: ReadableStream<Uint8Array> | null,
-    signal: AbortSignal,
-    contentLength: number | undefined,
-): Promise<PrefetchedBody> {
-    if (!body) {
-        if (contentLength && contentLength > 0) {
-            throw new TypeError("provider closed before its first response byte");
-        }
-        return {};
-    }
-    const reader = body.getReader();
-    try {
-        const first = await withAbort(() => reader.read(), signal);
-        if (first.done && contentLength && contentLength > 0) {
-            throw new TypeError("provider closed before its first response byte");
-        }
-        return { reader, first };
-    } catch (error) {
-        await reader.cancel(error).catch(() => undefined);
-        throw error;
-    }
-}
-
-async function readWithTimeout(
-    reader: ReadableStreamDefaultReader<Uint8Array>,
-    timeoutMs: number,
-    abort: AbortController,
-) {
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    try {
-        return await Promise.race([
-            reader.read(),
-            new Promise<never>((_resolve, reject) => {
-                timer = setTimeout(() => {
-                    const error = new DOMException("Provider stream was inactive", "TimeoutError");
-                    abort.abort(error);
-                    reject(error);
-                }, timeoutMs);
-            }),
-        ]);
-    } finally {
-        if (timer !== undefined) {
-            clearTimeout(timer);
-        }
-    }
-}
-
-function headError(
-    response: Response,
-    request: GatewayTransportRequest,
-    bytes: Uint8Array,
-): GatewayHttpTransportResponse {
-    if (bytes.byteLength) {
-        throw new TypeError("HEAD error cannot contain a body");
-    }
-    const stringSchema = { type: "string" as const, maxLength: 128 };
-    const code = decodeHttpParameter(stringSchema, response.headers.get("x-ulvia-error-code") ?? undefined);
-    const requestId = decodeHttpParameter(stringSchema, response.headers.get("x-ulvia-request-id") ?? undefined);
-    if (typeof code !== "string" || requestId !== request.requestId) {
-        throw new TypeError("HEAD error headers are invalid");
-    }
-    return { status: response.status, errorCode: code };
 }
 
 function positiveBound(value: number, name: string): number {
@@ -432,6 +178,3 @@ function positiveBound(value: number, name: string): number {
     }
     return value;
 }
-
-import { selectResponseHeaders } from "cms-gateway/protocol/http/headers";
-import { isRevalidationRequest } from "cms-gateway/protocol/http/conditional";

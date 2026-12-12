@@ -47,6 +47,12 @@ export function verifySourceInvocationToken(token: string, secret: string, nowSe
 export function readSourceInvocationKeyId(token: string): string {
     return keyId(parts(token)[0]);
 }
+/** Internal outbound scope comparison only; this deliberately does not verify a signature. */
+export function inspectSourceInvocationClaims(token: string): SourceInvocationClaims {
+    const [header, payload] = parts(token);
+    keyId(header);
+    return parseSourceInvocationClaims(parseStrictJson(decode(payload, 6144), 6144, 12));
+}
 function keyId(value: string) {
     const header = fields(parseStrictJson(decode(value, 256), 256, 2), ["protocol", "keyId"]);
     if (header.protocol !== SOURCE_INVOCATION_PROTOCOL) {

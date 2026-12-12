@@ -1,7 +1,7 @@
-import type { GatewayHttpTransportRequest } from "../route/interfaces";
 import { httpTransportRequest } from "../route/bindings";
 import { encodeHttpFieldParameter, encodeHttpParameter } from "@bernouy/ulvia-sources/language/bindings";
-import type { CompiledHttpParameter } from "@bernouy/ulvia-sources/language/bindings";
+import type { CompiledHttpParameter, CompiledHttpBinding } from "@bernouy/ulvia-sources/language/bindings";
+import type { CapabilityDefinition } from "@bernouy/ulvia-sources/language";
 import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import type { UlviaScalarSchema } from "@bernouy/ulvia-sources/language/schema";
 import type { GatewayTransportRequest } from "cms-gateway/invocation/interfaces/Invocation";
@@ -15,6 +15,17 @@ export interface PreparedHttpInvocation {
     readonly body?: string | ReadableStream<Uint8Array>;
     readonly contentLength?: number;
 }
+export interface BoundHttpInvocation {
+    readonly endpoint: string;
+    readonly binding: CompiledHttpBinding;
+    readonly capability: CapabilityDefinition;
+    readonly input: Readonly<Record<string, unknown>>;
+    readonly binaryBody?: Readonly<{
+        stream: ReadableStream<Uint8Array>;
+        contentType?: string;
+        contentLength?: number;
+    }>;
+}
 
 /** Compiles an admitted binding and validated input into one HTTP request. */
 export function buildHttpInvocation(request: GatewayTransportRequest): PreparedHttpInvocation {
@@ -22,7 +33,7 @@ export function buildHttpInvocation(request: GatewayTransportRequest): PreparedH
 }
 
 /** Internal transport path: the admitted binding has already been compiled. */
-export function buildPreparedHttpInvocation(request: GatewayHttpTransportRequest): PreparedHttpInvocation {
+export function buildPreparedHttpInvocation(request: BoundHttpInvocation): PreparedHttpInvocation {
     const target = new URL(request.endpoint);
     if (
         target.username ||

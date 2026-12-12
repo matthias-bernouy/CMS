@@ -59,3 +59,31 @@ test("node response bridge preserves native resource metadata without accepting 
     expect(response.headers.has("content-security-policy")).toBe(false);
     expect(await response.text()).toBe("");
 });
+
+test("cancelled Node responses discard late data/end events and release bridge listeners", async () => {
+    const incoming = new Readable({ read() {} });
+    Object.assign(incoming, { statusCode: 200, headers: {} });
+    const response = toResponse(incoming as IncomingMessage, "GET");
+    await response.body!.cancel("downstream stopped");
+    expect(() => {
+        incoming.emit("data", Buffer.from("late bytes"));
+        incoming.emit("end");
+    }).not.toThrow();
+    await Bun.sleep(0);
+    expect(incoming.destroyed).toBe(true);
+    for (const name of ["data", "end", "error", "aborted", "close"]) {
+        expect(incoming.listenerCount(name)).toBe(0);
+    }
+});
+
+test("a truncated Node response errors the web body instead of hanging or accepting partial content", async () => {
+    const incoming = new Readable({ read() {} });
+    Object.assign(incoming, { statusCode: 200, headers: {} });
+    const response = toResponse(incoming as IncomingMessage, "GET");
+    const pending = response.arrayBuffer();
+    incoming.emit("data", Buffer.from("partial"));
+    incoming.emit("aborted");
+    incoming.emit("error", new Error("socket closed"));
+    incoming.destroy();
+    await expect(pending).rejects.toThrow("before its body completed");
+});

@@ -3,6 +3,7 @@ import { withAbort } from "cms-gateway/invocation/http/transport/withAbort";
 /** Bounds bytes and time, cancelling a body reader when either limit is exceeded. */
 export async function readBounded(response: Response, maximum: number, signal: AbortSignal): Promise<Uint8Array> {
     if (signal.aborted) {
+        void response.body?.cancel(signal.reason).catch(() => undefined);
         throw signal.reason;
     }
     const reader = response.body?.getReader();
@@ -19,15 +20,15 @@ export async function readBounded(response: Response, maximum: number, signal: A
             }
             length += value.byteLength;
             if (length > maximum) {
-                void reader.cancel().catch(() => undefined);
                 throw new TypeError("provider response exceeds the configured byte limit");
             }
             chunks.push(value);
         }
+    } catch (error) {
+        void reader.cancel(error).catch(() => undefined);
+        throw error;
     } finally {
-        if (signal.aborted) {
-            void reader.cancel().catch(() => undefined);
-        }
+        reader.releaseLock();
     }
     const bytes = new Uint8Array(length);
     let offset = 0;

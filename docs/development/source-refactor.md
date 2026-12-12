@@ -641,3 +641,51 @@ not its labels. Its acceptance must preserve these distinctions:
   host wiring remain required. Generic invocation still uses predecessor routes.
   Full verification, explicit known migration, actual durable replay, independent
   listeners/artifacts, mTLS and exact upgrade/rollback/recovery proof remain pending.
+
+### Native Source HTTP transport checkpoint (2026-12-12)
+
+- `@bernouy/cms-gateway/source/http` now exposes `SourceHttpTransport` and its
+  native request/network ports. `./source/node` exposes `NodeSourceHttpNetwork`.
+  Neither needs a Contract release projection or Provider manifest. Exact Source,
+  requested ancestor, CMS/site, remote runtime/account, approval digest, binding
+  and complete actor provenance travel in the native invocation protocol.
+- The Node boundary captures input before asynchronous DNS, validates every
+  address, pins the selected address while retaining approved Host/SNI, and only
+  then calls the mandatory host authorization broker. Broker output must match
+  every prepared claim and cannot extend the prepared lease. Envelope comparison
+  does not verify a signature: the trusted broker grants authority and the SDK
+  recipient independently checks signatures and current approvals. DNS changes,
+  mixed/unsafe addresses, reserved headers and foreign broker scopes refuse
+  before socket dispatch. No implicit credential-only broker is available.
+- Binding construction and bounded response decoding are shared with the existing
+  transport. JSON stays capped at 64 MiB by default; binary limits are the minimum
+  of admitted bounds and the host's default 10 GiB ceiling. Binary streaming checks
+  declared Content-Length through EOF, keeps HEAD metadata bodyless, and enforces
+  inactivity and cancellation. Wrong status/schema, redirects, encoding and
+  undeclared response effects refuse. Each request compiles one admitted binding;
+  transport adds no catalogue, selection or installation database read itself.
+- Review found reader locks retained after EOF/cancellation and uploads continuing
+  after an early server response. Shared readers now release locks on every exit
+  and do not await untrusted cancellation hooks. Partial uploads stop, preserve the
+  response and cannot reuse their connection. The Node response bridge discards
+  late events after cancellation and rejects truncated bodies. Tests cover stalled
+  cancellation, input overflow, backpressure, response limits and late adapters.
+  Native metadata caches and route read counts are unchanged by this transport.
+- The real local HTTP journey composes native catalogue, approval and selection
+  stores, `CatalogueSourceRouteResolver`, native network/transport and `createSource`.
+  CMS and remote runtime IDs differ. It proves reads, authorized writes, a native
+  lease above 4 KiB, foreign tenant/pin refusals, denied and invalid writes without
+  effects, and revocation during DNS before dispatch. It uses no legacy manifest
+  witness. The gateway/Source/SDK/native persistence acceptance suite passes 651
+  tests, zero failures, 4,061 assertions, including seven isolated real Mongo
+  controls. SDK negative type fixtures also pass.
+- Response helpers remain cohesive at 159/161 lines and the existing transport at
+  180 lines; splitting their individual state machines further would obscure their
+  cleanup paths. Native exports add one eight-entry informational directory finding;
+  no blocking fanout is introduced.
+- This checkpoint does not wire normal aggregate invocation or grant a native
+  machine/delegation path. Generic Source invocation, actor/grant/dependency and
+  delegation enforcement, dynamic schema seals, durable audit/identity ordering,
+  control handshakes and runtime host wiring remain required. mTLS, native queued
+  provenance, known-state migration, complete verification and actual release
+  upgrade/rollback/recovery proof are still pending.

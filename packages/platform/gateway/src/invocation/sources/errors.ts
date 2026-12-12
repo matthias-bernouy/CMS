@@ -1,4 +1,8 @@
 export type SourceGatewayErrorCode =
+    | "invalid_input"
+    | "invalid_source_response"
+    | "not_authorized"
+    | "transport_failure"
     | "invalid_route"
     | "stale_route"
     | "not_ready"
