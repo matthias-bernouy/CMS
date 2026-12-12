@@ -30,6 +30,7 @@ export type {
 } from "ulvia-sources/runtime/interfaces/SourceSelectionPlan";
 export { planSourceSelections } from "ulvia-sources/runtime/core/selections/plan";
 export { parseSourceSelections } from "ulvia-sources/runtime/core/selections/parse";
+export { parseSourceReference } from "ulvia-sources/runtime/core/fields";
 export type {
     StoredSourceSelections,
     SourceSelectionReader,

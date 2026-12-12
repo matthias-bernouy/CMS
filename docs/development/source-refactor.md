@@ -492,3 +492,45 @@ not its labels. Its acceptance must preserve these distinctions:
   under `runtime/selections`, keeping their domain responsibilities distinct.
   Normal host/store/API wiring, native wire/receiver authority, durable receipt
   replay, explicit migration and native upgrade/recovery acceptance remain pending.
+
+## Native Source signed protocol boundary
+
+- `@bernouy/cms-gateway/source/protocol` defines
+  `ulvia-source-invocation/v1`. It has mandatory CMS instance/site, remote runtime
+  audience/account, concrete Source, exact requested ancestor, installation,
+  installation-authority digest, capability, HTTP binding and explicit actor.
+  No missing field is inferred from predecessor token fields or a runtime report.
+- Native HMAC keys/signatures use separate key/signature domains. Native and old
+  Provider tokens reject each other, including a native envelope signed under the
+  predecessor domain. Bounded key selectors are untrusted until verification.
+  Tokens are at most 8 KiB, leases at most 30 seconds with five seconds of clock
+  skew. Segments use canonical base64url, strict JSON and closed bounded fields.
+- User aliases, system actors, exact Source-machine provenance, root delegation
+  and delegated-browser provenance have separate shapes. Mixed privilege claims,
+  unknown fields, missing provenance, invalid leases, tampering, duplicate JSON
+  keys and wrong/rotated keys refuse. Event ancestry remains bounded to 32 hashes.
+  A bearer signature does not replace tenant authorization or the planned mTLS.
+- `prepareSourceInvocationVerifier` resolves exact code-owned ancestry once.
+  `checkClaims` validates receiver scope, Source pins, parent capability visibility,
+  HTTP binding and basic browser access before any mutable-state read. `check`
+  additionally verifies a current enabled installation, exact account/audience,
+  stable authority and the approval hash. Config/credential/approval changes
+  invalidate an old token; an observation-only revision does not.
+- The verifier retains only immutable admitted metadata and at most 8,192 alias
+  capability references. It caches no installation or authorization result. A
+  three-level mount reads two ancestors; subsequent checks perform zero metadata
+  IO and one bounded installation hash per full check. Root-only mounts perform
+  no metadata IO. Host-supplied scope is captured before ancestor IO.
+- The final native protocol suite passed 12 tests/136 assertions and all ten static
+  checks passed. The cohesive target-control test remains 157 lines, covering one
+  mount/check lifecycle. These are protocol and target controls, not evidence that
+  the normal SDK receiver or Gateway dispatch uses the new wire yet.
+- Next: Source-native receiver options and current-installation fences, preserving
+  the explicit stable authority for private receipt serialization. Then native
+  Gateway routes/dispatch and host wiring. Existing grouped runtime models, normal
+  Provider-token callers, installation APIs, explicit migration, independent
+  Source listeners, mTLS and exact native upgrade/recovery proof remain unfinished.
+- The final combined Gateway/Source/SDK regression run passed 431 tests, zero
+  failures and 2,028 assertions, including the native preflight and existing
+  signed HTTP callers. Normal Source SDK callers still used the previous wire in
+  this run; their forthcoming native migration is a separate acceptance gate.

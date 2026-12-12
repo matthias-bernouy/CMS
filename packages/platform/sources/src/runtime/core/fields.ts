@@ -2,6 +2,11 @@ import { canonicalizeIJson, parseStrictJson, deepFreeze } from "ulvia-sources/la
 import { matchesStringFormat } from "ulvia-sources/language/exports/validation";
 
 export { exactReference as sourceReference } from "ulvia-sources/core/admission/fields";
+import { exactReference } from "ulvia-sources/core/admission/fields";
+
+export function parseSourceReference(value: unknown) {
+    return deepFreeze(exactReference(snapshot(value, 4096)));
+}
 
 export function snapshot(value: unknown, maximum = 512 * 1024): unknown {
     return deepFreeze(parseStrictJson(canonicalizeIJson(value, 32), maximum, 32));
