@@ -5,7 +5,7 @@ import { CollectionStore } from "repository/collections/installations/core/Colle
 import { MemoryCollectionStorage } from "repository/collections/installations/default-implementation/memory/MemoryCollectionStorage";
 import { collectionAssetRepresentationVersion } from "repository/collections/core/admission/assets";
 import { resolveInstalledCollectionAssets } from "repository/collections/integration/assets/installedAssets";
-import { serveInstalledCollectionAsset } from "repository/collections/http/installedAssets";
+import { serveInstalledCollectionAsset } from "repository/collections/delivery/http/installedAssets";
 
 test("serves installed collection assets publicly through immutable digest URLs", async () => {
     const bytes = new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"></svg>');

@@ -72,6 +72,37 @@ export async function verifyCollectionRequirements(
         );
         validateBindings(release, example.document.html, capabilities, `$.examples.${example.id}.document.html`);
     }
+    for (const bloc of release.blocs) {
+        for (const [field, document] of [
+            ["initialDocument", bloc.initialDocument],
+            ["presentation", bloc.presentation],
+        ] as const) {
+            if (!document) {
+                continue;
+            }
+            const ids = [
+                ...new Set(
+                    Array.from(
+                        parseHTML(`<body>${document.html}</body>`).document.querySelectorAll("[cms-bloc]"),
+                        (node) => node.getAttribute("cms-bloc")!,
+                    ),
+                ),
+            ];
+            const used = ids.flatMap((id) => {
+                const definition = blocs.get(id);
+                return definition ? usedBlocs(definition, blocs) : [];
+            });
+            const targets = bindingTargets([document.html, ...used.map(blocMarkup)]);
+            const capabilities = await verifyRequirements(
+                used.flatMap((item) => item.requires),
+                targets,
+                `$.blocs.${bloc.id}.${field}`,
+                "this Bloc document and its used blocs",
+                catalogue,
+            );
+            validateBindings(release, document.html, capabilities, `$.blocs.${bloc.id}.${field}`);
+        }
+    }
     for (const recipe of release.bootstraps ?? []) {
         const documents = recipe.pages.map(({ exampleId }) => examples.get(exampleId)!);
         await verifyRequirements(

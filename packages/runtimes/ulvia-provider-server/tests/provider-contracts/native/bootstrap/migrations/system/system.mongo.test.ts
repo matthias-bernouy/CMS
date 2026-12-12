@@ -4,6 +4,7 @@ import { releaseMaintenancePlan, applyReleaseMaintenance } from "../../../../../
 import { readInstalledExecution } from "../../../../../../src/runtime/instances/system/execution/installed";
 import { ProviderExecutionSupport } from "../../../../../../src/runtime/instances/system/execution/validation/support";
 import { systemFixture } from "./fixture";
+import { sourceExecutionStores } from "../../../../../../src/maintenance/forms/stores";
 
 describe.skipIf(process.env.ULVIA_RUN_FORMS_MIGRATION_MONGO !== "1")("explicit HTTP system metadata migration", () => {
     let mongo: Awaited<ReturnType<typeof contentMongo>>;
@@ -22,11 +23,14 @@ describe.skipIf(process.env.ULVIA_RUN_FORMS_MIGRATION_MONGO !== "1")("explicit H
                     .collection("preserved_business_fixture")
                     .insertOne({ value: "preserved", owner: f.instance.id });
                 const before = await f.stores.selections.get("default");
+                if (version === "1.15.0") {
+                    expect(await f.stores.releases.get("ulvia/cms.emailer", "1.1.0")).toBeNull();
+                }
                 await expect(
                     readInstalledExecution(f.instance, f.stores, new ProviderExecutionSupport(), f.endpoint),
                 ).rejects.toThrow();
                 const plan = await releaseMaintenancePlan(mongo.client, f.artifacts, f.bootstrap, f.endpoint);
-                expect(plan.migrations).toEqual(["http-system-v2"]);
+                expect(plan.migrations).toEqual(["http-system-v2", "unified-sources-v1"]);
                 expect(await f.stores.selections.get("default")).toEqual(before);
                 const exported: unknown[] = [];
                 await expect(
@@ -45,7 +49,7 @@ describe.skipIf(process.env.ULVIA_RUN_FORMS_MIGRATION_MONGO !== "1")("explicit H
                 const instance = (await f.registry.get(f.instance.id))!;
                 const current = await readInstalledExecution(
                     instance,
-                    f.stores,
+                    sourceExecutionStores(f.db),
                     new ProviderExecutionSupport(),
                     f.endpoint,
                 );
@@ -68,6 +72,26 @@ describe.skipIf(process.env.ULVIA_RUN_FORMS_MIGRATION_MONGO !== "1")("explicit H
             }
         }
     }, 120000);
+
+    test("a missing bundled abstract ancestor refuses without publishing or changing installed state", async () => {
+        const f = await systemFixture(mongo.client, "1.15.0");
+        try {
+            const before = await f.stores.selections.get("default");
+            const installations = await f.stores.installations.list("default");
+            const incomplete = {
+                ...f.artifacts,
+                sources: f.artifacts.sources.filter(({ release }) => release.sourceId !== "ulvia/cms.emailer"),
+            };
+            await expect(releaseMaintenancePlan(mongo.client, incomplete, f.bootstrap, f.endpoint)).rejects.toThrow(
+                "Migration source ancestor is missing",
+            );
+            expect(await f.stores.selections.get("default")).toEqual(before);
+            expect(await f.stores.installations.list("default")).toEqual(installations);
+            expect(await f.stores.sourceReleases.page({ limit: 1 })).toEqual({ items: [] });
+        } finally {
+            await f.close();
+        }
+    }, 60_000);
 
     test("published workflows tied to withdrawn exact native versions refuse without changing selections", async () => {
         const f = await systemFixture(mongo.client, "1.15.0");

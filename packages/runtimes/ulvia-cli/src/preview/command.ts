@@ -1,17 +1,14 @@
 import { serveExampleFiles } from "./server";
 import { mkdir } from "node:fs/promises";
 import { resolve, join, relative } from "node:path";
-import {
-    prepareCollectionRelease,
-    renderCollectionExamples,
-    type CollectionExampleRuntimes,
-} from "@bernouy/repository/collections/build";
+import { prepareCollectionRelease, type CollectionExampleRuntimes } from "@bernouy/repository/collections/build";
 import {
     LocalArtifactFiles,
     LocalContractReleases,
     LocalRepositoryYanks,
 } from "@bernouy/repository/repository/filesystem";
 import { CMS_BROWSER_RUNTIME_ABI } from "@bernouy/content/runtime-abi";
+import { exportCollectionDocuments } from "./export";
 import { exampleExplorer } from "./explorer";
 import { captureCollectionExamples } from "./capture";
 
@@ -79,14 +76,14 @@ export async function previewCommand(
     for (const dependency of dependencies) {
         admittedDependencies.push(await prepareCollectionRelease(dependency, contracts));
     }
-    const exported = await renderCollectionExamples(
+    const exported = await exportCollectionDocuments(
         artifact,
         admittedDependencies,
         typeof __ULVIA_PREVIEW_RUNTIMES__ === "undefined" ? undefined : __ULVIA_PREVIEW_RUNTIMES__,
         { locale, themeMode },
     );
     if (exported.frames.length === 0) {
-        throw new Error("This collection has no published examples");
+        throw new Error("This collection has no presentations or usage examples");
     }
     const files = new Map([...exported.files, ...exampleExplorer(exported.frames)]);
     await mkdir(output);
@@ -120,6 +117,12 @@ export async function previewCommand(
         ),
         frames: exported.frames,
         captures,
+        blocPresentations: exported.blocPresentations.map((presentation) => ({
+            ...presentation,
+            ...(captures.some((capture) => capture.path === presentation.path.replace(/\.html$/, ".png"))
+                ? { capturePath: presentation.path.replace(/\.html$/, ".png") }
+                : {}),
+        })),
         blocPreviews: artifact.release.blocs.flatMap((bloc) => {
             const frame = exported.frames.find((item) => item.exampleId === bloc.defaultExample);
             return frame
@@ -140,7 +143,7 @@ export async function previewCommand(
     await Bun.write(join(output, "manifest.json"), JSON.stringify(manifest, null, 2));
     log(`Exported ${exported.frames.length} example frames to ${output}`);
     if (serve) {
-        const server = serveExampleFiles(files);
+        const server = serveExampleFiles(files, exported.dynamic);
         log(`Local example explorer: ${server.url.href}`);
     }
 }

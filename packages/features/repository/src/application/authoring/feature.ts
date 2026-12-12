@@ -1,3 +1,4 @@
+import { convertCollectionSources } from "./capabilities/sources/convert-collection";
 import { prepareWorkflow } from "./capabilities/preparations/prepare-workflow";
 import { publishWorkflow } from "./capabilities/publication/publish-workflow";
 import { getWorkflowSources } from "./capabilities/sources/get-workflow-sources";
@@ -29,7 +30,7 @@ export const authoringFeature = defineFeature({
     name: "CMS Authoring",
     description:
         "Prepare immutable collection, contract and Provider manifest sources and publish through a pinned Repository account connection.",
-    version: "2.1.0",
+    version: "2.2.0",
     publisherId: "ulvia",
     catalogue: { icon: "package", categories: ["administration", "authoring"] },
     documents: new URL("../../../docs/authoring/", import.meta.url),
@@ -56,6 +57,7 @@ export const authoringFeature = defineFeature({
         getContractSources,
         getProviderManifestSources,
         getCollectionSources,
+        convertCollectionSources,
         getConnection,
         listNamespaces,
         listPreparations,

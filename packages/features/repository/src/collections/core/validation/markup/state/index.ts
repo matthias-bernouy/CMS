@@ -207,6 +207,16 @@ function collectionMarkups(owner: StateOwner): readonly { html: string; path: st
                 path: `$.blocs[${bloc.id}].markup`,
             },
         ]),
+        ...owner.blocs.flatMap((bloc) =>
+            [
+                ["initialDocument", bloc.initialDocument],
+                ["presentation", bloc.presentation],
+            ].flatMap(([field, document]) =>
+                typeof document === "object" && document
+                    ? [{ html: document.html, path: `$.blocs[${bloc.id}].${field}` }]
+                    : [],
+            ),
+        ),
         ...(owner.examples ?? []).map((example) => ({
             html: example.document.html,
             path: `$.examples[${example.id}].document.html`,

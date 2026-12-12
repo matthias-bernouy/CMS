@@ -1,3 +1,4 @@
+import predecessorAssets from "./predecessor-assets.json";
 import predecessorManifest from "./predecessor-manifest.json";
 import { readHistoricalContracts } from "@bernouy/ulvia-provider/build";
 import reviewed from "../../../../../../src/maintenance/system/reviewed.json";
@@ -21,7 +22,21 @@ export async function sourceMigrationFixture(mongo: MongoClient, index: number) 
     const oldApis = bootstrap.contracts.map((api) => {
         const pin = predecessor.contracts.find(({ contractId }) => contractId === api.release.contractId);
         const previous = pin && pin.digest !== api.digest ? history.find(({ digest }) => digest === pin.digest)! : api;
-        return { ...previous, documentationAssets: api.documentationAssets, fixtureAssets: api.fixtureAssets };
+        if (previous.digest === api.digest) {
+            return api;
+        }
+        // Exact asset bytes captured from the native 44a020a7 predecessor, independently of current docs.
+        const assets = predecessorAssets[previous.digest as keyof typeof predecessorAssets];
+        if (!assets) {
+            throw new Error("Missing exact predecessor fixture assets");
+        }
+        const decode = (rows: readonly { id: string; base64: string }[]) =>
+            rows.map(({ id, base64 }) => ({ id, bytes: new Blob([Buffer.from(base64, "base64")]) }));
+        return {
+            ...previous,
+            documentationAssets: decode(assets.documentationAssets),
+            fixtureAssets: decode(assets.fixtureAssets),
+        };
     });
     await publishContractSet(stores.releases, oldApis);
     const manifest = await admitProviderManifest(predecessorManifest, stores.releases);

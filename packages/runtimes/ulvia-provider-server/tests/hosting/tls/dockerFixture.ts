@@ -1,3 +1,4 @@
+import { createTestNetwork } from "../../../../../../tests/integration/instance/containers/networks";
 import { randomUUID } from "node:crypto";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -33,7 +34,7 @@ export async function docker(
 
 /** No host ports, Docker socket, production CA, public DNS or persistent test credentials. */
 export async function createAcmeFixture(image: string) {
-    const id = `ulvia-acme-${randomUUID().slice(0, 8)}`;
+    const id = `ulvia-lab-${randomUUID().slice(0, 8)}`;
     const root = await mkdtemp(join(tmpdir(), `${id}-`));
     const workspace = resolve(import.meta.dir, "../../../../../..");
     const names = new Set<string>();
@@ -56,7 +57,7 @@ export async function createAcmeFixture(image: string) {
         return docker(["run", "--detach", "--name", name, "--network", id, ...options, selectedImage, ...args]);
     };
     try {
-        await docker(["network", "create", "--internal", id]);
+        await createTestNetwork(id, true);
         network = true;
         await docker(["volume", "create", `${id}-certificates`]);
         volume = true;

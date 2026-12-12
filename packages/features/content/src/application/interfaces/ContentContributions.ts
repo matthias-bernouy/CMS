@@ -1,3 +1,9 @@
+import type {
+    presentationGetInputSchema,
+    presentationGetOutputSchema,
+    blocCatalogueInputSchema,
+    blocCatalogueOutputSchema,
+} from "content/application/schemas/examples/presentations";
 import type { z } from "zod";
 import type { ThemeSettings } from "content/theme/interfaces/theme";
 import type {
@@ -26,6 +32,12 @@ export interface ContentContributionView {
 }
 /** The host owns collection/assets projection and mutation; Content owns its wire contract. */
 export interface ContentContributions {
+    getPresentation?(
+        input: z.input<typeof presentationGetInputSchema>,
+    ): Promise<z.output<typeof presentationGetOutputSchema>>;
+    blocCatalogue?(
+        input: z.input<typeof blocCatalogueInputSchema>,
+    ): Promise<z.output<typeof blocCatalogueOutputSchema>>;
     snapshot(siteId: string): Promise<ContentContributionView>;
     saveText(
         siteId: string,

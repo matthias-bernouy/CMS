@@ -26,7 +26,10 @@ export function exampleListOracle(
                 : french
                   ? `Exemple contrôlé ${resource.version}`
                   : `Controlled example ${resource.version}`,
-        previews: example.previews,
+        previews: example.previews.map((preview) => ({
+            ...preview,
+            renderPath: `/_content/collection-documents/${encodeURIComponent(resource.id)}/${locale}/light/examples/${example.id}/${example.id}--${preview.id}.html`,
+        })),
     }));
     const expected = {
         revision,

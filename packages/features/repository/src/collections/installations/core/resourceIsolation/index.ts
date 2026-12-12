@@ -1,6 +1,10 @@
+import { collectionBlocDocuments } from "../../../core/validation/examples/blocDocuments";
 import { assertCollectionDependencies } from "./dependencies";
 import { CollectionInstallationError } from "./errors";
-import { collectionExampleDocument } from "repository/collections/core/validation/examples/document";
+import {
+    collectionExampleDocument,
+    collectionDocumentWithDefaults,
+} from "repository/collections/core/validation/examples/document";
 import type { CollectionRelease } from "repository/collections/interfaces/CollectionRelease";
 import { collectionThemeTokenId } from "repository/collections/core/namespace";
 import { DEFAULT_COLLECTION_LIMITS } from "repository/collections/core/limits";
@@ -33,10 +37,12 @@ function validateInstalledExampleDocuments(releases: readonly CollectionRelease[
     const blocs = releases.flatMap((release) => release.blocs);
     const definitions = collectionDocumentDefinitions(blocs);
     for (const release of releases) {
-        for (const example of release.examples ?? []) {
+        for (const example of [...(release.examples ?? []), ...collectionBlocDocuments(release)]) {
             const path = `Collection example ${release.collectionId}.${example.id}`;
             try {
-                const html = collectionExampleDocument(release, example.id, releases).html;
+                const html = release.examples?.some((item) => item.id === example.id)
+                    ? collectionExampleDocument(release, example.id, releases).html
+                    : collectionDocumentWithDefaults(release, example.document, releases).html;
                 const document = validatePageDocument(
                     html,
                     blocs.map((bloc) => ({ ...bloc, markupHTML: bloc.markup })),

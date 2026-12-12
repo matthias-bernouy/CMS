@@ -42,8 +42,8 @@ describe("collection examples", () => {
         expect(() => parseCollectionRelease(release)).toThrow("unknown property");
     });
 
-    test("rejects every collection protocol except the fresh v1 format", () => {
-        for (const protocol of ["ulvia-collection/v2", "ulvia-collection/v0", undefined]) {
+    test("rejects unsupported collection protocols", () => {
+        for (const protocol of ["ulvia-collection/v3", "ulvia-collection/v0", undefined]) {
             expect(() => parseCollectionRelease({ ...exampleCollection(), protocol })).toThrow("protocol");
         }
     });

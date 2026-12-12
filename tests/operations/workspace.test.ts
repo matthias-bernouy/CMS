@@ -75,7 +75,13 @@ test("verify uses explicit filesystem paths instead of matching archived worktre
     const steps = workspaceSteps("verify", []).filter(({ args }) => args[0] === "bun" && args[1] === "test");
     expect(steps.length).toBeGreaterThan(0);
     for (const step of steps) {
-        expect(step.args.slice(2).every((path) => path.startsWith("./"))).toBe(true);
+        const argumentsAfterCommand = step.args.slice(2);
+        const paths = argumentsAfterCommand.filter((argument) => !argument.startsWith("--"));
+        expect(paths.length).toBeGreaterThan(0);
+        expect(paths.every((path) => path.startsWith("./"))).toBe(true);
+        expect(argumentsAfterCommand.filter((argument) => argument.startsWith("--"))).toEqual(
+            argumentsAfterCommand.includes("--timeout=30000") ? ["--timeout=30000"] : [],
+        );
     }
 });
 

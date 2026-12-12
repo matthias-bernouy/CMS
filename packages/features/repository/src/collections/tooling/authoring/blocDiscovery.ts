@@ -5,7 +5,16 @@ import { DEFAULT_COLLECTION_LIMITS } from "repository/collections/core/limits";
 import { readSourceEntries } from "repository/repository/authoring/sourceTree";
 
 const MAX_BLOC_DEPTH = 16;
-const BLOC_ENTRIES = new Set(["bloc.ts", "definition.json", "markup.html", "runtime", "settings", "style.css"]);
+const BLOC_ENTRIES = new Set([
+    "bloc.ts",
+    "definition.json",
+    "markup.html",
+    "initial.html",
+    "presentation.html",
+    "runtime",
+    "settings",
+    "style.css",
+]);
 
 export type BlocSource = Readonly<{
     id: string;

@@ -23,6 +23,7 @@ export const examplesListInputSchema = z.strictObject({
     offset: z.int().min(0).max(9007199254740991).optional(),
     limit: z.int().min(1).max(100).optional(),
     cursor: contractString({ maxLength: 16 }).optional(),
+    themeMode: z.enum(["light", "dark"]).optional(),
 });
 
 export const examplesListOutputSchema = z
@@ -41,6 +42,7 @@ export const examplesListOutputSchema = z
                                 z
                                     .strictObject({
                                         id: contractString({ maxLength: 96 }),
+                                        renderPath: contractString({ maxLength: 2048 }).optional(),
                                         frame: z
                                             .strictObject({
                                                 width: z.int().min(1).max(4096),

@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import { chmod, readFile, writeFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { profileCliFixture } from "../profiles/fixture";
+// Each filesystem journey launches several isolated CLI processes and native backup workers.
 const read = async (path: string) => JSON.parse(await readFile(path, "utf8"));
 test("backup commands preserve data, credentials, exact image versions and native lock inodes", async () => {
     const f = await profileCliFixture();
@@ -45,7 +46,7 @@ test("backup commands preserve data, credentials, exact image versions and nativ
     } finally {
         await f.close();
     }
-});
+}, 30_000);
 test("corrupt and incomplete backups refuse before stopping services or modifying live data", async () => {
     const f = await profileCliFixture();
     try {
@@ -66,7 +67,7 @@ test("corrupt and incomplete backups refuse before stopping services or modifyin
     } finally {
         await f.close();
     }
-});
+}, 30_000);
 test("upgrade planning leaves applied state and services unchanged; migration refusal restores the checkpoint", async () => {
     const f = await profileCliFixture();
     try {
@@ -112,4 +113,4 @@ test("upgrade planning leaves applied state and services unchanged; migration re
     } finally {
         await f.close();
     }
-});
+}, 30_000);

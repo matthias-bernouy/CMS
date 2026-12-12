@@ -40,6 +40,11 @@ export function validateInstalledCollectionSvgReferences(
 ): void {
     const documents = [
         ...release.blocs.flatMap((bloc) => [{ value: bloc.markup, path: `Collection Bloc ${bloc.id}.markup` }]),
+        ...release.blocs.flatMap((bloc) =>
+            [bloc.initialDocument, bloc.presentation].flatMap((document) =>
+                document ? [{ value: document.html, path: `Collection Bloc ${bloc.id} document` }] : [],
+            ),
+        ),
         ...((release.examples ?? []).map((example) => ({
             value: example.document.html,
             path: `Collection example ${release.collectionId}.${example.id}`,

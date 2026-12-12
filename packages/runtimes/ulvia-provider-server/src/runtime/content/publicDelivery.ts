@@ -7,7 +7,11 @@ import { ContentDelivery, PageCapabilityAnalyzer } from "@bernouy/content/public
 import { createContentReader } from "@bernouy/content/rendering";
 import { satisfiesVersionRange } from "@bernouy/ulvia-contracts/compatibility";
 import { resolveInstalledCollectionAssets } from "@bernouy/repository/collections/assets";
-import { serveInstalledCollectionAsset, collectionMaintenanceResponse } from "@bernouy/repository/collections/http";
+import {
+    createInstalledCollectionDocumentHandler,
+    serveInstalledCollectionAsset,
+    collectionMaintenanceResponse,
+} from "@bernouy/repository/collections/http";
 import { InMemoryCache } from "@bernouy/http-runner";
 import { ProviderConnections } from "@bernouy/cms-gateway/provider/node";
 import type { CmsContentDependencies, ProviderCapabilityInvocationContext } from "@bernouy/ulvia-provider";
@@ -32,6 +36,7 @@ export function createPublicDelivery(
     const description = createDescriptionCache(readSelectionRevision);
     const analyzer = new PageCapabilityAnalyzer({ satisfiesVersionRange, resolveCapability: async () => null });
     const content = createContentReader(stores.repo);
+    const serveCollectionDocument = createInstalledCollectionDocumentHandler(stores.collections, gateway.siteId);
     const assets = { siteId: gateway.siteId, store: stores.collections };
     const connections = new ProviderConnections(stores.providerConnections, createNetwork);
     const client = (context: ProviderCapabilityInvocationContext) => {
@@ -60,6 +65,7 @@ export function createPublicDelivery(
             sitemapStore: stores.sitemapStore,
             editorialPages: editorialPages(stores.repo),
             resolveContributedAssets: (input) => resolveInstalledCollectionAssets(input, assets, ""),
+            serveCollectionDocument,
             serveCollectionAsset: (request) => serveInstalledCollectionAsset(request, assets, ""),
             guard: async (request) =>
                 (await stores.maintenancePages.resource(request)) ??

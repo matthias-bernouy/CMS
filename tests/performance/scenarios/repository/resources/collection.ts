@@ -14,6 +14,7 @@ export async function publicationCollection(
     extraFiles: readonly Readonly<{ path: string; content: string }>[] = [],
     options: Readonly<{
         suffix?: string;
+        documents?: boolean;
         version?: string;
         configuration?: CollectionRelease["configuration"];
         label?: string;
@@ -38,6 +39,45 @@ export async function publicationCollection(
             ...(options.label === undefined ? {} : { "collection.name": options.label }),
             ...(options.description === undefined ? {} : { "collection.description": options.description }),
         });
+    }
+    if (options.documents) {
+        const root = files.find((file) => file.path === "definition.json")!;
+        root.content = JSON.stringify({ ...JSON.parse(root.content), protocol: "ulvia-collection/v2" });
+        const definition = files.find(
+            (file) => file.path.startsWith("blocs/") && file.path.endsWith("/definition.json"),
+        )!;
+        const original = JSON.parse(definition.content);
+        const { categories, examples: _examples, defaultExample: _default, ...bloc } = original;
+        const basePath = definition.path.slice(0, -"definition.json".length);
+        const markup = files.find((file) => file.path === basePath + "markup.html")!.content;
+        const initial = files.find((file) => file.path === "examples/panel/document.html")!.content;
+        const presentation = extraFiles.find((file) => file.path === "examples/example-000/document.html")!.content;
+        for (let index = 0; index < 64; index++) {
+            const id = index === 0 ? bloc.id : `${bloc.id}-${index}`;
+            const path = index === 0 ? basePath : `blocs/${id}/`;
+            const content = JSON.stringify({
+                ...bloc,
+                id,
+                category: categories[0],
+                subcategory: "performance.example.label",
+                tags: ["performance.example.description"],
+            });
+            if (index === 0) {
+                definition.content = content;
+            } else {
+                files.push(
+                    { path: path + "definition.json", content },
+                    { path: path + "markup.html", content: markup },
+                );
+            }
+            files.push(
+                { path: path + "initial.html", content: initial.replaceAll(bloc.id, id) },
+                {
+                    path: path + "presentation.html",
+                    content: (index === 0 ? presentation : initial).replaceAll(bloc.id, id),
+                },
+            );
+        }
     }
     const bytes = new TextEncoder().encode("Immutable performance collection asset.\n");
     const sourceJson = JSON.stringify({

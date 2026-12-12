@@ -54,7 +54,7 @@ export function exampleReadScenarios(inventory: CapabilityInventory, fixture: st
     });
 }
 
-async function runExampleRead(
+export async function runExampleRead(
     inventory: CapabilityInventory,
     environment: QueryEnvironment,
     definition: ScenarioDefinition,
@@ -63,6 +63,7 @@ async function runExampleRead(
     profile: ExampleProfile,
     fresh: ReturnType<typeof freshTenants>,
     resources: ReturnType<typeof exampleResources>,
+    prepare = prepareExampleRead,
 ): Promise<ScenarioResult> {
     let tenant: ExampleTenant | undefined;
     let result: ScenarioResult = {
@@ -79,7 +80,7 @@ async function runExampleRead(
         const other = scenarioClient(inventory, await environment.isolationSite());
         const selected = tenant;
         result = await sampleScenario(environment.stack, definition, definition.obligations[0]!, (index) =>
-            prepareExampleRead(
+            prepare(
                 state,
                 capability,
                 binding,

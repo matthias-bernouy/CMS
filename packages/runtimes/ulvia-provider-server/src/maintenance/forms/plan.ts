@@ -131,6 +131,7 @@ export async function formsMigrationPlan(
     skip?: ReadonlySet<string>,
 ) {
     const hash = createHash("sha256");
+    const instanceIds: string[] = [];
     let instances = 0,
         forms = 0,
         versions = 0,
@@ -151,6 +152,7 @@ export async function formsMigrationPlan(
             ),
         );
         instances++;
+        instanceIds.push(row.instance.id);
         forms += row.data.forms;
         versions += row.data.versions;
         submissions += row.data.submissions;
@@ -159,6 +161,7 @@ export async function formsMigrationPlan(
         schema: "ulvia.maintenance-plan/v1" as const,
         digest: hash.digest("hex"),
         instances,
+        instanceIds,
         forms,
         versions,
         submissions,

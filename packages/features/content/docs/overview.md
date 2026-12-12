@@ -9,6 +9,8 @@ Use the exact contract selected on the site. Discover capability IDs and schemas
 ## Capabilities
 
 - `delivery.resolve-resource`: Resolve a bounded public path as a streamed HTTP resource. Representation headers are carried through the common request context, outside business input.
+- `presentations.get`: Read one installed Bloc presentation, its release identity and same-site iframe render path.
+- `blocs.catalogue`: Browse listed Blocs in one installed collection with stable category, subcategory and tag keys plus localized labels.
 - `examples.get`: Read one generic example document with ordinary collection text references. It has no locale, theme, Page path or publication state.
 - `examples.list`: Browse a bounded page of generic document examples from one installed collection. Examples have no routes or publication lifecycle.
 - `localization.text.save`: Set or clear one locale override for one installed collection text.

@@ -48,7 +48,10 @@ export function unitExampleOutput(
                     : french
                       ? `Exemple contrôlé ${resource.version}`
                       : `Controlled example ${resource.version}`,
-            previews: example.previews,
+            previews: example.previews.map((preview) => ({
+                ...preview,
+                renderPath: `/_content/collection-documents/${encodeURIComponent(resource.id)}/${String(input.locale)}/light/examples/${example.id}/${example.id}--${preview.id}.html`,
+            })),
         })),
         total: resource.release.examples!.length,
         offset,

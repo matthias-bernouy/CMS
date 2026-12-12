@@ -75,7 +75,7 @@ export function parseCollectionRelease(
                 invalid(`must be ${expected}`, `$.${key}`);
             }
         }
-        if (source.protocol !== "ulvia-collection/v1") {
+        if (source.protocol !== "ulvia-collection/v1" && source.protocol !== "ulvia-collection/v2") {
             invalid("unsupported collection protocol", "$.protocol");
         }
         const collectionId = parseCollectionNamespace(source.collectionId, "$.collectionId");
@@ -104,7 +104,7 @@ export function parseCollectionRelease(
                 invalid("font-face must reference a local WOFF2 asset", `$.theme.font-face.${face.id}.asset`);
             }
         }
-        const blocs = parseBlocs(source.blocs === undefined ? [] : source.blocs, collectionId, limits);
+        const blocs = parseBlocs(source.blocs === undefined ? [] : source.blocs, collectionId, limits, source.protocol);
         const importedBlocs = new Set(
             dependencies?.flatMap((dependency) => dependency.imports.blocs.map(({ id }) => id)) ?? [],
         );
@@ -183,7 +183,7 @@ export function parseCollectionRelease(
             assets,
             ...(states.length ? { states } : {}),
             blocs,
-            examples: parseCollectionExamples(source.examples ?? [], limits),
+            examples: parseCollectionExamples(source.examples ?? [], limits, source.protocol),
             ...(source.bootstraps === undefined
                 ? {}
                 : { bootstraps: parseCollectionBootstraps(source.bootstraps, collectionId, limits) }),

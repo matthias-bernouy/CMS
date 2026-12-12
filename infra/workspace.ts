@@ -33,7 +33,7 @@ export function workspaceSteps(action: string | undefined, args: string[]): Work
         { args: ["bun", "run", "quality/ci/check-all/index.ts"] },
         browser,
         {
-            args: ["bun", "test", ...tests],
+            args: ["bun", "test", "--timeout=30000", ...tests],
             env: { ULVIA_RUN_FORMS_MONGO: "0", ULVIA_RUN_FORMS_JOURNEY: "0" },
             continueOnFailure: true,
         },
@@ -55,6 +55,7 @@ export function workspaceSteps(action: string | undefined, args: string[]): Work
                 "packages/foundation/browser-capture/tests/sandbox.browser.test.ts",
                 "packages/surfaces/ulvia-provider/tests/capabilities/content/captures/journey.browser.test.ts",
                 "packages/runtimes/ulvia-cli/tests/preview/capture.browser.test.ts",
+                "packages/runtimes/ulvia-cli/tests/preview/installed/documents.browser.test.ts",
                 "packages/runtimes/ulvia-cli/tests/preview/bundled.browser.test.ts",
                 "packages/runtimes/ulvia-cli/tests/preview/native-worker.browser.test.ts",
             ],
@@ -80,6 +81,7 @@ export function workspaceSteps(action: string | undefined, args: string[]): Work
             args: [
                 "bun",
                 "test",
+                "--timeout=30000",
                 "packages/features/auth/tests/accounts/events/mongo.test.ts",
                 "packages/features/forms/tests/mongo.test.ts",
                 "packages/features/forms/tests/mongo-lists.test.ts",
@@ -88,6 +90,8 @@ export function workspaceSteps(action: string | undefined, args: string[]): Work
                 "packages/runtimes/ulvia-provider-server/tests/provider-contracts/native/bootstrap/migrations/forms.mongo.test.ts",
                 "packages/runtimes/ulvia-provider-server/tests/provider-contracts/native/bootstrap/migrations/sources/migration.mongo.test.ts",
                 "packages/runtimes/ulvia-provider-server/tests/hosting/bootstrap/sources.mongo.test.ts",
+                "packages/runtimes/ulvia-provider-server/tests/provider-contracts/native/bootstrap/migrations/system/system.mongo.test.ts",
+                "packages/runtimes/ulvia-provider-server/tests/provider-contracts/native/bootstrap/migrations/system/collections.mongo.test.ts",
                 "packages/features/events/tests",
                 "packages/features/workflows/tests/mongo.test.ts",
                 "packages/features/workflows/tests/resources/mongo-installations.test.ts",

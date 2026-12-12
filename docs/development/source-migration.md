@@ -21,6 +21,16 @@ pins, changed semantics and selected external legacy Provider installations. An
 external implementation needs a reviewed Source conversion; the recipe does not
 guess ownership or connection policy.
 
+Installed collections and page requirements must also accept the target contract
+versions. This epoch uses `ulvia/cms.installations@3.0.0`; a requirement limited to
+`^1.0.0 || ^2.0.0` correctly blocks maintenance even when the retained HTTP
+capability identifier is unchanged. Prepare a new compatible collection release,
+review it with the collection upgrade workflow against both installed and target
+execution, and apply it before the Core migration. Keep the original immutable
+releases, grants and editorial content. Widening a collection interface requires
+a minor release; a prerelease does not satisfy ordinary stable dependency ranges.
+Do not bypass the usage inventory or rewrite old release digests to pass preflight.
+
 ## Execute and recover
 
 Use the reviewed CLI release and its ordinary coordinated upgrade:

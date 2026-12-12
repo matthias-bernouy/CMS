@@ -12,8 +12,17 @@ export function collectionExampleDocument(
     if (!example) {
         throw new TypeError(`Unknown collection example: ${exampleId}`);
     }
+    return collectionDocumentWithDefaults(release, example.document, dependencies);
+}
+
+/** Materialize declared defaults without changing editorial copy or stored documents. */
+export function collectionDocumentWithDefaults(
+    release: Pick<CollectionRelease, "blocs">,
+    source: PageDocument,
+    dependencies: readonly Pick<CollectionRelease, "blocs">[] = [],
+): PageDocument {
     const { document } = parseHTML("<html><body></body></html>");
-    document.body.innerHTML = example.document.html;
+    document.body.innerHTML = source.html;
     const blocById = new Map(
         [release, ...dependencies].flatMap((collection) => collection.blocs.map((bloc) => [bloc.id, bloc] as const)),
     );

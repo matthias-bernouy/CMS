@@ -41,8 +41,12 @@ export async function prepareCollectionRelease(directory: string, contracts?: Re
         throw new CollectionSourceValidationError("Bootstraps must be authored in bootstrap.json");
     }
     const bootstraps = await loadCollectionBootstraps(collectionRoot);
-    if (examples.length && definition.protocol !== "ulvia-collection/v1") {
-        throw new CollectionSourceValidationError("Example sources require collection v1");
+    if (
+        examples.length &&
+        definition.protocol !== "ulvia-collection/v1" &&
+        definition.protocol !== "ulvia-collection/v2"
+    ) {
+        throw new CollectionSourceValidationError("Example sources require a supported collection protocol");
     }
     const texts = await loadCollectionTexts(join(collectionRoot, "texts"));
     const theme = await loadCollectionTheme(join(collectionRoot, "theme"));

@@ -62,7 +62,7 @@ export function createCollectionUpgradeAnalysis(
                                     type: "capability",
                                     contractId,
                                     capabilityId,
-                                    versionRange: "^2.0.0",
+                                    versionRange: contractId === "ulvia/cms.installations" ? "^3.0.0" : "^2.0.0",
                                     scope: "runtime",
                                     location: `internal:edge-provider/${contractId}/${capabilityId}`,
                                 }),

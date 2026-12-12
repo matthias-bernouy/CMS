@@ -1,3 +1,4 @@
+import { seedLegacyCollection } from "./collections";
 import { RemoteRepositoryClient } from "@bernouy/repository/repository/publication";
 import { expect } from "bun:test";
 import { chromium } from "playwright";
@@ -67,6 +68,8 @@ export async function seedSystem(f: UpgradeFixture) {
     }
     const before = await form("/submissions/v2/get", { receiptId: submission.attemptId }, "QUERY");
     await publishRegistryFixture(f, actor.token);
+    await call("ulvia/cms.authoring", "/configure-connection", "POST", { token: actor.token });
+    const collections = await seedLegacyCollection(f, call);
     const info = await call("ulvia/repository", "/v1/info");
     const namespaces = await call("ulvia/repository", "/v1/namespaces");
     const remote = new RemoteRepositoryClient(f.origin);
@@ -82,6 +85,7 @@ export async function seedSystem(f: UpgradeFixture) {
     const pages = await call("ulvia/cms.content", "/pages/list", "QUERY", { limit: 25 });
     const verify = async (name: "old" | "new") => {
         await f.assertImage(name);
+        await collections.verify();
         expect((await formsCandidate(f.origin, session.cookie)).version).toBe(
             name === "old" ? f.predecessorFormsVersion : "3.0.0",
         );
@@ -96,5 +100,11 @@ export async function seedSystem(f: UpgradeFixture) {
         const loggedIn = await api.session(administrator.email, administrator.password);
         expect(loggedIn.administrator).toBe(true);
     };
-    return { legacy: () => verify("old"), current: () => verify("new"), form, submission };
+    return {
+        legacy: () => verify("old"),
+        current: () => verify("new"),
+        form,
+        submission,
+        verifyCollectionExports: collections.exports,
+    };
 }

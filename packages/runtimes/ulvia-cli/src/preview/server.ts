@@ -1,12 +1,23 @@
 /** Serve an immutable export on loopback, including CORS for fonts in sandboxed frames. */
-export function serveExampleFiles(files: ReadonlyMap<string, Blob>) {
+export function serveExampleFiles(
+    files: ReadonlyMap<string, Blob>,
+    dynamic?: (path: string, url: URL) => Promise<Blob | Response | undefined>,
+) {
     return Bun.serve({
         hostname: "127.0.0.1",
         port: 0,
-        fetch(request) {
-            const pathname = new URL(request.url).pathname;
+        async fetch(request) {
+            const url = new URL(request.url);
+            const pathname = url.pathname;
             const path = pathname === "/" ? "index.html" : pathname.slice(1);
-            const file = files.get(path);
+            if (!["GET", "HEAD"].includes(request.method)) {
+                return new Response(null, { status: 404 });
+            }
+            const rendered = dynamic ? await dynamic(path, url) : undefined;
+            if (rendered instanceof Response) {
+                return rendered;
+            }
+            const file = rendered ?? files.get(path);
             if (!file || !["GET", "HEAD"].includes(request.method)) {
                 return new Response(null, { status: 404 });
             }

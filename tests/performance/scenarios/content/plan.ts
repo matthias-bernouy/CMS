@@ -7,6 +7,7 @@ import { settingsTenants } from "./settings/tenant";
 import { prepareSettings, SETTINGS_CAPABILITIES } from "./settings/recipes";
 import { prepareSettingsRead, SETTINGS_READERS } from "./settings/read/recipe";
 import { blocReadScenarios } from "./bloc-read/plan";
+import { documentReadScenarios } from "./examples/documents/plan";
 import { exampleReadScenarios } from "./examples/plan";
 import { compositionScenarios } from "./editing/plan";
 import { prepareFavicon } from "./settings/favicon";
@@ -68,6 +69,7 @@ export function contentScenarios(inventory: CapabilityInventory, fixture: string
         ...readers,
         ...blocReadScenarios(inventory, fixture),
         ...exampleReadScenarios(inventory, fixture),
+        ...documentReadScenarios(inventory, fixture),
         ...compositionScenarios(inventory, fixture),
         ...["site.favicon.get", "site.favicon.update"].flatMap((capability) =>
             lifecycleScenarios(

@@ -37,6 +37,7 @@ export async function getCmsEditorCatalogue(
             defaultContent: bloc.defaultContent ?? "",
             authoringJson: canonicalJson({
                 slots: bloc.slots ?? {},
+                ...(bloc.taxonomy ? { taxonomy: bloc.taxonomy } : {}),
                 ...(bloc.categories ? { categories: bloc.categories } : {}),
                 ...(bloc.initialDocument ? { initialDocument: bloc.initialDocument } : {}),
                 settings: bloc.settings ?? [],

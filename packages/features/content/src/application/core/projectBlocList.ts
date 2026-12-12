@@ -13,6 +13,7 @@ export function projectBlocList(
                   {
                       id: record.tag,
                       name: bloc.name,
+                      ...(editor && bloc.taxonomy ? { taxonomy: structuredClone(bloc.taxonomy) } : {}),
                       ...(bloc.categories ? { categories: [...bloc.categories] } : {}),
                       ...(editor && bloc.initialDocument
                           ? { initialDocument: structuredClone(bloc.initialDocument) }

@@ -4,7 +4,7 @@ import { runCommand } from "../../../../src/runtime/process";
 import { localServicesIdentity } from "../../../../src/runtime/stack/orchestration/state";
 import { ownedContainers } from "./runtime/containers";
 import { upgradeDockerPath } from "./runtime/docker";
-import { mkdtemp, mkdir, cp, chmod, open, rm, symlink } from "node:fs/promises";
+import { mkdtemp, mkdir, cp, chmod, open, rm, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { resolveUlviaPaths } from "../../../../src/runtime/paths";
 import { sourceStackRelease } from "../../../../src/runtime/stack/releases/local";
@@ -117,8 +117,14 @@ export async function upgradeFixture(
             kill,
         };
     };
-    const run = async (name: "old" | "new", args: string[], extra: Record<string, string> = {}) =>
-        (await start(name, args, extra)).result;
+    const run = async (name: "old" | "new", args: string[], extra: Record<string, string> = {}) => {
+        const code = await (await start(name, args, extra)).result;
+        if (name === "old" && args[0] === "apply" && code !== 0) {
+            const states = (await runtime.list()).map((row: any) => ({ name: row.Name, state: row.State }));
+            await writeFile(join(root, "predecessor-startup-failure.json"), JSON.stringify(states), { mode: 0o600 });
+        }
+        return code;
+    };
     const paths = resolveUlviaPaths(environment);
     const runtime = ownedContainers(
         paths,

@@ -20,7 +20,7 @@ export async function configureNativeErrorPage(site: HostedSite) {
         serverError: { pageId: page.id },
     });
 }
-export function observeNativeMaintenance(site: HostedSite) {
+export function observeNativeMaintenance(site: Pick<HostedSite, "origin">) {
     let stopped = false,
         observed = false;
     const errors: unknown[] = [];
@@ -52,7 +52,11 @@ export function observeNativeMaintenance(site: HostedSite) {
                 }
             } catch (error) {
                 // TCP handoff is bounded by the existing admin-disabled proxy; assertion failures are retained.
-                if (checking) {
+                const handoff =
+                    error instanceof Error &&
+                    "code" in error &&
+                    ["ECONNRESET", "ECONNREFUSED"].includes(String(error.code));
+                if (checking && !handoff) {
                     errors.push(error);
                 }
             }

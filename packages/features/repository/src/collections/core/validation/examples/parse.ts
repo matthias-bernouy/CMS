@@ -7,11 +7,24 @@ import { array, identifier, integer, keys, record, string, unique } from "../../
 export function parseCollectionExamples(
     value: unknown,
     limits: Readonly<CollectionLimits>,
+    protocol: "ulvia-collection/v1" | "ulvia-collection/v2" = "ulvia-collection/v1",
 ): readonly CollectionExample[] {
     const result = array(value, limits.maxBlocs * 4, "$.examples").map((entry, index) => {
         const path = `$.examples[${index}]`;
         const source = record(entry, path);
-        keys(source, ["id", "label", "description", "document", "previews", "requires"], path);
+        keys(
+            source,
+            [
+                "id",
+                "label",
+                "description",
+                "document",
+                "previews",
+                "requires",
+                ...(protocol === "ulvia-collection/v2" ? ["controls"] : []),
+            ],
+            path,
+        );
         const document = record(source.document, `${path}.document`);
         keys(document, ["html"], `${path}.document`);
         const previews = array(source.previews, 16, `${path}.previews`).map((entry, i) =>
@@ -31,6 +44,19 @@ export function parseCollectionExamples(
             document: { html: string(document.html, limits.maxMarkupLength, `${path}.document.html`) },
             requires: parseRequirements(source.requires, `${path}.requires`, limits),
             previews,
+            ...(source.controls === undefined
+                ? {}
+                : {
+                      controls: array(source.controls, 16, `${path}.controls`).map((value, i) => {
+                          const targetPath = `${path}.controls[${i}]`;
+                          const control = record(value, targetPath);
+                          keys(control, ["target", "setting"], targetPath);
+                          return {
+                              target: identifier(control.target, `${targetPath}.target`),
+                              setting: identifier(control.setting, `${targetPath}.setting`),
+                          };
+                      }),
+                  }),
         };
     });
     unique(

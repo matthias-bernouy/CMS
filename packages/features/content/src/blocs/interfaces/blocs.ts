@@ -33,6 +33,8 @@ export type TBloc = {
     group: string;
     /** Localized catalogue memberships supplied by a contribution. */
     categories?: readonly string[];
+    /** Stable contribution-scoped classification keys, independent of translated labels. */
+    taxonomy?: { source: string; category: string; subcategory?: string; tags?: readonly string[] };
     /** Complete authoring instance copied on insertion, independent of rendering markup. */
     initialDocument?: PageDocument;
     /** Optional stable order supplied by an external contribution catalogue. */

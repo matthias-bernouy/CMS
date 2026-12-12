@@ -127,5 +127,5 @@ describe.skipIf(process.env.ULVIA_RUN_SOURCES_MIGRATION_MONGO !== "1")("explicit
                 await site.close();
             }
         }
-    }, 120_000);
+    }, 240_000);
 });

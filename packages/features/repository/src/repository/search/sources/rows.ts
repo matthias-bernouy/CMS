@@ -50,7 +50,10 @@ export function collectionRows(release: CollectionRelease, digest: string): Repo
                 reference,
                 translated(bloc.label),
                 translated(bloc.description),
-                bloc.categories.map(translated),
+                (bloc.category
+                    ? [bloc.category, ...(bloc.subcategory ? [bloc.subcategory] : []), ...(bloc.tags ?? [])]
+                    : bloc.categories!
+                ).map(translated),
                 bloc.requires.map((requirement) => requirement.contractId),
                 "",
                 bloc.id,

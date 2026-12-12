@@ -68,7 +68,10 @@ export async function releaseMaintenance(
             (value) => Number.isSafeInteger(value) && value >= 0,
         ) ||
         !Array.isArray(row.migrations) ||
-        row.migrations.some((value) => !["forms-v1-to-v2", "http-system-v2", "unified-sources-v1"].includes(value))
+        row.migrations.some(
+            (value) =>
+                !["forms-v1-to-v2", "http-system-v2", "unified-sources-v1", "collection-documents-v2"].includes(value),
+        )
     ) {
         throw new Error("Invalid release maintenance response");
     }

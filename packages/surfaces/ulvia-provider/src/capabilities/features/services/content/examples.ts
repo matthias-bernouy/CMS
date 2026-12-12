@@ -1,10 +1,18 @@
 import { ContentValidationError } from "@bernouy/content";
 import { collectionExampleDocument, resolveCollectionTranslation } from "@bernouy/repository/collections";
+import { collectionDocumentPath } from "@bernouy/repository/collections/rendering";
 import type { CmsContentDependencies } from "../../../../ports/index";
 
 export async function listExamples(
     dependencies: CmsContentDependencies,
-    input: { collectionId: string; locale: string; offset?: number; cursor?: string; limit?: number },
+    input: {
+        collectionId: string;
+        locale: string;
+        offset?: number;
+        cursor?: string;
+        limit?: number;
+        themeMode?: "light" | "dark";
+    },
 ) {
     const locale = exampleLocale(input.locale);
     if (!locale) {
@@ -35,7 +43,17 @@ export async function listExamples(
             id: example.id,
             label: resolveCollectionTranslation(installed.release, example.label, locale),
             description: resolveCollectionTranslation(installed.release, example.description, locale),
-            previews: example.previews,
+            previews: example.previews.map((preview) => ({
+                ...preview,
+                renderPath: collectionDocumentPath(
+                    input.collectionId,
+                    locale,
+                    input.themeMode ?? "light",
+                    "examples",
+                    example.id,
+                    preview.id,
+                ),
+            })),
         })),
         total: examples.length,
         offset,
@@ -68,7 +86,7 @@ export async function getExample(
     return { collectionId: installed.collectionId, id: input.exampleId, document };
 }
 
-function exampleLocale(value: unknown): string {
+export function exampleLocale(value: unknown): string {
     if (typeof value !== "string" || value.length === 0 || value.length > 64) {
         throw new ContentValidationError("locale", "An example locale is required", { code: "example.locale" });
     }

@@ -11,7 +11,7 @@ The following JSON is the complete snapshot object. Serialize it once as the `so
   "files": [
     {
       "path": "definition.json",
-      "content": "{\"kind\":\"collection\",\"protocol\":\"ulvia-collection/v1\",\"schemaDialect\":\"ulvia-schema/v1\",\"publisherId\":\"your-namespace\",\"collectionId\":\"your-namespace/guide-kit\",\"version\":\"1.0.0\",\"name\":\"collection.name\",\"locale\":\"en\"}"
+      "content": "{\"kind\":\"collection\",\"protocol\":\"ulvia-collection/v2\",\"schemaDialect\":\"ulvia-schema/v1\",\"publisherId\":\"your-namespace\",\"collectionId\":\"your-namespace/guide-kit\",\"version\":\"1.0.0\",\"name\":\"collection.name\",\"locale\":\"en\"}"
     },
     {
       "path": "translations/en/base.json",
@@ -19,11 +19,19 @@ The following JSON is the complete snapshot object. Serialize it once as the `so
     },
     {
       "path": "blocs/your-hnamespace--guide-kit--panel/definition.json",
-      "content": "{\"kind\":\"component\",\"id\":\"your-hnamespace--guide-kit--panel\",\"label\":\"bloc.label\",\"description\":\"bloc.description\",\"categories\":[\"bloc.label\"],\"examples\":[\"panel\"],\"defaultExample\":\"panel\",\"root\":{\"accepts\":[\"div\"]},\"slots\":{\"body\":{\"accepts\":[{\"kind\":\"native-content\",\"profile\":\"prose\"}]}},\"uses\":[],\"requires\":[]}"
+      "content": "{\"kind\":\"component\",\"id\":\"your-hnamespace--guide-kit--panel\",\"label\":\"bloc.label\",\"description\":\"bloc.description\",\"root\":{\"accepts\":[\"div\"]},\"slots\":{\"body\":{\"accepts\":[{\"kind\":\"native-content\",\"profile\":\"prose\"}]}},\"uses\":[],\"requires\":[],\"category\":\"bloc.label\"}"
     },
     {
       "path": "blocs/your-hnamespace--guide-kit--panel/markup.html",
       "content": "<section><slot name=\"body\"></slot></section>"
+    },
+    {
+      "path": "blocs/your-hnamespace--guide-kit--panel/initial.html",
+      "content": "<div cms-bloc=\"your-hnamespace--guide-kit--panel\"><p slot=\"body\">Documentation sample</p></div>"
+    },
+    {
+      "path": "blocs/your-hnamespace--guide-kit--panel/presentation.html",
+      "content": "<div cms-bloc=\"your-hnamespace--guide-kit--panel\"><p slot=\"body\">Documentation sample</p></div>"
     },
     {
       "path": "examples/panel/definition.json",
@@ -37,9 +45,9 @@ The following JSON is the complete snapshot object. Serialize it once as the `so
 }
 ```
 
-The Bloc's `root.accepts` describes the native Page element carrying `cms-bloc`; here it is a `div`. The named `body` slot accepts prose and matches `slot="body"` on the example paragraph. The component's `markup.html` supplies its reusable rendering structure. The listed Bloc references its example by the example's declared ID, and `defaultExample` is one of those examples.
+The Bloc's `root.accepts` describes the native Page element carrying `cms-bloc`; here it is a `div`. The named `body` slot accepts prose and matches `slot="body"` on the example paragraph. The component's `markup.html` supplies its reusable rendering structure. `initial.html` is the insertion instance, with exactly one matching root. `presentation.html` is the complete standalone presentation and is required for listed Blocs; expand this minimal seed into explanations, variants and usage guidance. Hidden Blocs may omit a presentation. Usage examples remain independent collection documents and may combine several Blocs.
 
-Translation keys used by labels, descriptions and categories must exist in the locale catalogue. This deliberately small learning example has literal Page copy. Production reusable copy can use collection texts or business-data bindings; follow the collection's conventions. Site-specific copy may be edited after copying an example into a Page.
+Translation keys used by labels, descriptions, category, subcategory and tags must exist in the locale catalogue. This deliberately small learning example has literal Page copy. Production reusable copy can use collection texts or business-data bindings; follow the collection's conventions. Site-specific copy may be edited after copying an example into a Page.
 
 ## Optional JavaScript behavior
 

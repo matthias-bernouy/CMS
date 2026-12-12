@@ -87,6 +87,11 @@ export const mapContentError: FeatureErrorMapper = (cause, capability) => {
                     : cause instanceof ContentValidationError || cause instanceof TypeError
                       ? "INVALID_SITE_BLOC"
                       : "CORE_UNAVAILABLE";
+    } else if (capability.id === "blocs.catalogue" || capability.id === "presentations.get") {
+        if (!(cause instanceof ContentValidationError)) {
+            return undefined;
+        }
+        code = "INVALID_INPUT";
     } else if (capability.id.startsWith("pages.") || capability.id.startsWith("examples.")) {
         if (
             !(

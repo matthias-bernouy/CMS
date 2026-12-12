@@ -117,7 +117,7 @@ test("component runtime modules stay inside the Bloc source boundary", async () 
     const compositionRoot = join(root, "content", "example-dofficial--example--composition");
     await writeComposition(compositionRoot, "example-dofficial--example--composition");
     await Bun.write(join(compositionRoot, "runtime", "invalid.ts"), "export {};");
-    await expect(loadCollectionBlocs(root, "Example")).rejects.toThrow("must have only markup.html");
+    await expect(loadCollectionBlocs(root, "Example")).rejects.toThrow("cannot own behavior, styles or settings");
 });
 
 test("CSS-only components do not receive a synthetic JavaScript runtime", async () => {

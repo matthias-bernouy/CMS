@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { admitCollectionRelease } from "repository/collections/core/admission/admitCollectionRelease";
-import { renderCollectionExamples } from "repository/collections/tooling/examples/render";
+import { renderCollectionExamples } from "repository/collections/delivery/rendering/render";
 import { exampleCollection } from "./fixture";
 
 test("one immutable example renders collection texts in different contexts while keeping its frames", async () => {

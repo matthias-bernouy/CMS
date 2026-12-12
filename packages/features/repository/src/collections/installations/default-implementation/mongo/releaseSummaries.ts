@@ -17,7 +17,7 @@ export async function readReleaseSummaries(db: Db, digests: readonly string[]): 
                     _id: { $in: [...new Set(digests)] },
                     state: "ready",
                     "release.kind": "collection",
-                    "release.protocol": "ulvia-collection/v1",
+                    "release.protocol": { $in: ["ulvia-collection/v1", "ulvia-collection/v2"] },
                     "release.schemaDialect": "ulvia-schema/v1",
                 },
             },

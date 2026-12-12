@@ -25,6 +25,7 @@ export type BlocListItemResponse = {
     name: string;
     group: string;
     categories?: TBloc["categories"];
+    taxonomy?: TBloc["taxonomy"];
     initialDocument?: TBloc["initialDocument"];
     catalogueOrder?: number;
     description: string;

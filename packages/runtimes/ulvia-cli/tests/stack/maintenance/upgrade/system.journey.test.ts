@@ -51,6 +51,7 @@ journey(
             });
             expect((await journal(f)).phase).toBe("opening");
             await data.current();
+            await control.verifyCollectionExports();
             const submission = { ...data.submission, attemptId: crypto.randomUUID() };
             const receipt = await data.form("/forms/v2/submit", submission);
             const file = join(f.paths.cmsFiles, "after-system-activation");
@@ -60,12 +61,14 @@ journey(
             expect(await f.run("new", ["upgrade"])).toBe(0);
             expect(await journal(f)).toBeNull();
             await data.current();
+            await control.verifyCollectionExports();
             expect(await data.form("/forms/v2/submit", submission)).toEqual(receipt);
             expect(await readFile(file, "utf8")).toBe("new committed payload");
             console.info("[system-upgrade] stop/start the activated stack and recheck retained data and credentials");
             expect(await f.run("new", ["stop"])).toBe(0);
             expect(await f.run("new", ["start"])).toBe(0);
             await data.current();
+            await control.verifyCollectionExports();
             expect(await data.form("/forms/v2/submit", submission)).toEqual(receipt);
             expect(await readFile(file, "utf8")).toBe("new committed payload");
         } finally {

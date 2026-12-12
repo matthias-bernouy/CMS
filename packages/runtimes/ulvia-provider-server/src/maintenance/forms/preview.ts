@@ -4,7 +4,7 @@ import { formsMigrationRetirement } from "@bernouy/forms/migration/mongo";
 import { verifyEvolution } from "@bernouy/ulvia-contracts/validation";
 import { DEFAULT_RELEASE_LIMITS } from "@bernouy/ulvia-contracts";
 import { admitProviderManifest } from "@bernouy/ulvia-providers";
-import { admitContractRelease } from "@bernouy/ulvia-contracts";
+import { sourceExecutionProjection } from "@bernouy/ulvia-sources/execution";
 import { InMemoryReleaseCatalogue } from "@bernouy/repository/contracts/catalogue";
 import { InMemoryProviderManifestCatalogue } from "@bernouy/repository/providers/catalogue";
 import { planContractSelections } from "@bernouy/ulvia-providers/selections";
@@ -65,10 +65,8 @@ export async function previewSelection(
             return row.admission;
         }),
     );
-    admissions.push(
-        ...retirements,
-        ...(await Promise.all(artifacts.contracts.map((contract) => admitContractRelease(contract.release)))),
-    );
+    // Abstract APIs are required lineage metadata even when the host does not implement them directly.
+    admissions.push(...retirements, ...artifacts.sources.map((source) => sourceExecutionProjection(source).api));
     const unique = new Map<string, (typeof admissions)[number]>();
     for (const admission of admissions) {
         const key = `${admission.release.contractId}@${admission.release.version}`;

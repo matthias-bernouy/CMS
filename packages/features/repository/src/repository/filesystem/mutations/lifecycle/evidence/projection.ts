@@ -12,7 +12,7 @@ const MAX_BYTES = 16 * 1024 * 1024;
 const projectionSchema = z
     .object({
         kind: z.literal("collection"),
-        protocol: z.literal("ulvia-collection/v1"),
+        protocol: z.enum(["ulvia-collection/v1", "ulvia-collection/v2"]),
         schemaDialect: z.literal("ulvia-schema/v1"),
         publisherId: z.string(),
         collectionId: z.string(),
@@ -65,6 +65,8 @@ export async function retainPublicationHistory(root: string, release: Collection
             }
             delete value.examples;
             delete value.defaultExample;
+            delete value.presentation;
+            delete value.initialDocument;
             return value;
         }),
         ...(release.texts ? { texts: release.texts.map((text) => ({ ...text, values: {} })) } : {}),
