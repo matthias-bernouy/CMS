@@ -22,10 +22,22 @@ export async function sendPinnedHttpRequest(value: PinnedHttpRequest): Promise<R
         let upload: Promise<void> = Promise.resolve();
         const secure = value.url.protocol === "https:";
         const headers: Record<string, string> = { ...value.headers, host: value.url.host };
+        let expectedLength: number | undefined;
         if (typeof value.body === "string") {
             headers["content-length"] = String(Buffer.byteLength(value.body));
         } else if (value.body instanceof ReadableStream && headers["content-length"] === undefined) {
             headers["transfer-encoding"] = "chunked";
+        } else if (value.body instanceof ReadableStream) {
+            const declared = headers["content-length"]!;
+            expectedLength = Number(declared);
+            if (
+                !/^\d+$/u.test(declared) ||
+                !Number.isSafeInteger(expectedLength) ||
+                expectedLength < 0 ||
+                expectedLength > (value.maxBodyBytes ?? Number.MAX_SAFE_INTEGER)
+            ) {
+                throw new TypeError("Invalid declared HTTP request content length");
+            }
         }
         const options: RequestOptions = {
             protocol: value.url.protocol,
@@ -58,7 +70,14 @@ export async function sendPinnedHttpRequest(value: PinnedHttpRequest): Promise<R
         });
         request.once("error", reject);
         if (value.body instanceof ReadableStream) {
-            upload = pipeHttpBody(value.body, request, value.signal, value.maxBodyBytes, responseReceived.signal);
+            upload = pipeHttpBody(
+                value.body,
+                request,
+                value.signal,
+                value.maxBodyBytes,
+                responseReceived.signal,
+                expectedLength,
+            );
             void upload.catch(reject);
         } else {
             request.end(value.body);

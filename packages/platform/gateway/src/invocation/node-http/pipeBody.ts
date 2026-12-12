@@ -8,6 +8,7 @@ export async function pipeHttpBody(
     signal: AbortSignal,
     maximum = Number.MAX_SAFE_INTEGER,
     response?: AbortSignal,
+    expectedLength?: number,
 ): Promise<void> {
     const reader = body.getReader();
     const lifetime = response ? AbortSignal.any([signal, response]) : signal;
@@ -24,12 +25,21 @@ export async function pipeHttpBody(
             lifetime.throwIfAborted();
             const { done, value } = await withAbort(() => reader.read(), lifetime);
             if (done) {
+                if (expectedLength !== undefined && bytes !== expectedLength) {
+                    throw new TypeError("Source request body disagrees with its declared content length");
+                }
                 request.end();
                 return;
+            }
+            if (!(value instanceof Uint8Array)) {
+                throw new TypeError("Source request body contains a non-byte chunk");
             }
             bytes += value.byteLength;
             if (bytes > maximum) {
                 throw new TypeError("Source request body exceeds its declared byte bound");
+            }
+            if (expectedLength !== undefined && bytes > expectedLength) {
+                throw new TypeError("Source request body disagrees with its declared content length");
             }
             if (!request.write(value)) {
                 await drain(request, lifetime);

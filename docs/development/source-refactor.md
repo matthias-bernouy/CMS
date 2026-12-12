@@ -757,3 +757,47 @@ not its labels. Its acceptance must preserve these distinctions:
   cutover. Native queued provenance and actual receipt replay, known-state migration,
   full verification, independent Source runtimes/artifacts, mTLS and exact release
   upgrade/rollback/recovery proof remain pending.
+
+### Native standalone delegation checkpoint (2026-12-12)
+
+- Native delegation record parsing, an explicitly injected development memory
+  ledger and a standalone authority live under Gateway `access/sources/` and are
+  exposed by `@bernouy/cms-gateway/source/delegation`. They are not mounted by the native invoker yet.
+  The current record carries exact concrete/requested/owner pins, tenant/site,
+  approval/selection evidence, actor authorization revision and a host-owned reverse
+  credential fingerprint. Only a domain-separated hash of the random bearer is
+  retained. Limits are 16 KiB per root, 256 roots per tenant/site, 32 child calls,
+  4 MiB accumulated input and a 15-second root deadline (30-second format ceiling).
+  Memory/parser/standalone authority controls pass 12 tests; persistent
+  Mongo implementation, integration and complete review are still outstanding.
+- The standalone proof rechecks root/target grants, exact selected Source origin,
+  current actor revision, credential, reports, approval and root lifetime. It rejects
+  query-to-command escalation and closed/expired/changed roots. Each local proof
+  can consume quota once; separate proofs share the root's atomic counters. Root
+  closure during a host grant check is tested before quota consumption. This is
+  standalone evidence, not the native delegation cutover or production persistence.
+  Wildcard rules cannot escalate queries into commands; explicit sensitivity
+  selectors differ from omitted selectors. A failed final issue inspection closes
+  its undisclosed root before returning an error.
+- Quota review found streamed uploads were bounded by admitted size but did not
+  prove their declared Content-Length. The shared pinned Node writer now checks
+  exact streamed length through EOF and refuses extra bytes before writing them.
+  It rejects non-byte chunks and invalid declared lengths before request emission.
+  The focused HTTP suite passes 46 tests. Broader Source/Gateway/SDK acceptance
+  passes 685 tests, zero failures, 4,596 assertions, including the seven real Mongo
+  controls. All ten static checks and SDK negative type fixtures pass. No blocking
+  directory fanout was introduced; Gateway tests now have eight entries (informational).
+- Integration must preserve the authenticated Source caller separately from the
+  restored browser actor, carry signed origin/root request provenance, prohibit
+  recursive tickets and clip every delegated child invocation lease to its root's
+  expiry. Schema resolver calls remain ordinary capability invocations and must
+  pass delegation policy, user grants and byte/call quotas themselves. Each nested
+  call needs a fresh proof under the original Source caller/ticket; it must not
+  copy a delegation ticket onto a browser actor or invent implicit resolver grants.
+- Root leases must close on failed preparation, errors and ordinary completion;
+  binary results retain the root until EOF/error/cancellation with expiry fallback.
+  Native reverse-connection/control handshakes and queued provenance remain
+  separate pending work. For later transport/mTLS work, review the async socket-pool
+  wait after authorization: Node pools are bounded to 16 sockets per authority and
+  64 total per HTTP/HTTPS agent, but final authorization currently precedes Node's
+  socket allocation. Do not describe that as a zero-race socket-time grant check.
