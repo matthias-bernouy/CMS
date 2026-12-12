@@ -38,7 +38,7 @@ export function parseSourceApi(record: Record<string, unknown>, sourceId: string
     if (record.schemaDialect !== "ulvia-schema/v1") {
         throw new TypeError("Source requires the ulvia-schema/v1 dialect");
     }
-    const fields = parseCapabilityFields(record, DEFAULT_RELEASE_LIMITS, hasParent);
+    const fields = parseCapabilityFields(record, DEFAULT_RELEASE_LIMITS, hasParent, true);
     assertSourceFixtures(fields.fixtureAssets);
     parseResourceIdentifier(sourceId, "$.sourceId");
     const api: CapabilityApi = {

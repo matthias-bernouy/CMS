@@ -279,3 +279,54 @@ The storage change must account for more than catalogue field names:
   installation/runtime support model. The six old system-migration Mongo controls
   currently refuse the changed API boundary. Browser capture, Content lifecycle
   and Forms Mongo stages ran; these partial successes are not a full verify pass.
+
+## Inherited-only and alternative Source execution
+
+- A native Source may pin a parent without adding capabilities or events. Native
+  graph re-reading and owner resolution retain the exact parent. Root descriptions
+  still need a declaration; the historical Contract parser remains unchanged.
+- `implementSource(source, { handlers })` captures a complete typed alternative
+  handler table, including inherited operations. Alternative dependency types
+  survive compile, shipped-artifact loading and mounting. Missing/extra handlers
+  refuse before any service projection. Signed calls can request the parent API;
+  foreign Sources/instances and denied calls cannot execute it.
+- Review found that borrowed defaults could previously drop parent outbound
+  requirements when describing a child. Default bindings now require each exact
+  ancestor dependency and declared delegation policy. Complete alternative handlers
+  replace borrowed execution and may declare different policies. Refusals happen
+  before service projection. No extra invocation/network operation is introduced.
+- Source/SDK controls passed 131 tests/455 assertions, including dependency-policy
+  erasure/weakening refusal and successful complete replacement. The SDK type
+  fixture passes with negative coverage, result and dependency checks. All ten
+  static checks pass. Public installation/report/Gateway models and the actual cutover
+  migration remain pending; this does not repair the earlier full-verify failures.
+
+## Native execution model constraints
+
+The next implementation replaces the normal installation/selection/report path,
+not its labels. Its acceptance must preserve these distinctions:
+
+- A selected executable Source has one concrete exact Source reference. Its exact
+  ancestors provide API aliases; two selected implementations of the same ancestor
+  are ambiguous. A runtime build proves exact supported digests independently.
+- An installation approves one concrete Source release for a CMS instance/site
+  and an external runtime account. Build updates may retain that pin only when
+  the replacement code supports it exactly. Different tenants may use different
+  approved Source versions on the same compatible runtime build.
+- Installation identity is scoped by Source identity and CMS instance/site. The
+  explicit predecessor conversion can retain the existing opaque installation ID
+  for each formerly grouped Source. Every new authority lookup must include the
+  Source identity; a bare installation ID must not authorize another Source.
+  Preserve existing reverse connection IDs and receipt caller identities too.
+- `authorityId` is host-owned and independent from Source identity. Known official
+  installations retain their existing shared authority identity so user aliases,
+  receipt IDs and principal fingerprints do not change. Fresh external authority
+  assignment must never accept provider-supplied identity assertions.
+- Admission, approval, selection, observation/readiness and execution grants remain
+  separate. A runtime report cannot add a supported release or permission to an
+  approval. Validate native Source/instance authority before old-format receipt
+  lookup; retain the private v1 cryptographic serialization where rekeying is
+  impossible, without accepting old public invocation/catalogue protocols.
+- Dependency checks and machine/delegated grants resolve native exact lineages,
+  with request-local count/byte bounds and no mandatory Contract/Provider artifact
+  projection. Missing mandatory fields and historical formats refuse normally.

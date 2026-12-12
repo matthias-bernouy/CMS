@@ -29,3 +29,8 @@ Source fixture examples are limited to 8 MiB per asset and 64 MiB combined;
 verified documents retain their separate 128 KiB/4 MiB limits. These example
 bounds do not narrow streamed business binary schemas. Native admission captures
 mutable asset buffers synchronously, with count and byte checks before copying.
+
+A Source with an exact parent may declare `capabilities: []` and inherit its API.
+Root descriptions must still declare capabilities or events. Re-reading retains
+exact owners and pins; inherited declarations cannot be redefined. This does not
+loosen the retained historical Contract parser's empty-declaration rule.

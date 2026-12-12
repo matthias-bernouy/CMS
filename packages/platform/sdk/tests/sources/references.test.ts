@@ -10,6 +10,45 @@ const required = {
     optional: false,
 };
 
+test("borrowed default execution cannot erase parent policies while complete alternatives own their own policy", async () => {
+    const parent = defineSource({
+        ...notesSource(),
+        requires: [required],
+        delegation: {
+            sources: ["notes.read"],
+            allow: [{ contractId: required.sourceId, capabilityId: "notes.read", effect: "query" }],
+        },
+    });
+    const child = defineSource({
+        ...parent,
+        sourceId: "example/alternative",
+        extends: parent,
+        capabilities: [],
+        requires: [],
+        delegation: undefined,
+    });
+    expect(() => implementSource(child)).toThrow("dependency policy");
+    expect(() => implementSource({ ...child, requires: [{ ...required, optional: true }] })).toThrow(
+        "dependency policy",
+    );
+    expect(() => implementSource({ ...child, requires: [required] })).toThrow("delegation policy");
+    const dependency = defineSource({ ...notesSource(), sourceId: required.sourceId });
+    const inherited = await compileSource(
+        implementSource({ ...child, requires: [required], delegation: parent.delegation }),
+        [dependency],
+    );
+    expect(inherited.source.release.requires).toEqual([required]);
+    const replaced = await compileSource(
+        implementSource(child, {
+            handlers: {
+                "notes.read": (_dependencies: {}) => () => ({ text: "alternative" }),
+                "notes.write": (_dependencies: {}) => () => true,
+            },
+        }),
+    );
+    expect(replaced.source.release.requires).toEqual([]);
+});
+
 test("Source compilation requires dependency witnesses before services execute", async () => {
     let projections = 0;
     const source = defineSource({ ...notesSource(), requires: [required] });

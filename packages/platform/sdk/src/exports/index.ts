@@ -97,4 +97,10 @@ export { defineWorkflow } from "ulvia-sdk/definitions/protocols/workflows/define
 export type { WorkflowManifest, WorkflowDefinition, WorkflowStep, WorkflowExpression } from "@bernouy/ulvia-workflows";
 
 export { defineSource, implementSource } from "ulvia-sdk/sources/definition";
-export type { SourceDefinition, SourceServices, SourceImplementation } from "ulvia-sdk/sources/interfaces";
+export type {
+    SourceDefinition,
+    SourceServices,
+    SourceImplementation,
+    SourceHandlers,
+    SourceHandlerFactories,
+} from "ulvia-sdk/sources/interfaces";

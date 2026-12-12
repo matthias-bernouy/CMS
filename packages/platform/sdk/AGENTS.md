@@ -18,7 +18,10 @@ Typed authoring and Provider assembly SDK. Depend only on Platform and Foundatio
   projections; never maintain a second contract declaration or a createFeature wrapper.
   `implementFeature` captures own and inherited `execute` functions as one static
   runtime plan; declarative-only operations cannot claim an implementation.
-  `implementContract` remains the explicit complete alternative-implementation API.
+  `implementSource(source, { handlers })` supplies complete typed alternatives,
+  including inherited capabilities. Borrowed defaults preserve ancestors' exact
+  dependency and delegation policy; complete alternatives own their outbound policy.
+  `implementContract` remains only for retained assembly callers during conversion.
   Never invoke executors or service projections at build time. Capture metadata
   and executor identities before awaits. Inherited ports are required at mounting; incompatible shared parent ports reject at definition.
 - Preserve exact parent pins, handler coverage, version selection and error ownership.

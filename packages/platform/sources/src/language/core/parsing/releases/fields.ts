@@ -12,6 +12,7 @@ export function parseCapabilityFields(
     record: Record<string, unknown>,
     limits: Readonly<ReleaseLimits>,
     hasParent: boolean,
+    allowInheritedOnly = false,
 ): Pick<CapabilityApi, "capabilities" | "events" | "fixtureAssets" | "documentation" | "description" | "catalogue"> {
     const source = expectArray(record.capabilities, "$.capabilities", "invalid_contract");
     if (source.length > limits.maxCapabilities) {
@@ -30,7 +31,7 @@ export function parseCapabilityFields(
         parseCapability(capability, `$.capabilities[${index}]`, limits, schemaState, assetsById, referencedAssets),
     );
     const events = parseContractEvents(record.events, schemaState, hasParent);
-    if (source.length === 0 && !events?.length) {
+    if (source.length === 0 && !events?.length && !(hasParent && allowInheritedOnly)) {
         throw new ReleaseValidationError("invalid_contract", "a contract must declare capabilities or events", "$");
     }
     const docPaths = new Set(documentation?.map((doc) => doc.path));

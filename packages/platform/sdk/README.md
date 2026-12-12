@@ -31,6 +31,19 @@ At startup, `loadSource(implementation, artifact)` verifies and links that metad
 before `createSource` mounts handlers. Loading performs no authored document/fixture
 IO and no Zod schema compilation. Hosts still own listeners, identity, authorization,
 durable execution and adapters.
+`implementSource(source, { handlers })` supplies a complete typed alternative,
+including every inherited capability. Its factories receive the alternative's
+own dependencies; compilation and loading never invoke them. A Source may declare
+no new capabilities when it pins an admitted parent. The
+[alternative journey](tests/sources/alternative.test.ts) exercises exact artifacts,
+parent API calls, foreign-instance refusal and denied execution.
+
+Default `implementSource(source)` borrows declaring executors and authorization
+hooks. Its description must retain each ancestor's exact dependency policy and
+any declared delegation policy. Complete alternatives replace those executors
+and declare their own outbound policy. Metadata inheritance alone does not
+require an alternative runtime to use the parent's services.
+
 Retained feature/Provider assembly remains an internal transition while the
 [Source refactor gates](../../../docs/development/source-refactor.md) are completed.
 The [example tests](tests/) cover inferred types, exact parent pins, signed HTTP,
