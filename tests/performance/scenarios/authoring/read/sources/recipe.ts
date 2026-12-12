@@ -57,8 +57,8 @@ export async function prepareSourceRead(
                 );
                 assertCondition(saved.observation.validated, "source-reader-retained-history");
             }
-            if (expected.source.sourceJson.length > 1024 * 1024) {
-                const named = `get-${kind === "provider-manifest" ? "provider-manifest" : kind}-sources`;
+            if (kind !== "source" && expected.source.sourceJson.length > 1024 * 1024) {
+                const named = `get-${kind}-sources`;
                 const limited = await state.calls.call(named, "http", sourceReadInput(expected.source, named));
                 assertCondition(
                     !limited.observation.validated && limited.observation.status === 422,

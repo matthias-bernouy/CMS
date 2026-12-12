@@ -29,7 +29,7 @@ production deployment are separate operations requiring the exact release proof.
 | 2 | Official inventory and version constraints | Reviewed; production inventory remains a deployment preflight |
 | 3 | Consolidate Platform language/execution engines in Sources | Validated; native model removal continues in step 4 |
 | 4 | Source-native SDK and execution without mandatory projections | Native admission, compilation and standalone loading validated; Gateway/model cleanup pending |
-| 5 | Source-only public APIs and current storage | Native Source authoring validated; public catalogue kinds and storage cleanup pending |
+| 5 | Source-only public APIs and current storage | Native authoring and Source-only public catalogue validated; native instance storage cleanup pending |
 | 6 | Stable namespace/Source DNS and external origins | Existing implementation; review in final model |
 | 7 | Explicit known-installation migration, including collection draft exports | Pending updated recipe |
 | 8 | Repository-first and cluster upgrade, crash/recovery and cold rollback | Pending new candidate |
@@ -199,3 +199,48 @@ The storage change must account for more than catalogue field names:
   Source-only storage, independent runtimes, mTLS and native release validation
   remain unfinished. The historical Source digests from earlier gates no longer
   describe the changed Authoring definition and documentation.
+
+## Source-only public catalogue evidence
+
+- Registry catalogue, search, publication, transfers and snapshots accept Sources,
+  collections and Workflows only. Search exposes `sourceId`/`sourceIds` and indexes
+  verified inherited capabilities. CLI release/push/pull use the same three kinds.
+  Invalid archived contract/Provider files cannot enter public discovery; explicit
+  retired-kind requests refuse without changing published releases or snapshots.
+  Current immutable collection/Workflow requirement fields remain unchanged.
+- Filesystem Source pages share exact ancestors, reducing three-node page reads
+  from six metadata file reads to three. Both filesystem and Mongo page admission
+  refuse above 32 MiB including ancestors. Mongo retains only bounded immutable
+  metadata bytes globally; verified admission graphs remain request-local.
+  Cold three-node Mongo pages make three head and three artifact reads; warm pages
+  make three head reads and no artifact reads. A warm leaf point lookup now rechecks
+  three heads rather than one to bound and verify its complete graph. Metadata
+  pages never hydrate assets; cursor continuation excludes the previous page.
+- Source fixture examples are limited to 8 MiB each and 64 MiB combined, compatible
+  with single-document Mongo blob storage. SDK snapshots check bounds before mutable
+  buffer copies; compilation refuses oversize examples before hashing. CLI preflight
+  reserves declared Source bytes before loading another bundle, and retained push
+  payloads including editable snapshots share a 512 MiB command-local bound.
+  Streamed business output bounds remain independent. Known current system fixture
+  descriptions fit these bounds; arbitrary previous Source inventories are not
+  claimed compatible without migration preflight.
+- Source-only acceptance: 541 passed, zero failed, 3,261 assertions. Seven optional
+  tests were skipped (native image publication and separate account/Mongo namespace
+  journeys); this run does not replace full verification. Three real isolated Mongo
+  controls passed, including maximum-size fixture roundtrip, page volume refusal,
+  exact ancestors, cursors and a separate empty database. SDK fixture review then
+  passed 34 tests/131 assertions. Static checks passed all ten stages after the
+  shared fixture-guard review. Full verification follows this checkpoint.
+- Distribution tests exercise authenticated Registry publication/refusal/retry with
+  simulated external image/npm registries. No distribution was published. Their
+  fixtures now use native Source artifacts and receipt paths. Explicit historical
+  maintenance authoring fixtures remain isolated from current CLI authoring.
+- Review: request authority and namespace/PAT generation fences remain in their
+  existing boundaries; no authorization decision enters immutable metadata caches.
+  Invocation paths gain no network hop. Read-time admission trades additional warm
+  ancestor head checks/validation for bounded graph ownership; no production latency
+  measurement is claimed. Existing large orchestration/index/receiver files remain
+  cohesive; this gate adds no blocking directory fanout finding.
+- Private Gateway/SDK descriptor models, native installation/report state, archived
+  folders/yank format conversion, independent runtimes and mTLS remain unfinished.
+  Existing predecessor upgrade journeys have not validated this candidate yet.

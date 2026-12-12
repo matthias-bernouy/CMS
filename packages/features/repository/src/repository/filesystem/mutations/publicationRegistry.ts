@@ -23,9 +23,7 @@ import type {
 } from "repository/repository/publication/types";
 import { LocalArtifactFiles } from "../artifacts/files";
 import { LocalCollectionRepository } from "../artifacts/collections";
-import { LocalContractReleases } from "../contracts";
 import { withRepositoryWriteLock } from "../core/lock";
-import { LocalProviderReleases } from "../providers";
 import { LocalRepositoryYanks } from "../yanks";
 import { prepareRecipeYank } from "../artifacts/discovery/prepare";
 import type { FilesystemRepositoryCatalogueIndex } from "../catalogueIndex";
@@ -51,7 +49,6 @@ export class FilesystemRepositoryPublicationRegistry implements RepositoryPublic
         const published = await withRepositoryWriteLock(this.root, async () => {
             const files = new LocalArtifactFiles(this.root);
             const yanks = new LocalRepositoryYanks(this.root);
-            const contracts = new LocalContractReleases(files, yanks);
             if (envelope.kind === "collection") {
                 return publishCollectionBundle(this.root, envelope, this.sourceApis);
             }
@@ -75,10 +72,6 @@ export class FilesystemRepositoryPublicationRegistry implements RepositoryPublic
                     throw error;
                 }
             }
-            if (envelope.kind === "contract") {
-                const { added, admission } = await contracts.publish(envelope.canonicalJson, envelope.assets);
-                return result(envelope.kind, admission.release, admission.digest, added);
-            }
             if (envelope.kind === "workflow") {
                 if (envelope.assets.length || envelope.sourceJson !== undefined) {
                     throw new RepositoryRequestError("REJECTED", "Workflow manifests cannot contain executable assets");
@@ -90,13 +83,7 @@ export class FilesystemRepositoryPublicationRegistry implements RepositoryPublic
                 ).publish(envelope.canonicalJson);
                 return result("workflow", admission.manifest, admission.digest, added);
             }
-            if (envelope.assets.length) {
-                throw new RepositoryRequestError("REJECTED", "Provider manifests cannot contain assets");
-            }
-            const { added, admission } = await new LocalProviderReleases(files, contracts, yanks).release(
-                envelope.canonicalJson,
-            );
-            return result(envelope.kind, admission.manifest, admission.digest, added);
+            throw new RepositoryRequestError("REJECTED", "Unsupported publication kind");
         });
         this.index?.invalidate();
         return published;
@@ -206,14 +193,10 @@ async function assertPublished(root: string, coordinate: RemoteCoordinate): Prom
         return;
     }
     const files = new LocalArtifactFiles(root);
-    const type =
-        coordinate.kind === "source"
-            ? "sources"
-            : coordinate.kind === "contract"
-              ? "contracts"
-              : coordinate.kind === "workflow"
-                ? "workflows"
-                : "providers";
+    if (coordinate.kind !== "source" && coordinate.kind !== "workflow") {
+        throw new RepositoryRequestError("REJECTED", "Unsupported publication kind");
+    }
+    const type = coordinate.kind === "source" ? "sources" : "workflows";
     if (!(await files.get(type, coordinate.publisherId, coordinate.id, coordinate.version))) {
         throw new RepositoryRequestError("NOT_FOUND", `${coordinate.kind} release is not published`);
     }

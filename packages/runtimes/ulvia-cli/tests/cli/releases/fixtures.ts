@@ -1,10 +1,11 @@
-import { prepareContractSource } from "@bernouy/repository/repository/authoring/build";
+import { sourceHostname } from "@bernouy/ulvia-sources";
+import { prepareSourceBundle } from "@bernouy/repository/repository/authoring/build";
 import { mkdtemp, mkdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { runCli } from "../../../src/cli";
 import { LocalArtifactFiles } from "@bernouy/repository/repository/filesystem";
-import { writeAuthoredContractFixture } from "../../authoredContractFixture";
+import { writeAuthoredSourceFixture } from "../../authoredSourceFixture";
 
 export async function batchFixture() {
     const root = await mkdtemp(join(tmpdir(), "ulvia-release-batch-"));
@@ -20,25 +21,28 @@ export async function batchFixture() {
         output,
         files: new LocalArtifactFiles(join(data, "repository")),
         run: (args: string[]) => runCli(args, options),
-        async contract(id: string, options: { parent?: string; group?: string; version?: string } = {}) {
+        async sourceRelease(id: string, options: { parent?: string; group?: string; version?: string } = {}) {
             const directory = join(source, options.group ?? "", id);
             const parent = options.parent
-                ? (await prepareContractSource(join(source, options.parent))).admission
+                ? (await prepareSourceBundle(join(source, options.parent), { get: async () => null })).admission
                 : null;
-            await writeAuthoredContractFixture(directory, {
+            await writeAuthoredSourceFixture(directory, {
                 ...(parent
                     ? {
                           extends: {
-                              contractId: parent.release.contractId,
+                              sourceId: parent.release.sourceId,
                               version: parent.release.version,
                               digest: parent.digest,
                           },
                       }
                     : {}),
-                kind: "contract",
-                protocol: "ulvia-provider/v1",
+                kind: "source",
+                protocol: "ulvia-source/v1",
                 schemaDialect: "ulvia-schema/v1",
-                contractId: `batch/${id}`,
+                sourceId: `batch/${id}`,
+                hostname: await sourceHostname(`batch/${id}`),
+                requires: [],
+                publishedAt: "2026-12-12T00:00:00Z",
                 version: options.version ?? "1.0.0",
                 publisherId: "batch",
                 name: "Batch contract",

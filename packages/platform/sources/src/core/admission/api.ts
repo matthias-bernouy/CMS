@@ -14,6 +14,7 @@ import {
 import { validateDeprecationReferences } from "ulvia-sources/language/core/parsing/parseDeprecation";
 import { validateSchemaResolvers } from "ulvia-sources/language/core/language/resolution/admission";
 import { resourcePublisher } from "@bernouy/resource-identity";
+import { assertSourceFixtures } from "./assets";
 
 /** Parse shared capability language without manufacturing a second release identity. */
 export function parseSourceApi(record: Record<string, unknown>, sourceId: string, hasParent: boolean): CapabilityApi {
@@ -38,6 +39,7 @@ export function parseSourceApi(record: Record<string, unknown>, sourceId: string
         throw new TypeError("Source requires the ulvia-schema/v1 dialect");
     }
     const fields = parseCapabilityFields(record, DEFAULT_RELEASE_LIMITS, hasParent);
+    assertSourceFixtures(fields.fixtureAssets);
     parseResourceIdentifier(sourceId, "$.sourceId");
     const api: CapabilityApi = {
         schemaDialect: "ulvia-schema/v1",

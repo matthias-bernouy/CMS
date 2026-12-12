@@ -9,8 +9,8 @@ export async function writeSdkModule(directory: string) {
     await writeFile(
         join(directory, "ulvia.release.ts"),
         String.raw`
-import { defineFeature, defineCapability, contractString, z } from ${JSON.stringify(definitions)};
-import { compileContract } from ${JSON.stringify(compiler)};
+import { defineSource, defineCapability, contractString, z } from ${JSON.stringify(definitions)};
+import { compileSourceDescriptions } from ${JSON.stringify(compiler)};
 import { readFile } from "node:fs/promises";
 export default async function () {
     const config = JSON.parse(await readFile(new URL("./release.json", import.meta.url), "utf8"));
@@ -20,12 +20,12 @@ export default async function () {
         input: z.strictObject({ id: contractString({ maxLength: config.maxLength }) }),
         output: z.boolean(), errors: {}, docs: ["overview.md"],
     });
-    const admission = await compileContract(defineFeature({
-        contractId: "batch/sdk.example", publisherId: "batch", version: config.version, name: "SDK example",
+    const [admission] = await compileSourceDescriptions([defineSource({
+        sourceId: "batch/sdk.example", publishedAt: "2026-12-12T00:00:00Z", requires: [], publisherId: "batch", version: config.version, name: "SDK example",
         documents: new URL("./docs/", import.meta.url),
         capabilities: [capability],
-    }));
-    return [{ kind: "contract", admission }];
+    })]);
+    return [{ kind: "source", admission }];
 }
 `,
     );

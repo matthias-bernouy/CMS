@@ -111,7 +111,7 @@ test("catalogue paths are part of the fingerprint and incomplete builds refuse p
         await writeFile(receiptPath(f.destination, f.version), JSON.stringify(partial));
         await expect(readReceipt(f.destination, f.version)).rejects.toThrow("Invalid or modified");
         await writeFile(receiptPath(f.destination, f.version), JSON.stringify(f.receipt));
-        const path = join(f.destination, "repository/contracts/example/simple/1.0.0.json");
+        const path = join(f.destination, "repository/sources/example/simple/1.0.0.json");
         await rename(path, `${path}.moved`);
         await expect(readReceipt(f.destination, f.version)).rejects.toThrow("Invalid or modified");
     } finally {

@@ -61,10 +61,7 @@ export function parsePublicationUpload(bytes: Uint8Array): PublicationUploadMani
     ) {
         throw new RepositoryRequestError("REJECTED", "Collection asset declarations exceed the collection limits");
     }
-    if (
-        totalBytes > MAX_PUBLICATION_BUNDLE_BYTES ||
-        (["provider-manifest", "workflow"].includes(value.kind) && assets.length)
-    ) {
+    if (totalBytes > MAX_PUBLICATION_BUNDLE_BYTES || (value.kind === "workflow" && assets.length)) {
         throw new RepositoryRequestError("REJECTED", "Publication asset bundle exceeds its limits");
     }
     return {

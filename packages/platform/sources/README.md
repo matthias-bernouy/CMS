@@ -24,3 +24,8 @@ Hosts supply trusted identities, credentials, adapters and runtime support.
 Retained protocol fixtures under `fixtures/` preserve exact historical bytes for
 explicit migration tests. Current execution descriptors are still being replaced
 by Source-native models; see the [implementation gates](../../../docs/development/source-refactor.md).
+
+Source fixture examples are limited to 8 MiB per asset and 64 MiB combined;
+verified documents retain their separate 128 KiB/4 MiB limits. These example
+bounds do not narrow streamed business binary schemas. Native admission captures
+mutable asset buffers synchronously, with count and byte checks before copying.

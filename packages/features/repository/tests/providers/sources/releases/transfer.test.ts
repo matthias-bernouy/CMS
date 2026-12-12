@@ -34,8 +34,8 @@ test("the authenticated Registry transfers, discovers and imports one Source wit
         });
         expect(remote.canonicalJson).toBe(source.canonicalJson);
         expect(remote.assets).toHaveLength(1);
-        expect(await application.index.list("contracts")).toEqual([]);
-        expect(await application.index.list("providers")).toEqual([]);
+        await expect(application.index.list("contracts" as never)).rejects.toThrow("Unsupported");
+        await expect(application.index.list("providers" as never)).rejects.toThrow("Unsupported");
         expect(await application.index.list("sources")).toHaveLength(1);
         const repository = new HttpProviderRepository("remote", "https://repository.example", { request });
         const providers = await repository.list("provider-manifest");

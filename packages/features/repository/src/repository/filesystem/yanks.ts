@@ -35,7 +35,7 @@ export class LocalRepositoryYanks {
         };
     }
 
-    async entries(kind?: RepositoryArtifactKind) {
+    async entries(kind?: RepositoryArtifactKind | "contract" | "provider-manifest") {
         const entries = Object.entries((await this.read()).entries)
             .map(([coordinate, yank]) => ({ coordinate, yank }))
             .filter((entry) => !kind || entry.coordinate.startsWith(`${kind}\0`));
@@ -50,6 +50,9 @@ export class LocalRepositoryYanks {
         reason: string | null,
         expectedRevision?: number,
     ): Promise<RepositoryYank | null> {
+        if (!["source", "collection", "workflow"].includes(kind)) {
+            throw new RepositoryRequestError("REJECTED", "Unsupported publication kind");
+        }
         const document = await this.read();
         const entries = { ...document.entries };
         const coordinate = key(kind, publisherId, id, version);

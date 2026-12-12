@@ -32,12 +32,14 @@ export async function remoteCommand(
     };
     const client = new RemoteRepositoryClient(repositoryUrl);
     const sink = new RemoteAssetFileSink(repositoryRoot);
-    const remote = await client.pull(coordinate, sink);
     let added: boolean;
+    let digest: string;
     try {
+        const remote = await client.pull(coordinate, sink);
+        digest = remote.expectedDigest;
         added = await withRepositoryWriteLock(repositoryRoot, () => storeLocal(repositoryRoot, remote));
     } finally {
         await sink.complete();
     }
-    log(`${added ? "+" : "="} ${formatCoordinate(coordinate)} (${remote.expectedDigest})`);
+    log(`${added ? "+" : "="} ${formatCoordinate(coordinate)} (${digest})`);
 }

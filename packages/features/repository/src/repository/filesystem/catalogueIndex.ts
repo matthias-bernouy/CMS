@@ -13,20 +13,17 @@ import {
 import { resolveCollectionTranslation } from "repository/collections/core/texts/translationCatalogue";
 import { LocalCollectionRepository } from "./artifacts/collections";
 import { LocalArtifactFiles } from "./artifacts/files";
-import { LocalContractReleases } from "./contracts";
-import { LocalProviderReleases } from "./providers";
+import { SourceApiCatalogue } from "repository/repository/sources/releases/projections/catalogue";
 import { LocalRepositoryYanks } from "./yanks";
-import { compareCatalogueKeys } from "./core/catalogue";
+import { compareCatalogueKeys, CatalogueInputError } from "./core/catalogue";
 
-export type RepositoryCatalogueType = "sources" | "collections" | "contracts" | "providers" | "workflows";
+export type RepositoryCatalogueType = "sources" | "collections" | "workflows";
 export type RepositoryCatalogueEntry = RepositoryCatalogueMetadata &
     Readonly<{
         publisherId: string;
         version: string;
         digest: string;
         collectionId?: string;
-        contractId?: string;
-        providerId?: string;
         workflowId?: string;
         sourceId?: string;
     }>;
@@ -34,7 +31,7 @@ import type { RepositoryCatalogueMetadata } from "repository/application/registr
 
 export type RepositoryCatalogueReference = Pick<
     RepositoryCatalogueEntry,
-    "publisherId" | "version" | "collectionId" | "contractId" | "providerId" | "workflowId" | "sourceId" | "sourceId"
+    "publisherId" | "version" | "collectionId" | "workflowId" | "sourceId"
 >;
 
 export interface RepositoryCatalogueReader {
@@ -55,8 +52,6 @@ type Snapshot = readonly RepositoryCatalogueEntry[];
 /** Immutable in-process read index. Mutations invalidate it; standalone readers may explicitly refresh. */
 export class FilesystemRepositoryCatalogueIndex implements RepositoryCatalogueReader {
     private readonly collections: LocalCollectionRepository;
-    private readonly contracts: LocalContractReleases;
-    private readonly providers: LocalProviderReleases;
     private readonly workflows: LocalWorkflowReleases;
     private readonly latest: LatestCollectionCatalogue;
     private readonly recipes: RecipeCatalogue;
@@ -75,9 +70,13 @@ export class FilesystemRepositoryCatalogueIndex implements RepositoryCatalogueRe
         this.collections = new LocalCollectionRepository(root, verifier);
         this.latest = new LatestCollectionCatalogue(root, this.yanks);
         this.recipes = new RecipeCatalogue(root, () => this.latest.read("stable"));
-        this.contracts = new LocalContractReleases(files, this.yanks);
-        this.providers = new LocalProviderReleases(files, this.contracts, this.yanks);
-        this.workflows = new LocalWorkflowReleases(files, this.contracts, this.yanks);
+        this.workflows = new LocalWorkflowReleases(
+            files,
+            {
+                catalogue: async () => new SourceApiCatalogue(new LocalSourceReleases(root)),
+            },
+            this.yanks,
+        );
     }
 
     invalidate(): void {
@@ -111,12 +110,13 @@ export class FilesystemRepositoryCatalogueIndex implements RepositoryCatalogueRe
     }
 
     async refresh(): Promise<void> {
-        await Promise.all(
-            (["collections", "contracts", "providers", "workflows"] as const).map((type) => this.load(type, true)),
-        );
+        await Promise.all((["sources", "collections", "workflows"] as const).map((type) => this.load(type, true)));
     }
 
     async list(type: RepositoryCatalogueType, refresh = false): Promise<Snapshot> {
+        if (!["sources", "collections", "workflows"].includes(type)) {
+            throw new CatalogueInputError("Unsupported catalogue type");
+        }
         return this.load(type, refresh);
     }
 
@@ -148,11 +148,7 @@ export class FilesystemRepositoryCatalogueIndex implements RepositoryCatalogueRe
                 ? this.sourceEntries()
                 : type === "collections"
                   ? this.collectionEntries()
-                  : type === "contracts"
-                    ? this.contractEntries()
-                    : type === "providers"
-                      ? this.providerEntries()
-                      : this.workflowEntries());
+                  : this.workflowEntries());
             if (revision === this.revision) {
                 this.snapshots.set(type, entries);
                 return entries;
@@ -195,10 +191,15 @@ export class FilesystemRepositoryCatalogueIndex implements RepositoryCatalogueRe
         const catalogue = new LocalSourceReleases(this.collectionsRoot);
         const yanked = new Set((await this.yanks.entries("source")).map(({ coordinate }) => coordinate));
         const result: RepositoryCatalogueEntry[] = [];
+        let bytes = 0;
         let after: string | undefined;
         do {
             const page = await catalogue.page({ limit: 100, after });
-            for (const { release, digest } of page.items) {
+            for (const { release, digest, canonicalJson } of page.items) {
+                bytes += new TextEncoder().encode(canonicalJson).byteLength;
+                if (bytes > 32 * 1024 * 1024) {
+                    throw new TypeError("Source discovery metadata exceeds its 32 MiB budget");
+                }
                 if (!yanked.has(`source\0${release.publisherId}\0${release.sourceId}\0${release.version}`)) {
                     result.push({
                         publisherId: release.publisherId,
@@ -221,23 +222,6 @@ export class FilesystemRepositoryCatalogueIndex implements RepositoryCatalogueRe
         return sorted(result, "sourceId");
     }
 
-    private async contractEntries(): Promise<readonly RepositoryCatalogueEntry[]> {
-        const entries = (await (await this.contracts.catalogue()).list())
-            .filter((record) => !record.yank)
-            .map(({ admission, publishedAt }) => ({
-                publisherId: admission.release.publisherId,
-                contractId: admission.release.contractId,
-                version: admission.release.version,
-                digest: admission.digest,
-                name: admission.release.name,
-                description: admission.release.description ?? "",
-                icon: admission.release.catalogue?.icon,
-                categories: admission.release.catalogue?.categories,
-                publishedAt,
-            }));
-        return sorted(entries, "contractId");
-    }
-
     private async workflowEntries(): Promise<readonly RepositoryCatalogueEntry[]> {
         return sorted(
             (await this.workflows.listMetadata()).map(({ manifest, digest, publishedAt }) => ({
@@ -252,32 +236,15 @@ export class FilesystemRepositoryCatalogueIndex implements RepositoryCatalogueRe
             "workflowId",
         );
     }
-
-    private async providerEntries(): Promise<readonly RepositoryCatalogueEntry[]> {
-        const entries = (await (await this.providers.catalogue()).list())
-            .filter((record) => !record.yank)
-            .map(({ admission }) => ({
-                publisherId: admission.manifest.provenance.publisherId,
-                providerId: admission.manifest.providerId,
-                version: admission.manifest.version,
-                digest: admission.digest,
-                name: admission.manifest.name,
-                links: admission.manifest.links,
-            }));
-        return sorted(entries, "providerId");
-    }
 }
 
 function sorted(
     entries: RepositoryCatalogueEntry[],
-    idKey: "collectionId" | "contractId" | "providerId" | "workflowId" | "sourceId",
+    idKey: "collectionId" | "workflowId" | "sourceId",
 ): readonly RepositoryCatalogueEntry[] {
     return Object.freeze(entries.sort((left, right) => compareCatalogueKeys(key(left, idKey), key(right, idKey))));
 }
 
-function key(
-    entry: RepositoryCatalogueEntry,
-    idKey: "collectionId" | "contractId" | "providerId" | "workflowId" | "sourceId",
-): string {
+function key(entry: RepositoryCatalogueEntry, idKey: "collectionId" | "workflowId" | "sourceId"): string {
     return `${entry.publisherId}\0${entry[idKey]}\0${entry.version}`;
 }

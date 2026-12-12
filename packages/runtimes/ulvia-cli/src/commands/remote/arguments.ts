@@ -48,7 +48,7 @@ export function formatCoordinate(value: RemoteCoordinate): string {
 export function remoteUsage(action: RemoteAction): string {
     return action === "push"
         ? "Usage: ulvia push <publisher/id@version | all> [--repository <url>] (add a kind before the coordinate only to resolve ambiguity)"
-        : `Usage: ulvia ${action} <source|collection|contract|provider|workflow> <publisher/id@version> [--repository <url>]`;
+        : `Usage: ulvia ${action} <source|collection|workflow> <publisher/id@version> [--repository <url>]`;
 }
 
 function parseCoordinate(value: string): Omit<RemoteCoordinate, "kind"> {
@@ -70,13 +70,10 @@ function parseCoordinate(value: string): Omit<RemoteCoordinate, "kind"> {
 }
 
 function normalizeKind(value: string): RepositoryArtifactKind {
-    if (value === "provider") {
-        return "provider-manifest";
-    }
-    if (value === "source" || value === "collection" || value === "contract" || value === "workflow") {
+    if (value === "source" || value === "collection" || value === "workflow") {
         return value;
     }
-    throw new Error("Repository kind must be collection, contract, provider, or workflow");
+    throw new Error("Repository kind must be source, collection, or workflow");
 }
 
 const IDENTIFIER = /^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*$/u;

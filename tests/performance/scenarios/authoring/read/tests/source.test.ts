@@ -4,8 +4,8 @@ import { dirname, join } from "node:path";
 import { tmpdir } from "node:os";
 import { compileOfficialFeatures } from "@bernouy/ulvia-provider/build";
 import { InMemoryReleaseCatalogue } from "@bernouy/repository/contracts/catalogue";
-import { compileCollectionSources, prepareContractSource } from "@bernouy/repository/repository/authoring/build";
-import { admitProviderManifestJson } from "@bernouy/ulvia-sources/execution";
+import { compileCollectionSources, prepareSourceBundle } from "@bernouy/repository/repository/authoring/build";
+import { admitWorkflowManifest, verifyWorkflowRequirements } from "@bernouy/workflows/manifest";
 import { sourceReadFixture, sourceReadInput } from "../sources/source";
 import { sourceReadOracle } from "../sources/oracle";
 import { validateSchemaValue } from "@bernouy/ulvia-sources/language/schema";
@@ -22,11 +22,11 @@ beforeAll(async () => {
 });
 
 test("all three authored kinds really admit bounded large sources, including expanded snapshots beyond the named 1 MiB promise", async () => {
-    for (const kind of ["collection", "contract", "provider-manifest"] as const) {
+    for (const kind of ["collection", "source", "workflow"] as const) {
         for (const large of [true, "expanded"] as const) {
             const source = sourceReadFixture(kind, "performance-source-unit", implementation, 7, large);
             expect(source.files.every((file) => Buffer.byteLength(file.content) <= 1024 * 1024)).toBe(true);
-            expect(source.sourceJson.length > 1024 * 1024).toBe(large === "expanded" && kind !== "provider-manifest");
+            expect(source.sourceJson.length > 1024 * 1024).toBe(large === "expanded");
             expect(Buffer.byteLength(source.sourceJson)).toBeGreaterThan(256 * 1024);
             const directory = await mkdtemp(join(tmpdir(), "ulvia-source-reader-unit-"));
             try {
@@ -42,10 +42,13 @@ test("all three authored kinds really admit bounded large sources, including exp
                         await mkdir(dirname(path), { recursive: true });
                         await writeFile(path, file.content);
                     }
-                    digest =
-                        kind === "contract"
-                            ? (await prepareContractSource(directory)).admission.digest
-                            : (await admitProviderManifestJson(source.files[0]!.content, catalogue)).digest;
+                    if (kind === "source") {
+                        digest = (await prepareSourceBundle(directory, { get: async () => null })).admission.digest;
+                    } else {
+                        const workflow = admitWorkflowManifest(source.files[0]!.content);
+                        await verifyWorkflowRequirements(workflow.manifest, catalogue);
+                        digest = workflow.digest;
+                    }
                 }
                 const assert = sourceReadOracle({ source, digest, publication: {} });
                 expect(() => assert({ releaseDigest: digest, sourceJson: retained })).not.toThrow();
@@ -60,7 +63,7 @@ test("all three authored kinds really admit bounded large sources, including exp
 }, 30_000);
 
 test("source oracles reject missing, duplicate, foreign-pin and extra private output while keeping exact authored whitespace", () => {
-    const source = sourceReadFixture("contract", "performance-source-unit", implementation, 1, false);
+    const source = sourceReadFixture("source", "performance-source-unit", implementation, 1, false);
     const digest = `sha256:${"a".repeat(64)}`;
     const assert = sourceReadOracle({ source, digest, publication: {} });
     const retained = { files: source.files, assets: [] };
@@ -74,13 +77,13 @@ test("source oracles reject missing, duplicate, foreign-pin and extra private ou
     ]) {
         expect(() => assert(value)).toThrow();
     }
-    expect(() => sourceReadFixture("contract", source.namespace, implementation, 11, false)).toThrow();
-    const sources = sourceReadInput(source, "get-contract-sources");
-    expect(sources).toEqual({ namespace: source.namespace, contractId: source.id, version: "1.0.1" });
+    expect(() => sourceReadFixture("source", source.namespace, implementation, 11, false)).toThrow();
+    const sources = sourceReadInput(source, "get-source-snapshot");
+    expect(sources).toEqual({ namespace: source.namespace, id: source.id, kind: "source", version: "1.0.1" });
     expect(sourceReadInput(source, "get-source-snapshot")).toEqual({
         namespace: source.namespace,
         id: source.id,
-        kind: "contract",
+        kind: "source",
         version: "1.0.1",
     });
     validateSchemaValue({ type: "string", maxLength: 1048576 }, source.sourceJson);

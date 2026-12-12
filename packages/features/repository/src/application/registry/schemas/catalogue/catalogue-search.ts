@@ -7,14 +7,14 @@ export const catalogueSearchInputSchema = z.strictObject({
             contractString({
                 minLength: 1,
                 maxLength: 32,
-                enum: ["collection", "bloc", "source", "contract", "provider-manifest"],
+                enum: ["collection", "bloc", "source"],
             }),
         )
         .max(4)
         .readonly()
         .optional(),
     publisherId: contractString({ minLength: 1, maxLength: 96 }).optional(),
-    contractId: contractString({ minLength: 1, maxLength: 193 }).optional(),
+    sourceId: contractString({ minLength: 1, maxLength: 193 }).optional(),
     limit: z.int().min(1).max(50).optional(),
     cursor: contractString({ minLength: 1, maxLength: 8192 }).optional(),
     channel: contractString({ enum: ["stable", "beta", "all"], maxLength: 6 }).optional(),
@@ -34,7 +34,7 @@ export const catalogueSearchOutputSchema = z
                                 kind: contractString({
                                     minLength: 1,
                                     maxLength: 32,
-                                    enum: ["collection", "source", "contract", "provider-manifest"],
+                                    enum: ["collection", "source"],
                                 }),
                                 publisherId: contractString({ minLength: 1, maxLength: 96 }),
                                 id: contractString({ minLength: 1, maxLength: 193 }),
@@ -48,7 +48,7 @@ export const catalogueSearchOutputSchema = z
                             .array(contractString({ minLength: 1, maxLength: 200 }))
                             .max(32)
                             .readonly(),
-                        contractIds: z
+                        sourceIds: z
                             .array(contractString({ minLength: 1, maxLength: 193 }))
                             .max(128)
                             .readonly(),

@@ -1,15 +1,10 @@
 import { PublicationPushError } from "./failure";
+import { PushByteBudget } from "./budget";
 import { RemoteRepositoryClient, type RemoteCoordinate } from "@bernouy/repository/repository/publication";
 import { type RepositoryNamespaceCredential } from "@bernouy/repository/repository/namespaces";
 import { formatCoordinate, type RemoteSelection } from "../arguments";
 import { loadLocal, type LocalPushReads } from "../storage";
-import {
-    LocalArtifactFiles,
-    LocalCollectionRepository,
-    LocalContractReleases,
-    LocalRepositoryYanks,
-} from "@bernouy/repository/repository/filesystem";
-import type { ReleaseCatalogue } from "@bernouy/repository/contracts/catalogue";
+import { LocalCollectionRepository } from "@bernouy/repository/repository/filesystem";
 import { inferLocalCoordinate } from "../selection";
 import { allLocalCoordinates } from "../plan";
 import { remoteRepositoryCredential } from "../../namespace/credentials";
@@ -32,12 +27,9 @@ export async function preparePush(
     root: string,
     environment: Record<string, string | undefined>,
 ) {
-    const contracts = new LocalContractReleases(new LocalArtifactFiles(root), new LocalRepositoryYanks(root));
-    let catalogue: Promise<ReleaseCatalogue> | undefined;
     // Immutable preflight evidence is scoped to this command, never cached invocation authority.
     const reads: LocalPushReads = {
         collections: new LocalCollectionRepository(root),
-        contractCatalogue: () => (catalogue ??= contracts.catalogue()),
     };
     const coordinates: readonly RemoteCoordinate[] =
         selection.mode === "all"
@@ -56,8 +48,17 @@ export async function preparePush(
         throw new Error("No non-yanked local releases to push. Prepare resources with ulvia release first.");
     }
     const prepared: { coordinate: RemoteCoordinate; local: Awaited<ReturnType<typeof loadLocal>> }[] = [];
+    const budget = new PushByteBudget();
     for (const coordinate of coordinates) {
-        prepared.push({ coordinate, local: await loadLocal(root, coordinate, reads) });
+        const local = await loadLocal(root, coordinate, reads);
+        budget.reserve(
+            local.envelope.canonicalJson,
+            local.envelope.assets.map(({ bytes }) => ({
+                byteLength: bytes instanceof Blob ? bytes.size : bytes.byteLength,
+            })),
+            local.envelope.kind === "collection" ? local.envelope.sourceJson : undefined,
+        );
+        prepared.push({ coordinate, local });
     }
     const credentials = new Map<string, RepositoryNamespaceCredential>();
     for (const namespace of new Set(coordinates.map((coordinate) => coordinate.publisherId))) {
@@ -95,7 +96,7 @@ async function publishPrepared(
             completed++;
             log(`${result.added ? "+" : "="} ${formatCoordinate(coordinate)} (${result.digest})`);
         } catch (error) {
-            throw new PublicationPushError(coordinate, local.envelope, url, completed, prepared.length, error);
+            throw new PublicationPushError(coordinate, url, completed, prepared.length, error);
         }
     }
     if (batch) {

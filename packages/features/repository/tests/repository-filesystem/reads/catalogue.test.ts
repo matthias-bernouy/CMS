@@ -54,7 +54,7 @@ test("catalogue filters precede pagination and cursors cannot cross resource que
             "cursor",
         );
     }
-    await expect(cataloguePage("contracts", index, "2", first.nextCursor!, false, filter)).rejects.toThrow("cursor");
+    await expect(cataloguePage("sources", index, "2", first.nextCursor!, false, filter)).rejects.toThrow("cursor");
     expect(reads).toBe(2);
     const exact = await cataloguePage("collections", index, "20", null, false, { ...filter, version: "1.0.1" });
     expect(exact.releases).toEqual([entries[2]!]);
@@ -63,10 +63,10 @@ test("catalogue filters precede pagination and cursors cannot cross resource que
     expect((await cataloguePage("collections", index, "2", null, false, { id: "missing" })).releases).toEqual([]);
 });
 
-test("exact catalogue filtering applies to the contract and provider identity fields", async () => {
+test("exact catalogue filtering applies to the Source and Workflow identity fields", async () => {
     for (const [type, key] of [
-        ["contracts", "contractId"],
-        ["providers", "providerId"],
+        ["sources", "sourceId"],
+        ["workflows", "workflowId"],
     ] as const) {
         const expected = { publisherId: "a.example", [key]: "commerce.catalogue", version: "1.0.0" };
         const index: RepositoryCatalogueReader = {
@@ -78,10 +78,10 @@ test("exact catalogue filtering applies to the contract and provider identity fi
     }
 });
 
-test.each(["collections", "contracts", "providers"] as const)(
+test.each(["collections", "sources", "workflows"] as const)(
     "%s catalogue channels filter before pagination and fence cursors",
     async (kind) => {
-        const idKey = kind === "collections" ? "collectionId" : kind === "contracts" ? "contractId" : "providerId";
+        const idKey = kind === "collections" ? "collectionId" : kind === "sources" ? "sourceId" : "workflowId";
         const entries = ["1.0.0", "1.1.0-beta.1", "1.1.0-beta.2"].map((version) => ({
             publisherId: "ulvia",
             [idKey]: "ulvia/cards",
@@ -107,11 +107,11 @@ test("publication metadata requires complete identities and keeps equal local na
     const root = await mkdtemp(join(tmpdir(), "qualified-yanks-"));
     const yanks = new LocalRepositoryYanks(root);
     try {
-        await yanks.set("contract", "ulvia", "ulvia/cards", "1.0.0", "Withdrawn");
-        expect(await yanks.get("contract", "other", "other/cards", "1.0.0")).toBeNull();
+        await yanks.set("source", "ulvia", "ulvia/cards", "1.0.0", "Withdrawn");
+        expect(await yanks.get("source", "other", "other/cards", "1.0.0")).toBeNull();
         const before = await readFile(join(root, "metadata/yanks.json"));
         for (const id of ["cards", "other/cards"]) {
-            await expect(yanks.set("contract", "ulvia", id, "1.0.0", "Invalid write")).rejects.toThrow(
+            await expect(yanks.set("source", "ulvia", id, "1.0.0", "Invalid write")).rejects.toThrow(
                 "Invalid publication identity",
             );
         }

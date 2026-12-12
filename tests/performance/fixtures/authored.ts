@@ -3,7 +3,7 @@ import { capability } from "./inventory";
 import type { ContractParentReference } from "@bernouy/ulvia-sources/language";
 import { resourceRuntimeNamespace } from "@bernouy/ulvia-sources/language/protocol";
 
-export type AuthoredKind = "collection" | "contract" | "provider-manifest" | "workflow";
+export type AuthoredKind = "collection" | "source" | "workflow";
 
 /** Pure authored files: admission and publication still happen through the real CMS capabilities. */
 export function authoredFixture(
@@ -59,34 +59,27 @@ export function authoredFixture(
                       output: { kind: "literal", value: true },
                   },
               }
-            : kind === "contract"
-              ? {
-                    kind,
-                    protocol: "ulvia-provider/v1",
-                    schemaDialect: "ulvia-schema/v1",
-                    publisherId: namespace,
-                    contractId: id,
-                    name: "Controlled performance contract",
-                    version,
-                }
-              : {
-                    kind,
-                    protocol: "ulvia-provider/v1",
-                    schemaDialect: "ulvia-schema/v1",
-                    providerId: id,
-                    name: "Controlled performance Provider",
-                    version,
-                    provenance: { publisherId: namespace, publishedAt: "2026-11-17T00:00:00.000Z" },
-                    buildVersionRange: "^1.0.0",
-                    endpoint: { allowedOrigins: ["https://performance.invalid"] },
-                    configuration: { type: "object", properties: {}, required: [] },
-                    credentialSlots: [],
-                    requires: [],
-                    implementations: [{ ...implementation, requires: [] }],
-                };
+            : {
+                  kind,
+                  protocol: "ulvia-source/v1",
+                  schemaDialect: "ulvia-schema/v1",
+                  publisherId: namespace,
+                  sourceId: id,
+                  hostname: "performance.invalid",
+                  publishedAt: "2026-12-12T00:00:00Z",
+                  name: "Controlled performance Source",
+                  version,
+                  requires: [],
+                  connection: {
+                      buildVersionRange: "^1.0.0",
+                      endpoint: { allowedOrigins: ["https://performance.invalid"] },
+                      configuration: { type: "object", properties: {}, required: [] },
+                      credentialSlots: [],
+                  },
+              };
     const files = [
         { path: "definition.json", content: JSON.stringify(definition) },
-        ...(kind === "contract" ? [{ path: "capabilities/read.json", content: JSON.stringify(capability()) }] : []),
+        ...(kind === "source" ? [{ path: "capabilities/read.json", content: JSON.stringify(capability()) }] : []),
     ];
     return { kind, namespace, id, version, sourceJson: JSON.stringify({ files }) };
 }

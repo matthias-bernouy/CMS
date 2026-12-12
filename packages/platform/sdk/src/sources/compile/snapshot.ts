@@ -1,4 +1,5 @@
 import type { SourceDefinition } from "../interfaces";
+import { SOURCE_FIXTURE_LIMITS } from "@bernouy/ulvia-sources";
 import { ownCapabilities } from "ulvia-sdk/compiler/contracts/capabilitySources";
 import { compileCapability } from "ulvia-sdk/compiler/contracts/capabilities";
 import { compileEvents } from "ulvia-sdk/compiler/contracts/events";
@@ -59,7 +60,10 @@ export function snapshotSourceDescriptions(
     return ordered.map((source) => ({
         parent: source.extends ? { sourceId: source.extends.sourceId, version: source.extends.version } : undefined,
         documents: snapshotDocuments(source.documents),
-        fixtures: snapshotFixtures(source.fixtures),
+        fixtures: snapshotFixtures(source.fixtures, {
+            fixtureBytes: SOURCE_FIXTURE_LIMITS.assetBytes,
+            totalFixtureBytes: SOURCE_FIXTURE_LIMITS.assetBundleBytes,
+        }),
         metadata: {
             ...structuredClone({
                 sourceId: source.sourceId,

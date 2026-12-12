@@ -2,12 +2,12 @@
 
 ## CMS instance composition
 
-A Repository is an explicitly enabled `ulvia/repository` CMS contract on this instance.
+A Repository is an explicitly enabled `ulvia/repository` Source on this instance.
 Its Edge exposes the admitted API and any explicitly authored Pages; the official Provider implements
 Repository operations and owns persistence. Edge, Provider and MongoDB remain
 independent processes. Instances without Registry do not expose Registry capabilities.
 
-The Registry contract is generated from `@bernouy/repository/features/repository`.
+The Registry Source is generated from `@bernouy/repository/features/repository`.
 Domain implementation and validation belong to `@bernouy/repository`; the Provider
 runtime chooses its adapters. Authored resources neither mount routes nor connect
 to databases.
@@ -69,15 +69,16 @@ not distributed storage.
 
 ## Contract and clients
 
-`ulvia/repository@1.6.0` declares the registry's public and authenticated
+`ulvia/repository@2.0.0` declares the registry's public and authenticated
 capabilities. Edge mounts selected bindings below `/.cms/call/ulvia/repository`.
 Protected operations use `access: "authenticated"` and domain ownership checks.
 Installing a contract definition alone does not load an implementation.
 The old root `/v1` endpoints and namespace proof headers are not accepted.
 
-`ulvia/cms.authoring@2.0.0` prepares, validates and publishes collections,
-contracts and Provider manifests from a CMS to its configured Repository. The
-CLI can also release and publish all three resource kinds.
+`ulvia/cms.authoring@2.2.0` prepares, validates and publishes Sources, collections
+and Workflows from a CMS to its configured Repository. The CLI supports the same
+three resource kinds. Retired contract and Provider-manifest kinds are refused
+by public Registry listing, search, publication, transfers and snapshot APIs.
 CMS publishing stores a shared PAT in the authoring contract's encrypted secret
 namespace. Its connection is pinned to the configured origin and Repository ID;
 configuration returns status only and never the token.
@@ -86,7 +87,7 @@ configuration returns status only and never the token.
 # Supply a PAT through ULVIA_REPOSITORY_TOKEN or bounded stdin.
 ulvia repository login https://repository.example --token-stdin
 ulvia namespace claim community
-ulvia push contract community/community.example@1.0.0
+ulvia push source community/community.example@1.0.0
 ulvia namespace status community
 ulvia repository logout
 ```

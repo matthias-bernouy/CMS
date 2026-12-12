@@ -9,12 +9,12 @@ import { pushFixture } from "./fixtures";
 test("push all orders inherited contracts and omits locally yanked releases", async () => {
     const f = await pushFixture();
     try {
-        await f.contract("z.provider");
-        await f.contract("a.consumer", { parent: "z.provider" });
-        await f.contract("hidden.example");
+        await f.sourceRelease("z.provider");
+        await f.sourceRelease("a.consumer", { parent: "z.provider" });
+        await f.sourceRelease("hidden.example");
         await f.run(["release", f.source, "--recursive"]);
         await new LocalRepositoryYanks(join(f.data, "repository")).set(
-            "contract",
+            "source",
             "ulvia",
             "ulvia/hidden.example",
             "1.0.0",
@@ -22,10 +22,10 @@ test("push all orders inherited contracts and omits locally yanked releases", as
         );
         f.output.length = 0;
         await f.run(["push", "all"]);
-        expect(f.output[1]).toStartWith("+ contract ulvia/z.provider@");
-        expect(f.output[2]).toStartWith("+ contract ulvia/a.consumer@");
-        expect(await f.remoteFiles.list("contracts")).toHaveLength(2);
-        expect(await f.remoteFiles.get("contracts", "ulvia", "ulvia/hidden.example", "1.0.0")).toBeNull();
+        expect(f.output[1]).toStartWith("+ source ulvia/z.provider@");
+        expect(f.output[2]).toStartWith("+ source ulvia/a.consumer@");
+        expect(await f.remoteFiles.list("sources")).toHaveLength(2);
+        expect(await f.remoteFiles.get("sources", "ulvia", "ulvia/hidden.example", "1.0.0")).toBeNull();
         expect(f.output.at(-1)).toBe("Published 2 local releases.");
         await expect(f.run(["push", "ulvia/hidden.example@1.0.0"])).rejects.toThrow("locally yanked");
     } finally {

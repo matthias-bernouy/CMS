@@ -4,6 +4,31 @@ import { createSource } from "@bernouy/ulvia-sdk/runtime";
 import { sourceBuild } from "../../src/sources/plan";
 import { sourceExecutionProjection } from "@bernouy/ulvia-sources/execution";
 import { compileNotes, notesSource } from "./support";
+import { SOURCE_FIXTURE_LIMITS } from "@bernouy/ulvia-sources";
+
+test("Source compilation refuses oversized fixtures before hashing any authored bytes", async () => {
+    const source = notesSource();
+    const digest = spyOn(crypto.subtle, "digest");
+    try {
+        await expect(
+            compileSourceDescriptions([
+                {
+                    ...source,
+                    fixtures: [
+                        {
+                            id: "sample.bin",
+                            mediaType: "application/octet-stream",
+                            bytes: new Uint8Array(SOURCE_FIXTURE_LIMITS.assetBytes + 1),
+                        },
+                    ],
+                },
+            ]),
+        ).rejects.toThrow("build byte budget");
+        expect(digest).not.toHaveBeenCalled();
+    } finally {
+        digest.mockRestore();
+    }
+});
 
 test("description compilation emits only the Source identity without admitting a Contract artifact", async () => {
     const source = notesSource();

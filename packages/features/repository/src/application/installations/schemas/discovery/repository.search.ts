@@ -7,14 +7,14 @@ export const repositorySearchInputSchema = z.strictObject({
             contractString({
                 minLength: 1,
                 maxLength: 32,
-                enum: ["collection", "bloc", "source", "contract", "provider-manifest", "workflow"],
+                enum: ["collection", "bloc", "source", "workflow"],
             }),
         )
-        .max(5)
+        .max(4)
         .readonly()
         .optional(),
     publisherId: contractString({ minLength: 1, maxLength: 96 }).optional(),
-    contractId: contractString({ minLength: 1, maxLength: 193 }).optional(),
+    sourceId: contractString({ minLength: 1, maxLength: 193 }).optional(),
     limit: z.int().min(1).max(50).optional(),
     cursor: contractString({ minLength: 1, maxLength: 8192 }).optional(),
     repositoryIds: z
@@ -40,7 +40,7 @@ export const repositorySearchOutputSchema = z.strictObject({
                     kind: contractString({
                         minLength: 1,
                         maxLength: 32,
-                        enum: ["collection", "source", "contract", "provider-manifest", "workflow"],
+                        enum: ["collection", "source", "workflow"],
                     }),
                     publisherId: contractString({ minLength: 1, maxLength: 96 }),
                     id: contractString({ minLength: 1, maxLength: 193 }),
@@ -53,7 +53,7 @@ export const repositorySearchOutputSchema = z.strictObject({
                     .array(contractString({ minLength: 1, maxLength: 200 }))
                     .max(32)
                     .readonly(),
-                contractIds: z
+                sourceIds: z
                     .array(contractString({ minLength: 1, maxLength: 193 }))
                     .max(128)
                     .readonly(),

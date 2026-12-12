@@ -39,7 +39,19 @@ models and validation for CMS-owned installations and site selections.
 Normal runtime API witnesses derive from admitted Sources. Retained contract catalogues are
 explicit offline migration/transfer tools and never an implicit Source fallback.
 
-## Contract rules
+## Public catalogue
+
+- Registry listing, search, publication, transfers and snapshots accept only
+  `source`, `collection` and `workflow` (search also exposes collection Blocs).
+  Source filters use `sourceId`; results expose `sourceIds`, including verified
+  ancestors. Archived contract/Provider-manifest folders never enter discovery.
+- Source metadata pages share verified ancestors within one read and refuse above
+  32 MiB including ancestry. Mongo caches bounded immutable metadata bytes;
+  request-local admissions must not retain an unaccounted global ancestor graph.
+- Fixture examples are bounded to 8 MiB each and 64 MiB combined, compatible with
+  Mongo document storage. Streamed business binary bounds remain independent.
+
+## Retained private contract rules
 
 - New capabilities declare `bindings[]` with unique IDs and explicit `http`
   exposures. HTTP aliases compile independently. The fresh v1 format rejects

@@ -9,8 +9,8 @@ import { join } from "node:path";
 /** Prepare authored fragments or a complete SDK export through the same native admission. */
 export async function prepareSourceBundle(directory: string, reader: SourceReleaseReader) {
     const definition = parseStrictJson(
-        await readSourceFile(directory, "definition.json", 1024 * 1024),
-        1024 * 1024,
+        await readSourceFile(directory, "definition.json", 8 * 1024 * 1024),
+        8 * 1024 * 1024,
         64,
     ) as Record<string, unknown>;
     if (Object.hasOwn(definition, "capabilities")) {
@@ -28,7 +28,7 @@ export async function prepareSourceBundle(directory: string, reader: SourceRelea
     }
     const value = Object.hasOwn(definition, "capabilities")
         ? definition
-        : parseStrictJson(await compileCapabilitySource(directory), 1024 * 1024, 64);
+        : parseStrictJson(await compileCapabilitySource(directory), 8 * 1024 * 1024, 64);
     const description = await inspectSourceRelease(value, reader);
     const canonicalJson = canonicalizeIJson(description);
     const definitions = [

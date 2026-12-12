@@ -1,3 +1,4 @@
+import { compileOfficialSources } from "@bernouy/ulvia-provider/build";
 import { mountInstallations } from "../execution/installations/mount";
 import { expect, test } from "bun:test";
 import { CapabilityClientCatalogue } from "@bernouy/cms-gateway/client";
@@ -10,12 +11,15 @@ import { officialContract, resolvedContract, invokeHttp } from "../execution/mes
 
 test("HTTP discovers repository capabilities and reads a verified uninstalled contract", async () => {
     const admission = await officialContract("ulvia/cms.installations");
+    const source = (await compileOfficialSources()).find(
+        ({ release }) => release.sourceId === "ulvia/cms.installations",
+    )!;
     const reference = {
-        kind: "contract" as const,
+        kind: "source" as const,
         publisherId: admission.release.publisherId,
         id: admission.release.contractId,
         version: admission.release.version,
-        digest: admission.digest,
+        digest: source.digest,
     };
     const discovery = new RepositoryDiscovery([
         {
@@ -30,11 +34,11 @@ test("HTTP discovers repository capabilities and reads a verified uninstalled co
                         name: admission.release.name,
                         description: "Installations",
                         categories: [],
-                        contractIds: [reference.id],
+                        sourceIds: [reference.id],
                     },
                 ],
             }),
-            read: async () => new TextEncoder().encode(admission.canonicalJson),
+            read: async () => new TextEncoder().encode(source.canonicalJson),
         },
     ]);
     const dispatcher = new DefaultProviderCapabilityDispatcher();
@@ -104,7 +108,7 @@ test("live authorization refuses repository discovery before any source access",
                 : {
                       repositoryId: "configured",
                       reference: {
-                          kind: "contract",
+                          kind: "source",
                           publisherId: "example.official",
                           id: "example.contract",
                           version: "1.0.0",

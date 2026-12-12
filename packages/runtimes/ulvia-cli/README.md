@@ -35,7 +35,9 @@ ulvia repository logout
 
 Login reads a PAT through hidden input, bounded stdin or the documented environment
 option. Saved publisher credentials are independent of site Repository settings.
-Release prepares immutable local artifacts; push publishes separately and never
+Supported resource kinds are Source, collection and Workflow. The CLI refuses
+retired contract/Provider-manifest kinds. Release prepares immutable local
+artifacts; push publishes separately and never
 installs them into a site. Collection publication requires retained editable
 sources and the reviewed compiled digest. Exact retries do not replace bytes.
 

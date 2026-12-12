@@ -13,9 +13,7 @@ export function authoringReadScenarios(inventory: CapabilityInventory, fixture: 
     )!.release;
     return [
         "get-collection-sources",
-        "get-contract-sources",
         "get-workflow-sources",
-        "get-provider-manifest-sources",
         "get-source-snapshot",
         "get-publication-operation",
     ].flatMap((capability) => {
@@ -26,16 +24,8 @@ export function authoringReadScenarios(inventory: CapabilityInventory, fixture: 
         assertCondition(target, "source-reader-inventory-stale");
         const kinds: readonly AuthoredKind[] =
             capability === "get-source-snapshot"
-                ? ["collection", "contract", "provider-manifest", "workflow"]
-                : [
-                      capability.includes("workflow")
-                          ? "workflow"
-                          : capability.includes("provider-manifest")
-                            ? "provider-manifest"
-                            : capability.includes("contract")
-                              ? "contract"
-                              : "collection",
-                  ];
+                ? ["collection", "source", "workflow"]
+                : [capability.includes("workflow") ? "workflow" : "collection"];
         const variants: readonly Variant[] =
             capability === "get-publication-operation" ? ["invalidation"] : ["large", "history", "invalidation"];
         return target.definition.bindings.flatMap(({ id: binding }) =>

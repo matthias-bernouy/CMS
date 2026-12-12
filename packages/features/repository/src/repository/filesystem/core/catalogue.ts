@@ -44,6 +44,9 @@ export async function cataloguePage(
     refresh = false,
     filters: CatalogueFilters = {},
 ) {
+    if (!["sources", "collections", "workflows"].includes(type)) {
+        throw new CatalogueInputError("Unsupported catalogue type");
+    }
     const limit = parseLimit(suppliedLimit);
     if (filters.channel !== undefined && !["stable", "beta", "all"].includes(filters.channel)) {
         throw new CatalogueInputError("Invalid release channel");
@@ -60,16 +63,7 @@ export async function cataloguePage(
         )
         .digest("hex");
     const after = decodeCursor(cursor, type, fingerprint);
-    const idKey =
-        type === "sources"
-            ? "sourceId"
-            : type === "collections"
-              ? "collectionId"
-              : type === "contracts"
-                ? "contractId"
-                : type === "workflows"
-                  ? "workflowId"
-                  : "providerId";
+    const idKey = type === "sources" ? "sourceId" : type === "collections" ? "collectionId" : "workflowId";
     if (filters.latestPerResource && (type !== "collections" || filters.version !== undefined)) {
         throw new CatalogueInputError("Latest discovery requires collections without an exact version");
     }
@@ -205,15 +199,6 @@ function firstAfter(
 }
 
 function entryKey(type: RepositoryCatalogueType, entry: RepositoryCatalogueReference): string {
-    const idKey =
-        type === "sources"
-            ? "sourceId"
-            : type === "collections"
-              ? "collectionId"
-              : type === "contracts"
-                ? "contractId"
-                : type === "workflows"
-                  ? "workflowId"
-                  : "providerId";
+    const idKey = type === "sources" ? "sourceId" : type === "collections" ? "collectionId" : "workflowId";
     return `${entry.publisherId}\0${entry[idKey]}\0${entry.version}`;
 }

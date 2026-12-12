@@ -36,13 +36,12 @@ Ulvia CMS installation runtime.
 - Lifecycle commands must never start the Edge, Provider, or MongoDB directly;
   it only manages their production-shaped containers.
 - `release` reads an explicit authored resource folder and dispatches by its
-  `definition.json` kind: collection, contract, provider-manifest, or workflow. It stores
-  immutable releases below the persistent user data directory. Provider
-  manifests require their exact contract releases locally; release never probes
-  a provider or handles credentials.
+  `definition.json` kind: collection, source, or workflow. It stores immutable releases below the persistent
+  user data directory. Source descriptions require their exact ancestors locally;
+  release never probes a runtime or handles credentials.
 - `release --recursive` discovers bounded authored resource roots and stops at
   each owning definition. Reject symbolic links and duplicate coordinates. Plan
-  contracts against the local catalogue before providers, collections and Workflow manifests, and
+  Sources against the local catalogue before collections and Workflow manifests, and
   validate all authored sources before storing the batch. Keep writes atomic per
   resource; the batch is not a cross-resource transaction. Never implicitly push.
 - Collection release sources merge recursive JSON fragments below each
@@ -64,7 +63,7 @@ Ulvia CMS installation runtime.
   in the immutable release, and never accept wildcard dependency imports.
 - Collection upgrades use reviewed release switches. Authored `migrations/`
   directories and resource generation fields are rejected.
-- Contract sources may split capabilities and mocks recursively below
+- Source descriptions may split capabilities and mocks recursively below
   `capabilities/` and `mocks/`. Sort assembled records by their declared stable
   IDs, never by paths, and reject duplicate or dangling mock ownership.
 - Before storing a collection release, validate namespaced CSS variable
@@ -73,7 +72,9 @@ Ulvia CMS installation runtime.
 - Local release storage contains admitted immutable releases; publishing must never serve authored folders directly.
 - `push` infers one local release kind from its coordinate; an explicit kind
   resolves collisions. `push all` sends every non-yanked local cached release,
-  ordered by contract dependencies, then providers, collection dependencies and Workflow manifests.
+  ordered by Source dependencies, then collection dependencies and Workflow manifests.
+  Source preflight reserves declared assets before reading the next bundle; all
+  retained publication payloads share a 512 MiB command-local byte budget.
   Validate all local artifacts and account namespace credentials before the first upload. Stop
   on failure; exact retries are idempotent and the batch is not transactional.
   `pull` transfers one explicitly typed exact release.
@@ -122,9 +123,9 @@ Ulvia CMS installation runtime.
   `@bernouy/repository/collections/build`; do not retain CLI forwarding files
   merely to preserve obsolete internal paths.
 
-- Use `@bernouy/repository/repository/authoring/build` for contract source assembly
+- Use `@bernouy/repository/repository/authoring/build` for native Source assembly
   shared with CMS Authoring. Keep source scanners and compilation in the feature.
-- Compile contract `docs/**/*.md` into a generated manifest plus separate digest-verified
+- Compile Source `docs/**/*.md` into a generated manifest plus separate digest-verified
   assets. Require one real H1 per document; paths identify documents. Preserve
   exact bytes through bootstrap, release, push and pull. Reject authored
   manifests, source symlinks and dangling capability or internal document links.

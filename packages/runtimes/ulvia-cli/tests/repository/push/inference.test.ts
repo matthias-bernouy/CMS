@@ -1,62 +1,56 @@
 import { expect, test } from "bun:test";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { LocalArtifactFiles, LocalContractReleases } from "@bernouy/repository/repository/filesystem";
+import { LocalCollectionRepository } from "@bernouy/repository/repository/filesystem";
 import { pushFixture } from "./fixtures";
 
-test("push infers a contract kind and uses the saved login connection", async () => {
+test("push infers a Source kind and uses the saved login connection", async () => {
     const f = await pushFixture();
     try {
-        const directory = await f.contract("push.example");
+        const directory = await f.sourceRelease("push.example");
         await f.run(["release", directory]);
         await f.run(["push", "ulvia/push.example@1.0.0"]);
-        expect(await f.remoteFiles.list("contracts")).toHaveLength(1);
-        expect(f.output.at(-1)).toStartWith("+ contract ulvia/push.example@1.0.0");
+        expect(await f.remoteFiles.list("sources")).toHaveLength(1);
+        expect(f.output.at(-1)).toStartWith("+ source ulvia/push.example@1.0.0");
         await f.run(["push", "ulvia/push.example@1.0.0"]);
-        expect(f.output.at(-1)).toStartWith("= contract");
+        expect(f.output.at(-1)).toStartWith("= source");
         await expect(f.run(["push", "ulvia/missing@1.0.0"])).rejects.toThrow("Local release not found");
     } finally {
         await f.close();
     }
 });
 
-test("a legal contract/provider coordinate collision requires an explicit kind", async () => {
+test("a Source/collection coordinate collision requires an explicit native kind", async () => {
     const f = await pushFixture();
     try {
-        const id = "same.release";
-        const directory = await f.contract(id);
-        await f.run(["release", directory]);
-        const contract = await new LocalContractReleases(
-            new LocalArtifactFiles(join(f.data, "repository")),
-        ).getMetadata("ulvia", `ulvia/${id}`, "1.0.0");
-        const provider = join(f.root, "providers", id);
-        await mkdir(provider, { recursive: true });
+        const id = "same-release";
+        await f.run(["release", await f.sourceRelease(id)]);
+        const directory = join(f.root, "collections", id);
+        await mkdir(join(directory, "translations/en"), { recursive: true });
         await writeFile(
-            join(provider, "definition.json"),
+            join(directory, "definition.json"),
             JSON.stringify({
-                requires: [],
-                kind: "provider-manifest",
-                protocol: "ulvia-provider/v1",
+                kind: "collection",
+                protocol: "ulvia-collection/v1",
                 schemaDialect: "ulvia-schema/v1",
-                providerId: `ulvia/${id}`,
-                name: "Collision provider",
+                publisherId: "ulvia",
+                collectionId: `ulvia/${id}`,
                 version: "1.0.0",
-                provenance: { publisherId: "ulvia", publishedAt: "2026-10-25T00:00:00Z" },
-                buildVersionRange: ">=1.0.0 <2.0.0",
-                endpoint: { allowedOrigins: ["https://provider.example.com"] },
-                configuration: { type: "object", properties: {}, required: [] },
-                credentialSlots: [],
-                implementations: [
-                    { contractId: `ulvia/${id}`, version: "1.0.0", digest: contract!.digest, requires: [] },
-                ],
+                name: "name",
+                locale: "en",
             }),
         );
-        await f.run(["release", provider]);
+        await writeFile(join(directory, "translations/en/base.json"), JSON.stringify({ name: "Collision collection" }));
+        await f.run(["release", directory]);
         await expect(f.run(["push", `ulvia/${id}@1.0.0`])).rejects.toThrow("Ambiguous local release");
-        expect(await f.remoteFiles.list("contracts")).toEqual([]);
-        await f.run(["push", "contract", `ulvia/${id}@1.0.0`]);
-        await f.run(["push", "provider", `ulvia/${id}@1.0.0`]);
-        expect(await f.remoteFiles.list("providers")).toHaveLength(1);
+        expect(await f.remoteFiles.list("sources")).toEqual([]);
+        await f.run(["push", "source", `ulvia/${id}@1.0.0`]);
+        await f.run(["push", "collection", `ulvia/${id}@1.0.0`]);
+        expect(await f.remoteFiles.list("sources")).toHaveLength(1);
+        expect(await new LocalCollectionRepository(f.remote).list()).toHaveLength(1);
+        for (const kind of ["contract", "provider", "provider-manifest"]) {
+            await expect(f.run(["push", kind, `ulvia/${id}@1.0.0`])).rejects.toThrow("Repository kind must be");
+        }
     } finally {
         await f.close();
     }

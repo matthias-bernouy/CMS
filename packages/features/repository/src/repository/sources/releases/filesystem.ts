@@ -11,6 +11,8 @@ import { LocalArtifactFiles } from "repository/repository/filesystem/artifacts/f
 import type { SourceCatalogue } from "./interfaces";
 import { sourceCoordinate } from "./evolution";
 
+type MetadataRead = { pending: Set<string>; cache: Map<string, AdmittedSourceRelease>; bytes: number };
+
 /** Host serializes publication with the repository write lock; artifacts become visible after assets. */
 export class LocalSourceReleases implements SourceCatalogue {
     private readonly files: LocalArtifactFiles;
@@ -45,15 +47,11 @@ export class LocalSourceReleases implements SourceCatalogue {
         return source;
     }
     async get(sourceId: string, version: string): Promise<AdmittedSourceRelease | null> {
-        return this.load(sourceId, version, new Set(), new Map());
+        return this.load(sourceId, version, { pending: new Set(), cache: new Map(), bytes: 0 });
     }
 
-    private async load(
-        id: string,
-        version: string,
-        pending: Set<string>,
-        cache: Map<string, AdmittedSourceRelease>,
-    ): Promise<AdmittedSourceRelease | null> {
+    private async load(id: string, version: string, state: MetadataRead): Promise<AdmittedSourceRelease | null> {
+        const { pending, cache } = state;
         const key = `${id}\0${version}`;
         if (cache.has(key)) {
             return cache.get(key)!;
@@ -65,11 +63,15 @@ export class LocalSourceReleases implements SourceCatalogue {
         if (!bytes) {
             return null;
         }
+        state.bytes += bytes.byteLength;
+        if (state.bytes > 32 * 1024 * 1024) {
+            throw new TypeError("Source metadata read exceeds its 32 MiB budget including ancestors");
+        }
         pending.add(key);
         const admission = await verifyStoredSourceReleaseJson(
             bytes,
             `sha256:${createHash("sha256").update(bytes).digest("hex")}`,
-            { get: (id, version) => this.load(id, version, pending, cache) },
+            { get: (id, version) => this.load(id, version, state) },
         );
         if (admission.release.sourceId !== id || admission.release.version !== version) {
             throw new TypeError("Persisted source coordinate mismatch");
@@ -110,9 +112,15 @@ export class LocalSourceReleases implements SourceCatalogue {
         const rows = (await sourceCoordinates(this.root, input.sourceId)).filter(
             ({ id, version }) => !input.after || `${id}\0${version}` > input.after,
         );
-        const items = await Promise.all(
-            rows.slice(0, input.limit).map(async ({ id, version }) => (await this.get(id, version))!),
-        );
+        const state: MetadataRead = { pending: new Set(), cache: new Map(), bytes: 0 };
+        const items = [];
+        for (const { id, version } of rows.slice(0, input.limit)) {
+            const source = await this.load(id, version, state);
+            if (!source) {
+                throw new TypeError("Source coordinate disappeared during pagination");
+            }
+            items.push(source);
+        }
         return { items, ...(rows.length > items.length ? { nextCursor: sourceCoordinate(items.at(-1)!) } : {}) };
     }
 

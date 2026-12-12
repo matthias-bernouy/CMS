@@ -34,8 +34,7 @@ export async function prepareAuthoring(
                                 typeof output.digest === "string" &&
                                 output.publisherId === state.source.namespace,
                         );
-                        const field =
-                            state.source.kind === "provider-manifest" ? "providerId" : `${state.source.kind}Id`;
+                        const field = `${state.source.kind}Id`;
                         assertCondition(output[field] === state.source.id);
                     } else if (capability.startsWith("publish-")) {
                         assertCondition(

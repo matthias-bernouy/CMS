@@ -1,22 +1,19 @@
-import { VerifiedArtifactCache } from "@bernouy/ulvia-sources/language/catalogue";
 import { sourceExecutionProjection } from "@bernouy/ulvia-sources/execution";
 import { createHash } from "node:crypto";
 import { MongoServerError } from "mongodb";
 import type { Db } from "mongodb";
-import { verifyStoredSourceReleaseJson } from "@bernouy/ulvia-sources";
 import type { AdmittedSourceRelease } from "@bernouy/ulvia-sources";
 import type { SourceCatalogue } from "../interfaces";
 import { assertSourceEvolution, sourceCoordinate } from "../evolution";
 import { planSourcePublications } from "../plan";
 import { MongoSourceAssets } from "./assets";
 
-type Pin = { key: string; sourceId: string; version: string; digest: string };
-type Head = { _id: string; revision: number; pins: Pin[] };
-type Artifact = { _id: string; canonicalJson: string; apiDigest: string; sourceId: string; version: string };
+import { MongoSourceMetadata } from "./metadata";
+import type { Pin, Head, Artifact } from "./metadata";
 
 /** Revisioned per-source heads expose only fully verified immutable artifacts and blobs. */
 export class MongoSourceCatalogue implements SourceCatalogue {
-    private readonly verified = new VerifiedArtifactCache<AdmittedSourceRelease>();
+    private readonly metadata;
     private readonly heads;
     private readonly artifacts;
     private readonly assets;
@@ -24,6 +21,7 @@ export class MongoSourceCatalogue implements SourceCatalogue {
         this.heads = db.collection<Head>("cms_source_heads");
         this.artifacts = db.collection<Artifact>("cms_source_artifacts");
         this.assets = new MongoSourceAssets(db);
+        this.metadata = new MongoSourceMetadata(this.heads, this.artifacts);
     }
     async revision() {
         const rows = await this.heads
@@ -37,44 +35,15 @@ export class MongoSourceCatalogue implements SourceCatalogue {
         return `sha256:${createHash("sha256").update(JSON.stringify(rows)).digest("hex")}`;
     }
     async findByApiDigest(digest: string) {
-        const row = await this.artifacts.findOne({ apiDigest: digest });
+        const row = await this.artifacts.findOne({ apiDigest: digest }, { projection: { sourceId: 1, version: 1 } });
         const source = row ? await this.get(row.sourceId, row.version) : null;
         return source && (await sourceExecutionProjection(source)).api.digest === digest ? source : null;
     }
     async init(): Promise<void> {
         await this.artifacts.createIndex({ apiDigest: 1 }, { unique: true });
     }
-    async get(sourceId: string, version: string): Promise<AdmittedSourceRelease | null> {
-        return this.load(sourceId, version, new Set());
-    }
-    private async load(
-        sourceId: string,
-        version: string,
-        visiting: Set<string>,
-    ): Promise<AdmittedSourceRelease | null> {
-        const key = `${sourceId}\0${version}`;
-        if (visiting.size >= 24 || visiting.has(key)) {
-            throw new TypeError("Cyclic or oversized stored source lineage");
-        }
-        const head = await this.heads.findOne({ _id: sourceId });
-        const pin = head?.pins.find((candidate) => candidate.version === version);
-        if (!pin) {
-            return null;
-        }
-        const source = await this.verified.get(pin.digest, async () => {
-            const row = await this.artifacts.findOne({ _id: pin.digest });
-            if (!row || row.sourceId !== sourceId || row.version !== version) {
-                throw new TypeError("Source head disagrees with immutable artifact");
-            }
-            const next = new Set(visiting).add(key);
-            return verifyStoredSourceReleaseJson(row.canonicalJson, pin.digest, {
-                get: (id, release) => this.load(id, release, next),
-            });
-        });
-        if (source.release.sourceId !== sourceId || source.release.version !== version) {
-            throw new TypeError("Source head coordinate disagrees with verified admission");
-        }
-        return source;
+    get(sourceId: string, version: string) {
+        return this.metadata.get(sourceId, version);
     }
 
     async publish(value: AdmittedSourceRelease) {
@@ -165,19 +134,11 @@ export class MongoSourceCatalogue implements SourceCatalogue {
             ])
             .toArray();
         const selected = pins.slice(0, input.limit);
-        const items = await Promise.all(
-            selected.map(async (pin) => {
-                const source = await this.get(pin.sourceId, pin.version);
-                if (!source || source.digest !== pin.digest) {
-                    throw new TypeError("Source page changed or is corrupt");
-                }
-                return source;
-            }),
-        );
+        const items = await this.metadata.readPins(selected);
         return { items, ...(pins.length > input.limit ? { nextCursor: selected.at(-1)!.key } : {}) };
     }
     async readAsset(digest: string, assetId: string): Promise<Blob | null> {
-        const row = await this.artifacts.findOne({ _id: digest });
+        const row = await this.artifacts.findOne({ _id: digest }, { projection: { sourceId: 1, version: 1 } });
         if (!row) {
             return null;
         }

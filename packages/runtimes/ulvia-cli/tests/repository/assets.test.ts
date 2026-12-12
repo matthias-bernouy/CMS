@@ -5,7 +5,7 @@ import { join, resolve } from "node:path";
 import { runCli } from "../../src/cli";
 import { LocalArtifactFiles } from "@bernouy/repository/repository/filesystem";
 import { startTestRepository } from "./fixture";
-import { writeAuthoredContractFixture } from "../authoredContractFixture";
+import { writeAuthoredSourceFixture } from "../authoredSourceFixture";
 
 test("remote contract transfer preserves and re-verifies declared fixture bytes", async () => {
     const sourceData = await mkdtemp(join(tmpdir(), "ulvia-assets-source-"));
@@ -20,7 +20,7 @@ test("remote contract transfer preserves and re-verifies declared fixture bytes"
         const fixtureRoot = resolve(import.meta.dir, "../../../../platform/sources/fixtures/language/protocol-v1");
         const definition = await readFile(join(fixtureRoot, "mock.contract.json"));
         const asset = await readFile(join(fixtureRoot, "mock-assets", "receipt.svg"));
-        await writeAuthoredContractFixture(directory, definition);
+        await writeAuthoredSourceFixture(directory, definition);
         await writeFile(join(directory, "fixtures", "receipt.svg"), asset);
         const coordinate = "ulvia/communication.receipt@0.1.0";
 
@@ -28,22 +28,22 @@ test("remote contract transfer preserves and re-verifies declared fixture bytes"
             environment: { ULVIA_DATA_DIR: sourceData },
             log: () => undefined,
         });
-        await runCli(["push", "contract", coordinate], {
+        await runCli(["push", "source", coordinate], {
             environment: {
                 ULVIA_DATA_DIR: sourceData,
                 ULVIA_REPOSITORY_URL: server.url,
             },
             log: () => undefined,
         });
-        await runCli(["pull", "contract", coordinate], {
+        await runCli(["pull", "source", coordinate], {
             environment: { ULVIA_DATA_DIR: targetData, ULVIA_REPOSITORY_URL: server.url },
             log: () => undefined,
         });
 
         const files = new LocalArtifactFiles(join(targetData, "repository"));
-        const stored = await files.get("contracts", "ulvia", "ulvia/communication.receipt", "0.1.0");
+        const stored = await files.get("sources", "ulvia", "ulvia/communication.receipt", "0.1.0");
         expect(stored).not.toBeNull();
-        expect(await files.fixture(stored!.toString("utf8"), "receipt.svg")).toEqual(asset);
+        expect(await files.fixture(stored!.toString("utf8"), "receipt.svg", "sources")).toEqual(asset);
     } finally {
         server.stop();
         await Promise.all(

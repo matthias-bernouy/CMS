@@ -2,12 +2,7 @@ import { SourceApiCatalogue } from "@bernouy/repository/sources/execution";
 import { LocalSourceReleases } from "@bernouy/repository/sources";
 import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
-import {
-    withRepositoryWriteLock,
-    LocalArtifactFiles,
-    LocalContractReleases,
-    LocalRepositoryYanks,
-} from "@bernouy/repository/repository/filesystem";
+import { withRepositoryWriteLock } from "@bernouy/repository/repository/filesystem";
 import { releaseBatch } from "./batch";
 import { discoverResources } from "./discovery";
 import { prepareResource, storeResource } from "./resource";
@@ -49,10 +44,6 @@ export async function releaseCommand(
                 directory,
                 new SourceApiCatalogue(new LocalSourceReleases(repositoryRoot)),
                 new LocalSourceReleases(repositoryRoot),
-                await new LocalContractReleases(
-                    new LocalArtifactFiles(repositoryRoot),
-                    new LocalRepositoryYanks(repositoryRoot),
-                ).catalogue(),
             ),
             repositoryRoot,
             log,

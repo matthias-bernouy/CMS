@@ -25,10 +25,7 @@ export function manifestPublisher(manifest: Pick<PublicationUploadManifest, "kin
     if (!value || typeof value !== "object" || Array.isArray(value)) {
         throw new RepositoryRequestError("REJECTED", "Publication has no publisher namespace");
     }
-    const publisher =
-        manifest.kind === "provider-manifest"
-            ? (value.provenance as Record<string, unknown> | undefined)?.publisherId
-            : value.publisherId;
+    const publisher = value.publisherId;
     if (typeof publisher !== "string") {
         throw new RepositoryRequestError("REJECTED", "Publication has no publisher namespace");
     }

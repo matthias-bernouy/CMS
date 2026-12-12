@@ -82,7 +82,7 @@ test("cold latest and history pages read only requested documents, and exact loo
         expect(global.nextCursor).toBeDefined();
         expect(validations).toBe(7);
         // Contract discovery must not parse any of the deliberately corrupt collection history.
-        expect(await index.list("contracts")).toEqual([]);
+        expect(await index.list("sources")).toEqual([]);
         const yanks = new LocalRepositoryYanks(root);
         await yanks.set("collection", "test", "test/item-0", "1.0.40", "Review pending");
         index.invalidate();

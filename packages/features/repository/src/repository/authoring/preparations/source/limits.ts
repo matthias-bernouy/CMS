@@ -11,8 +11,4 @@ export const AUTHORING_SOURCE_LIMITS = Object.freeze({
     jsonDepth: 16,
 });
 
-/** Contract fixtures retain their separate binary budget. */
-export const CONTRACT_SOURCE_ASSET_LIMITS = Object.freeze({
-    assetBytes: 16 * 1024 * 1024,
-    assetBundleBytes: 64 * 1024 * 1024,
-});
+export { SOURCE_FIXTURE_LIMITS } from "@bernouy/ulvia-sources";

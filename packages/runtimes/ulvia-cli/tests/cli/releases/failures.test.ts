@@ -8,10 +8,14 @@ test("missing or cyclic exact parent pins fail before writing the local cache", 
         const f = await batchFixture();
         try {
             const pinParent = async (id: string, parent: string) => {
-                const directory = await f.contract(id);
+                const directory = await f.sourceRelease(id);
                 const file = join(directory, "definition.json");
                 const definition = JSON.parse(await readFile(file, "utf8"));
-                definition.extends = { contractId: parent, version: "1.0.0", digest: "sha256:" + "0".repeat(64) };
+                definition.extends = {
+                    sourceId: `batch/${parent}`,
+                    version: "1.0.0",
+                    digest: "sha256:" + "0".repeat(64),
+                };
                 await writeFile(file, JSON.stringify(definition));
             };
             await pinParent("batch.first", "batch.second");
@@ -19,7 +23,7 @@ test("missing or cyclic exact parent pins fail before writing the local cache", 
                 await pinParent("batch.second", "batch.first");
             }
             await expect(f.run(["release", f.source, "--recursive"])).rejects.toThrow();
-            expect(await f.files.list("contracts")).toEqual([]);
+            expect(await f.files.list("sources")).toEqual([]);
             expect(f.output).toEqual([]);
         } finally {
             await f.close();
@@ -27,10 +31,10 @@ test("missing or cyclic exact parent pins fail before writing the local cache", 
     }
 });
 
-test("an invalid provider prevents otherwise valid contracts from being written", async () => {
+test("retired Provider roots refuse before a valid Source is written", async () => {
     const f = await batchFixture();
     try {
-        await f.contract("batch.valid");
+        await f.sourceRelease("batch.valid");
         const provider = join(f.source, "batch.provider");
         await mkdir(provider);
         await writeFile(
@@ -42,7 +46,7 @@ test("an invalid provider prevents otherwise valid contracts from being written"
             }),
         );
         await expect(f.run(["release", f.source, "--recursive"])).rejects.toThrow();
-        expect(await f.files.list("contracts")).toEqual([]);
+        expect(await f.files.list("sources")).toEqual([]);
         expect(await f.files.list("providers")).toEqual([]);
     } finally {
         await f.close();
@@ -52,12 +56,12 @@ test("an invalid provider prevents otherwise valid contracts from being written"
 test("duplicate coordinates are rejected even when their source bytes match", async () => {
     const f = await batchFixture();
     try {
-        await f.contract("batch.same", { group: "first" });
-        await f.contract("batch.same", { group: "second" });
+        await f.sourceRelease("batch.same", { group: "first" });
+        await f.sourceRelease("batch.same", { group: "second" });
         await expect(f.run(["release", f.source, "--recursive"])).rejects.toThrow(
-            "Duplicate authored release coordinate",
+            "Duplicate Source release coordinate",
         );
-        expect(await f.files.list("contracts")).toEqual([]);
+        expect(await f.files.list("sources")).toEqual([]);
     } finally {
         await f.close();
     }

@@ -4,32 +4,17 @@ import { admitSourceReleaseJson } from "@bernouy/ulvia-sources";
 import { admitWorkflowManifest } from "@bernouy/workflows/manifest";
 import { collectionSourceAssets } from "@bernouy/repository/repository/publication";
 import { FilesystemRepositorySourceStore } from "@bernouy/repository/repository/sources";
-import { contractAssetDefinitions } from "@bernouy/ulvia-sources/language/documentation";
-import {
-    admitContractBundleJson,
-    admitContractReleaseJson,
-    parseContractReleaseJson,
-} from "@bernouy/ulvia-sources/language";
-import { admitProviderManifestJson } from "@bernouy/ulvia-sources/execution";
-import type { ReleaseCatalogue } from "@bernouy/repository/contracts/catalogue";
 import { admitCollectionReleaseJson } from "@bernouy/repository/collections";
 import {
     LocalWorkflowReleases,
     LocalArtifactFiles,
     LocalCollectionRepository,
-    LocalContractReleases,
-    LocalProviderReleases,
     LocalRepositoryYanks,
 } from "@bernouy/repository/repository/filesystem";
-import {
-    type PublicationAsset,
-    type PublicationEnvelope,
-    type RemoteCoordinate,
-} from "@bernouy/repository/repository/publication";
+import { type PublicationEnvelope, type RemoteCoordinate } from "@bernouy/repository/repository/publication";
 
 export type LocalPushReads = {
     readonly collections: LocalCollectionRepository;
-    contractCatalogue(): Promise<ReleaseCatalogue>;
 };
 
 export async function loadLocal(root: string, coordinate: RemoteCoordinate, reads: LocalPushReads) {
@@ -84,31 +69,15 @@ export async function loadLocal(root: string, coordinate: RemoteCoordinate, read
             } satisfies PublicationEnvelope,
         };
     }
+    if (coordinate.kind !== "workflow") {
+        throw new Error("Unsupported local release kind");
+    }
     const files = new LocalArtifactFiles(root);
-    const type =
-        coordinate.kind === "contract" ? "contracts" : coordinate.kind === "workflow" ? "workflows" : "providers";
-    const bytes = await files.get(type, coordinate.publisherId, coordinate.id, coordinate.version);
+    const bytes = await files.get("workflows", coordinate.publisherId, coordinate.id, coordinate.version);
     if (!bytes) {
-        throw new Error(`Local ${coordinate.kind} release not found`);
+        throw new Error("Local workflow release not found");
     }
     const canonicalJson = bytes.toString("utf8");
-    const contracts = new LocalContractReleases(files, yanks);
-    if (coordinate.kind === "contract") {
-        const assets = await contractAssets(files, canonicalJson);
-        const admission = assets.length
-            ? await admitContractBundleJson(canonicalJson, assets)
-            : await admitContractReleaseJson(canonicalJson);
-        const record = await (await reads.contractCatalogue()).get(coordinate.id, coordinate.version);
-        assertDigest(admission.digest, record!.admission.digest);
-        return {
-            digest: admission.digest,
-            envelope: {
-                kind: coordinate.kind,
-                canonicalJson,
-                assets,
-            } satisfies PublicationEnvelope,
-        };
-    }
     if (coordinate.kind === "workflow") {
         const admission = await new LocalWorkflowReleases(
             files,
@@ -123,14 +92,7 @@ export async function loadLocal(root: string, coordinate: RemoteCoordinate, read
             envelope: { kind: coordinate.kind, canonicalJson, assets: [] } satisfies PublicationEnvelope,
         };
     }
-    const record = await (await new LocalProviderReleases(files, contracts, yanks).catalogue()).get(
-        coordinate.id,
-        coordinate.version,
-    );
-    return {
-        digest: record!.admission.digest,
-        envelope: { kind: coordinate.kind, canonicalJson, assets: [] } satisfies PublicationEnvelope,
-    };
+    throw new Error("Unsupported local release kind");
 }
 
 export async function storeLocal(
@@ -139,7 +101,6 @@ export async function storeLocal(
 ): Promise<boolean> {
     const files = new LocalArtifactFiles(root);
     const yanks = new LocalRepositoryYanks(root);
-    const contracts = new LocalContractReleases(files, yanks);
     if (remote.kind === "source") {
         const sources = new LocalSourceReleases(root);
         const admission = await admitSourceReleaseJson(
@@ -157,13 +118,6 @@ export async function storeLocal(
         assertDigest(admission.digest, remote.expectedDigest);
         return new LocalCollectionRepository(root).store(admission);
     }
-    if (remote.kind === "contract") {
-        const admission = remote.assets.length
-            ? await admitContractBundleJson(remote.canonicalJson, remote.assets)
-            : await admitContractReleaseJson(remote.canonicalJson);
-        assertDigest(admission.digest, remote.expectedDigest);
-        return (await contracts.publish(remote.canonicalJson, remote.assets)).added;
-    }
     if (remote.kind === "workflow") {
         if (remote.assets.length) {
             throw new Error("Workflow manifests cannot contain executable assets");
@@ -178,16 +132,7 @@ export async function storeLocal(
             ).publish(remote.canonicalJson)
         ).added;
     }
-    const admission = await admitProviderManifestJson(remote.canonicalJson, await contracts.catalogue());
-    assertDigest(admission.digest, remote.expectedDigest);
-    return (await new LocalProviderReleases(files, contracts, yanks).release(remote.canonicalJson)).added;
-}
-
-async function contractAssets(files: LocalArtifactFiles, canonicalJson: string): Promise<PublicationAsset[]> {
-    return contractAssetDefinitions(parseContractReleaseJson(canonicalJson)).map((asset) => ({
-        id: asset.id,
-        bytes: files.fixtureBlob(canonicalJson, asset.id),
-    }));
+    throw new Error("Unsupported downloaded release kind");
 }
 
 function assertDigest(actual: string, expected: string): void {

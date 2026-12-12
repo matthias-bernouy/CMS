@@ -13,19 +13,15 @@ export const AUTHORING_ARTIFACTS = [
     "list-preparations",
     "get-connection",
     "prepare-collection",
-    "prepare-contract",
+    "prepare-source",
     "prepare-workflow",
-    "prepare-provider-manifest",
     "publish-collection",
-    "publish-contract",
+    "publish-source",
     "publish-workflow",
-    "publish-provider-manifest",
     "publish-collection-operation",
     "get-publication-operation",
     "get-collection-sources",
-    "get-contract-sources",
     "get-workflow-sources",
-    "get-provider-manifest-sources",
     "get-source-snapshot",
     "discard-preparation",
 ] as const;
@@ -40,11 +36,9 @@ export async function authoringFixture(
     const namespace = capability === "claim-namespace" ? `performance-${suffix}` : "performance-authoring";
     const kind: AuthoredKind = capability.includes("workflow")
         ? "workflow"
-        : capability.includes("provider-manifest")
-          ? "provider-manifest"
-          : capability.includes("contract")
-            ? "contract"
-            : "collection";
+        : ["prepare-source", "publish-source", "get-source-snapshot"].includes(capability)
+          ? "source"
+          : "collection";
     const source = authoredFixture(kind, namespace, implementation, suffix);
     if (capability !== "claim-namespace") {
         const owned = requireRecord(await calls.fixture("claim-namespace", { namespace }));
@@ -104,7 +98,7 @@ export async function authoringFixture(
                             ? {
                                   namespace,
                                   version: source.version,
-                                  [`${kind === "provider-manifest" ? "provider" : kind}Id`]: source.id,
+                                  [`${kind}Id`]: source.id,
                               }
                             : {};
     return { ...calls, source, prepared, publication, input, complete };

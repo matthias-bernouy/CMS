@@ -1,4 +1,4 @@
-import { admitContractBundle } from "@bernouy/ulvia-sources/language";
+import { admitSourceRelease, sourceHostname } from "@bernouy/ulvia-sources";
 import { RemoteRepositoryClient } from "repository/repository/publication/client";
 import { capabilityDocument, contractDocument } from "../../../../../platform/sources/tests/language/support/fixtures";
 import { expect, test } from "bun:test";
@@ -57,45 +57,56 @@ test("preparation dependency reads enforce aggregate bytes and request count", a
     }
 });
 
-test("contract fixture downloads cancel rejected responses without consuming their untrusted body", async () => {
+test("Source fixture downloads cancel rejected responses without consuming their untrusted body", async () => {
     const payload = new Uint8Array([7]);
     const sha = `sha256:${new Bun.CryptoHasher("sha256").update(payload).digest("hex")}`;
-    const admission = await admitContractBundle(
-        contractDocument({
-            capabilities: [
-                capabilityDocument({
-                    output: { type: "binary", maxBytes: 1024 },
-                    bindings: [
-                        {
-                            transport: "http",
-                            method: "POST",
-                            path: "/fixture",
-                            input: { body: true },
-                            response: {
-                                successStatuses: [200],
-                                contentTypes: ["application/octet-stream"],
-                                errorStatuses: { INVALID_RECIPIENT: 422 },
-                            },
+    const document = contractDocument({
+        capabilities: [
+            capabilityDocument({
+                output: { type: "binary", maxBytes: 1024 },
+                bindings: [
+                    {
+                        transport: "http",
+                        method: "POST",
+                        path: "/fixture",
+                        input: { body: true },
+                        response: {
+                            successStatuses: [200],
+                            contentTypes: ["application/octet-stream"],
+                            errorStatuses: { INVALID_RECIPIENT: 422 },
                         },
-                    ],
-                    mocks: [
-                        {
-                            id: "sample",
-                            input: { recipient: "reader@example.com", templateId: "sample" },
-                            outcome: { kind: "success", output: { assetId: "sample.bin" } },
-                        },
-                    ],
-                }),
-            ],
-            fixtureAssets: [
-                {
-                    id: "sample.bin",
-                    byteLength: 1,
-                    mediaType: "application/octet-stream",
-                    digest: sha,
-                },
-            ],
-        }),
+                    },
+                ],
+                mocks: [
+                    {
+                        id: "sample",
+                        input: { recipient: "reader@example.com", templateId: "sample" },
+                        outcome: { kind: "success", output: { assetId: "sample.bin" } },
+                    },
+                ],
+            }),
+        ],
+        fixtureAssets: [
+            {
+                id: "sample.bin",
+                byteLength: 1,
+                mediaType: "application/octet-stream",
+                digest: sha,
+            },
+        ],
+    });
+    const { contractId, kind: _kind, protocol: _protocol, ...fields } = document;
+    const admission = await admitSourceRelease(
+        {
+            ...fields,
+            kind: "source",
+            protocol: "ulvia-source/v1",
+            sourceId: contractId,
+            hostname: await sourceHostname(contractId),
+            requires: [],
+            publishedAt: "2026-12-12T00:00:00Z",
+        },
+        { get: async () => null },
         [{ id: "sample.bin", bytes: payload }],
     );
     const original = globalThis.fetch;
@@ -117,11 +128,11 @@ test("contract fixture downloads cancel rejected responses without consuming the
             );
         }, original);
         await expect(
-            new RemoteRepositoryClient("http://127.0.0.1").pullContractAsset(
+            new RemoteRepositoryClient("http://127.0.0.1").pullSourceAsset(
                 {
-                    kind: "contract",
+                    kind: "source",
                     publisherId: admission.release.publisherId,
-                    id: admission.release.contractId,
+                    id: admission.release.sourceId,
                     version: admission.release.version,
                 },
                 admission.digest,

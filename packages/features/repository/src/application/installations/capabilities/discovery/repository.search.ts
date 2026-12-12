@@ -40,7 +40,7 @@ export const repositorySearch = defineCapability({
     execute: async ({ services, input }) => {
         const result = await required(services.discovery).search({
             ...input,
-            kinds: input.kinds ?? ["collection", "bloc", "contract", "provider-manifest"],
+            kinds: input.kinds ?? ["collection", "bloc", "source"],
         });
         return {
             ...result,

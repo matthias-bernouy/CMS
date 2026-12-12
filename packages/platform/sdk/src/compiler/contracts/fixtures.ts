@@ -5,17 +5,21 @@ import type { FeatureFixtureSource } from "ulvia-sdk/interfaces/features";
 import { SDK_BUILD_LIMITS } from "ulvia-sdk/compiler/limits";
 import { SdkDefinitionError } from "ulvia-sdk/schema/errors";
 
-export function snapshotFixtures(fixtures: readonly FeatureFixtureSource[] = []) {
+export function snapshotFixtures(
+    fixtures: readonly FeatureFixtureSource[] = [],
+    limits: Pick<typeof SDK_BUILD_LIMITS, "fixtureBytes" | "totalFixtureBytes"> = SDK_BUILD_LIMITS,
+) {
     if (fixtures.length > DEFAULT_RELEASE_LIMITS.maxFixtureAssets) {
         throw new SdkDefinitionError("Too many mock fixtures", "$.fixtures");
     }
     let total = 0;
     return fixtures.map(({ id, mediaType, bytes }) => {
-        const snapshot = snapshotBinary(bytes);
-        total += snapshot.size;
-        if (snapshot.size > SDK_BUILD_LIMITS.fixtureBytes || total > SDK_BUILD_LIMITS.totalFixtureBytes) {
+        const size = bytes instanceof Blob ? bytes.size : bytes.byteLength;
+        total += size;
+        if (size > limits.fixtureBytes || total > limits.totalFixtureBytes) {
             throw new SdkDefinitionError("Mock fixture exceeds the build byte budget", "$.fixtures");
         }
+        const snapshot = snapshotBinary(bytes);
         return { id, mediaType, bytes: snapshot };
     });
 }

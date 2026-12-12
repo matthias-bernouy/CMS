@@ -1,8 +1,9 @@
-import { prepareContractSource } from "@bernouy/repository/repository/authoring/build";
+import { sourceHostname } from "@bernouy/ulvia-sources";
+import { prepareSourceBundle } from "@bernouy/repository/repository/authoring/build";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { accountFixture } from "../accounts/fixture";
-import { writeAuthoredContractFixture } from "../../authoredContractFixture";
+import { writeAuthoredSourceFixture } from "../../authoredSourceFixture";
 import { LocalArtifactFiles } from "@bernouy/repository/repository/filesystem";
 
 export async function pushFixture() {
@@ -15,28 +16,31 @@ export async function pushFixture() {
         ...f,
         source,
         remoteFiles: new LocalArtifactFiles(f.remote),
-        async contract(
+        async sourceRelease(
             id: string,
             options: { parent?: string; publisher?: string; version?: string; events?: boolean; group?: string } = {},
         ) {
             const directory = join(source, options.group ?? "", id);
             const parent = options.parent
-                ? (await prepareContractSource(join(source, options.parent))).admission
+                ? (await prepareSourceBundle(join(source, options.parent), { get: async () => null })).admission
                 : null;
-            await writeAuthoredContractFixture(directory, {
+            await writeAuthoredSourceFixture(directory, {
                 ...(parent
                     ? {
                           extends: {
-                              contractId: parent.release.contractId,
+                              sourceId: parent.release.sourceId,
                               version: parent.release.version,
                               digest: parent.digest,
                           },
                       }
                     : {}),
-                kind: "contract",
-                protocol: "ulvia-provider/v1",
+                kind: "source",
+                protocol: "ulvia-source/v1",
                 schemaDialect: "ulvia-schema/v1",
-                contractId: `${options.publisher ?? "ulvia"}/${id}`,
+                sourceId: `${options.publisher ?? "ulvia"}/${id}`,
+                hostname: await sourceHostname(`${options.publisher ?? "ulvia"}/${id}`),
+                requires: [],
+                publishedAt: "2026-12-12T00:00:00Z",
                 version: options.version ?? "1.0.0",
                 publisherId: options.publisher ?? "ulvia",
                 name: "Push contract",

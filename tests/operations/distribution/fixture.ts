@@ -1,7 +1,8 @@
 import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { LocalArtifactFiles, LocalContractReleases } from "@bernouy/repository/repository/filesystem";
+import { LocalSourceReleases } from "@bernouy/repository/sources";
+import { admitSourceRelease } from "@bernouy/ulvia-sources";
 import { distributionRoot } from "../../../infra/distribution/options";
 import { fileHash } from "../../../infra/distribution/files";
 import { completeReceipt } from "../../../infra/distribution/receipt";
@@ -38,35 +39,41 @@ export async function distributionFixture(version = "1.2.3") {
     await writeFile(pluginArchive, `Exact built plugin archive ${version}`);
     const repository = join(destination, "repository");
     await mkdir(repository);
-    await new LocalContractReleases(new LocalArtifactFiles(repository)).publish(
-        JSON.stringify({
-            kind: "contract",
-            protocol: "ulvia-provider/v1",
-            schemaDialect: "ulvia-schema/v1",
-            contractId: "example/simple",
-            version: "1.0.0",
-            publisherId: "example",
-            name: "Simple",
-            capabilities: [
-                {
-                    id: "ping",
-                    access: "public",
-                    behavior: { sensitive: false, effect: "query", execution: "sync" },
-                    input: { type: "object", properties: {}, required: [] },
-                    output: { type: "null" },
-                    errors: [],
-                    bindings: [
-                        {
-                            id: "http",
-                            transport: "http",
-                            method: "GET",
-                            path: "/ping",
-                            response: { successStatuses: [204], contentTypes: [], errorStatuses: {} },
-                        },
-                    ],
-                },
-            ],
-        }),
+    await new LocalSourceReleases(repository).publish(
+        await admitSourceRelease(
+            {
+                kind: "source",
+                protocol: "ulvia-source/v1",
+                schemaDialect: "ulvia-schema/v1",
+                sourceId: "example/simple",
+                hostname: "simple.example.cluster",
+                publishedAt: "2026-12-12T00:00:00Z",
+                requires: [],
+                version: "1.0.0",
+                publisherId: "example",
+                name: "Simple",
+                capabilities: [
+                    {
+                        id: "ping",
+                        access: "public",
+                        behavior: { sensitive: false, effect: "query", execution: "sync" },
+                        input: { type: "object", properties: {}, required: [] },
+                        output: { type: "null" },
+                        errors: [],
+                        bindings: [
+                            {
+                                id: "http",
+                                transport: "http",
+                                method: "GET",
+                                path: "/ping",
+                                response: { successStatuses: [204], contentTypes: [], errorStatuses: {} },
+                            },
+                        ],
+                    },
+                ],
+            },
+            { get: async () => null },
+        ),
     );
     const receipt = await completeReceipt(destination, version, revision, images);
     return {

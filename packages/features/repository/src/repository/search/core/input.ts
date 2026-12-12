@@ -30,16 +30,14 @@ export function limit(value: unknown, fallback = 10, maximum = 50): number {
     return value as number;
 }
 export function searchQuery(value: unknown): RepositorySearchQuery {
-    const input = object(value, ["query", "kinds", "publisherId", "contractId", "limit", "cursor", "channel"]);
+    const input = object(value, ["query", "kinds", "publisherId", "sourceId", "limit", "cursor", "channel"]);
     if (
         input.kinds !== undefined &&
         (!Array.isArray(input.kinds) ||
             input.kinds.length < 1 ||
-            input.kinds.length > 5 ||
+            input.kinds.length > 4 ||
             new Set(input.kinds).size !== input.kinds.length ||
-            Array.from(input.kinds).some(
-                (kind) => !["source", "collection", "bloc", "contract", "provider-manifest", "workflow"].includes(kind),
-            ))
+            Array.from(input.kinds).some((kind) => !["source", "collection", "bloc", "workflow"].includes(kind)))
     ) {
         throw new RepositoryDiscoveryError("INVALID_INPUT", "Invalid repository resource kinds");
     }
@@ -47,7 +45,7 @@ export function searchQuery(value: unknown): RepositorySearchQuery {
         throw new RepositoryDiscoveryError("INVALID_INPUT", "Invalid repository release channel");
     }
     if (
-        (input.contractId !== undefined && !isResourceId(input.contractId)) ||
+        (input.sourceId !== undefined && !isResourceId(input.sourceId)) ||
         (input.publisherId !== undefined &&
             (typeof input.publisherId !== "string" || !isRepositoryIdentifier(input.publisherId)))
     ) {
@@ -62,7 +60,7 @@ export function searchQuery(value: unknown): RepositorySearchQuery {
                   kinds: [...(input.kinds as NonNullable<RepositorySearchQuery["kinds"]>)],
               }),
         ...(input.publisherId === undefined ? {} : { publisherId: text(input.publisherId, 96) }),
-        ...(input.contractId === undefined ? {} : { contractId: text(input.contractId, 193) }),
+        ...(input.sourceId === undefined ? {} : { sourceId: text(input.sourceId, 193) }),
         ...(input.cursor === undefined ? {} : { cursor: text(input.cursor, 8192) }),
         limit: limit(input.limit),
     };
@@ -70,7 +68,7 @@ export function searchQuery(value: unknown): RepositorySearchQuery {
 export function resourceReference(value: unknown): RepositoryResourceReference {
     const input = object(value, ["kind", "publisherId", "id", "version", "digest"]);
     if (
-        !["source", "collection", "contract", "provider-manifest", "workflow"].includes(input.kind as string) ||
+        !["source", "collection", "workflow"].includes(input.kind as string) ||
         typeof input.publisherId !== "string" ||
         !isRepositoryIdentifier(input.publisherId) ||
         typeof input.id !== "string" ||

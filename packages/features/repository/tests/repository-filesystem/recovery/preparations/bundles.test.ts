@@ -3,6 +3,7 @@ import { mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { prepareSourceBundle } from "repository/repository/authoring/resources/source/source";
 import { sourceFixture } from "../../../providers/sources/releases/fixture";
+import { admitSourceRelease } from "@bernouy/ulvia-sources";
 
 test("complete SDK exports and authored fragments produce the same canonical Source and document bytes", async () => {
     const root = await mkdtemp("/tmp/native-source-bundles-");
@@ -25,6 +26,38 @@ test("complete SDK exports and authored fragments produce the same canonical Sou
         );
         await writeFile(join(root, "definition.json"), source.canonicalJson);
         await expect(prepareSourceBundle(root, reader)).rejects.toThrow("cannot also declare");
+    } finally {
+        await rm(root, { recursive: true, force: true });
+    }
+});
+
+test("complete local Source exports retain the 8 MiB metadata profile across API and connection fields", async () => {
+    const root = await mkdtemp("/tmp/native-source-complete-budget-");
+    try {
+        const original = await sourceFixture();
+        const values = Array.from({ length: 192 }, (_, index) => `${index}${"x".repeat(4090)}`);
+        const schema = { type: "string", maxLength: 4096, enum: values };
+        const source = await admitSourceRelease(
+            {
+                ...original.release,
+                capabilities: original.release.capabilities.map((cap) => ({ ...cap, output: schema })),
+                connection: {
+                    ...original.release.connection!,
+                    configuration: {
+                        type: "object",
+                        properties: { setting: { ...schema, enum: values.slice(0, 96) } },
+                        required: [],
+                    },
+                },
+            },
+            { get: async () => null },
+            original.documentationAssets,
+        );
+        expect(Buffer.byteLength(source.canonicalJson)).toBeGreaterThan(1024 * 1024);
+        await mkdir(join(root, "docs"));
+        await writeFile(join(root, "definition.json"), source.canonicalJson);
+        await writeFile(join(root, "docs/overview.md"), await source.documentationAssets![0]!.bytes.text());
+        expect((await prepareSourceBundle(root, { get: async () => null })).admission.digest).toBe(source.digest);
     } finally {
         await rm(root, { recursive: true, force: true });
     }

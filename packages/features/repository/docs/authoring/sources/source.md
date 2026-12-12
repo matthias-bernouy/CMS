@@ -55,7 +55,7 @@ base64 string is not an immutable asset reference.
 
 Source JSON is bounded to 8 MiB UTF-8, 16,384 files including asset references,
 1,024 asset references, 20 path segments and 1 MiB UTF-8 per text file. Source fixtures are read
-sequentially, limited to 16 MiB each and 64 MiB combined, independently of source JSON.
+sequentially, limited to 8 MiB each and 64 MiB combined, independently of source JSON.
 Each path is relative, unique and nonoverlapping; traversal and hidden segments
 are refused. Source admission applies its additional schema, fixture,
 documentation and protocol limits.

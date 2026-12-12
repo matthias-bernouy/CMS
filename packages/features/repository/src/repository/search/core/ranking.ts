@@ -8,7 +8,7 @@ export function searchRows(rows: readonly RepositorySearchRow[], query: Reposito
             (query.channel === "all" || releaseChannel(row.reference.version) === (query.channel ?? "stable")) &&
             (!query.kinds || query.kinds.includes(row.blocId ? "bloc" : row.reference.kind)) &&
             (!query.publisherId || query.publisherId === row.reference.publisherId) &&
-            (!query.contractId || row.contractIds.includes(query.contractId)),
+            (!query.sourceId || row.sourceIds.includes(query.sourceId)),
     );
 }
 

@@ -9,9 +9,7 @@ export async function inferLocalCoordinate(
 ): Promise<RemoteCoordinate> {
     const files = new LocalArtifactFiles(root);
     const { publisherId, id, version } = coordinate;
-    const [contract, provider, collection, workflow, source] = await Promise.all([
-        files.get("contracts", publisherId, id, version),
-        files.get("providers", publisherId, id, version),
+    const [collection, workflow, source] = await Promise.all([
         collections.getMetadata(publisherId, id, version),
         files.get("workflows", publisherId, id, version),
         files.get("sources", publisherId, id, version),
@@ -19,12 +17,6 @@ export async function inferLocalCoordinate(
     const candidates: RemoteCoordinate[] = [];
     if (source) {
         candidates.push({ publisherId, id, version, kind: "source" });
-    }
-    if (contract) {
-        candidates.push({ publisherId, id, version, kind: "contract" });
-    }
-    if (provider) {
-        candidates.push({ publisherId, id, version, kind: "provider-manifest" });
     }
     if (collection) {
         candidates.push({ publisherId, id, version, kind: "collection" });
@@ -35,7 +27,7 @@ export async function inferLocalCoordinate(
     if (candidates.length !== 1) {
         throw new Error(
             candidates.length
-                ? "Ambiguous local release: add collection, contract, provider or workflow before the coordinate."
+                ? "Ambiguous local release: add source, collection or workflow before the coordinate."
                 : "Local release not found. Prepare it with ulvia release before pushing.",
         );
     }

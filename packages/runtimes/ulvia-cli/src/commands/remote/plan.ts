@@ -1,3 +1,4 @@
+import { SourceApiCatalogue } from "@bernouy/repository/sources/execution";
 import { LocalSourceReleases, InMemorySourceCatalogue, planSourcePublications } from "@bernouy/repository/sources";
 import { loadLocal } from "./storage";
 import { admitSourceReleaseJson } from "@bernouy/ulvia-sources";
@@ -5,12 +6,11 @@ import type { LocalCollectionRepository } from "@bernouy/repository/repository/f
 import {
     LocalWorkflowReleases,
     LocalArtifactFiles,
-    LocalContractReleases,
-    LocalProviderReleases,
     LocalRepositoryYanks,
 } from "@bernouy/repository/repository/filesystem";
 import type { RemoteCoordinate } from "@bernouy/repository/repository/publication";
-import { orderCollections, orderContracts } from "./ordering";
+import { orderCollections } from "./ordering";
+import { PushByteBudget } from "./push/budget";
 
 export async function allLocalCoordinates(
     root: string,
@@ -18,10 +18,10 @@ export async function allLocalCoordinates(
 ): Promise<readonly RemoteCoordinate[]> {
     const files = new LocalArtifactFiles(root);
     const yanks = new LocalRepositoryYanks(root);
-    const contracts = new LocalContractReleases(files, yanks);
     const coordinates: RemoteCoordinate[] = [];
     const sources = new LocalSourceReleases(root);
     const admissions = [];
+    const budget = new PushByteBudget();
     let after: string | undefined;
     do {
         const page = await sources.page({ limit: 100, after });
@@ -35,16 +35,19 @@ export async function allLocalCoordinates(
             if (await yanks.get("source", coordinate.publisherId, coordinate.id, coordinate.version)) {
                 continue;
             }
+            if (admissions.length >= 256) {
+                throw new TypeError("Source push batch exceeds its bound");
+            }
+            budget.reserve(source.canonicalJson, [
+                ...(source.release.fixtureAssets ?? []),
+                ...(source.release.documentation ?? []),
+            ]);
             const local = await loadLocal(root, coordinate, {
                 collections,
-                contractCatalogue: () => contracts.catalogue(),
             });
             admissions.push(
                 await admitSourceReleaseJson(source.canonicalJson, sources, local.envelope.assets, source.digest),
             );
-            if (admissions.length > 256) {
-                throw new TypeError("Source push batch exceeds its bound");
-            }
         }
         after = page.nextCursor;
     } while (after);
@@ -57,23 +60,6 @@ export async function allLocalCoordinates(
         });
     }
 
-    for (const record of await orderContracts(await (await contracts.catalogue()).list())) {
-        if (!record.yank) {
-            const { publisherId, contractId: id, version } = record.admission.release;
-            coordinates.push({ kind: "contract", publisherId, id, version });
-        }
-    }
-    for (const record of await (await new LocalProviderReleases(files, contracts, yanks).catalogue()).list()) {
-        if (!record.yank) {
-            const { provenance, providerId: id, version } = record.admission.manifest;
-            coordinates.push({
-                kind: "provider-manifest",
-                publisherId: provenance.publisherId,
-                id,
-                version,
-            });
-        }
-    }
     for (const { release } of orderCollections(await collections.listMetadata())) {
         const coordinate: RemoteCoordinate = {
             kind: "collection",
@@ -85,7 +71,11 @@ export async function allLocalCoordinates(
             coordinates.push(coordinate);
         }
     }
-    for (const { manifest } of await new LocalWorkflowReleases(files, contracts, yanks).listMetadata()) {
+    for (const { manifest } of await new LocalWorkflowReleases(
+        files,
+        { catalogue: async () => new SourceApiCatalogue(sources) },
+        yanks,
+    ).listMetadata()) {
         coordinates.push({
             kind: "workflow",
             publisherId: manifest.publisherId,

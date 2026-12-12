@@ -2,7 +2,7 @@ import { sourceFixture } from "../../../../../features/repository/tests/provider
 import { admitSourceRelease, sourceHostname } from "@bernouy/ulvia-sources";
 import { expect, test } from "bun:test";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { writeAuthoredContractFixture } from "../../authoredContractFixture";
+import { writeAuthoredSourceFixture } from "../../authoredSourceFixture";
 import { join, resolve } from "node:path";
 import { LocalCollectionRepository } from "@bernouy/repository/repository/filesystem";
 import { batchFixture } from "./fixtures";
@@ -10,15 +10,15 @@ import { batchFixture } from "./fixtures";
 test("recursive release orders dependencies independently of directory names and remains idempotent", async () => {
     const f = await batchFixture();
     try {
-        await f.contract("z.provider");
-        await f.contract("a.consumer", { parent: "z.provider" });
+        await f.sourceRelease("z.provider");
+        await f.sourceRelease("a.consumer", { parent: "z.provider" });
         await f.run(["release", f.source, "--recursive"]);
-        expect(f.output[0]).toStartWith("+ contract batch/z.provider@1.0.0");
-        expect(f.output[1]).toStartWith("+ contract batch/a.consumer@1.0.0");
-        expect(await f.files.list("contracts")).toHaveLength(2);
+        expect(f.output[0]).toStartWith("+ source batch/z.provider@1.0.0");
+        expect(f.output[1]).toStartWith("+ source batch/a.consumer@1.0.0");
+        expect(await f.files.list("sources")).toHaveLength(2);
         f.output.length = 0;
         await f.run(["release", "--recursive", f.source]);
-        expect(f.output.filter((line) => line.startsWith("= contract"))).toHaveLength(2);
+        expect(f.output.filter((line) => line.startsWith("= source"))).toHaveLength(2);
         expect(f.output.at(-1)).toBe("Prepared 2 local releases.");
     } finally {
         await f.close();
@@ -28,8 +28,8 @@ test("recursive release orders dependencies independently of directory names and
 test("recursive release respects semantic version order across grouped sources", async () => {
     const f = await batchFixture();
     try {
-        await f.contract("batch.example", { group: "v10", version: "1.10.0" });
-        await f.contract("batch.example", { group: "v2", version: "1.2.0" });
+        await f.sourceRelease("batch.example", { group: "v10", version: "1.10.0" });
+        await f.sourceRelease("batch.example", { group: "v2", version: "1.2.0" });
         await f.run(["release", f.source, "--recursive"]);
         expect(f.output[0]).toContain("@1.2.0");
         expect(f.output[1]).toContain("@1.10.0");
@@ -61,14 +61,14 @@ test("recursive release preserves verified contract fixture bytes", async () => 
     try {
         const fixtures = resolve(import.meta.dir, "../../../../../platform/sources/fixtures/language/protocol-v1");
         const directory = join(f.source, "communication.receipt");
-        await writeAuthoredContractFixture(directory, await readFile(join(fixtures, "mock.contract.json")));
+        await writeAuthoredSourceFixture(directory, await readFile(join(fixtures, "mock.contract.json")));
         const asset = await readFile(join(fixtures, "mock-assets/receipt.svg"));
         await mkdir(join(directory, "fixtures"));
         await writeFile(join(directory, "fixtures/receipt.svg"), asset);
         await f.run(["release", f.source, "--recursive"]);
-        const stored = await f.files.get("contracts", "ulvia", "ulvia/communication.receipt", "0.1.0");
+        const stored = await f.files.get("sources", "ulvia", "ulvia/communication.receipt", "0.1.0");
         expect(stored).not.toBeNull();
-        expect(await f.files.fixture(stored!.toString("utf8"), "receipt.svg")).toEqual(asset);
+        expect(await f.files.fixture(stored!.toString("utf8"), "receipt.svg", "sources")).toEqual(asset);
     } finally {
         await f.close();
     }

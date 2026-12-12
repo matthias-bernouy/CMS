@@ -1,8 +1,7 @@
 import type { WorkflowManifest } from "@bernouy/workflows/manifest";
 import type { CollectionRelease } from "repository/collections/interfaces/CollectionRelease";
 import { resolveCollectionTranslation } from "repository/collections/core/texts/translationCatalogue";
-import type { ContractRelease } from "@bernouy/ulvia-sources/language";
-import type { ProviderManifest } from "@bernouy/ulvia-sources/execution";
+import type { ResolvedSource } from "@bernouy/ulvia-sources";
 import type { RepositorySearchRow, RepositoryResourceReference } from "../interfaces";
 
 export function searchRow(
@@ -10,7 +9,7 @@ export function searchRow(
     name: string,
     description: string,
     categories: readonly string[],
-    contractIds: readonly string[],
+    sourceIds: readonly string[],
     content = "",
     blocId?: string,
 ): RepositorySearchRow {
@@ -20,8 +19,8 @@ export function searchRow(
         name: name.slice(0, 512).toWellFormed(),
         description: description.slice(0, 1600).toWellFormed(),
         categories: categories.slice(0, 32).map((category) => category.slice(0, 200).toWellFormed()),
-        contractIds: [...new Set(contractIds)].slice(0, 128),
-        text: `${blocId ?? reference.id}\n${name}\n${name}\n${description}\n${categories.join(" ")}\n${contractIds.join(" ")}\n${content}`
+        sourceIds: [...new Set(sourceIds)].slice(0, 128),
+        text: `${blocId ?? reference.id}\n${name}\n${name}\n${description}\n${categories.join(" ")}\n${sourceIds.join(" ")}\n${content}`
             .slice(0, 262144)
             .toWellFormed(),
     };
@@ -61,40 +60,15 @@ export function collectionRows(release: CollectionRelease, digest: string): Repo
         ),
     ];
 }
-export function contractRow(release: ContractRelease, digest: string): RepositorySearchRow {
+export function sourceRow(source: ResolvedSource): RepositorySearchRow {
+    const { release, digest } = source;
     return searchRow(
-        {
-            kind: "contract",
-            publisherId: release.publisherId,
-            id: release.contractId,
-            version: release.version,
-            digest,
-        },
+        { kind: "source", publisherId: release.publisherId, id: release.sourceId, version: release.version, digest },
         release.name,
         release.description ?? "",
         release.catalogue?.categories ?? [],
-        [release.contractId],
-        `${release.capabilities.map((capability) => capability.id).join(" ")}\n${release.capabilities.map((capability) => capability.description).join("\n")}`,
-    );
-}
-export function providerRow(
-    manifest: ProviderManifest,
-    digest: string,
-    implementedDescriptions = "",
-): RepositorySearchRow {
-    return searchRow(
-        {
-            kind: "provider-manifest",
-            publisherId: manifest.provenance.publisherId,
-            id: manifest.providerId,
-            version: manifest.version,
-            digest,
-        },
-        manifest.name,
-        "",
-        [],
-        manifest.implementations.map((implementation) => implementation.contractId),
-        implementedDescriptions,
+        source.lineage.map(({ release }) => release.sourceId),
+        source.capabilities.map(({ definition }) => `${definition.id} ${definition.description ?? ""}`).join("\n"),
     );
 }
 

@@ -157,7 +157,7 @@ test("direct capability calls enforce authentication and ownership before privat
         expect(await service.namespaces.list(f.b.accountId)).toEqual({
             namespaces: [],
         });
-        expect(await service.reads.catalogue({ kind: "contract", limit: 20 })).toEqual({ releases: [] });
+        expect(await service.reads.catalogue({ kind: "source", limit: 20 })).toEqual({ releases: [] });
     } finally {
         await f.close();
     }

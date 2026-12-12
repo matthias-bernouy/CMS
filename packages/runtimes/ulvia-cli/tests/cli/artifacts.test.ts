@@ -1,114 +1,55 @@
 import { expect, test } from "bun:test";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
-import { HttpProviderRepository } from "@bernouy/repository/providers/http";
+import { mkdir, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import { runCli } from "../../src/cli";
-import { LocalArtifactFiles, LocalContractReleases } from "@bernouy/repository/repository/filesystem";
+import { LocalArtifactFiles } from "@bernouy/repository/repository/filesystem";
+import { LocalSourceReleases } from "@bernouy/repository/sources";
+import { HttpProviderRepository } from "@bernouy/repository/providers/http";
+import { sourceFilesFixture } from "../release/sources/fixture";
 import { startTestRepository } from "../repository/fixture";
-import { writeAuthoredContractFixture } from "../authoredContractFixture";
 
-test("contract and provider releases use explicit kinds and exact local contract references", async () => {
-    const data = await mkdtemp(join(tmpdir(), "ulvia-artifacts-"));
-    const contractFolder = join(data, "sources", "protocol.examples");
-    const bundleFolder = join(data, "sources", "communication.receipt");
-    const providerFolder = join(data, "sources", "ulvia/ulvia.example");
-    const contracts = new LocalContractReleases(new LocalArtifactFiles(join(data, "repository")));
+test("CLI publishes Sources with verified assets and refuses retired artifact roots without cache writes", async () => {
+    const f = await sourceFilesFixture();
+    const data = join(f.root, "data");
+    const cache = join(data, "repository");
     const options = { environment: { ULVIA_DATA_DIR: data }, log: () => undefined };
     try {
-        await mkdir(contractFolder, { recursive: true });
-        await mkdir(bundleFolder, { recursive: true });
-        await mkdir(providerFolder, { recursive: true });
-        const fixture = resolve(
-            import.meta.dir,
-            "../../../../platform/sources/fixtures/language/protocol-v1/representative.contract.json",
-        );
-        const contract = JSON.parse(await readFile(fixture, "utf8")) as Record<string, unknown>;
-        contract.catalogue = { icon: "mail", categories: ["communication"] };
-        await writeAuthoredContractFixture(contractFolder, contract);
-        const providerFixture = resolve(
-            import.meta.dir,
-            "../../../../platform/sources/fixtures/execution/protocol-v1/example.provider-manifest.json",
-        );
-        const provider = JSON.parse(await readFile(providerFixture, "utf8")) as Record<string, unknown>;
-        const implementation = (provider.implementations as Record<string, unknown>[])[0]!;
-        implementation.requires = [];
-        await writeFile(join(providerFolder, "definition.json"), JSON.stringify(provider));
-        await expect(runCli(["release", providerFolder], options)).rejects.toThrow(
-            /do not resolve|resolve to one catalogue/,
-        );
-        await runCli(["release", contractFolder], options);
-        const bundleFixture = resolve(
-            import.meta.dir,
-            "../../../../platform/sources/fixtures/language/protocol-v1/mock.contract.json",
-        );
-        await writeAuthoredContractFixture(bundleFolder, await readFile(bundleFixture));
-        await expect(runCli(["release", bundleFolder], options)).rejects.toThrow();
-        await mkdir(join(bundleFolder, "fixtures"));
-        const assetFixture = resolve(
-            import.meta.dir,
-            "../../../../platform/sources/fixtures/language/protocol-v1/mock-assets/receipt.svg",
-        );
-        await writeFile(join(bundleFolder, "fixtures", "receipt.svg"), await readFile(assetFixture));
-        await runCli(["release", bundleFolder], options);
-        expect(
-            (await (await contracts.catalogue()).get("ulvia/communication.receipt", "0.1.0"))?.admission.release
-                .fixtureAssets,
-        ).toHaveLength(1);
-        const published = await (await contracts.catalogue()).get("ulvia/protocol.examples", "1.0.0");
-        expect(published).not.toBeNull();
-        implementation.digest = published!.admission.digest;
-        await writeFile(join(providerFolder, "definition.json"), JSON.stringify(provider));
-        await runCli(["release", providerFolder], options);
-        await runCli(["release", providerFolder], options);
-        expect(await new LocalArtifactFiles(join(data, "repository")).list("providers")).toHaveLength(1);
-        const server = startTestRepository(join(data, "repository"));
+        const retired = join(f.root, "retired");
+        await mkdir(retired);
+        for (const kind of ["contract", "provider-manifest"]) {
+            await writeFile(join(retired, "definition.json"), JSON.stringify({ kind }));
+            await expect(runCli(["release", retired], options)).rejects.toThrow("must declare kind");
+        }
+        const sources = new LocalSourceReleases(cache);
+        expect((await sources.page({ limit: 1 })).items).toEqual([]);
+        await runCli(["release", f.directory], options);
+        await runCli(["release", f.directory], options);
+        expect((await sources.page({ limit: 100 })).items).toHaveLength(1);
+        expect((await sources.get(f.source.release.sourceId, f.source.release.version))?.digest).toBe(f.source.digest);
+        const files = new LocalArtifactFiles(cache);
+        expect(await files.list("contracts")).toEqual([]);
+        expect(await files.list("providers")).toEqual([]);
+        const server = startTestRepository(cache);
         try {
-            const remote = new HttpProviderRepository("local", server.url);
-            // Explicit historical transfer never becomes an executable Source implicitly.
-            expect(await remote.list("contract")).toEqual([]);
-            expect(await remote.list("provider-manifest")).toEqual([]);
-            const catalogue = (kind: string) =>
-                fetch(`${server.url}/.cms/call/ulvia/repository/v1/catalogue`, {
+            const reader = new HttpProviderRepository("local", server.url);
+            expect(await reader.list("contract")).toHaveLength(1);
+            expect(await reader.list("provider-manifest")).toHaveLength(1);
+            for (const kind of ["contract", "provider-manifest"]) {
+                const response = await fetch(`${server.url}/.cms/call/ulvia/repository/v1/catalogue`, {
                     method: "QUERY",
                     headers: { "content-type": "application/json" },
                     body: JSON.stringify({ kind, limit: 256 }),
                 });
-            const contractsIndex = (await (await catalogue("contract")).json()) as {
-                releases: unknown[];
-            };
-            const providersIndex = (await (await catalogue("provider-manifest")).json()) as {
-                releases: unknown[];
-            };
-            expect(contractsIndex.releases).toHaveLength(2);
-            expect(providersIndex.releases).toHaveLength(1);
-            const fixtureResponse = await fetch(
-                `${server.url}/.cms/call/ulvia/repository/v1/assets/contract/ulvia/ulvia%2Fcommunication.receipt/0.1.0/receipt.svg`,
-            );
-            expect(fixtureResponse.status).toBe(200);
-            expect(fixtureResponse.headers.get("content-type")).toBe("application/octet-stream");
-            expect(new Uint8Array(await fixtureResponse.arrayBuffer())).toEqual(
-                new Uint8Array(await readFile(assetFixture)),
-            );
-            expect(
-                (
-                    await fetch(
-                        `${server.url}/.cms/call/ulvia/repository/v1/releases/provider-manifest/ulvia/ulvia%2Fulvia.example/1.0.0`,
-                    )
-                ).headers.get("ETag"),
-            ).toMatch(/^"sha256:/);
+                expect(response.status).toBeGreaterThanOrEqual(400);
+                expect(response.status).toBeLessThan(500);
+                await response.body?.cancel();
+            }
         } finally {
             await server.stop();
         }
-        provider.name = "Different manifest at the same version";
-        await writeFile(join(providerFolder, "definition.json"), JSON.stringify(provider));
-        await expect(runCli(["release", providerFolder], options)).rejects.toThrow(
-            /already published|different content/,
-        );
         await runCli(["prune"], options);
-        expect(await new LocalArtifactFiles(join(data, "repository")).list("contracts")).toEqual([]);
-        expect(await new LocalArtifactFiles(join(data, "repository")).list("providers")).toEqual([]);
+        expect((await sources.page({ limit: 1 })).items).toEqual([]);
     } finally {
-        await rm(data, { recursive: true, force: true });
+        await f.close();
     }
 });

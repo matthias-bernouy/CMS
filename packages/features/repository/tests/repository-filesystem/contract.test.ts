@@ -40,13 +40,15 @@ test("the official Registry release uses authenticated account operations and ha
     );
 });
 
-test("Registry SDK generation pins the reviewed collection-lifecycle release digest", async () => {
-    const artifact = await api();
-    expect(artifact.digest).toBe("sha256:3613ad050d6f4358009d2fd9b23b5af9179ce8234ea61053f892632395aab5c5");
+test("Registry SDK generation pins the reviewed Source-only release digest", async () => {
+    const artifact = await sourceRelease();
+    expect(artifact.digest).toBe("sha256:c540ac9fa95306fc1211adeda335adfc1949aa918389c25942e419604b07e86c");
 });
 
 async function api() {
+    return (await sourceExecutionProjection(await sourceRelease())).api;
+}
+async function sourceRelease() {
     const bytes = Buffer.from((await readFile(compiled, "utf8")).trim());
-    const source = await verifyStoredSourceReleaseJson(bytes, await sha256Digest(bytes), { get: async () => null });
-    return (await sourceExecutionProjection(source)).api;
+    return verifyStoredSourceReleaseJson(bytes, await sha256Digest(bytes), { get: async () => null });
 }

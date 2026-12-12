@@ -33,8 +33,8 @@ test("revoking a shared CMS PAT prevents the next protected stage without publis
     try {
         const manifest = new TextDecoder().decode(
             encodePublicationUpload({
-                kind: "provider-manifest",
-                canonicalJson: '{"provenance":{"publisherId":"publisher"}}',
+                kind: "source",
+                canonicalJson: '{"publisherId":"publisher"}',
                 assets: [],
             }),
         );
@@ -65,7 +65,7 @@ test("assets remain invisible until every streamed byte is verified and committe
         const digest = `sha256:${createHash("sha256").update(expected).digest("hex")}` as const;
         const manifest = new TextDecoder().decode(
             encodePublicationUpload({
-                kind: "contract",
+                kind: "source",
                 canonicalJson: '{"publisherId":"publisher"}',
                 assets: [{ id: "fixture.txt", byteLength: expected.byteLength, digest }],
             }),
@@ -113,7 +113,7 @@ test("large publication manifests retain the existing metadata budget outside th
     try {
         const canonicalJson = JSON.stringify({ publisherId: "publisher", content: "x".repeat(3 * 1024 * 1024) });
         const manifest = new TextDecoder().decode(
-            encodePublicationUpload({ kind: "contract", canonicalJson, assets: [] }),
+            encodePublicationUpload({ kind: "source", canonicalJson, assets: [] }),
         );
         const response = await application.handle(
             jsonRequest("/v1/uploads", owner.token, { namespace: "publisher", namespaceRevision: 1, manifest }),

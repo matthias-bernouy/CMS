@@ -1,10 +1,8 @@
 import { join } from "node:path";
-import { ReleaseValidationError } from "@bernouy/ulvia-sources/language";
-import {
-    LocalArtifactFiles,
-    LocalContractReleases,
-    FilesystemRepositoryPublicationRegistry,
-} from "@bernouy/repository/repository/filesystem";
+import { RepositoryRequestError } from "@bernouy/repository/repository/publication";
+import { LocalArtifactFiles, FilesystemRepositoryPublicationRegistry } from "@bernouy/repository/repository/filesystem";
+import { LocalSourceReleases } from "@bernouy/repository/sources";
+import { admitSourceRelease } from "@bernouy/ulvia-sources";
 import { RemoteRepositoryClient } from "@bernouy/repository/repository/publication";
 import type { PublicationEnvelope } from "@bernouy/repository/repository/publication";
 import { repositoryApplication } from "../../../fixtures/repository/application";
@@ -23,17 +21,19 @@ import { UPGRADE_TARGET_VERSION } from "../../../../infra/releases/validation/po
 export async function receiverFixture() {
     const f = await npmFixture(UPGRADE_TARGET_VERSION);
     const sdk = await npmFixture(f.version, "@cyaxis/ulvia-sdk");
-    const files = new LocalArtifactFiles(join(f.destination, "repository"));
-    const contracts = new LocalContractReleases(files);
-    const original = await contracts.getMetadata("example", "example/simple", "1.0.0");
-    await contracts.publish(
-        JSON.stringify({
-            ...original!.release,
-            version: "1.1.0",
-            events: [
-                { id: "entry.created", sensitive: false, schema: { type: "object", properties: {}, required: [] } },
-            ],
-        }),
+    const sources = new LocalSourceReleases(join(f.destination, "repository"));
+    const original = await sources.get("example/simple", "1.0.0");
+    await sources.publish(
+        await admitSourceRelease(
+            {
+                ...original!.release,
+                version: "1.1.0",
+                events: [
+                    { id: "entry.created", sensitive: false, schema: { type: "object", properties: {}, required: [] } },
+                ],
+            },
+            sources,
+        ),
     );
     await completeReceipt(f.destination, f.version, f.revision, f.images);
     await upgradeProofFixture(f.destination, f.version);
@@ -42,8 +42,8 @@ export async function receiverFixture() {
     let supportsEvents = false;
     const application = repositoryApplication(remoteRoot, "receiver", {
         publish(envelope) {
-            if (!supportsEvents && envelope.kind === "contract" && JSON.parse(envelope.canonicalJson).events?.length) {
-                throw new ReleaseValidationError("invalid_contract", 'unknown property "events"', "$.events");
+            if (!supportsEvents && envelope.kind === "source" && JSON.parse(envelope.canonicalJson).events?.length) {
+                throw new RepositoryRequestError("REJECTED", 'Unsupported Source property "events"');
             }
             return registry.publish(envelope);
         },
@@ -89,21 +89,21 @@ export async function receiverFixture() {
             ),
         run: async () => "npm fixture",
         repository: async () => {
-            const records = await (await contracts.catalogue()).list();
+            const records = (await sources.page({ limit: 100 })).items;
             return {
                 url: server.url.origin,
-                coordinates: records.map(({ admission }) => ({
-                    kind: "contract" as const,
+                coordinates: records.map((admission) => ({
+                    kind: "source" as const,
                     publisherId: "example",
-                    id: admission.release.contractId,
+                    id: admission.release.sourceId,
                     version: admission.release.version,
                 })),
                 publish: async () => {
                     catalogueAttempts++;
                     const client = new RemoteRepositoryClient(server.url.origin, credential);
-                    for (const { admission } of records) {
+                    for (const admission of records) {
                         const envelope: PublicationEnvelope = {
-                            kind: "contract",
+                            kind: "source",
                             canonicalJson: admission.canonicalJson,
                             assets: [],
                         };

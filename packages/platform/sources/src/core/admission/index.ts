@@ -18,6 +18,7 @@ import { assertSourceHostname } from "../hostname";
 import { retainSourceProjection } from "../projections";
 import { projectSourceExecution } from "../execution/projection";
 import { normalizeSourceRequirements, normalizeSourceDelegation } from "../execution/policy";
+import { captureSourceAssets } from "./assets";
 
 const MAX_BYTES = 8 * 1024 * 1024;
 
@@ -53,10 +54,7 @@ export async function prepareSourceRelease(
     ) {
         throw new TypeError("Source releases cannot contain legacy artifact identity fields");
     }
-    const capturedAssets = assets?.map(({ id, bytes }) => ({
-        id,
-        bytes: bytes instanceof Blob ? bytes : new Blob([new Uint8Array(bytes)]),
-    }));
+    const capturedAssets = captureSourceAssets(assets);
     const {
         kind,
         protocol,

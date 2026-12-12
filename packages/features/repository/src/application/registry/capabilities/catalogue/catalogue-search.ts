@@ -40,7 +40,7 @@ export const catalogueSearch = defineCapability({
     execute: async ({ services, input }) => {
         const result = await services.repository.reads.search({
             ...input,
-            kinds: input.kinds ?? ["collection", "bloc", "contract", "provider-manifest"],
+            kinds: input.kinds ?? ["collection", "bloc", "source"],
         });
         return {
             ...result,

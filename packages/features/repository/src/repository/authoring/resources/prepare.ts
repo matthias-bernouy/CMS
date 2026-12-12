@@ -1,6 +1,6 @@
 import { materializeSourceSnapshot } from "../preparations/source/materialize";
 import { retainedSourceSnapshot } from "../preparations/source/retained";
-import { AUTHORING_SOURCE_LIMITS, CONTRACT_SOURCE_ASSET_LIMITS } from "../preparations/source/limits";
+import { AUTHORING_SOURCE_LIMITS, SOURCE_FIXTURE_LIMITS } from "../preparations/source/limits";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { PREPARATION_TTL_MS } from "../preparations/limits";
@@ -41,7 +41,7 @@ export async function prepareRemoteArtifact(
             directory,
             snapshot,
             (asset) => host.readAsset(asset),
-            kind === "source" ? CONTRACT_SOURCE_ASSET_LIMITS : undefined,
+            kind === "source" ? SOURCE_FIXTURE_LIMITS : undefined,
         );
         const artifact = await compileArtifact(host, publisher, kind, directory);
         const status = await publisher.connectionStatus();

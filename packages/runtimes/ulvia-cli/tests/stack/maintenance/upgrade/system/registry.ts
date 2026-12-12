@@ -2,7 +2,7 @@ import { expect } from "bun:test";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
 import type { UpgradeFixture } from "../fixture";
-import { writeSdkContractFixture } from "../../../../authoredContractFixture";
+import { writeSdkContractFixture } from "./legacyAuthoringFixture";
 
 export const hash = (value: string) => createHash("sha256").update(value).digest("hex");
 

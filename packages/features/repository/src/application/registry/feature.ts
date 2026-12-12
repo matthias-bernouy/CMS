@@ -40,7 +40,7 @@ import { sourceGet } from "repository/application/registry/capabilities/sources/
 export const repositoryFeature = defineFeature({
     contractId: "ulvia/repository",
     name: "Ulvia Repository",
-    description: "Public discovery and account-owned namespaces for immutable contracts, providers and collections.",
+    description: "Public discovery and account-owned namespaces for immutable Sources, collections and Workflows.",
     version: "2.0.0",
     publisherId: "ulvia",
     documents: new URL("../../../docs/repository/", import.meta.url),

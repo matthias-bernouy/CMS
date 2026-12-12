@@ -16,15 +16,12 @@ import type { FilesystemRepositoryCatalogueIndex } from "../catalogueIndex";
 import { cataloguePage, CatalogueInputError } from "../core/catalogue";
 import { LocalArtifactFiles } from "./files";
 import { LocalCollectionRepository } from "./collections";
-import { LocalContractReleases } from "../contracts";
-import { LocalProviderReleases } from "../providers";
+import { SourceApiCatalogue } from "repository/repository/sources/releases/projections/catalogue";
 
 /** Uses the same immutable metadata and asset validation as local installation and publication. */
 export class FilesystemRegistryReads {
     private readonly sources: LocalSourceReleases;
     private readonly collections: LocalCollectionRepository;
-    private readonly contracts: LocalContractReleases;
-    private readonly providers: LocalProviderReleases;
     private readonly workflows: LocalWorkflowReleases;
 
     constructor(
@@ -34,24 +31,19 @@ export class FilesystemRegistryReads {
     ) {
         this.sources = new LocalSourceReleases(root);
         this.collections = new LocalCollectionRepository(root, verifier);
-        this.contracts = new LocalContractReleases(new LocalArtifactFiles(root));
-        this.providers = new LocalProviderReleases(new LocalArtifactFiles(root), this.contracts);
-        this.workflows = new LocalWorkflowReleases(new LocalArtifactFiles(root), this.contracts);
+        this.workflows = new LocalWorkflowReleases(new LocalArtifactFiles(root), {
+            catalogue: async () => new SourceApiCatalogue(this.sources),
+        });
     }
 
     async catalogue(input: Parameters<RepositoryCapabilityPorts["catalogue"]>[0], signal?: AbortSignal) {
         try {
             signal?.throwIfAborted();
+            if (!["source", "collection", "workflow"].includes(input.kind)) {
+                throw new RepositoryRequestError("REJECTED", "Unsupported catalogue kind");
+            }
             const type =
-                input.kind === "source"
-                    ? "sources"
-                    : input.kind === "collection"
-                      ? "collections"
-                      : input.kind === "contract"
-                        ? "contracts"
-                        : input.kind === "workflow"
-                          ? "workflows"
-                          : "providers";
+                input.kind === "source" ? "sources" : input.kind === "collection" ? "collections" : "workflows";
             const page = await cataloguePage(type, this.index, String(input.limit), input.cursor ?? null, false, input);
             const hydrated = [];
             for (const entry of page.releases) {
@@ -60,7 +52,7 @@ export class FilesystemRegistryReads {
             }
             return catalogueListOutputSchema.parse({
                 releases: hydrated.map((entry) => {
-                    const { publisherId, collectionId, contractId, providerId, workflowId, sourceId, version } = entry;
+                    const { publisherId, collectionId, workflowId, sourceId, version } = entry;
                     const digest = Reflect.get(entry, "digest");
                     const metadata = Object.fromEntries(
                         Object.entries(entry).filter(
@@ -68,8 +60,6 @@ export class FilesystemRegistryReads {
                                 ![
                                     "publisherId",
                                     "collectionId",
-                                    "contractId",
-                                    "providerId",
                                     "workflowId",
                                     "sourceId",
                                     "version",
@@ -77,7 +67,7 @@ export class FilesystemRegistryReads {
                                 ].includes(key),
                         ),
                     );
-                    const id = collectionId ?? contractId ?? providerId ?? workflowId ?? sourceId;
+                    const id = collectionId ?? workflowId ?? sourceId;
                     if (!id) {
                         throw new RepositoryRequestError("REJECTED", "Invalid catalogue coordinate");
                     }
@@ -143,13 +133,12 @@ export class FilesystemRegistryReads {
                 digest: source.digest,
             };
         }
+        if (coordinate.kind !== "collection" && coordinate.kind !== "workflow") {
+            throw new RepositoryRequestError("REJECTED", "Unsupported release kind");
+        }
         const metadata = await (coordinate.kind === "collection"
             ? this.collections.getMetadata(publisherId, id, version)
-            : coordinate.kind === "contract"
-              ? this.contracts.getMetadata(publisherId, id, version)
-              : coordinate.kind === "workflow"
-                ? this.workflows.getMetadata(publisherId, id, version)
-                : this.providers.getMetadata(publisherId, id, version));
+            : this.workflows.getMetadata(publisherId, id, version));
         if (!metadata) {
             return null;
         }
@@ -183,14 +172,10 @@ export class FilesystemRegistryReads {
                 digest: definition!.digest,
             };
         }
-        if (coordinate.kind === "provider-manifest" || coordinate.kind === "workflow") {
+        if (coordinate.kind !== "collection") {
             return null;
         }
-        const asset = await (coordinate.kind === "collection"
-            ? this.collections.getAsset(publisherId, id, version, assetId)
-            : assetId.startsWith("docs/")
-              ? this.contracts.getDocumentation(publisherId, id, version, assetId.slice(5))
-              : this.contracts.getFixture(publisherId, id, version, assetId));
+        const asset = await this.collections.getAsset(publisherId, id, version, assetId);
         return asset
             ? {
                   stream: asset.bytes.stream(),

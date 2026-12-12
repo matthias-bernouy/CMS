@@ -5,8 +5,6 @@ import type { RepositoryFetch } from "repository/repository-http/getBytes";
 import { contractAssetDefinitions } from "@bernouy/ulvia-sources/language/documentation";
 import { isSha256Digest } from "@bernouy/binary-media";
 import { parseCollectionReleaseJson } from "repository/collections/core/parsing/parseCollectionRelease";
-import { verifyStoredContractReleaseJson, parseContractReleaseJson } from "@bernouy/ulvia-sources/language";
-import { parseProviderManifestJson } from "@bernouy/ulvia-sources/execution";
 import { MAX_REPOSITORY_RESPONSE_BYTES } from "repository/repository-http/getBytes";
 import { boundedResponseBytes, repositoryUrl } from "repository/repository/publication/transport/index";
 import type {
@@ -73,24 +71,6 @@ export class RemoteRepositoryClient {
         return this.writer.push(envelope, tracking);
     }
 
-    async pullContractAsset(coordinate: RemoteCoordinate, expectedDigest: string, assetId: string) {
-        if (coordinate.kind !== "contract") {
-            throw new Error("Expected a contract asset reference");
-        }
-        const response = await this.get(releasePath(coordinate), MAX_REPOSITORY_RESPONSE_BYTES, "application/json");
-        assertCoordinate(coordinate, new TextDecoder("utf-8", { fatal: true }).decode(response.bytes));
-        const metadata = await verifyStoredContractReleaseJson(response.bytes, expectedDigest);
-        if (metadata.digest !== expectedDigest || response.digest !== expectedDigest) {
-            throw new Error("Contract source asset release digest mismatch");
-        }
-        const definition = contractAssetDefinitions(metadata.release).find((asset) => asset.id === assetId);
-        if (!definition) {
-            throw new Error("Contract source asset is unavailable");
-        }
-        const path = `v1/assets/contract/${encodeURIComponent(coordinate.publisherId)}/${encodeURIComponent(coordinate.id)}/${encodeURIComponent(coordinate.version)}/${encodeURIComponent(assetId)}`;
-        return this.asset(path, definition);
-    }
-
     pullSourceAsset(coordinate: RemoteCoordinate, expectedDigest: string, assetId: string) {
         return this.sources.asset(coordinate, expectedDigest, assetId);
     }
@@ -105,14 +85,17 @@ export class RemoteRepositoryClient {
         assetSink?: RepositoryAssetDownloadSink,
         source?: AdmittedSourceRelease,
     ) {
-        if (coordinate.kind === "provider-manifest" || coordinate.kind === "workflow") {
+        if (coordinate.kind === "workflow") {
             return [];
+        }
+        if (coordinate.kind !== "collection" && !source) {
+            throw new Error("Source metadata must be verified before reading assets");
         }
         const definitions = source
             ? contractAssetDefinitions(source.release)
             : coordinate.kind === "collection"
               ? parseCollectionReleaseJson(canonicalJson).assets
-              : contractAssetDefinitions(parseContractReleaseJson(canonicalJson));
+              : [];
 
         const assets = new Array<{ id: string; bytes: Uint8Array | Blob }>(definitions.length);
         let nextIndex = 0;
@@ -201,20 +184,11 @@ function readCoordinate(kind: RepositoryArtifactKind, canonicalJson: string): Om
         const release = parseCollectionReleaseJson(canonicalJson);
         return { publisherId: release.publisherId, id: release.collectionId, version: release.version };
     }
-    if (kind === "contract") {
-        const release = parseContractReleaseJson(canonicalJson);
-        return { publisherId: release.publisherId, id: release.contractId, version: release.version };
-    }
     if (kind === "workflow") {
         const manifest = parseWorkflowManifest(canonicalJson);
         return { publisherId: manifest.publisherId, id: manifest.workflowId, version: manifest.version };
     }
-    const manifest = parseProviderManifestJson(canonicalJson);
-    return {
-        publisherId: manifest.provenance.publisherId,
-        id: manifest.providerId,
-        version: manifest.version,
-    };
+    throw new Error("Unsupported unverified release kind");
 }
 
 function releasePath(coordinate: RemoteCoordinate): string {

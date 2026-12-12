@@ -90,12 +90,12 @@ test("source writes above the UTF-8 budget are refused before storage mutation",
     const store = new FilesystemRepositorySourceStore(join(f.root, "refused"));
     try {
         await expect(
-            store.putArtifact("contract", "publisher", "publisher/kit", "1.0.0", {
+            store.putArtifact("source", "publisher", "publisher/kit", "1.0.0", {
                 sourceJson: "😀".repeat(2 * 1024 * 1024 + 1),
                 releaseDigest: f.admission.digest,
             }),
         ).rejects.toMatchObject({ code: "REJECTED" });
-        expect(await store.getArtifact("contract", "publisher", "publisher/kit", "1.0.0")).toBeNull();
+        expect(await store.getArtifact("source", "publisher", "publisher/kit", "1.0.0")).toBeNull();
     } finally {
         await f.close();
     }

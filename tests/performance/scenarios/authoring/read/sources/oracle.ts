@@ -42,7 +42,7 @@ export function sourceReadOracle(expected: PublishedSource) {
 
 export function assertSourcePublication(source: AuthoredSource, digest: string, value: unknown) {
     const receipt = requireRecord(value);
-    const field = source.kind === "provider-manifest" ? "providerId" : `${source.kind}Id`;
+    const field = `${source.kind}Id`;
     assertCondition(
         receipt.digest === digest &&
             receipt[field] === source.id &&

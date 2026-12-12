@@ -89,7 +89,7 @@ test.each([
             await writeFile(f.archive, "tampered");
         }
         if (failure === "catalogue") {
-            const path = join(f.destination, "repository/contracts/example/simple/1.0.0.json");
+            const path = join(f.destination, "repository/sources/example/simple/1.0.0.json");
             await writeFile(path, JSON.stringify({ ...JSON.parse(await readFile(path, "utf8")), name: "Changed" }));
         }
         if (failure === "extra-file" || failure === "special-file") {

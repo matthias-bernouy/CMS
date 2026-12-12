@@ -7,17 +7,15 @@ import { FilesystemRepositoryCatalogueIndex } from "../../filesystem/catalogueIn
 import type { RepositoryCatalogueEntry } from "../../filesystem/catalogueIndex";
 import { LocalCollectionRepository } from "../../filesystem/artifacts/collections";
 import { LocalArtifactFiles } from "../../filesystem/artifacts/files";
-import { LocalContractReleases } from "../../filesystem/contracts";
-import { LocalProviderReleases } from "../../filesystem/providers";
-import { collectionRows, contractRow, providerRow, workflowRow, searchRow } from "./rows";
+import { SourceApiCatalogue } from "repository/repository/sources/releases/projections/catalogue";
+import { resolveSource } from "@bernouy/ulvia-sources";
+import { collectionRows, sourceRow, workflowRow } from "./rows";
 import type { RepositorySearchSnapshot, RepositorySearchRow } from "../interfaces";
 
 /** Derived metadata only: never reads collection assets or contract documentation bodies. */
 export class FilesystemRepositorySearchSource {
     private readonly sources: LocalSourceReleases;
     private readonly collections: LocalCollectionRepository;
-    private readonly contracts: LocalContractReleases;
-    private readonly providers: LocalProviderReleases;
     private readonly workflows: LocalWorkflowReleases;
     private current?: {
         catalogues: readonly (readonly RepositoryCatalogueEntry[])[];
@@ -31,15 +29,13 @@ export class FilesystemRepositorySearchSource {
         const files = new LocalArtifactFiles(root);
         this.sources = new LocalSourceReleases(root);
         this.collections = new LocalCollectionRepository(root);
-        this.contracts = new LocalContractReleases(files);
-        this.providers = new LocalProviderReleases(files, this.contracts);
-        this.workflows = new LocalWorkflowReleases(files, this.contracts);
+        this.workflows = new LocalWorkflowReleases(files, {
+            catalogue: async () => new SourceApiCatalogue(this.sources),
+        });
     }
     async load(): Promise<RepositorySearchSnapshot> {
         const catalogues = await Promise.all([
             this.index.list("collections"),
-            this.index.list("contracts"),
-            this.index.list("providers"),
             this.index.list("workflows"),
             this.index.list("sources"),
         ]);
@@ -68,8 +64,8 @@ export class FilesystemRepositorySearchSource {
         catalogues: readonly (readonly RepositoryCatalogueEntry[])[],
         revision: string,
     ): Promise<RepositorySearchSnapshot> {
-        const kinds = ["collection", "contract", "provider-manifest", "workflow", "source"] as const;
-        const idKeys = ["collectionId", "contractId", "providerId", "workflowId", "sourceId"] as const;
+        const kinds = ["collection", "workflow", "source"] as const;
+        const idKeys = ["collectionId", "workflowId", "sourceId"] as const;
         const selected = catalogues.map((entries, index) =>
             latestReleaseRows(
                 entries.map((entry) => ({
@@ -112,75 +108,19 @@ export class FilesystemRepositorySearchSource {
             }
             append(collectionRows(artifact.release, artifact.digest));
         }
-        const contractDescriptions = new Map<string, string>();
         for (const entry of selected[1]!) {
-            const artifact = await this.contracts.getMetadata(
-                entry.publisherId as string,
-                entry.contractId as string,
-                entry.version as string,
-            );
-            if (!artifact || artifact.digest !== entry.digest) {
-                throw new RepositoryDiscoveryError("RELEASE_MISMATCH", "Contract catalogue changed while indexing");
-            }
-            contractDescriptions.set(
-                `${artifact.release.contractId}\0${artifact.release.version}\0${artifact.digest}`,
-                `${artifact.release.name} ${artifact.release.description ?? ""}`,
-            );
-            append([contractRow(artifact.release, artifact.digest)]);
-        }
-        for (const entry of selected[2]!) {
-            const artifact = await this.providers.getMetadata(
-                entry.publisherId as string,
-                entry.providerId as string,
-                entry.version as string,
-            );
-            if (!artifact || artifact.digest !== entry.digest) {
-                throw new RepositoryDiscoveryError("RELEASE_MISMATCH", "Provider catalogue changed while indexing");
-            }
-            append([
-                providerRow(
-                    artifact.manifest,
-                    artifact.digest,
-                    artifact.manifest.implementations
-                        .map(
-                            (implementation) =>
-                                contractDescriptions.get(
-                                    `${implementation.contractId}\0${implementation.version}\0${implementation.digest}`,
-                                ) ?? "",
-                        )
-                        .join("\n"),
-                ),
-            ]);
-        }
-        for (const entry of selected[3]!) {
             const artifact = await this.workflows.getMetadata(entry.publisherId, entry.workflowId!, entry.version);
             if (!artifact || artifact.digest !== entry.digest) {
                 throw new RepositoryDiscoveryError("RELEASE_MISMATCH", "Workflow catalogue changed while indexing");
             }
             append([workflowRow(artifact.manifest, artifact.digest)]);
         }
-        for (const entry of selected[4]!) {
+        for (const entry of selected[2]!) {
             const source = await this.sources.get(entry.sourceId!, entry.version);
             if (!source || source.digest !== entry.digest) {
                 throw new RepositoryDiscoveryError("RELEASE_MISMATCH", "Source catalogue changed while indexing");
             }
-            const { release, digest } = source;
-            append([
-                searchRow(
-                    {
-                        kind: "source",
-                        publisherId: release.publisherId,
-                        id: release.sourceId,
-                        version: release.version,
-                        digest,
-                    },
-                    release.name,
-                    release.description ?? "",
-                    release.catalogue?.categories ?? [],
-                    [release.sourceId],
-                    release.capabilities.map(({ id, description }) => `${id} ${description}`).join("\n"),
-                ),
-            ]);
+            append([sourceRow(await resolveSource(this.sources, source))]);
         }
         return { revision, rows };
     }

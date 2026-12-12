@@ -34,7 +34,7 @@ export function sourceModel() {
         const files = source.files as { path: string; content: string }[];
         const definition = requireRecord(JSON.parse(files.find((file) => file.path === "definition.json")!.content));
         const kind = String(row.kind);
-        const field = kind === "provider-manifest" ? "providerId" : `${kind}Id`;
+        const field = `${kind}Id`;
         const output = {
             kind,
             [field]: definition[field],
@@ -98,12 +98,10 @@ export function sourceModel() {
         const kind =
             capability === "get-source-snapshot"
                 ? input.kind
-                : capability.includes("provider-manifest")
-                  ? "provider-manifest"
-                  : capability.includes("contract")
-                    ? "contract"
-                    : "collection";
-        const id = input.id ?? input.providerId ?? input.contractId ?? input.collectionId;
+                : capability.includes("workflow")
+                  ? "workflow"
+                  : "collection";
+        const id = input.id ?? input.sourceId ?? input.workflowId ?? input.collectionId;
         return stale ? null : (publications.get(key(kind, id, input.version)) ?? null);
     };
     const call: ReturnType<typeof authoringCalls>["call"] = async (

@@ -2,11 +2,8 @@ import { serveExampleFiles } from "./server";
 import { mkdir } from "node:fs/promises";
 import { resolve, join, relative } from "node:path";
 import { prepareCollectionRelease, type CollectionExampleRuntimes } from "@bernouy/repository/collections/build";
-import {
-    LocalArtifactFiles,
-    LocalContractReleases,
-    LocalRepositoryYanks,
-} from "@bernouy/repository/repository/filesystem";
+import { SourceApiCatalogue } from "@bernouy/repository/sources/execution";
+import { LocalSourceReleases } from "@bernouy/repository/sources";
 import { CMS_BROWSER_RUNTIME_ABI } from "@bernouy/content/runtime-abi";
 import { exportCollectionDocuments } from "./export";
 import { exampleExplorer } from "./explorer";
@@ -67,10 +64,7 @@ export async function previewCommand(
     if (!relative(source, output).startsWith("..") || !relative(output, source).startsWith("..")) {
         throw new Error("Preview output must be separate from authored sources");
     }
-    const contracts = await new LocalContractReleases(
-        new LocalArtifactFiles(repositoryRoot),
-        new LocalRepositoryYanks(repositoryRoot),
-    ).catalogue();
+    const contracts = new SourceApiCatalogue(new LocalSourceReleases(repositoryRoot));
     const artifact = await prepareCollectionRelease(source, contracts);
     const admittedDependencies = [];
     for (const dependency of dependencies) {

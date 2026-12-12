@@ -1,28 +1,30 @@
 # Repository Resource Identities And Release Channels
 
-Contracts, Provider manifests and collections use complete `namespace/name`
-identities. `contractId`, `providerId`, `collectionId` and a Repository resource
-reference's `id` contain that complete identity. `publisherId` must equal its
-namespace. Transferring a namespace changes its account owner, not the stored
-identity of its releases.
+Sources, collections and Workflows use complete `namespace/name` identities.
+`sourceId`, `collectionId`, `workflowId` and a Repository resource reference's
+`id` contain that complete identity. `publisherId` must equal its namespace.
+Transferring a namespace changes its account owner, not stored release identities.
 
-`ulvia/primary-provider` and `other/primary-provider` are independent Providers.
-Exact versions, digests, yanks, selections, invocation routes and identity aliases
-retain the namespace. Authored folders and filesystem storage use the local
-name below the publisher directory; a slash identity is never a relative path.
-The CLI prints and accepts `example/ui@1.0.0`, with the namespace once.
+`ulvia/cms.content` and `other/cms.content` are independent Sources. Exact versions,
+digests and yanks retain the namespace. Source hostname ownership includes both
+namespace and local name; canonical external domains are also supported.
+Authored folders and filesystem storage use the local name below the publisher
+folder. The CLI accepts `example/ui@1.0.0`, with the namespace once.
 
-## Official Names
+## Official names
 
 | Resource | Identity |
 | --- | --- |
-| Provider manifest | `ulvia/primary-provider` |
-| CMS contracts | `ulvia/cms.content`, `ulvia/cms.access`, `ulvia/cms.files`, etc. |
-| Connection contracts | `ulvia/provider.connections`, `ulvia/provider.cms-instances` |
-| Repository contract | `ulvia/repository` |
+| CMS Sources | `ulvia/cms.content`, `ulvia/cms.access`, `ulvia/cms.files`, etc. |
+| Technical Sources | `ulvia/provider.connections`, `ulvia/provider.cms-instances` |
+| Repository Source | `ulvia/repository` |
 
-The resource kind is part of a Repository coordinate. A contract and a collection
-can share an identity. No official collection is bundled with the workspace.
+Resource kind belongs to the coordinate. A Source and collection may share an
+identity. Registry catalogue, search, publication, transfers and snapshots refuse
+retired `contract` and `provider-manifest` kinds. No official collection is bundled.
+Source-aware search filters use `sourceId`; rows return `sourceIds`, including
+verified ancestors. Immutable collection and Workflow v1 requirements still use
+their serialized `contractId` field; this does not create a public Contract release.
 
 Collection names remain nonreserved kebab-case. HTML/CSS identifiers use
 `resourceRuntimeNamespace(collectionId)` and a `--` member separator:
@@ -36,7 +38,8 @@ remain local IDs.
 Native calls use `/.cms/call/ulvia/cms.content/<binding-path>`; logical calls use
 `/.cms/query/ulvia/cms.content/pages.list` or the corresponding mutation route.
 Resource identities used as one binding parameter are URI-component encoded,
-for example `ulvia%2Fcms.content`. SDK calls identify a contract and capability;
+for example `ulvia%2Fcms.content`. The current Gateway still uses private API selection models. SDK calls identify
+an API and capability;
 clients discover their current schemas through the native capability catalogue.
 
 ## Stable And Beta
@@ -63,18 +66,19 @@ release target; a prerelease cannot be added behind that target's stable release
 Existing stable-line compatibility and resource-identity guarantees still apply.
 New preview-only capabilities or collection members may evolve before they are
 stabilized, but preview status cannot weaken an already stable identity.
-Provider manifest comparisons describe claims and do not promise behavioral
-compatibility; changed exact manifests still require explicit approval.
+Source description compatibility does not prove that a running build implements
+the selected exact digest. Runtime support and reviewed authority remain separate.
 
-## Baseline And Remaining Work
+## Baseline and remaining work
 
-This is a fresh catalogue and instance baseline. Old unqualified IDs, old
-publisher names and previous persisted state are rejected; no aliases or silent
-backfills are provided. Deployments need fresh state and exact artifacts built
-from this baseline. This source change does not publish or deploy those releases.
+Official Source descriptions are generated from the SDK inventory;
+`infra/releases/ulvia.release.ts` is the trusted local build entry. Bootstrap
+contains system artifacts only. Collections remain ordinary authored, published
+and installed Repository resources. Current Source versions preserve existing
+requirement ranges; there is no implicit version reset.
 
-Official contracts and the Provider manifest are generated from SDK features;
-`infra/releases/ulvia.release.ts` is the trusted local build entry. The offline
-bootstrap contains system API artifacts only. Named application profiles are removed; setup explicitly selects
-a source URL or installs Registry on the instance. Collections
-remain ordinary authored, published and installed Repository resources.
+Source-only public APIs do not complete native instance storage or installation
+migration. Current Gateway execution retains private transitional models. Follow
+[the implementation gates](../development/source-refactor.md) for the distinction
+between implemented boundaries, pending migration and native deployment evidence.
+Historical unqualified IDs and previous platform formats have no implicit aliases.

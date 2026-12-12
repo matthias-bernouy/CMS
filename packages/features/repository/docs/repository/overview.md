@@ -1,8 +1,16 @@
 # Ulvia Repository
 
-The Repository publishes immutable contract, provider and collection releases. Public catalogue, search, namespace metadata, publication state and downloads require no account.
+The Repository publishes immutable Source, collection and Workflow releases. Public catalogue, search, namespace metadata, publication state and downloads require no account.
 
 ## Public catalogue
+
+Source releases have `kind: source` and combine capability descriptions,
+connection policy and outbound requirements. They contain no runtime code or
+credentials. Contract and Provider-manifest publication/download kinds are refused.
+Use `artifacts.list` for `source`, `collection` and `workflow` catalogue pages;
+`catalogue-list` lists Sources and collections. Search filters use `sourceId`,
+and results expose `sourceIds`, including verified inherited Source identities.
+Published collection bytes and their versioned requirement fields remain unchanged.
 
 Use `catalogue-list` for bounded pages of public release metadata. Optional `publisherId`, `id` and `version` filters match exact coordinates and apply before pagination. A cursor belongs to its resource kind and filters; changing those values requires starting a new page sequence. Resource details and a namespace's public publications use this same metadata API. Exact immutable downloads remain available through the release and asset capabilities, including after a release is yanked from new catalogue discovery. Collection
 [archiving](collection-lifecycle.md) additionally schedules permanent deletion
@@ -10,7 +18,7 @@ after a restoration window; exact downloads stop when that purge begins.
 
 ## Accounts and namespaces
 
-Register and authenticate through the selected `ulvia/cms.access` contract. Ordinary accounts can manage their own personal access tokens and claim up to 32 namespaces without administrator rights. Protected registry capabilities use the verified account identity; request bodies never select the acting account.
+Register and authenticate through the selected `ulvia/cms.access` Source. Ordinary accounts can manage their own personal access tokens and claim up to 32 namespaces without administrator rights. Protected registry capabilities use the verified account identity; request bodies never select the acting account.
 
 Read `namespace-list` for your own inventory. Public namespace metadata omits internal account identifiers. Claiming an existing namespace does not reassign it. An owner may explicitly transfer it to another existing account, using its current revision. Suspension preserves the reservation, and transferring a suspended namespace does not reactivate publication. Owners must transfer their namespaces before their accounts can be deleted.
 
@@ -74,7 +82,7 @@ Unknown compiler and storage faults remain technical failures. A refusal does
 not authorize bypassing ownership, admission or immutable-release checks. Check
 the release and retained sources separately before claiming publication success.
 
-The server compiles against its own published contract catalogue using the same
+The server compiles against its own published Source capability catalogue using the same
 source compiler as local CLI releases. It refuses a result differing from the
 reviewed canonical release. Under the Repository and namespace write fences it
 checks evolution, persists assets and verified editable sources, then publishes

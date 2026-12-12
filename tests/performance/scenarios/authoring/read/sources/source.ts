@@ -27,7 +27,7 @@ export function sourceReadFixture(
     const definition = files.find((file) => file.path === "definition.json")!;
     definition.content = JSON.stringify({ ...JSON.parse(definition.content), version });
     if (large) {
-        const ceiling = (kind === "provider-manifest" ? 512 : 1024) * 1024;
+        const ceiling = 1024 * 1024;
         const padding = large === "expanded" ? ceiling - Buffer.byteLength(definition.content) - 1 : 256 * 1024;
         definition.content += `\n${" ".repeat(padding)}`;
     }
@@ -36,7 +36,7 @@ export function sourceReadFixture(
         Buffer.byteLength(sourceJson) < (large === "expanded" ? 8 : 1) * 1024 * 1024,
         "source-reader-output-bound",
     );
-    if (large === "expanded" && kind !== "provider-manifest") {
+    if (large === "expanded") {
         assertCondition(sourceJson.length > 1024 * 1024, "source-reader-expanded-volume");
     }
     return { ...base, version, sourceJson, files };
@@ -49,6 +49,6 @@ export function sourceReadInput(source: AuthoredSource, capability: string) {
     return {
         namespace: source.namespace,
         version: source.version,
-        [`${source.kind === "provider-manifest" ? "provider" : source.kind}Id`]: source.id,
+        [`${source.kind}Id`]: source.id,
     };
 }

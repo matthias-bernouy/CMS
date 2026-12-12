@@ -5,7 +5,7 @@ export const catalogueListInputSchema = z.strictObject({
     kind: contractString({
         minLength: 1,
         maxLength: 32,
-        enum: ["collection", "source", "contract", "provider-manifest"],
+        enum: ["collection", "source"],
     }),
     limit: z.int().min(1).max(256),
     cursor: contractString({ minLength: 1, maxLength: 1024 }).optional(),
@@ -24,7 +24,7 @@ export const catalogueListOutputSchema = z
                         kind: contractString({
                             minLength: 1,
                             maxLength: 32,
-                            enum: ["collection", "source", "contract", "provider-manifest"],
+                            enum: ["collection", "source"],
                         }),
                         publisherId: contractString({ minLength: 1, maxLength: 96 }),
                         id: contractString({ minLength: 1, maxLength: 193 }),

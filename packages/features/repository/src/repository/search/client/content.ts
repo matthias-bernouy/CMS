@@ -4,10 +4,7 @@ import { verifyStoredWorkflowManifest } from "@bernouy/workflows/manifest";
 import { RepositoryDiscoveryError } from "../core/errors";
 import { CollectionValidationError } from "repository/collections/core/errors";
 import { ReleaseValidationError } from "@bernouy/ulvia-sources/language";
-import { ProviderManifestValidationError } from "@bernouy/ulvia-sources/execution";
 import { verifyStoredCollectionRelease } from "repository/collections/core/admission/collectionArtifact";
-import { verifyStoredContractReleaseJson } from "@bernouy/ulvia-sources/language";
-import { verifyStoredProviderManifestJson } from "@bernouy/ulvia-sources/execution";
 import { parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
 import type { RepositoryDiscoverySource, RepositoryResourceReference } from "repository/repository/search/interfaces";
 
@@ -73,16 +70,6 @@ export async function readResourceContent(
                 throw new RepositoryDiscoveryError("RELEASE_MISMATCH");
             }
             payload = artifact.release;
-        } else if (reference.kind === "contract") {
-            const artifact = await verifyStoredContractReleaseJson(bytes, reference.digest as `sha256:${string}`);
-            if (
-                artifact.release.publisherId !== reference.publisherId ||
-                artifact.release.contractId !== reference.id ||
-                artifact.release.version !== reference.version
-            ) {
-                throw new RepositoryDiscoveryError("RELEASE_MISMATCH");
-            }
-            payload = artifact.release;
         } else if (reference.kind === "workflow") {
             const artifact = verifyStoredWorkflowManifest(
                 new TextDecoder("utf-8", { fatal: true }).decode(bytes),
@@ -97,15 +84,7 @@ export async function readResourceContent(
             }
             payload = artifact.manifest;
         } else {
-            const artifact = await verifyStoredProviderManifestJson(bytes, reference.digest as `sha256:${string}`);
-            if (
-                artifact.manifest.provenance.publisherId !== reference.publisherId ||
-                artifact.manifest.providerId !== reference.id ||
-                artifact.manifest.version !== reference.version
-            ) {
-                throw new RepositoryDiscoveryError("RELEASE_MISMATCH");
-            }
-            payload = artifact.manifest;
+            throw new RepositoryDiscoveryError("INVALID_INPUT", "Unsupported resource kind");
         }
         if (!payload) {
             throw new RepositoryDiscoveryError("NOT_FOUND");
@@ -119,7 +98,6 @@ export async function readResourceContent(
         if (
             error instanceof CollectionValidationError ||
             error instanceof ReleaseValidationError ||
-            error instanceof ProviderManifestValidationError ||
             error instanceof TypeError
         ) {
             throw new RepositoryDiscoveryError("RELEASE_MISMATCH");

@@ -16,13 +16,13 @@ test("source history retains eight distinct versions per kind and discards each 
     const model = sourceModel();
     const state = sourceReadState(model.calls, model.context.namespace, implementation, [
         "collection",
-        "contract",
-        "provider-manifest",
+        "source",
+        "workflow",
     ]);
     await state.initialize("history");
     expect(state.published).toHaveLength(24);
     expect(new Set(state.published.map((row) => row.digest)).size).toBe(24);
-    for (const kind of ["collection", "contract", "provider-manifest"] as const) {
+    for (const kind of ["collection", "source", "workflow"] as const) {
         expect(state.latest(kind).source.version).toBe("1.0.7");
     }
     expect(model.prepared.size).toBe(0);
