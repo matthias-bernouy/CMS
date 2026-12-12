@@ -9,6 +9,7 @@ import type {
 import type { FeatureServiceCompatibility } from "ulvia-sdk/interfaces/features";
 import { sourceFeature } from "./feature";
 import { assertDefaultSourcePolicy } from "./policy";
+import { sourceDelegationToExecution } from "@bernouy/ulvia-sources/execution";
 
 export function defineSource<const Definition extends SourceDefinition>(
     definition: Definition & FeatureServiceCompatibility<NoInfer<SourceFeature<Definition>>>,
@@ -49,7 +50,7 @@ export function implementSource(
     }
     const policy = {
         requires: source.requires.map(({ sourceId: contractId, ...rest }) => ({ ...rest, contractId })),
-        ...(source.delegation ? { delegation: source.delegation } : {}),
+        ...(source.delegation ? { delegation: sourceDelegationToExecution(source.delegation) } : {}),
     };
     const feature = sourceFeature(source);
     if (!options.handlers) {

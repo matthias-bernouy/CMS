@@ -1,5 +1,5 @@
 import type { CapabilityApi, ReleaseDigest } from "@bernouy/ulvia-sources/language";
-import type { ConnectionPolicy, ProviderDelegationPolicy } from "@bernouy/ulvia-sources/execution";
+import type { ConnectionPolicy } from "@bernouy/ulvia-sources/execution";
 
 export interface SourceReference {
     readonly sourceId: string;
@@ -16,6 +16,18 @@ export interface SourceRequirement {
 
 export type SourceConnection = ConnectionPolicy;
 
+export interface SourceDelegationSelector {
+    readonly sourceId: string;
+    readonly capabilityId: string;
+    readonly effect: "query" | "command" | "*";
+    readonly sensitive?: boolean;
+}
+
+export interface SourceDelegationPolicy {
+    readonly sources: readonly string[];
+    readonly allow: readonly SourceDelegationSelector[];
+}
+
 /** One immutable public artifact; execution is supplied and approved separately. */
 export interface SourceRelease extends CapabilityApi {
     readonly kind: "source";
@@ -26,5 +38,5 @@ export interface SourceRelease extends CapabilityApi {
     readonly extends?: SourceReference;
     readonly connection?: SourceConnection;
     readonly requires: readonly SourceRequirement[];
-    readonly delegation?: ProviderDelegationPolicy;
+    readonly delegation?: SourceDelegationPolicy;
 }

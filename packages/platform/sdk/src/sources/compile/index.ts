@@ -5,6 +5,7 @@ import {
     verifySourceReferences,
     normalizeSourceRequirements,
     normalizeSourceDelegation,
+    sourceDelegationFromExecution,
 } from "@bernouy/ulvia-sources/execution";
 import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { retainSourceBuild } from "../plan";
@@ -41,7 +42,7 @@ export async function compileSource<Dependencies>(
         (await sourceExecutionProjection(source)).api.digest !== claim.digest ||
         canonicalizeIJson(source.release.requires) !== canonicalizeIJson(requirements) ||
         canonicalizeIJson(source.release.delegation ?? null) !==
-            canonicalizeIJson(normalizeSourceDelegation(claim.delegation) ?? null)
+            canonicalizeIJson(normalizeSourceDelegation(sourceDelegationFromExecution(claim.delegation)) ?? null)
     ) {
         throw new TypeError("Source declaration disagrees with its code-owned implementation");
     }

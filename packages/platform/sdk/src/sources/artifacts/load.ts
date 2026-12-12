@@ -6,6 +6,7 @@ import {
     verifySourceReferences,
     normalizeSourceRequirements,
     normalizeSourceDelegation,
+    sourceDelegationToExecution,
 } from "@bernouy/ulvia-sources/execution";
 import type { ContractImplementation, CompiledImplementations } from "ulvia-sdk/interfaces/providers";
 import { captureImplementations } from "ulvia-sdk/compiler/implementations/capture";
@@ -51,9 +52,7 @@ export async function loadSourceBuild<Dependencies>(
             ) {
                 throw new TypeError("Source runtime claims do not match exact verified declarations");
             }
-            const required = normalizeSourceRequirements(
-                claim.requires.map(({ contractId: sourceId, ...entry }) => ({ ...entry, sourceId })),
-            );
+            const required = normalizeSourceRequirements(claim.requires);
             for (const requirement of required) {
                 const declared = source.release.requires.find(
                     (entry) =>
@@ -70,7 +69,14 @@ export async function loadSourceBuild<Dependencies>(
                 throw new TypeError("Source runtime delegation policy differs from captured code");
             }
             await verifySourceReferences(source, sources);
-            return { ...claim, contractId, digest };
+            const { requires, delegation, ...identity } = claim;
+            return {
+                ...identity,
+                contractId,
+                digest,
+                requires: requires.map(({ sourceId: contractId, ...entry }) => ({ ...entry, contractId })),
+                ...(delegation ? { delegation: sourceDelegationToExecution(delegation) } : {}),
+            };
         }),
     );
     if (canonicalizeIJson(claims) !== canonicalizeIJson(build.implementations)) {

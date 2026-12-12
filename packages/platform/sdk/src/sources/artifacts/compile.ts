@@ -1,6 +1,6 @@
 import { deepFreeze } from "@bernouy/ulvia-sources/language/protocol";
 import type { AdmittedSourceRelease } from "@bernouy/ulvia-sources";
-import { sourceExecutionProjection } from "@bernouy/ulvia-sources/execution";
+import { sourceExecutionProjection, sourceDelegationFromExecution } from "@bernouy/ulvia-sources/execution";
 import type { CompiledImplementations } from "ulvia-sdk/interfaces/providers";
 import { providerPlan } from "ulvia-sdk/compiler/plan";
 import type { SourceImplementationArtifact } from "./interfaces";
@@ -32,7 +32,7 @@ export async function createSourceImplementationArtifact<Dependencies>(
         kind: "ulvia-sdk-source-runtime/v1" as const,
         sources: capturedSources.map(({ canonicalJson, digest }) => ({ canonicalJson, digest })),
         implementations: await Promise.all(
-            capturedClaims.map(async ({ contractId: sourceId, digest: apiDigest, ...claims }) => {
+            capturedClaims.map(async ({ contractId: sourceId, digest: apiDigest, requires, delegation, ...claims }) => {
                 const source = capturedSources.find(
                     ({ release }) => release.sourceId === sourceId && release.version === claims.version,
                 );
@@ -43,7 +43,14 @@ export async function createSourceImplementationArtifact<Dependencies>(
                 ) {
                     throw new TypeError("Executable source is missing its exact declaration or connection policy");
                 }
-                return { ...claims, sourceId, sourceDigest: source.digest, apiDigest };
+                return {
+                    ...claims,
+                    sourceId,
+                    sourceDigest: source.digest,
+                    apiDigest,
+                    requires: requires.map(({ contractId: sourceId, ...entry }) => ({ ...entry, sourceId })),
+                    ...(delegation ? { delegation: sourceDelegationFromExecution(delegation) } : {}),
+                };
             }),
         ),
     };

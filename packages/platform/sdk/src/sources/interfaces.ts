@@ -1,4 +1,9 @@
-import type { SourceConnection, SourceRequirement, AdmittedSourceRelease } from "@bernouy/ulvia-sources";
+import type {
+    SourceConnection,
+    SourceRequirement,
+    SourceDelegationPolicy,
+    AdmittedSourceRelease,
+} from "@bernouy/ulvia-sources";
 import type { FeatureDefinition, FeatureServices } from "ulvia-sdk/interfaces/features";
 import type { ContractImplementation, ProviderDefinition, HandlerFactories } from "ulvia-sdk/interfaces/providers";
 import type { ContractHandlers } from "ulvia-sdk/interfaces/handlers";
@@ -11,7 +16,7 @@ export interface SourceDefinition extends Omit<FeatureDefinition, "contractId" |
     readonly extends?: SourceDefinition;
     readonly connection?: Pick<ProviderDefinition<never>, keyof SourceConnection>;
     readonly requires: readonly SourceRequirement[];
-    readonly delegation?: ContractImplementation<never>["delegation"];
+    readonly delegation?: SourceDelegationPolicy;
 }
 
 export type SourceFeature<Source extends SourceDefinition> = Omit<Source, "extends"> & {

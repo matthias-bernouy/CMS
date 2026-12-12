@@ -3,6 +3,8 @@ export type {
     SourceConnection,
     SourceReference,
     SourceRequirement,
+    SourceDelegationPolicy,
+    SourceDelegationSelector,
 } from "ulvia-sources/interfaces/SourceRelease";
 export type { AdmittedSourceRelease, SourceReleaseReader } from "ulvia-sources/interfaces/SourceAdmission";
 export { admitSourceRelease, inspectSourceRelease } from "ulvia-sources/core/admission/index";

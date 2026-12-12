@@ -5,4 +5,6 @@ export { verifySourceReferences } from "ulvia-sources/core/execution/references"
 export {
     normalizeSourceRequirements,
     normalizeSourceDelegation,
+    sourceDelegationFromExecution,
+    sourceDelegationToExecution,
 } from "ulvia-sources/core/execution/policy";

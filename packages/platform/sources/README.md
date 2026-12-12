@@ -41,3 +41,8 @@ instance/site scope, remote account and remote runtime audience. Reports may onl
 observe that exact target; they cannot add permissions or approvals. These pure
 validators are not yet the normal Gateway/store path. The refactor gates track
 adapter replacement and actual predecessor upgrade evidence separately.
+
+Native dependency records and delegation `allow` selectors use `sourceId`.
+Contract coordinates and mixed old/new selector fields are rejected, including
+in code-owned Source runtime artifact claims. Private execution bridges translate
+coordinates explicitly; they do not add a reader alias or an independent release.

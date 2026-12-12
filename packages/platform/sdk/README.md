@@ -32,7 +32,8 @@ before `createSource` mounts handlers. Loading performs no authored document/fix
 IO and no Zod schema compilation. Hosts still own listeners, identity, authorization,
 durable execution and adapters.
 `implementSource(source, { handlers })` supplies a complete typed alternative,
-including every inherited capability. Its factories receive the alternative's
+including every inherited capability. Source dependencies and delegation selectors
+use native `sourceId` coordinates in descriptions and shipped claims. Its factories receive the alternative's
 own dependencies; compilation and loading never invoke them. A Source may declare
 no new capabilities when it pins an admitted parent. The
 [alternative journey](tests/sources/alternative.test.ts) exercises exact artifacts,

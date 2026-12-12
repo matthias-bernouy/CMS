@@ -351,3 +351,26 @@ not its labels. Its acceptance must preserve these distinctions:
   passed all ten stages after the finite-clock guard review.
   This is a pure model foundation: production stores, normal Gateway paths, mTLS,
   alias/receipt migration and native upgrade acceptance are not wired by this gate.
+
+## Native Source policy and shipped claim coordinates
+
+- Source delegation selectors now use `sourceId`; Source requirements already do.
+  Native readers and normalizers reject old `contractId` selectors and mixed
+  coordinate objects. Policy arrays remain bounded and retain sensitivity/effect
+  semantics through the explicit private engine boundary.
+- Shipped Source artifact implementation claims also use native requirement and
+  delegation coordinates. Claim fields are closed and validated before attachment.
+  Captured policy ordering survives build/load without invoking factories. Missing,
+  old or mixed coordinates refuse before service projection.
+- Explicit build/migration helpers map the retained code engine's policy in each
+  direction. They create no new published Contract/Provider artifact and do not
+  make historical native JSON acceptable. The transitional `apiDigest` still binds
+  the current private code plan until its native receiver replacement.
+- Source/SDK policy acceptance: 139 passed, zero failed, 543 assertions. Aggregate
+  artifact/CLI transfer/discovery and retained-loader controls: 19 passed/83
+  assertions. Negative SDK type fixtures and all ten static checks pass. No extra
+  invocation/storage/network operation is introduced; these policy checks run at
+  definition, admission, build and attachment boundaries.
+- Normal production selection/Gateway models and the earlier full-verify migration
+  and performance-model failures remain pending. Current Source descriptions with
+  delegation receive new canonical hashes; historical bytes are not rewritten.

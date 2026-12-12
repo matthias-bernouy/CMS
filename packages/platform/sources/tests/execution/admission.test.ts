@@ -45,7 +45,7 @@ test("native JSON admission refuses delegation origins absent from its effective
                 ...(await sourceFixture()),
                 delegation: {
                     sources: ["notes.unknown"],
-                    allow: [{ contractId: "*", capabilityId: "*", effect: "query" }],
+                    allow: [{ sourceId: "*", capabilityId: "*", effect: "query" }],
                 },
             },
             emptyReader,

@@ -6,6 +6,7 @@ import { canonicalizeIJson } from "ulvia-sources/language/core/protocol/canonica
 import { deepFreeze } from "ulvia-sources/language/core/protocol/values";
 import { parseProviderManifest } from "ulvia-sources/execution/manifests/core/parsing/parseProviderManifest";
 import { sourceExecutionProjection } from "../projections";
+import { sourceDelegationToExecution } from "./policy";
 
 /** Explicit bridge for current Gateway callers; never publishes or approves an independent artifact. */
 export async function projectSourceExecution(
@@ -62,7 +63,7 @@ export async function projectSourceExecution(
                               version: source.release.version,
                               digest: api.digest,
                               requires: [],
-                              ...(delegation ? { delegation } : {}),
+                              ...(delegation ? { delegation: sourceDelegationToExecution(delegation) } : {}),
                           },
                       ],
                   }),

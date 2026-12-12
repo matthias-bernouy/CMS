@@ -7,6 +7,7 @@ import type {
 import type { AdmittedSourceRelease } from "ulvia-sources/interfaces/SourceAdmission";
 import { sourceHostname } from "./hostname";
 import { admitSourceRelease } from "./admission/index";
+import { sourceDelegationFromExecution } from "./execution/policy";
 
 /** Build/migration boundary: produce single source artifacts from verified execution descriptions. */
 export async function assembleSourceReleases(
@@ -70,7 +71,7 @@ export async function assembleSourceReleases(
                           },
                       }
                     : {}),
-                ...(claim?.delegation ? { delegation: claim.delegation } : {}),
+                ...(claim?.delegation ? { delegation: sourceDelegationFromExecution(claim.delegation) } : {}),
                 ...(parent
                     ? {
                           extends: {

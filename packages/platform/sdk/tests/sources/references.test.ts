@@ -16,7 +16,7 @@ test("borrowed default execution cannot erase parent policies while complete alt
         requires: [required],
         delegation: {
             sources: ["notes.read"],
-            allow: [{ contractId: required.sourceId, capabilityId: "notes.read", effect: "query" }],
+            allow: [{ sourceId: required.sourceId, capabilityId: "notes.read", effect: "query" }],
         },
     });
     const child = defineSource({
@@ -109,7 +109,7 @@ test("Source compilation rejects unknown delegation origins and mismatched code-
         ...notesSource(),
         delegation: {
             sources: ["notes.unknown"],
-            allow: [{ contractId: "*", capabilityId: "*", effect: "query" }],
+            allow: [{ sourceId: "*", capabilityId: "*", effect: "query" }],
         },
     });
     await expect(compileSource(implementSource(source))).rejects.toThrow("Unknown Source delegation origin");
@@ -117,7 +117,10 @@ test("Source compilation rejects unknown delegation origins and mismatched code-
     await expect(
         compileSource({
             ...binding,
-            implementation: { ...binding.implementation, delegation: { ...source.delegation, sources: ["*"] } },
+            implementation: {
+                ...binding.implementation,
+                delegation: { sources: ["*"], allow: [{ contractId: "*", capabilityId: "*", effect: "query" }] },
+            },
         }),
     ).rejects.toThrow("disagrees with its code-owned implementation");
 });
