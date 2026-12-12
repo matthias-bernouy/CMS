@@ -27,6 +27,14 @@ export function createInstanceProvisioningTarget(options: TargetOptions): Offici
     return {
         importManifest: async (plan, execution) => {
             execution.throwIfLeaseLost();
+            if (plan.format !== "ulvia-source/v1" || !plan.sources || !options.providerSource.readSourceReleases) {
+                throw new Error("Provisioning requires exact unified Source state");
+            }
+            for (const source of await options.providerSource.readSourceReleases()) {
+                execution.throwIfLeaseLost();
+                // The complete image-owned set includes approved but currently unselected system APIs.
+                await options.composition.stores.sourceReleases.publish(source);
+            }
             const manifest = await loadOfficialManifest(options.providerSource, plan);
             execution.throwIfLeaseLost();
             await importProviderManifest(

@@ -1,3 +1,4 @@
+import { parseProviderReportPath } from "@bernouy/ulvia-providers/installations";
 import { TRACE_CONTEXT_HEADER } from "@bernouy/logging";
 import {
     DELEGATION_HEADER,
@@ -72,7 +73,7 @@ export class NodeGatewayHttpNetwork implements GatewayHttpNetwork {
         }
         if (
             request.authentication.kind === "provider-control" &&
-            (request.method !== "GET" || !PROVIDER_CONTROL_PATHS.has(request.pathAndQuery))
+            (request.method !== "GET" || parseProviderReportPath(request.pathAndQuery) === null)
         ) {
             throw new TypeError("provider control credential is restricted to Provider metadata endpoints");
         }
@@ -163,8 +164,6 @@ export class NodeGatewayHttpNetwork implements GatewayHttpNetwork {
         return { token: authorization };
     }
 }
-
-const PROVIDER_CONTROL_PATHS = new Set(["/ulvia/report"]);
 
 async function defaultResolveAddresses(hostname: string): Promise<readonly ResolvedAddress[]> {
     const family = isIP(hostname);

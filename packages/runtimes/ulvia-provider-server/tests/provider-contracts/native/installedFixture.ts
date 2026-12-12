@@ -1,6 +1,6 @@
 import type { ProviderInstanceRecord } from "@bernouy/ulvia-provider";
 import { gatewayRoute } from "../../../../../../tests/integration/gateway/fixtures";
-import { ProviderExecutionSupport } from "../../../src/runtime/instances/system/execution/support";
+import { ProviderExecutionSupport } from "../../../src/runtime/instances/system/execution/validation/support";
 import { readInstalledExecution } from "../../../src/runtime/instances/system/execution/installed";
 
 export async function installedFixture() {

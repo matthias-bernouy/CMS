@@ -1,0 +1,17 @@
+{
+    "name": "@bernouy/ulvia-sources",
+    "version": "1.0.0",
+    "description": "Immutable Ulvia source releases, identity and execution projections.",
+    "license": "MIT",
+    "type": "module",
+    "exports": {
+        ".": "./src/exports/index.ts",
+        "./execution": "./src/exports/execution.ts",
+        "./assembly": "./src/exports/assembly.ts"
+    },
+    "dependencies": {
+        "@bernouy/ulvia-contracts": "workspace:*",
+        "@bernouy/ulvia-providers": "workspace:*",
+        "@bernouy/resource-identity": "workspace:*"
+    }
+}

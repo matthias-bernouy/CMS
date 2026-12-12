@@ -4,12 +4,12 @@ import { RepositoryRequestError } from "../../core/errors";
 import { createHash } from "node:crypto";
 import { readFile, readdir } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { stat } from "node:fs/promises";
+import { stat, lstat } from "node:fs/promises";
 import { ensureDurableDirectory } from "../core/durable";
 import { listDirectories, writeImmutableFile } from "../core/immutableFiles";
 import { isRepositoryIdentifier } from "@bernouy/ulvia-contracts/compatibility";
 
-export type ArtifactType = "contracts" | "providers" | "workflows";
+export type ArtifactType = "contracts" | "providers" | "workflows" | "sources";
 export type StoredArtifact = {
     publisherId: string;
     id: string;
@@ -39,7 +39,12 @@ export class LocalArtifactFiles {
         const directory = join(this.root, type, publisherId, resourceName(id));
         await ensureDurableDirectory(directory, this.root);
         if (fixtures.length) {
-            const fixtureRoot = join(this.root, "assets", "contracts", releaseHash(canonicalJson));
+            const fixtureRoot = join(
+                this.root,
+                "assets",
+                type === "sources" ? "sources" : "contracts",
+                releaseHash(canonicalJson),
+            );
             await ensureDurableDirectory(fixtureRoot, this.root);
             for (const fixture of fixtures) {
                 if (!validAssetId(fixture.id)) {
@@ -62,18 +67,30 @@ export class LocalArtifactFiles {
         return true;
     }
 
-    async fixture(canonicalJson: string, assetId: string): Promise<Buffer> {
+    async fixture(
+        canonicalJson: string,
+        assetId: string,
+        type: "contracts" | "sources" = "contracts",
+        expectedBytes?: number,
+    ): Promise<Buffer> {
         if (!validAssetId(assetId)) {
             throw new Error("Invalid fixture asset ID");
         }
-        return readFile(join(this.root, "assets", "contracts", releaseHash(canonicalJson), assetId));
+        const path = join(this.root, "assets", type, releaseHash(canonicalJson), assetId);
+        if (expectedBytes !== undefined) {
+            const metadata = await lstat(path);
+            if (!metadata.isFile() || metadata.size !== expectedBytes) {
+                throw new TypeError("Source asset size or file kind mismatch");
+            }
+        }
+        return readFile(path);
     }
 
-    fixtureBlob(canonicalJson: string, assetId: string): Bun.BunFile {
+    fixtureBlob(canonicalJson: string, assetId: string, type: "contracts" | "sources" = "contracts"): Bun.BunFile {
         if (!validAssetId(assetId)) {
             throw new Error("Invalid fixture asset ID");
         }
-        return Bun.file(join(this.root, "assets", "contracts", releaseHash(canonicalJson), assetId));
+        return Bun.file(join(this.root, "assets", type, releaseHash(canonicalJson), assetId));
     }
 
     async get(type: ArtifactType, publisherId: string, id: string, version: string): Promise<Buffer | null> {
@@ -84,6 +101,22 @@ export class LocalArtifactFiles {
             !VERSION.test(version)
         ) {
             return null;
+        }
+        if (type === "sources") {
+            const metadata = await lstat(this.path(type, publisherId, id, version)).catch(
+                (error: NodeJS.ErrnoException) => {
+                    if (error.code === "ENOENT") {
+                        return null;
+                    }
+                    throw error;
+                },
+            );
+            if (!metadata) {
+                return null;
+            }
+            if (!metadata.isFile() || metadata.size > 8 * 1024 * 1024) {
+                throw new TypeError("Invalid source artifact file or size");
+            }
         }
         return readFile(this.path(type, publisherId, id, version)).catch((error: NodeJS.ErrnoException) => {
             if (error.code === "ENOENT") {

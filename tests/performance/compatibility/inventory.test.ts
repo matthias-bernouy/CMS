@@ -1,3 +1,5 @@
+import { admitContractRelease } from "@bernouy/ulvia-contracts";
+import { loadCompatibleImplementation } from "@bernouy/ulvia-sdk/provider";
 import { expect, test } from "bun:test";
 import { compileOfficialFeatures, compileRetainedFeatures } from "@bernouy/ulvia-provider/build";
 import { inventoryFromBuilds, performanceCapabilityInventory } from "../capabilities/inventory";
@@ -33,8 +35,10 @@ test("every retained exact capability is admitted against its shared executor wi
 
 test("unsupported, duplicated and corrupt compatibility claims fail rather than being silently excluded", async () => {
     const current = await compileOfficialFeatures();
-    const retained = await compileRetainedFeatures();
-    const first = retained[0]!;
+    const pin = current.implementations.find(({ contractId }) => contractId === "ulvia/cms.monitoring")!;
+    const api = current.contracts.find(({ digest }) => digest === pin.digest)!;
+    const previous = await admitContractRelease({ ...api.release, version: "0.9.0" });
+    const first = await loadCompatibleImplementation(current, pin, previous);
     await expect(compatibilityCatalogue(current, [first, first])).rejects.toThrow("Duplicate");
     await expect(
         compatibilityCatalogue(current, [

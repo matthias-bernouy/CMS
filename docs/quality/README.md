@@ -7,6 +7,8 @@ evidence still referenced by active release, incident or benchmark work.
 
 ## Retained reports
 
+- [Unified Sources implementation and review fixes — 2026-12-12](2026-12-11-unified-sources.md).
+- [Bloc presentations: provisional integration review — 2026-12-12](2026-12-12-bloc-presentations-integration-review.md).
 - [Collection lifecycle implementation and validation — 2026-12-11](2026-12-11-collection-lifecycle.md).
 - [Site compositions and catalogue visibility: implementation — 2026-12-10](2026-12-10-slots-catalogue-implementation.md).
 - [Site compositions, catalogue visibility and preparation quotas — 2026-12-10](2026-12-10-slots-catalogue-investigation.md).

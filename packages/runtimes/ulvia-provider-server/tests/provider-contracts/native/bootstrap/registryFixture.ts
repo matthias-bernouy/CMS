@@ -1,16 +1,19 @@
+import { assembleSourceReleases } from "@bernouy/ulvia-sources/assembly";
 import { admitProviderManifest } from "@bernouy/ulvia-providers";
-import { compileRetainedFeatures } from "@bernouy/ulvia-provider/build";
+import { admitContractRelease } from "@bernouy/ulvia-contracts";
 import type { ProviderInstanceRecord } from "@bernouy/ulvia-provider";
 import type { registryInstallationPlan } from "../../../../src/runtime/instances/system/execution/registry";
-import { ProviderExecutionSupport } from "../../../../src/runtime/instances/system/execution/support";
+import { ProviderExecutionSupport } from "../../../../src/runtime/instances/system/execution/validation/support";
 import { repositoryFixture } from "../../official/fixture";
 
 export async function historicalRegistryFixture() {
     const f = await repositoryFixture();
-    const retained = (await compileRetainedFeatures()).find((build) =>
-        build.implementations.some((pin) => pin.contractId === "ulvia/repository" && pin.version === "1.0.0"),
-    )!;
-    const oldAdmission = retained.contracts.find(({ release }) => release.contractId === "ulvia/repository")!;
+    const currentRegistry = f.contracts.find(({ release }) => release.contractId === "ulvia/repository")!;
+    const oldAdmission = Object.freeze({
+        ...(await admitContractRelease({ ...currentRegistry.release, version: "1.99.0" })),
+        documentationAssets: currentRegistry.documentationAssets,
+        fixtureAssets: currentRegistry.fixtureAssets,
+    });
     const catalogue = {
         list: (id: string) => f.catalogue.list(id),
         get: async (id: string, version: string) =>
@@ -20,7 +23,12 @@ export async function historicalRegistryFixture() {
     };
     const manifestEntry = (await f.providers.list("provider-manifest"))[0]!;
     const current = JSON.parse(new TextDecoder().decode(await f.providers.get(manifestEntry)));
-    const oldRegistry = retained.implementations.find((pin) => pin.contractId === "ulvia/repository")!;
+    const oldRegistry = {
+        contractId: oldAdmission.release.contractId,
+        version: oldAdmission.release.version,
+        digest: oldAdmission.digest,
+        requires: [],
+    };
     const admission = await admitProviderManifest(
         {
             ...current,
@@ -70,7 +78,28 @@ export async function historicalRegistryFixture() {
             },
         },
     };
+    const oldSources = await assembleSourceReleases(admission.manifest, [
+        ...f.contracts.filter(({ release }) => release.contractId !== oldAdmission.release.contractId),
+        oldAdmission,
+    ]);
+    const sourcePins = oldSources
+        .filter(({ release }) => pins.some((pin) => pin.contractId === release.sourceId))
+        .map(({ release, digest }) => ({ sourceId: release.sourceId, version: release.version, digest }));
+    instance.systemPlan = {
+        format: "ulvia-source/v1",
+        sources: sourcePins,
+        manifest: {
+            providerId: admission.manifest.providerId,
+            version: admission.manifest.version,
+            digest: admission.digest,
+        },
+        contracts: pins,
+    };
     const stores = {
+        sourceReleases: {
+            get: async (id: string, version: string) =>
+                oldSources.find(({ release }) => release.sourceId === id && release.version === version) ?? null,
+        },
         releases: catalogue,
         manifests: {
             get: async (_id: string, version: string) =>
@@ -83,5 +112,21 @@ export async function historicalRegistryFixture() {
             }),
         },
     } as unknown as Parameters<typeof registryInstallationPlan>[1];
-    return { instance, stores, installed, oldRegistry, current, support: new ProviderExecutionSupport() };
+    return {
+        instance,
+        stores,
+        installed,
+        oldRegistry,
+        current,
+        support: new ProviderExecutionSupport({
+            providerId: admission.manifest.providerId,
+            buildVersion: "1.0.0",
+            releases: [...new ProviderExecutionSupport().releases, oldRegistry],
+            sources: [...f.sources, ...oldSources].map(({ release, digest }) => ({
+                sourceId: release.sourceId,
+                version: release.version,
+                digest,
+            })),
+        }),
+    };
 }

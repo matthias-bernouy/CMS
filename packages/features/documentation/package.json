@@ -21,6 +21,7 @@
         "evaluate": "bun run tests/evaluation.ts"
     },
     "devDependencies": {
-        "@bernouy/text-embeddings": "workspace:*"
+        "@bernouy/text-embeddings": "workspace:*",
+        "@bernouy/ulvia-sources": "workspace:*"
     }
 }

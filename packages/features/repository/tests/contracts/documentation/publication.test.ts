@@ -7,7 +7,6 @@ import { LocalContractReleases } from "repository/repository/filesystem/contract
 import { LocalArtifactFiles } from "repository/repository/filesystem/artifacts/files";
 import { RemoteRepositoryClient } from "repository/repository/publication/client";
 import { loadDocumentedContract } from "repository/providers/sources/documentation/load";
-import { HttpProviderRepository } from "repository/providers/sources/http";
 import { ownerFixture } from "../../repository-http/publicationFixtures";
 import { documented } from "./fixtures";
 
@@ -61,7 +60,12 @@ test("account-authorized publication, immutable HTTP reads, pull and Provider im
         ).toBe(404);
         const pulled = await client.pull(coordinate);
         expect((await admitContractBundleJson(pulled.canonicalJson, pulled.assets)).digest).toBe(f.admission.digest);
-        const source = new HttpProviderRepository("official", server.url.href, { allowInsecureHttp: true });
+        const source = {
+            id: "historical",
+            list: async () => [],
+            get: async () => new TextEncoder().encode(f.admission.canonicalJson),
+            getAsset: async () => f.bytes,
+        };
         const imported = await loadDocumentedContract(source, { ...coordinate, digest: f.admission.digest });
         expect(await imported.documentationAssets?.[0]?.bytes.text()).toBe(new TextDecoder().decode(f.bytes));
         let downloads = 0;

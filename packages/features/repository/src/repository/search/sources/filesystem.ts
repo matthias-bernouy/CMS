@@ -1,3 +1,4 @@
+import { LocalSourceReleases } from "repository/repository/sources/releases/filesystem";
 import { LocalWorkflowReleases } from "../../filesystem/artifacts/workflows";
 import { RepositoryDiscoveryError } from "../core/errors";
 import { latestReleaseRows } from "../core/corpus";
@@ -8,11 +9,12 @@ import { LocalCollectionRepository } from "../../filesystem/artifacts/collection
 import { LocalArtifactFiles } from "../../filesystem/artifacts/files";
 import { LocalContractReleases } from "../../filesystem/contracts";
 import { LocalProviderReleases } from "../../filesystem/providers";
-import { collectionRows, contractRow, providerRow, workflowRow } from "./rows";
+import { collectionRows, contractRow, providerRow, workflowRow, searchRow } from "./rows";
 import type { RepositorySearchSnapshot, RepositorySearchRow } from "../interfaces";
 
 /** Derived metadata only: never reads collection assets or contract documentation bodies. */
 export class FilesystemRepositorySearchSource {
+    private readonly sources: LocalSourceReleases;
     private readonly collections: LocalCollectionRepository;
     private readonly contracts: LocalContractReleases;
     private readonly providers: LocalProviderReleases;
@@ -27,6 +29,7 @@ export class FilesystemRepositorySearchSource {
         private readonly index: FilesystemRepositoryCatalogueIndex,
     ) {
         const files = new LocalArtifactFiles(root);
+        this.sources = new LocalSourceReleases(root);
         this.collections = new LocalCollectionRepository(root);
         this.contracts = new LocalContractReleases(files);
         this.providers = new LocalProviderReleases(files, this.contracts);
@@ -38,6 +41,7 @@ export class FilesystemRepositorySearchSource {
             this.index.list("contracts"),
             this.index.list("providers"),
             this.index.list("workflows"),
+            this.index.list("sources"),
         ]);
         if (this.current && catalogues.every((catalogue, index) => catalogue === this.current!.catalogues[index])) {
             return this.current.snapshot;
@@ -64,8 +68,8 @@ export class FilesystemRepositorySearchSource {
         catalogues: readonly (readonly RepositoryCatalogueEntry[])[],
         revision: string,
     ): Promise<RepositorySearchSnapshot> {
-        const kinds = ["collection", "contract", "provider-manifest", "workflow"] as const;
-        const idKeys = ["collectionId", "contractId", "providerId", "workflowId"] as const;
+        const kinds = ["collection", "contract", "provider-manifest", "workflow", "source"] as const;
+        const idKeys = ["collectionId", "contractId", "providerId", "workflowId", "sourceId"] as const;
         const selected = catalogues.map((entries, index) =>
             latestReleaseRows(
                 entries.map((entry) => ({
@@ -154,6 +158,29 @@ export class FilesystemRepositorySearchSource {
                 throw new RepositoryDiscoveryError("RELEASE_MISMATCH", "Workflow catalogue changed while indexing");
             }
             append([workflowRow(artifact.manifest, artifact.digest)]);
+        }
+        for (const entry of selected[4]!) {
+            const source = await this.sources.get(entry.sourceId!, entry.version);
+            if (!source || source.digest !== entry.digest) {
+                throw new RepositoryDiscoveryError("RELEASE_MISMATCH", "Source catalogue changed while indexing");
+            }
+            const { release, digest } = source;
+            append([
+                searchRow(
+                    {
+                        kind: "source",
+                        publisherId: release.publisherId,
+                        id: release.sourceId,
+                        version: release.version,
+                        digest,
+                    },
+                    release.name,
+                    release.description ?? "",
+                    release.catalogue?.categories ?? [],
+                    [release.sourceId],
+                    release.capabilities.map(({ id, description }) => `${id} ${description}`).join("\n"),
+                ),
+            ]);
         }
         return { revision, rows };
     }

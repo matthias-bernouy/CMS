@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { admitContractBundleJson } from "@bernouy/ulvia-contracts";
-import { compileRetainedFeatures } from "@bernouy/ulvia-provider/build";
+import { readHistoricalContracts } from "@bernouy/ulvia-provider/build";
 import { formsMigrationContracts } from "@bernouy/forms/migration/mongo";
 import { publishContractSet } from "@bernouy/repository/contracts/catalogue";
 import { admitProviderManifest } from "@bernouy/ulvia-providers";
@@ -10,16 +10,16 @@ import { migrationStores } from "../../../../../src/maintenance/forms/stores";
 import { MongoProviderInstanceRegistry } from "../../../../../src/runtime/instances/MongoProviderInstanceRegistry";
 import { instanceDatabaseName } from "../../../../../src/runtime/stores/storageRoots";
 import { loadSystemArtifacts } from "../../../../../src/runtime/instances/system/artifacts";
-import { ProviderExecutionSupport } from "../../../../../src/runtime/instances/system/execution/support";
+import { ProviderExecutionSupport } from "../../../../../src/runtime/instances/system/execution/validation/support";
 import { repositoryFixture } from "../../../official/fixture";
 
 export async function migrationFixture(mongo: MongoClient, version: "1.0.0" | "1.1.0") {
     const bootstrap = await repositoryFixture();
     const artifacts = await loadSystemArtifacts(bootstrap.providers);
     const legacy = (await formsMigrationContracts()).find((item) => item.release.version === version)!;
-    const registrySnapshot = (await compileRetainedFeatures())
-        .flatMap((build) => build.contracts)
-        .find((row) => row.release.contractId === "ulvia/repository" && row.release.version === "1.3.0")!;
+    const registrySnapshot = (await readHistoricalContracts()).find(
+        (row) => row.release.contractId === "ulvia/repository" && row.release.version === "1.3.0",
+    )!;
     const previousRegistry = await admitContractBundleJson(
         registrySnapshot.canonicalJson,
         await Promise.all(
@@ -35,7 +35,9 @@ export async function migrationFixture(mongo: MongoClient, version: "1.0.0" | "1
     const db = mongo.db(instanceDatabaseName(key));
     const stores = migrationStores(db);
     await publishContractSet(stores.releases, [
-        ...bootstrap.contracts.filter((row) => row.release.contractId !== "ulvia/cms.forms"),
+        ...bootstrap.contracts.filter(
+            (row) => !["ulvia/cms.forms", "ulvia/repository"].includes(row.release.contractId),
+        ),
         legacy,
         previousRegistry,
     ]);

@@ -1,4 +1,4 @@
-import type { ExecutionPlan } from "../../instances/system/execution/support";
+import type { ExecutionPlan } from "../../instances/system/execution/validation/support";
 import type { ProviderReleaseRetention } from "@bernouy/repository/providers/installations";
 import type { ProviderManagementGateway } from "@bernouy/repository/providers/management";
 import type { SiteUpgradeStorage } from "@bernouy/repository/upgrades";

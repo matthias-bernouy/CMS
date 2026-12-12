@@ -1,5 +1,8 @@
 /** Exact admitted system resources; initial provisioning reads the image snapshot. Collections stay separate. */
 export type SystemInstallationPlan = Readonly<{
+    /** Absent only in explicit offline predecessor migration inputs. */
+    format?: "ulvia-source/v1";
+    sources?: readonly Readonly<{ sourceId: string; version: string; digest: string }>[];
     manifest: Readonly<{ providerId: string; version: string; digest: string }>;
     contracts: readonly Readonly<{ contractId: string; version: string; digest: string }>[];
 }>;

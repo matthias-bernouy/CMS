@@ -54,6 +54,9 @@
         },
         {
             "path": "../workflows"
+        },
+        {
+            "path": "../../platform/sources"
         }
     ]
 }

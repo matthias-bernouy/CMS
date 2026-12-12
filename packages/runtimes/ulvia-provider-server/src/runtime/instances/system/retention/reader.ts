@@ -1,5 +1,5 @@
 import { readStoredPlan } from "../execution/plan";
-import type { ProviderExecutionSupport } from "../execution/support";
+import type { ProviderExecutionSupport } from "../execution/validation/support";
 import { readInstalledExecution } from "../execution/installed";
 import type { MongoClient } from "mongodb";
 import type { ProviderInstanceRecord } from "@bernouy/ulvia-provider";
@@ -9,7 +9,8 @@ import {
     MongoProviderInstallationStore,
     MongoProviderManifestCatalogue,
 } from "@bernouy/repository/providers/mongo";
-import { MongoReleaseCatalogue } from "@bernouy/repository/contracts/mongo";
+import { MongoSourceCatalogue } from "@bernouy/repository/sources/mongo";
+import { SourceApiCatalogue } from "@bernouy/repository/sources/execution";
 import { CatalogueSelectionDependencies } from "@bernouy/repository/providers/selections";
 import { MongoSiteUpgradeStorage } from "@bernouy/repository/upgrades/mongo";
 import type { ContractSelection } from "@bernouy/ulvia-providers/selections";
@@ -22,23 +23,31 @@ export function managedReleaseReader(
 ): RetentionReader {
     const scope = (instance: ProviderInstanceRecord) => {
         const db = mongo.db(instanceDatabaseName(instance.storageKey));
-        const releases = new MongoReleaseCatalogue(db);
+        const sourceReleases = new MongoSourceCatalogue(db);
+        const releases = new SourceApiCatalogue(sourceReleases);
         const manifests = new MongoProviderManifestCatalogue(db, releases);
         const installations = new MongoProviderInstallationStore(db, manifests, () => new Date().toISOString());
         const selections = new MongoContractSelectionStore(
             db,
             new CatalogueSelectionDependencies(releases, manifests, installations),
         );
-        return { releases, manifests, installations, selections, upgrades: new MongoSiteUpgradeStorage(db) };
+        return {
+            sourceReleases,
+            releases,
+            manifests,
+            installations,
+            selections,
+            upgrades: new MongoSiteUpgradeStorage(db),
+        };
     };
     return {
         assertPlan: async (instance, plan) => {
             await readStoredPlan(plan, scope(instance), support);
         },
         async required(instance, targetNotAdmitted) {
-            const { releases, manifests, installations, selections, upgrades } = scope(instance);
+            const { sourceReleases, releases, manifests, installations, selections, upgrades } = scope(instance);
             if (instance.status === "upgrading" && instance.systemPlan && !targetNotAdmitted) {
-                await readStoredPlan(instance.systemPlan, { releases, manifests }, support);
+                await readStoredPlan(instance.systemPlan, { sourceReleases, releases, manifests }, support);
             }
             const [selected, installed, active] = await Promise.all([
                 selections.get("default"),
@@ -49,7 +58,7 @@ export function managedReleaseReader(
                 instance.status === "ready" || instance.status === "disabled"
                     ? await readInstalledExecution(
                           instance,
-                          { releases, manifests, installations, selections },
+                          { sourceReleases, releases, manifests, installations, selections },
                           support,
                           endpoint,
                       )

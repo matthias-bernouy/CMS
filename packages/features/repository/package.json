@@ -43,7 +43,10 @@
         "./repository/authoring/build": "./src/exports/repository/authoring/build.ts",
         "./features/authoring": "./src/application/authoring/feature.ts",
         "./features/repository": "./src/application/registry/feature.ts",
-        "./features/installations": "./src/application/installations/feature.ts"
+        "./features/installations": "./src/application/installations/feature.ts",
+        "./sources": "./src/exports/providers/sources/index.ts",
+        "./sources/execution": "./src/exports/providers/sources/execution.ts",
+        "./sources/mongo": "./src/exports/providers/sources/mongo.ts"
     },
     "dependencies": {
         "@bernouy/binary-media": "workspace:*",
@@ -62,7 +65,8 @@
         "@bernouy/cms-gateway": "workspace:*",
         "@bernouy/documentation": "workspace:*",
         "@bernouy/browser-capture": "workspace:*",
-        "@bernouy/workflows": "workspace:*"
+        "@bernouy/workflows": "workspace:*",
+        "@bernouy/ulvia-sources": "workspace:*"
     },
     "peerDependencies": {
         "mongodb": "^7.2.0",

@@ -35,9 +35,9 @@ test("a changed binding changes the inventory fingerprint and unresolved impleme
     ).toThrow("Duplicate executable capability");
 });
 
-test("the official executable matrix includes current and retained pins without claiming the discovery template", async () => {
+test("the first Source executable matrix includes current pins without claiming the discovery template", async () => {
     const inventory = await officialCapabilityInventory();
-    expect(inventory.targets.some((target) => target.retained)).toBe(true);
+    expect(inventory.targets.some((target) => target.retained)).toBe(false);
     expect(
         inventory.targets.some(
             (target) =>

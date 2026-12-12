@@ -41,6 +41,7 @@ already been published to a registry.
 
 | Directory | Package | Responsibility |
 | --- | --- | --- |
+| `platform/sources` | `@bernouy/ulvia-sources` | Unified Source admission, identity, exact parent pins, hostnames and comparison. |
 | `platform/contracts` | `@bernouy/ulvia-contracts` | Contract schemas, parsing, validation, admission, bindings, compatibility and release read ports. |
 | `platform/providers` | `@bernouy/ulvia-providers` | Manifest admission, Provider execution models, selection validation, readiness and read ports. |
 | `platform/gateway` | `@bernouy/cms-gateway` | Authorized generic capability invocation, HTTP transport, Provider SDK, authority, identities and audit. |

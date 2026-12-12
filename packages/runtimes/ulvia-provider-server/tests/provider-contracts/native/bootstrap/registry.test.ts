@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import type { InstanceTransitionRecord } from "@bernouy/ulvia-provider";
 import { registryInstallationPlan } from "../../../../src/runtime/instances/system/execution/registry";
 import { readStoredPlan } from "../../../../src/runtime/instances/system/execution/plan";
-import { ProviderExecutionSupport } from "../../../../src/runtime/instances/system/execution/support";
+import { ProviderExecutionSupport } from "../../../../src/runtime/instances/system/execution/validation/support";
 import { assertHostedReleaseRetention } from "../../../../src/runtime/instances/system/retention";
 import { historicalRegistryFixture } from "./registryFixture";
 import { retentionRecords } from "../../../hosting/persistence/retentionFixture";
@@ -19,7 +19,7 @@ test("Registry activation after an image replacement uses the old approved manif
     expect(target.manifest.version).toBe("1.2.0");
     expect(target.manifest.version).not.toBe(f.current.version);
     expect(target.contracts.find(({ contractId }) => contractId === "ulvia/repository")).toMatchObject({
-        version: "1.0.0",
+        version: "1.99.0",
         digest: f.oldRegistry.digest,
     });
     expect(target.contracts.filter(({ contractId }) => contractId !== "ulvia/repository")).toEqual(source.contracts);
@@ -64,6 +64,7 @@ test("missing executable Registry support refuses the old plan without changing 
     const support = new ProviderExecutionSupport({
         providerId: f.support.providerId,
         buildVersion: f.support.buildVersion,
+        sources: f.support.sources,
         releases: f.support.releases.filter(({ contractId }) => contractId !== "ulvia/repository"),
     });
     await expect(

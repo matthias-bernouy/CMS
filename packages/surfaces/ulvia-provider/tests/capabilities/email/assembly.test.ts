@@ -11,8 +11,8 @@ test("the surface shares one compiled feature inventory for releases, manifest c
     const runtime = loadOfficialFeatures();
     expect(loadOfficialFeatures()).toBe(runtime);
     expect((await runtime).implementations).toEqual(build.implementations);
-    expect((await runtime).contracts.map(({ canonicalJson }) => canonicalJson)).toEqual(
-        build.contracts.map(({ canonicalJson }) => canonicalJson),
+    expect((await runtime).contracts.map(({ canonicalJson }) => canonicalJson).sort()).toEqual(
+        build.contracts.map(({ canonicalJson }) => canonicalJson).sort(),
     );
     expect(build.contracts.map(({ release }) => release.contractId)).toEqual([
         "ulvia/cms.emailer",

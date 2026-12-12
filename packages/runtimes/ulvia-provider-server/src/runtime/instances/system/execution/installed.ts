@@ -1,3 +1,5 @@
+import type { ReleaseCatalogue } from "@bernouy/repository/contracts/catalogue";
+import { assertInstalledSources, assertSourcePlanShape } from "./validation/sources";
 import type { ProviderInstanceRecord } from "@bernouy/ulvia-provider";
 import type { ResolvedContract } from "@bernouy/ulvia-contracts";
 import { resolveContract } from "@bernouy/ulvia-contracts";
@@ -5,7 +7,7 @@ import { deepFreeze } from "@bernouy/ulvia-contracts/protocol";
 import { validateProviderRuntimeReport } from "@bernouy/ulvia-providers/installations";
 import type { ProviderRuntimeReport } from "@bernouy/ulvia-providers/installations";
 import type { ProviderStores } from "../../../stores/providerStores";
-import type { ExecutionPlan, ProviderExecutionSupport } from "./support";
+import type { ExecutionPlan, ProviderExecutionSupport } from "./validation/support";
 
 export type InstalledExecution = Readonly<{
     plan: ExecutionPlan;
@@ -13,7 +15,9 @@ export type InstalledExecution = Readonly<{
     report: ProviderRuntimeReport;
 }>;
 
-type Stores = Pick<ProviderStores, "releases" | "manifests" | "installations" | "selections">;
+type Stores = Pick<ProviderStores, "sourceReleases" | "manifests" | "installations" | "selections"> & {
+    releases: ReleaseCatalogue;
+};
 
 /** Reopens exact approved state; never reads a recipe, collection, or remote Repository. */
 export async function readInstalledExecution(
@@ -22,6 +26,12 @@ export async function readInstalledExecution(
     support: ProviderExecutionSupport,
     endpoint: string,
 ): Promise<InstalledExecution> {
+    if (support.sources.length && instance.systemPlan?.format !== "ulvia-source/v1") {
+        throw new Error("Instance requires the explicit unified-sources migration");
+    }
+    if (support.sources.length) {
+        assertSourcePlanShape(instance.systemPlan!, support);
+    }
     const candidates = (await stores.installations.list("default")).filter(
         ({ installation }) => installation.providerId === support.providerId && installation.accountId === instance.id,
     );
@@ -77,6 +87,25 @@ export async function readInstalledExecution(
     ) {
         throw new Error(`Installed Provider contracts do not cover the current selections: ${instance.id}`);
     }
+    const sourcePlan = instance.systemPlan;
+    const pins = sourcePlan?.sources?.filter((pin) =>
+        contracts.some(({ release }) => release.contractId === pin.sourceId),
+    );
+    const plan: ExecutionPlan = {
+        ...(sourcePlan?.format ? { format: sourcePlan.format } : {}),
+        ...(pins ? { sources: pins } : {}),
+        manifest: {
+            providerId: installation.providerId,
+            version: installation.approval.manifestVersion,
+            digest: installation.approval.manifestDigest,
+        },
+        contracts: contracts.map(({ release, digest }) => ({
+            contractId: release.contractId,
+            version: release.version,
+            digest,
+        })),
+    };
+    await assertInstalledSources(plan, stores.sourceReleases, support);
     const report: ProviderRuntimeReport = {
         ...previous,
         account: { id: instance.id, label: instance.label },
@@ -85,18 +114,7 @@ export async function readInstalledExecution(
     // Check the current build range independently from the historical observation.
     validateProviderRuntimeReport(report, manifest.admission, { endpoint, accountId: instance.id });
     return deepFreeze({
-        plan: {
-            manifest: {
-                providerId: installation.providerId,
-                version: installation.approval.manifestVersion,
-                digest: installation.approval.manifestDigest,
-            },
-            contracts: contracts.map(({ release, digest }) => ({
-                contractId: release.contractId,
-                version: release.version,
-                digest,
-            })),
-        },
+        plan,
         contracts,
         report,
     });

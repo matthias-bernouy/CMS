@@ -1,14 +1,9 @@
-import { resourceName } from "@bernouy/ulvia-contracts/protocol";
+import { officialContract } from "../../officialSourcesFixture";
+export { officialContract };
 import { resolve } from "node:path";
-import { admitContractReleaseJson } from "@bernouy/ulvia-contracts";
 import { resolveFixtureContract } from "../../ulviaProviderFixture";
 
 export const bootstrap = resolve(import.meta.dir, "../../../../../runtimes/ulvia-cli/dist/bootstrap");
-export async function officialContract(id: string) {
-    return admitContractReleaseJson(
-        await Bun.file(resolve(bootstrap, "contracts/cms", resourceName(id), "definition.json")).text(),
-    );
-}
 export async function resolvedContract(id: string) {
     return resolveFixtureContract(await officialContract(id));
 }

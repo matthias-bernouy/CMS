@@ -1,7 +1,7 @@
 import { expect, spyOn, test } from "bun:test";
 import * as fs from "node:fs/promises";
 import { prepareOfficialResources } from "../../../src/bootstrap/resources";
-import { compileOfficialFeatures, prepareOfficialRetirements } from "@bernouy/ulvia-provider/build";
+import { compileOfficialFeatures, compileOfficialSources } from "@bernouy/ulvia-provider/build";
 test("official releases require only the SDK inventory without scanning an authored repository", async () => {
     const readdir = fs.readdir;
     const read = spyOn(fs, "readdir").mockImplementation((...args: Parameters<typeof fs.readdir>) => {
@@ -15,17 +15,13 @@ test("official releases require only the SDK inventory without scanning an autho
         const features = await compileOfficialFeatures();
         expect(
             resources
-                .filter((resource) => resource.kind === "contract")
+                .filter((resource) => resource.kind === "source")
                 .map((resource) => resource.admission.digest)
                 .sort(),
-        ).toEqual(
-            [...features.contracts, ...(await prepareOfficialRetirements(features.contracts))]
-                .map((contract) => contract.digest)
-                .sort(),
-        );
+        ).toEqual((await compileOfficialSources()).map((contract) => contract.digest).sort());
         expect(read.mock.calls.some(([path]) => String(path).includes("official-repository"))).toBe(false);
         expect(read.mock.calls.some(([path]) => String(path).endsWith("official-repository/contracts"))).toBe(false);
-        expect(resources.filter((resource) => resource.kind === "provider-manifest")).toHaveLength(1);
+        expect(resources.filter((resource) => resource.kind === "provider-manifest")).toHaveLength(0);
         const workflows = resources.filter((resource) => resource.kind === "workflow");
         expect(workflows).toHaveLength(3);
         expect(workflows.map((row) => row.admission.manifest.workflowId).sort()).toEqual([

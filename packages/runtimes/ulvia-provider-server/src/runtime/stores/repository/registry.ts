@@ -24,7 +24,7 @@ import type { ProviderStores } from "../providerStores";
 
 /** One explicitly enabled registry, isolated by the Provider instance's database and files. */
 export async function createInstanceRepository(
-    stores: Pick<ProviderStores, "db" | "users" | "logger">,
+    stores: Pick<ProviderStores, "db" | "users" | "logger" | "releases">,
     filesDirectory: string,
     instanceId: string,
     model: Embeddings,
@@ -80,7 +80,7 @@ export async function createInstanceRepository(
         uploads,
         search,
         sources: new FilesystemRepositorySourceStore(root),
-        registry: new FilesystemRepositoryPublicationRegistry(root, index, verifier),
+        registry: new FilesystemRepositoryPublicationRegistry(root, index, verifier, stores.releases),
         catalogue: (input, signal) => reads.catalogue(input, signal),
         recipes: (input, signal) => reads.recipes(input, signal),
         release: (coordinate) => reads.release(coordinate),

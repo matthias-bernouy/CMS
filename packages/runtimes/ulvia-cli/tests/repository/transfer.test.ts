@@ -7,8 +7,8 @@ import { RemoteRepositoryClient } from "@bernouy/repository/repository/publicati
 import { runCli } from "../../src/cli";
 import { LocalArtifactFiles, LocalCollectionRepository } from "@bernouy/repository/repository/filesystem";
 import { startTestRepository } from "./fixture";
-import { compileOfficialFeatures } from "@bernouy/ulvia-provider/build";
-import { InMemoryReleaseCatalogue, publishContractSet } from "@bernouy/repository/contracts/catalogue";
+import { InMemorySourceCatalogue, planSourcePublications } from "@bernouy/repository/sources";
+import { compileOfficialSources } from "@bernouy/ulvia-provider/build";
 
 test("CLI push and pull preserve every official artifact kind through a remote repository", async () => {
     const sourceData = await mkdtemp(join(tmpdir(), "ulvia-push-source-"));
@@ -16,10 +16,8 @@ test("CLI push and pull preserve every official artifact kind through a remote r
     const remoteRoot = await mkdtemp(join(tmpdir(), "ulvia-push-target-"));
     const server = startTestRepository(remoteRoot);
     const repositoryRoot = resolve(import.meta.dir, "../../dist/bootstrap");
-    const providerDirectory = join(repositoryRoot, "providers", "primary-provider");
-    const contractIds = (
-        await publishContractSet(new InMemoryReleaseCatalogue(), (await compileOfficialFeatures()).contracts)
-    ).map(({ release }) => release.contractId);
+    const compiled = await planSourcePublications(new InMemorySourceCatalogue(), await compileOfficialSources());
+    const sourceIds = compiled.map(({ release }) => release.sourceId);
     const environment = (data: string) => ({
         ULVIA_DATA_DIR: data,
         ULVIA_REPOSITORY_URL: server.url,
@@ -39,43 +37,37 @@ test("CLI push and pull preserve every official artifact kind through a remote r
             environment: environment(sourceData),
             log: () => undefined,
         });
-        for (const contractId of contractIds) {
-            const directory = join(
-                repositoryRoot,
-                "contracts",
-                ...(contractId.startsWith("ulvia/cms.") ? ["cms"] : []),
-                resourceName(contractId),
-            );
+        for (const sourceId of sourceIds) {
+            const directory = join(repositoryRoot, "sources", resourceName(sourceId));
             const definition = (await Bun.file(join(directory, "definition.json")).json()) as { version: string };
-            const coordinate = `${contractId}@${definition.version}`;
-            await runCli(["push", "contract", coordinate], {
+            const coordinate = `${sourceId}@${definition.version}`;
+            await runCli(["push", "source", coordinate], {
                 environment: environment(sourceData),
                 log: () => undefined,
             });
-            await runCli(["pull", "contract", coordinate], {
+            await runCli(["pull", "source", coordinate], {
                 environment: environment(targetData),
                 log: () => undefined,
             });
         }
 
-        const providerVersion = await definitionVersion(providerDirectory);
-        const providerCoordinate = `ulvia/primary-provider@${providerVersion}`;
-        await runCli(["release", providerDirectory], {
-            environment: environment(sourceData),
-            log: () => undefined,
-        });
-        await runCli(["push", "provider", providerCoordinate], {
-            environment: environment(sourceData),
-            log: () => undefined,
-        });
-        await runCli(["pull", "provider", providerCoordinate], {
-            environment: environment(targetData),
-            log: () => undefined,
-        });
-        const accessVersion = await definitionVersion(join(repositoryRoot, "contracts", "cms", "cms.access"));
+        const index = await Bun.file(join(repositoryRoot, "index.json")).json();
+        for (const path of index.workflows as string[]) {
+            const release = await Bun.file(join(repositoryRoot, path)).json();
+            const coordinate = `${release.workflowId}@${release.version}`;
+            await runCli(["push", "workflow", coordinate], {
+                environment: environment(sourceData),
+                log: () => undefined,
+            });
+            await runCli(["pull", "workflow", coordinate], {
+                environment: environment(targetData),
+                log: () => undefined,
+            });
+        }
+        const accessVersion = await definitionVersion(join(repositoryRoot, "sources", "cms.access"));
         const client = new RemoteRepositoryClient(server.url, await server.claim());
         const accessCoordinate = {
-            kind: "contract",
+            kind: "source",
             publisherId: "ulvia",
             id: "ulvia/cms.access",
             version: accessVersion,
@@ -87,15 +79,15 @@ test("CLI push and pull preserve every official artifact kind through a remote r
                     await fetch(`${server.url}/.cms/call/ulvia/repository/v1/catalogue`, {
                         method: "QUERY",
                         headers: { "content-type": "application/json" },
-                        body: JSON.stringify({ kind: "provider-manifest", limit: 256 }),
+                        body: JSON.stringify({ kind: "source", limit: 256 }),
                     })
                 ).json()) as { releases: unknown[] }
             ).releases,
-        ).toHaveLength(1);
+        ).toHaveLength(sourceIds.length - 1);
         expect(
             (
                 await fetch(
-                    `${server.url}/.cms/call/ulvia/repository/v1/releases/contract/ulvia/ulvia%2Fcms.access/${accessVersion}`,
+                    `${server.url}/.cms/call/ulvia/repository/v1/releases/source/ulvia/ulvia%2Fcms.access/${accessVersion}`,
                 )
             ).status,
         ).toBe(200);
@@ -117,10 +109,11 @@ test("CLI push and pull preserve every official artifact kind through a remote r
             log: () => undefined,
         });
 
-        expect(await new LocalArtifactFiles(join(targetData, "repository")).list("contracts")).toHaveLength(
-            contractIds.length,
+        expect(await new LocalArtifactFiles(join(targetData, "repository")).list("sources")).toHaveLength(
+            sourceIds.length,
         );
-        expect(await new LocalArtifactFiles(join(targetData, "repository")).list("providers")).toHaveLength(1);
+        expect(await new LocalArtifactFiles(join(targetData, "repository")).list("providers")).toHaveLength(0);
+        expect(await new LocalArtifactFiles(join(targetData, "repository")).list("workflows")).toHaveLength(3);
         expect(await new LocalCollectionRepository(join(targetData, "repository")).list()).toHaveLength(1);
 
         const archive = {

@@ -3,6 +3,7 @@ import { cp, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { LocalArtifactFiles } from "@bernouy/repository/repository/filesystem";
+import { LocalSourceReleases } from "@bernouy/repository/sources";
 import { bundledBootstrapSources } from "../../../src/runtime/instances/system/bootstrap";
 import { loadSystemArtifacts } from "../../../src/runtime/instances/system/artifacts";
 
@@ -31,7 +32,7 @@ test("loads the complete official profile and documentation from immutable files
                 ...(await sources.providers.list("contract"))[0]!,
                 digest: `sha256:${"0".repeat(64)}`,
             }),
-        ).rejects.toThrow("digest mismatch");
+        ).rejects.toThrow("reference mismatch");
         expect(network).not.toHaveBeenCalled();
     } finally {
         network.mockRestore();
@@ -45,16 +46,21 @@ test("missing snapshot and corrupt declared documentation fail without a remote 
     });
     try {
         let sources = bundledBootstrapSources(root);
-        await expect(loadSystemArtifacts(sources.providers)).rejects.toThrow("unavailable");
+        await expect(loadSystemArtifacts(sources.providers)).rejects.toThrow("ENOENT");
         await cp(snapshot, root, { recursive: true });
         sources = bundledBootstrapSources(root);
         const entries = await sources.providers.list("contract");
-        const entry = entries.find(({ id, version }) => id === "ulvia/cms.content" && version === "2.1.0")!;
+        const entry = entries.find(({ id, version }) => id === "ulvia/cms.content")!;
         const bytes = await sources.providers.get(entry);
         const canonical = new TextDecoder().decode(bytes);
         const release = JSON.parse(canonical);
         const document = release.documentation[0];
-        const file = new LocalArtifactFiles(root).fixtureBlob(canonical, `docs/${document.path}`);
+        const source = await new LocalSourceReleases(root).get(entry.id, entry.version);
+        const file = new LocalArtifactFiles(root).fixtureBlob(
+            source!.canonicalJson,
+            `docs/${document.path}`,
+            "sources",
+        );
         await Bun.write(file, "corrupt");
         await expect(loadSystemArtifacts(sources.providers)).rejects.toThrow();
         expect(network).not.toHaveBeenCalled();

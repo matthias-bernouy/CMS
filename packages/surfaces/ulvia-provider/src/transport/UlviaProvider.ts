@@ -1,3 +1,4 @@
+import { parseProviderReportPath } from "@bernouy/ulvia-providers/installations";
 import type { SchemaVersionStore } from "@bernouy/cms-gateway/provider/server";
 import { retainResponseResource } from "@bernouy/http-runner";
 import type { HttpMethod, Runner } from "@bernouy/http-runner";
@@ -13,6 +14,9 @@ export type UlviaProviderInstanceRuntime = Readonly<{
     siteId: string;
     contracts: readonly ResolvedContract[];
     report: ProviderRuntimeReport;
+    readSourceReport?: (
+        pin: Readonly<{ sourceId: string; version: string; digest: string }>,
+    ) => Promise<ProviderRuntimeReport | null>;
     dispatcher: ProviderCapabilityRegistry;
     logger?: Logger;
     schemaVersions?: SchemaVersionStore;
@@ -46,7 +50,16 @@ export class UlviaProvider {
                 return unauthorized();
             }
             try {
-                return Response.json(lease.resource.report, { headers: { "Cache-Control": "no-store" } });
+                const url = new URL(request.url);
+                const pin = parseProviderReportPath(url.pathname + url.search);
+                if (pin === null) {
+                    return new Response(null, { status: 400 });
+                }
+                const report = pin ? await lease.resource.readSourceReport?.(pin) : lease.resource.report;
+                if (!report) {
+                    return new Response(null, { status: 404 });
+                }
+                return Response.json(report, { headers: { "Cache-Control": "no-store" } });
             } finally {
                 lease.release();
             }

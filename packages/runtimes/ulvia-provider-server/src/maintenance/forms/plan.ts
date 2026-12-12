@@ -1,10 +1,12 @@
+import { migrationMetadataSupport } from "../system/policy";
+import { priorSourceKinds } from "../system/sourceKinds";
 import { MongoAccountEmailConfigurationStore } from "@bernouy/auth/mongo";
 import type { FormsV1Version, FormsMigrationSummary } from "@bernouy/forms/migration/mongo";
 import { MongoSiteUpgradeStorage } from "@bernouy/repository/upgrades/mongo";
 import { createHash } from "node:crypto";
 import type { MongoClient } from "mongodb";
-import { formsMigrationContracts, formsMigrationVersion, migrateFormsV1 } from "@bernouy/forms/migration/mongo";
-import { ProviderExecutionSupport } from "../../runtime/instances/system/execution/support";
+import { formsMigrationVersion, migrateFormsV1 } from "@bernouy/forms/migration/mongo";
+import { ProviderExecutionSupport } from "../../runtime/instances/system/execution/validation/support";
 import { readInstalledExecution } from "../../runtime/instances/system/execution/installed";
 import { systemUpgradePlan } from "../../runtime/instances/system/execution/upgradePlan";
 import { MongoProviderInstanceRegistry } from "../../runtime/instances/MongoProviderInstanceRegistry";
@@ -12,7 +14,7 @@ import { instanceDatabaseName } from "../../runtime/stores/storageRoots";
 import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
 import { compareContractReleases } from "@bernouy/ulvia-contracts/compatibility";
 import type { LoadedSystemArtifacts } from "../../runtime/instances/system/artifacts";
-import { migrationStores } from "./stores";
+import { migrationStores, sourceExecutionStores } from "./stores";
 import { previewSelection } from "./preview";
 import { inspectConsumers } from "./usage";
 export async function* formsMigrationInstances(
@@ -21,21 +23,8 @@ export async function* formsMigrationInstances(
     endpoint: string,
     skip: ReadonlySet<string> = new Set(),
 ) {
-    const current = new ProviderExecutionSupport(),
-        legacy = await formsMigrationContracts();
-    // Metadata validation only: this support set is never used to mount an executor.
-    const sourceSupport = new ProviderExecutionSupport({
-        providerId: current.providerId,
-        buildVersion: current.buildVersion,
-        releases: [
-            ...current.releases,
-            ...legacy.map((row) => ({
-                contractId: row.release.contractId,
-                version: row.release.version,
-                digest: row.digest,
-            })),
-        ],
-    });
+    const current = new ProviderExecutionSupport();
+    const sourceSupport = await migrationMetadataSupport(current);
     if (
         await mongo
             .db()
@@ -57,6 +46,10 @@ export async function* formsMigrationInstances(
             stores = migrationStores(db);
         if (await new MongoSiteUpgradeStorage(db).getActive("default")) {
             throw new Error(`FORMS_MIGRATION_SITE_TRANSITION:${instance.id}`);
+        }
+        if (instance.systemPlan?.format === "ulvia-source/v1") {
+            await readInstalledExecution(instance, sourceExecutionStores(db), current, endpoint);
+            continue;
         }
         const execution = await readInstalledExecution(instance, stores, sourceSupport, endpoint);
         const sourcePin = execution.plan.contracts.find(
@@ -80,7 +73,17 @@ export async function* formsMigrationInstances(
             }
             const next = artifacts.contracts.find((row) => row.release.contractId === before.contractId);
             const old = await stores.releases.get(before.contractId, before.version);
-            if (!next || !old || !compareContractReleases(old.admission.release, next.release).consumerCompatible) {
+            if (
+                !next ||
+                !old ||
+                (old.admission.digest !== next.digest &&
+                    !compareContractReleases(
+                        old.admission.release,
+                        ["ulvia/repository", "ulvia/cms.installations"].includes(before.contractId)
+                            ? { ...next.release, capabilities: priorSourceKinds(next.release.capabilities) }
+                            : next.release,
+                    ).consumerCompatible)
+            ) {
                 throw new Error(`FORMS_MIGRATION_CONTRACT_INCOMPATIBLE:${before.contractId}`);
             }
         }
@@ -98,6 +101,11 @@ export async function* formsMigrationInstances(
             templates?.installationId !== installed.installation.id
         ) {
             throw new Error("FORMS_MIGRATION_TEMPLATE_SOURCE_REQUIRED");
+        }
+        if (selected.plan.selections.some(({ installationId }) => installationId !== installed.installation.id)) {
+            throw new Error(
+                "SYSTEM_SOURCE_MIGRATION_EXTERNAL_SELECTION:Install a reviewed Source release for external implementations before migrating",
+            );
         }
         const consumers = await inspectConsumers(db, stores, selected, preview, installed.installation.id);
         const data: FormsMigrationSummary = await migrateFormsV1(db, version);

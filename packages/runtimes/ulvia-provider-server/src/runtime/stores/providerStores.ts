@@ -10,7 +10,9 @@ import { observeSelectionCommits } from "./selections/notifications";
 import { createCollectionUpgradeAnalysis } from "./collections/upgradeAnalysis";
 import { CollectionStore } from "@bernouy/repository/collections/installations";
 import { MongoCollectionStorage } from "@bernouy/repository/collections/mongo";
-import { MongoReleaseCatalogue } from "@bernouy/repository/contracts/mongo";
+import { MongoSourceCatalogue } from "@bernouy/repository/sources/mongo";
+import type { ReleaseCatalogue } from "@bernouy/repository/contracts/catalogue";
+import { SourceApiCatalogue } from "@bernouy/repository/sources/execution";
 import { withInstalledCollections } from "@bernouy/repository/collections/content";
 import { CollectionUpgradeService } from "@bernouy/repository/collections/installations";
 import {
@@ -95,7 +97,11 @@ export async function createProviderStores(
         instanceId: env.instanceId,
         cursorKey: env.CMS_SESSION_SECRET,
     });
-    const releases = new MongoReleaseCatalogue(db);
+    const sourceReleases = new MongoSourceCatalogue(db);
+    await sourceReleases.init();
+    const releases: ReleaseCatalogue & Pick<SourceApiCatalogue, "readDocumentation"> = new SourceApiCatalogue(
+        sourceReleases,
+    );
     const manifests = new MongoProviderManifestCatalogue(db, releases);
     const maintenancePages = new MaintenancePages(db, SCOPE_ID);
     await maintenancePages.init();
@@ -278,6 +284,7 @@ export async function createProviderStores(
         contractSecrets,
         emailer,
         identities,
+        sourceReleases,
         releases,
         manifests,
         installations,

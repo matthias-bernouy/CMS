@@ -1,3 +1,5 @@
+import type { AdmittedSourceRelease } from "@bernouy/ulvia-sources";
+import { sourceExecutionProjection } from "@bernouy/ulvia-sources/execution";
 import { resourcePublisher } from "@bernouy/ulvia-contracts/protocol";
 import { loadDocumentedContract } from "@bernouy/repository/providers/sources";
 import type { AdmittedContractRelease, ResolvedContract } from "@bernouy/ulvia-contracts";
@@ -13,8 +15,13 @@ export type LoadedSystemArtifacts = Readonly<{
     plan: SystemInstallationPlan;
     contracts: readonly ResolvedContract[];
     manifest: ProviderManifest;
+    sources: readonly AdmittedSourceRelease[];
 }>;
 export async function loadSystemArtifacts(providers: ProviderRepositorySource): Promise<LoadedSystemArtifacts> {
+    if (!providers.readSourceReleases) {
+        throw new Error("System bootstrap requires the canonical Source catalogue");
+    }
+    const sources = await providers.readSourceReleases();
     const manifestEntry = exactEntry(
         await providers.list("provider-manifest"),
         systemManifest.providerId,
@@ -36,7 +43,24 @@ export async function loadSystemArtifacts(providers: ProviderRepositorySource): 
     }
     return Object.freeze({
         manifest: manifest.manifest,
+        sources,
         plan: Object.freeze({
+            format: "ulvia-source/v1" as const,
+            sources: Object.freeze(
+                admissions.map((api) => {
+                    const source = sources.find(
+                        (candidate) => sourceExecutionProjection(candidate).api.digest === api.digest,
+                    );
+                    if (!source?.release.connection) {
+                        throw new Error("System API is not backed by one executable source");
+                    }
+                    return Object.freeze({
+                        sourceId: source.release.sourceId,
+                        version: source.release.version,
+                        digest: source.digest,
+                    });
+                }),
+            ),
             manifest: Object.freeze({
                 providerId: manifest.manifest.providerId,
                 version: manifest.manifest.version,

@@ -11,6 +11,14 @@ test("review pins the shipped manifest, preserves enabled Registry and binds sou
     const f = await historicalRegistryFixture();
     const { contractId, version, digest } = f.oldRegistry;
     f.installed.observation.report.implementations.push({ contractId, version, digest, status: "ready" });
+    f.instance.systemPlan = {
+        ...f.instance.systemPlan!,
+        sources: [
+            ...f.instance.systemPlan!.sources!,
+            f.support.sources.find((pin) => pin.sourceId === contractId && pin.version === version)!,
+        ],
+        contracts: [...f.instance.systemPlan!.contracts, { contractId, version, digest }],
+    };
     const before = structuredClone(f.installed);
     const resources = await repositoryFixture();
     const system = new SystemBootstrap(resources);
@@ -25,8 +33,8 @@ test("review pins the shipped manifest, preserves enabled Registry and binds sou
         f.installed.installation.endpoint,
     );
     expect(review.source.manifest.version).toBe("1.2.0");
-    expect(review.target.manifest.version).toBe("2.3.0");
-    expect(review.target.contracts.find(({ contractId }) => contractId === "ulvia/repository")?.version).toBe("1.7.0");
+    expect(review.target.manifest.version).toBe("3.0.0");
+    expect(review.target.contracts.find(({ contractId }) => contractId === "ulvia/repository")?.version).toBe("2.0.0");
     expect(review.planDigest).toMatch(/^sha256:[a-f0-9]{64}$/u);
     const other = await reviewSystemUpgrade(
         f.instance,

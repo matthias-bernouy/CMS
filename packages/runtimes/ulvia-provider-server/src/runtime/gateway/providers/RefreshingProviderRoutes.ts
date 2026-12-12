@@ -118,7 +118,11 @@ export class RefreshingProviderRoutes implements GatewayRouteResolver {
             if (!token) {
                 throw new Error("Provider report credential unavailable");
             }
-            const report = await this.options.readReport(source.endpoint, token);
+            const report = await this.options.readReport(
+                source.endpoint,
+                token,
+                route.manifest.admission.manifest.source,
+            );
             await this.options.installations.recordObservation(
                 { siteId: source.siteId, installationId: source.id },
                 route.installation.revision,

@@ -3,8 +3,12 @@ import { createHash } from "node:crypto";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { compileOfficialFeatures, compileOfficialManifest } from "@bernouy/ulvia-provider/build";
-import { createImplementationArtifact } from "@bernouy/ulvia-sdk/build";
+import {
+    compileOfficialFeatures,
+    compileOfficialManifest,
+    compileOfficialSources,
+} from "@bernouy/ulvia-provider/build";
+import { createSourceImplementationArtifact } from "@bernouy/ulvia-sdk/build";
 import { InMemoryReleaseCatalogue, publishContractSet } from "@bernouy/repository/contracts/catalogue";
 import { writeExecutionSupport } from "../../infra/execution-support";
 
@@ -31,10 +35,10 @@ test("runtime metadata is reproducible from SDK sources in an empty output tree 
     const catalogue = new InMemoryReleaseCatalogue();
     await publishContractSet(catalogue, compiled.contracts);
     const provider = await compileOfficialManifest(catalogue, compiled);
-    const runtimeArtifact = createImplementationArtifact(compiled);
+    const runtimeArtifact = createSourceImplementationArtifact(compiled, await compileOfficialSources());
     const routingContract = compiled.contracts.find(({ release }) => release.contractId === "ulvia/provider.routing")!;
     for (const [path, value] of [
-        ["providers/primary-provider/definition.json", provider.canonicalJson],
+        ["execution-host.json", provider.canonicalJson],
         ["contracts/provider.routing/definition.json", routingContract.canonicalJson],
         ["feature-runtime.json", JSON.stringify(runtimeArtifact)],
     ]) {
@@ -58,9 +62,9 @@ test("runtime metadata is reproducible from SDK sources in an empty output tree 
         expect(support.buildVersion).toBe("test-build");
         for (const pin of runtime.implementations) {
             expect(support.releases).toContainEqual({
-                contractId: pin.contractId,
+                contractId: pin.sourceId,
                 version: pin.version,
-                digest: pin.digest,
+                digest: pin.apiDigest,
             });
         }
         const routing = JSON.parse(bytes[3]!.toString());

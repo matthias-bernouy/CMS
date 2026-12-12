@@ -95,3 +95,6 @@ export { schemaDescriptorWire } from "@bernouy/ulvia-contracts/resolution";
 
 export { defineWorkflow } from "ulvia-sdk/definitions/protocols/workflows/defineWorkflow";
 export type { WorkflowManifest, WorkflowDefinition, WorkflowStep, WorkflowExpression } from "@bernouy/ulvia-workflows";
+
+export { defineSource, implementSource } from "ulvia-sdk/sources/definition";
+export type { SourceDefinition, SourceServices, SourceImplementation } from "ulvia-sdk/sources/interfaces";

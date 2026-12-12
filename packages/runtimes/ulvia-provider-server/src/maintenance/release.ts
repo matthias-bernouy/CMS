@@ -25,7 +25,11 @@ async function review(
         forms: forms.forms,
         versions: forms.versions,
         submissions: forms.submissions,
-        migrations: [...(system.instances ? ["http-system-v2"] : []), ...forms.migrations],
+        migrations: [
+            ...(system.instances > system.sourceEpoch ? ["http-system-v2"] : []),
+            ...(system.instances || forms.instances ? ["unified-sources-v1"] : []),
+            ...forms.migrations,
+        ],
     };
     return { plan, system, forms, skip };
 }

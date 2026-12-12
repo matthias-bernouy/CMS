@@ -13,9 +13,9 @@ export class SystemBootstrap implements SystemInstallationSource {
     }
     async current(): Promise<SystemInstallationPlan> {
         const { plan } = await this.artifacts();
-        return deepFreeze({
-            ...plan,
-            contracts: plan.contracts.filter(
+        return subset(
+            plan,
+            plan.contracts.filter(
                 ({ contractId }) =>
                     contractId !== "ulvia/repository" &&
                     contractId !== "ulvia/cms.hosting" &&
@@ -23,41 +23,41 @@ export class SystemBootstrap implements SystemInstallationSource {
                     contractId !== "ulvia/provider.tls" &&
                     contractId !== "ulvia/cluster.logs",
             ),
-        });
+        );
     }
     async control(): Promise<SystemInstallationPlan> {
         const { plan } = await this.artifacts();
-        return deepFreeze({
-            ...plan,
-            contracts: plan.contracts.filter(
+        return subset(
+            plan,
+            plan.contracts.filter(
                 ({ contractId }) =>
                     contractId !== "ulvia/repository" &&
                     contractId !== "ulvia/provider.routing" &&
                     contractId !== "ulvia/provider.tls" &&
                     contractId !== "ulvia/cluster.logs",
             ),
-        });
+        );
     }
     async routing(): Promise<SystemInstallationPlan> {
         const { plan } = await this.artifacts();
-        return deepFreeze({
-            ...plan,
-            contracts: plan.contracts.filter(({ contractId }) => contractId === "ulvia/provider.routing"),
-        });
+        return subset(
+            plan,
+            plan.contracts.filter(({ contractId }) => contractId === "ulvia/provider.routing"),
+        );
     }
     async tls(): Promise<SystemInstallationPlan> {
         const { plan } = await this.artifacts();
-        return deepFreeze({
-            ...plan,
-            contracts: plan.contracts.filter(({ contractId }) => contractId === "ulvia/provider.tls"),
-        });
+        return subset(
+            plan,
+            plan.contracts.filter(({ contractId }) => contractId === "ulvia/provider.tls"),
+        );
     }
     async clusterLogs(): Promise<SystemInstallationPlan> {
         const { plan } = await this.artifacts();
-        return deepFreeze({
-            ...plan,
-            contracts: plan.contracts.filter(({ contractId }) => contractId === "ulvia/cluster.logs"),
-        });
+        return subset(
+            plan,
+            plan.contracts.filter(({ contractId }) => contractId === "ulvia/cluster.logs"),
+        );
     }
     async upgrade(source: SystemInstallationPlan): Promise<SystemInstallationPlan> {
         return systemUpgradePlan(source, await this.artifacts());
@@ -90,4 +90,9 @@ export class SystemBootstrap implements SystemInstallationSource {
         }
         return this.pending;
     }
+}
+
+function subset(plan: SystemInstallationPlan, contracts: SystemInstallationPlan["contracts"]): SystemInstallationPlan {
+    const ids = new Set(contracts.map(({ contractId }) => contractId));
+    return deepFreeze({ ...plan, contracts, sources: plan.sources?.filter(({ sourceId }) => ids.has(sourceId)) });
 }

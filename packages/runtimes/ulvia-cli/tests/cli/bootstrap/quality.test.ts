@@ -37,7 +37,7 @@ test("regenerating bootstrap preserves declarations at the configured TypeScript
 
 test("SDK bootstrap retains the exact system APIs without a collection index", async () => {
     const artifacts = await buildOfficialBootstrapArtifacts();
-    expect(Object.keys(artifacts.contracts)).toHaveLength(21);
+    expect(Object.keys(artifacts.sources)).toHaveLength(21);
     const root = await mkdtemp(join(tmpdir(), "ulvia-bootstrap-core-"));
     try {
         await writeOfficialBootstrapArtifacts(root, artifacts);
@@ -45,8 +45,8 @@ test("SDK bootstrap retains the exact system APIs without a collection index", a
         const repository = join(root, "repository");
         expect(await new FilesystemCollectionRepository("core", repository).list()).toEqual([]);
         const providers = new FilesystemProviderRepository("core", repository);
-        expect(await providers.list("contract")).toHaveLength(21 + artifacts.retirements.length);
-        expect(await providers.list("provider-manifest")).toHaveLength(1);
+        expect(await providers.list("contract")).toHaveLength(21);
+        expect(await providers.list("provider-manifest")).toHaveLength(19);
         const files = new LocalArtifactFiles(repository);
         const workflows = new LocalWorkflowReleases(files, new LocalContractReleases(files));
         const rows = await workflows.listMetadata();
@@ -71,21 +71,15 @@ test("the compiled official snapshot retains exact release and asset bytes throu
     const root = await mkdtemp(join(tmpdir(), "ulvia-bootstrap-build-"));
     try {
         await writeOfficialBootstrapArtifacts(root, artifacts);
-        for (const [id, bytes] of Object.entries(artifacts.contracts)) {
-            const segments = id.startsWith("ulvia/cms.")
-                ? ["contracts", "cms", resourceName(id)]
-                : ["contracts", resourceName(id)];
+        for (const [id, bytes] of Object.entries(artifacts.sources)) {
+            const segments = ["sources", resourceName(id)];
             expect((await readFile(join(root, ...segments, "definition.json"), "utf8")).trim()).toBe(bytes);
         }
-        for (const asset of artifacts.contractAssets) {
-            const segments = asset.contractId.startsWith("ulvia/cms.")
-                ? ["contracts", "cms", resourceName(asset.contractId)]
-                : ["contracts", resourceName(asset.contractId)];
+        for (const asset of artifacts.sourceAssets) {
+            const segments = ["sources", resourceName(asset.sourceId)];
             expect((await readFile(join(root, ...segments, asset.id))).equals(Buffer.from(asset.bytes))).toBe(true);
         }
-        expect((await readFile(join(root, "providers", "primary-provider", "definition.json"), "utf8")).trim()).toBe(
-            artifacts.provider,
-        );
+        expect((await readFile(join(root, "execution-host.json"), "utf8")).trim()).toBe(artifacts.executionHost);
     } finally {
         await rm(root, { recursive: true, force: true });
     }

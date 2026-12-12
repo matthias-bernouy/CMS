@@ -39,7 +39,7 @@ export const artifactCommitOutputSchema = z
         kind: contractString({
             minLength: 1,
             maxLength: 32,
-            enum: ["collection", "contract", "provider-manifest", "workflow"],
+            enum: ["collection", "source", "contract", "provider-manifest", "workflow"],
         }),
         added: z.boolean(),
         digest: contractString({ minLength: 1, maxLength: 71 }),
@@ -48,7 +48,11 @@ export const artifactCommitOutputSchema = z
 
 export const publicationCommitOutputSchema = z
     .strictObject({
-        kind: contractString({ minLength: 1, maxLength: 32, enum: ["collection", "contract", "provider-manifest"] }),
+        kind: contractString({
+            minLength: 1,
+            maxLength: 32,
+            enum: ["collection", "source", "contract", "provider-manifest"],
+        }),
         added: z.boolean(),
         digest: contractString({ minLength: 1, maxLength: 71 }),
     })

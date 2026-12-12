@@ -5,7 +5,7 @@ import { resolve } from "node:path";
 import {
     ProviderExecutionSupport,
     UnsupportedExecutionReleaseError,
-} from "../../../../src/runtime/instances/system/execution/support";
+} from "../../../../src/runtime/instances/system/execution/validation/support";
 import { assertHostedReleaseRetention } from "../../../../src/runtime/instances/system/retention";
 import { installedFixture } from "../installedFixture";
 import { retentionRecords } from "../../../hosting/persistence/retentionFixture";
@@ -52,13 +52,7 @@ test("unfinished provisioning still requires its exact kit and cannot silently u
 
 test("the official manifest only claims exact implementations supported by this build", async () => {
     const manifest = JSON.parse(
-        await readFile(
-            resolve(
-                import.meta.dir,
-                "../../../../../ulvia-cli/dist/bootstrap/providers/primary-provider/definition.json",
-            ),
-            "utf8",
-        ),
+        await readFile(resolve(import.meta.dir, "../../../../../ulvia-cli/dist/bootstrap/execution-host.json"), "utf8"),
     );
     const support = new ProviderExecutionSupport();
     expect(manifest.providerId).toBe(support.providerId);

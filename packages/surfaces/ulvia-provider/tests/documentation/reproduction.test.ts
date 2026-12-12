@@ -14,7 +14,7 @@ test("a fresh HTTP client can discover the reproduction workflow and its exact s
         resolve: async () => ({ revision: "1", releases: [authoring, installations] }),
         isCurrent: async () => true,
         read: async (reference) =>
-            Bun.file(resolve(bootstrap, "contracts/cms", resourceName(reference.contractId), "docs", reference.path)),
+            Bun.file(resolve(bootstrap, "sources", resourceName(reference.contractId), "docs", reference.path)),
     });
     const dispatcher = new DefaultProviderCapabilityDispatcher();
     await mountInstallations(dispatcher, { documentation });

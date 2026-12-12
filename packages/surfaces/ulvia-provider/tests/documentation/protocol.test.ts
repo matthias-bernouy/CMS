@@ -18,9 +18,7 @@ test("HTTP exposes exact selected documentation with discoverable lightweight re
         isCurrent: async () => true,
         read: async (reference) => {
             reads++;
-            return Bun.file(
-                resolve(bootstrap, "contracts/cms", resourceName(reference.contractId), "docs", reference.path),
-            );
+            return Bun.file(resolve(bootstrap, "sources", resourceName(reference.contractId), "docs", reference.path));
         },
     });
     const dispatcher = new DefaultProviderCapabilityDispatcher();

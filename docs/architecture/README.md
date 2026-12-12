@@ -20,6 +20,8 @@ under `packages/`. The [package map](packages.md) owns the full inventory;
 [import rules](imports.md) owns public subpaths, local aliases and adapter/browser
 boundaries. Package `AGENTS.md` files specialize implementation rules.
 
+See [Sources](sources.md) for the unified public release model and private execution projections.
+
 ## Domain organization
 
 Use domain folders where responsibilities require them. `interfaces/` contains

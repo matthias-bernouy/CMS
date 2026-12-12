@@ -1,3 +1,4 @@
+import { officialContract } from "../../../../packages/surfaces/ulvia-provider/tests/officialSourcesFixture";
 import { parseContractReleaseJson } from "@bernouy/ulvia-contracts";
 import { resolve } from "node:path";
 import { prepareCollectionRelease } from "@bernouy/repository/collections/build";
@@ -75,14 +76,7 @@ export async function installDeliveryFixture(
 export async function createTraceProbe(origin: string, administrator: { email: string; password: string }) {
     const api = repositoryApi(origin);
     const actor = await api.session(administrator.email, administrator.password);
-    const contract = parseContractReleaseJson(
-        await Bun.file(
-            resolve(
-                import.meta.dir,
-                "../../../../packages/runtimes/ulvia-cli/dist/bootstrap/contracts/cms/cms.access/definition.json",
-            ),
-        ).text(),
-    );
+    const contract = (await officialContract("ulvia/cms.access")).release;
     const capability = contract.capabilities.find(({ id }) => id === "resolve-actor")!;
     const errors = capability.errors.map(({ code }) => `<span cms-case="'${code}'">Unavailable</span>`).join("");
     const content = `<div cms-bloc="ulvia-dtest--smoke-kit--card" cms-query="ulvia/cms.access:resolve-actor as actor">

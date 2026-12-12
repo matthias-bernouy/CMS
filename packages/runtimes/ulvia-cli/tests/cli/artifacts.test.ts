@@ -2,10 +2,7 @@ import { expect, test } from "bun:test";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { InMemoryReleaseCatalogue } from "@bernouy/repository/contracts/catalogue";
-import { InMemoryProviderManifestCatalogue } from "@bernouy/repository/providers/catalogue";
 import { HttpProviderRepository } from "@bernouy/repository/providers/http";
-import { importRepositoryArtifact } from "@bernouy/repository/providers/sources";
 import { runCli } from "../../src/cli";
 import { LocalArtifactFiles, LocalContractReleases } from "@bernouy/repository/repository/filesystem";
 import { startTestRepository } from "../repository/fixture";
@@ -68,32 +65,9 @@ test("contract and provider releases use explicit kinds and exact local contract
         const server = startTestRepository(join(data, "repository"));
         try {
             const remote = new HttpProviderRepository("local", server.url);
-            const importedContracts = new InMemoryReleaseCatalogue();
-            const importedProviders = new InMemoryProviderManifestCatalogue(importedContracts);
-            const listedContracts = await remote.list("contract");
-            const listedProviders = await remote.list("provider-manifest");
-            expect(listedContracts).toHaveLength(2);
-            expect(listedProviders).toHaveLength(1);
-            const contractReference = listedContracts.find((item) => item.id === "ulvia/protocol.examples")!;
-            expect(contractReference.icon).toBe("mail");
-            expect(contractReference.categories).toEqual(["communication"]);
-            expect(contractReference.publishedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
-            const providerReference = listedProviders[0]!;
-            await importRepositoryArtifact(remote, providerReference, importedContracts, importedProviders);
-            expect((await importedContracts.get("ulvia/protocol.examples", "1.0.0"))?.admission.digest).toBe(
-                contractReference.digest,
-            );
-            await expect(
-                importRepositoryArtifact(
-                    remote,
-                    { ...contractReference, digest: `sha256:${"0".repeat(64)}` },
-                    importedContracts,
-                    importedProviders,
-                ),
-            ).rejects.toThrow(/not listed/);
-            await importRepositoryArtifact(remote, providerReference, importedContracts, importedProviders);
-            expect((await importedContracts.list()).length).toBe(1);
-            expect((await importedProviders.list()).length).toBe(1);
+            // Explicit historical transfer never becomes an executable Source implicitly.
+            expect(await remote.list("contract")).toEqual([]);
+            expect(await remote.list("provider-manifest")).toEqual([]);
             const catalogue = (kind: string) =>
                 fetch(`${server.url}/.cms/call/ulvia/repository/v1/catalogue`, {
                     method: "QUERY",

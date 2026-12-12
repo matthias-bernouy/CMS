@@ -1,11 +1,13 @@
 import { expect, test } from "bun:test";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { admitContractReleaseJson } from "@bernouy/ulvia-contracts";
+import { verifyStoredSourceReleaseJson } from "@bernouy/ulvia-sources";
+import { sourceExecutionProjection } from "@bernouy/ulvia-sources/execution";
+import { sha256Digest } from "@bernouy/binary-media";
 
 const compiled = resolve(
     import.meta.dir,
-    "../../../../runtimes/ulvia-cli/dist/bootstrap/contracts/repository/definition.json",
+    "../../../../runtimes/ulvia-cli/dist/bootstrap/sources/repository/definition.json",
 );
 const publicCapabilities = new Set([
     "repository-info",
@@ -22,8 +24,8 @@ const publicCapabilities = new Set([
 ]);
 
 test("the official Registry release uses authenticated account operations and has no signing bindings", async () => {
-    const artifact = await admitContractReleaseJson(await readFile(compiled));
-    expect(artifact.release.version).toBe("1.7.0");
+    const artifact = await api();
+    expect(artifact.release.version).toBe("2.0.0");
     expect(artifact.release.capabilities).toHaveLength(35);
     expect(artifact.bindings).toHaveLength(35);
     for (const capability of artifact.release.capabilities) {
@@ -39,6 +41,12 @@ test("the official Registry release uses authenticated account operations and ha
 });
 
 test("Registry SDK generation pins the reviewed collection-lifecycle release digest", async () => {
-    const artifact = await admitContractReleaseJson(await readFile(compiled));
-    expect(artifact.digest).toBe("sha256:16456c59ce15b4ba43fdf2d02909d548cd72e2a6a3a6aeea676d3f47af6c0e8f");
+    const artifact = await api();
+    expect(artifact.digest).toBe("sha256:3613ad050d6f4358009d2fd9b23b5af9179ce8234ea61053f892632395aab5c5");
 });
+
+async function api() {
+    const bytes = Buffer.from((await readFile(compiled, "utf8")).trim());
+    const source = await verifyStoredSourceReleaseJson(bytes, await sha256Digest(bytes), { get: async () => null });
+    return sourceExecutionProjection(source).api;
+}

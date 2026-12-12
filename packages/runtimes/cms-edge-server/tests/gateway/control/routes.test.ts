@@ -54,18 +54,18 @@ test("ready reports with a withdrawn control pin refuse negotiation", async () =
         version: "1.4.2",
         digest: "sha256:59f764502bde4b642609b6bd4d0cf3b7d0ba58444972cb48027a8b1ddb2acdf1",
     };
-    expect(INSTALLATIONS_CONTRACT.version).toBe("2.2.0");
+    expect(INSTALLATIONS_CONTRACT.version).toBe("3.0.0");
     const previousHttp = {
         contractId: "ulvia/cms.installations",
         version: "2.0.1",
         digest: "sha256:a076d0f738156169d84ccb56d72fed9ab7e13575d7c312e61d8eea1f451f3f3a",
     };
-    expect(
+    expect(() =>
         installationsControlContract({
             ...route.installation.observation!.report,
             implementations: [{ ...previousHttp, status: "ready" }],
         }),
-    ).toEqual(previousHttp);
+    ).toThrow("does not expose the required control contract");
     const report = {
         ...route.installation.observation!.report,
         implementations: [{ ...old, status: "ready" as const }],

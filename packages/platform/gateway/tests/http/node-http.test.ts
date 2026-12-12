@@ -79,7 +79,20 @@ test("provider control credentials are limited to the public runtime report", as
     await expect(
         network.exchange({ ...request, pathAndQuery: "/delivery/sitemap?path=%2Fsitemap.xml" }),
     ).rejects.toThrow("metadata endpoints");
-    expect(sent).toEqual(["/ulvia/report"]);
+    const query = new URLSearchParams({
+        sourceId: "ulvia/cms.content",
+        version: "2.1.0",
+        digest: `sha256:${"a".repeat(64)}`,
+    });
+    await network.exchange({ ...request, pathAndQuery: `/ulvia/report?${query}` });
+    for (const path of [
+        `/ulvia/report?${query}&sourceId=ulvia/other`,
+        "/ulvia/report?sourceId=ulvia/cms.content",
+        `/ulvia/report?${query}&unexpected=1`,
+    ]) {
+        await expect(network.exchange({ ...request, pathAndQuery: path })).rejects.toThrow("metadata endpoints");
+    }
+    expect(sent).toEqual(["/ulvia/report", "/ulvia/report"]);
 });
 
 test("node transport aborts DNS and secret lookups that outlast the request deadline", async () => {

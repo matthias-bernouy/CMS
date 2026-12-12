@@ -1,3 +1,6 @@
+import { SourceApiCatalogue } from "@bernouy/repository/sources/execution";
+import { LocalSourceReleases } from "@bernouy/repository/sources";
+import { admitSourceReleaseJson } from "@bernouy/ulvia-sources";
 import { admitWorkflowManifest } from "@bernouy/workflows/manifest";
 import { collectionSourceAssets } from "@bernouy/repository/repository/publication";
 import { FilesystemRepositorySourceStore } from "@bernouy/repository/repository/sources";
@@ -29,6 +32,30 @@ export async function loadLocal(root: string, coordinate: RemoteCoordinate, read
     const yanks = new LocalRepositoryYanks(root);
     if (await yanks.get(coordinate.kind, coordinate.publisherId, coordinate.id, coordinate.version)) {
         throw new Error("A locally yanked release cannot be pushed");
+    }
+    if (coordinate.kind === "source") {
+        const catalogue = new LocalSourceReleases(root);
+        const source = await catalogue.get(coordinate.id, coordinate.version);
+        if (!source || source.release.publisherId !== coordinate.publisherId) {
+            throw new Error("Local source release not found");
+        }
+        const definitions = [
+            ...(source.release.documentation ?? []).map((document) => ({ id: `docs/${document.path}` })),
+            ...(source.release.fixtureAssets ?? []),
+        ];
+        const assets = await Promise.all(
+            definitions.map(async ({ id }) => {
+                const bytes = await catalogue.readAsset(source.digest, id);
+                if (!bytes) {
+                    throw new Error("Local Source asset missing");
+                }
+                return { id, bytes };
+            }),
+        );
+        return {
+            digest: source.digest,
+            envelope: { kind: "source" as const, canonicalJson: source.canonicalJson, assets },
+        };
     }
     if (coordinate.kind === "collection") {
         const artifact = await reads.collections.get(coordinate.publisherId, coordinate.id, coordinate.version);
@@ -79,11 +106,11 @@ export async function loadLocal(root: string, coordinate: RemoteCoordinate, read
         };
     }
     if (coordinate.kind === "workflow") {
-        const admission = await new LocalWorkflowReleases(files, contracts, yanks).getMetadata(
-            coordinate.publisherId,
-            coordinate.id,
-            coordinate.version,
-        );
+        const admission = await new LocalWorkflowReleases(
+            files,
+            { catalogue: async () => new SourceApiCatalogue(new LocalSourceReleases(root)) },
+            yanks,
+        ).getMetadata(coordinate.publisherId, coordinate.id, coordinate.version);
         if (!admission || admission.canonicalJson !== canonicalJson) {
             throw new Error("Local workflow release is corrupt");
         }
@@ -109,9 +136,19 @@ export async function storeLocal(
     const files = new LocalArtifactFiles(root);
     const yanks = new LocalRepositoryYanks(root);
     const contracts = new LocalContractReleases(files, yanks);
+    if (remote.kind === "source") {
+        const sources = new LocalSourceReleases(root);
+        const admission = await admitSourceReleaseJson(
+            remote.canonicalJson,
+            sources,
+            remote.assets,
+            remote.expectedDigest,
+        );
+        return (await sources.publish(admission)).added;
+    }
     if (remote.kind === "collection") {
         const admission = await admitCollectionReleaseJson(remote.canonicalJson, remote.assets, {
-            contracts: await contracts.catalogue(),
+            contracts: new SourceApiCatalogue(new LocalSourceReleases(root)),
         });
         assertDigest(admission.digest, remote.expectedDigest);
         return new LocalCollectionRepository(root).store(admission);
@@ -129,7 +166,13 @@ export async function storeLocal(
         }
         const admission = admitWorkflowManifest(remote.canonicalJson);
         assertDigest(admission.digest, remote.expectedDigest);
-        return (await new LocalWorkflowReleases(files, contracts, yanks).publish(remote.canonicalJson)).added;
+        return (
+            await new LocalWorkflowReleases(
+                files,
+                { catalogue: async () => new SourceApiCatalogue(new LocalSourceReleases(root)) },
+                yanks,
+            ).publish(remote.canonicalJson)
+        ).added;
     }
     const admission = await admitProviderManifestJson(remote.canonicalJson, await contracts.catalogue());
     assertDigest(admission.digest, remote.expectedDigest);

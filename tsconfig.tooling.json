@@ -94,6 +94,9 @@
             ],
             "workflows/*": [
                 "./packages/features/workflows/src/*"
+            ],
+            "ulvia-sources/*": [
+                "./packages/platform/sources/src/*"
             ]
         }
     }

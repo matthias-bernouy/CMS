@@ -26,23 +26,26 @@ test("builds the exact system plan from verified repository releases", async () 
 test("rejects repository metadata that does not match the official bytes", async () => {
     const fixture = await repositoryFixture();
     const providers: ProviderRepositorySource = {
-        ...fixture.providers,
+        id: fixture.providers.id,
+        readSourceReleases: () => fixture.providers.readSourceReleases(),
+        get: (reference) => fixture.providers.get(reference),
+        getAsset: (reference, id, max) => fixture.providers.getAsset(reference, id, max),
         list: async (kind) =>
             (await fixture.providers.list(kind)).map((entry) =>
                 kind === "provider-manifest" ? { ...entry, digest: `sha256:${"0".repeat(64)}` } : entry,
             ),
     };
 
-    await expect(loadSystemArtifacts(providers)).rejects.toThrow("digest mismatch");
+    await expect(loadSystemArtifacts(providers)).rejects.toThrow("reference mismatch");
 });
 
 test("the image contains a complete system plan with Registry available explicitly", async () => {
     const fixture = await repositoryFixture();
     const loaded = await loadSystemArtifacts(fixture.providers);
-    expect(loaded.plan.manifest.version).toBe("2.3.0");
+    expect(loaded.plan.manifest.version).toBe("3.0.0");
     expect(loaded.plan.contracts.some(({ contractId }) => contractId === "ulvia/repository")).toBe(true);
     expect(new Set(fixture.contracts.map(({ release }) => release.contractId)).size).toBe(21);
-    expect(fixture.contracts).toHaveLength(30);
+    expect(fixture.contracts).toHaveLength(21);
     const content = loaded.contracts.find(({ release }) => release.contractId === "ulvia/cms.content")!;
     expect(content.capabilities.some(({ definition }) => definition.deprecation)).toBe(false);
     expect(content.capabilities.some(({ definition }) => definition.id === "delivery.resolve-resource")).toBe(true);

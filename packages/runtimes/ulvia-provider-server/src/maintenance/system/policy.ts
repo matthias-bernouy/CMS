@@ -1,10 +1,12 @@
+import { readRetainedContracts } from "@bernouy/ulvia-provider/build";
+import { priorSourceKinds } from "./sourceKinds";
 import { compareContractReleases } from "@bernouy/ulvia-contracts/compatibility";
 import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
 import { resolveContract } from "@bernouy/ulvia-contracts";
 import type { AdmittedContractRelease } from "@bernouy/ulvia-contracts";
 import { formsMigrationContracts } from "@bernouy/forms/migration/mongo";
-import { ProviderExecutionSupport } from "../../runtime/instances/system/execution/support";
-import type { ExecutionPlan, ExecutionRelease } from "../../runtime/instances/system/execution/support";
+import { ProviderExecutionSupport } from "../../runtime/instances/system/execution/validation/support";
+import type { ExecutionPlan, ExecutionRelease } from "../../runtime/instances/system/execution/validation/support";
 import type { LoadedSystemArtifacts } from "../../runtime/instances/system/artifacts";
 import type { migrationStores } from "../forms/stores";
 import reviewed from "./reviewed.json";
@@ -16,6 +18,11 @@ export async function migrationMetadataSupport(current: ProviderExecutionSupport
     const forms = await formsMigrationContracts();
     const pins = [
         ...current.releases,
+        ...(await readRetainedContracts()).map(({ release, digest }) => ({
+            contractId: release.contractId,
+            version: release.version,
+            digest,
+        })),
         ...reviewed.flatMap((source) => source.contracts),
         ...forms.map(({ release, digest }) => ({ contractId: release.contractId, version: release.version, digest })),
     ];
@@ -29,7 +36,7 @@ export async function migrationMetadataSupport(current: ProviderExecutionSupport
 export function requiresSystemMigration(source: ExecutionPlan, current: ProviderExecutionSupport) {
     const supported = new Set(current.releases.map(key));
     if (source.contracts.every((pin) => supported.has(key(pin)))) {
-        return false;
+        return source.format !== "ulvia-source/v1";
     }
     if (source.contracts.some((pin) => pin.contractId === "ulvia/cms.forms" && pin.version.startsWith("1."))) {
         return false;
@@ -87,8 +94,15 @@ export async function assertSystemMigrationSemantics(
         const { extends: _beforeParent, ...before } = previous.release;
         const { extends: _afterParent, ...next } = target.release;
         if (
-            !compareContractReleases({ ...before, capabilities: kept }, { ...next, capabilities: after })
-                .consumerCompatible
+            !compareContractReleases(
+                { ...before, capabilities: kept },
+                {
+                    ...next,
+                    capabilities: ["ulvia/repository", "ulvia/cms.installations"].includes(pin.contractId)
+                        ? priorSourceKinds(after)
+                        : after,
+                },
+            ).consumerCompatible
         ) {
             throw new Error(`SYSTEM_MIGRATION_DOMAIN_CHANGED:${pin.contractId}`);
         }

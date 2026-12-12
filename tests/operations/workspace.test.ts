@@ -37,6 +37,9 @@ test("verify retains functional acceptance and static performance guards without
     expect(steps.find(({ env }) => env?.ULVIA_RUN_FORMS_MONGO === "1")?.args).toContain(
         "./packages/features/forms/tests/mongo.test.ts",
     );
+    expect(steps.find(({ env }) => env?.ULVIA_RUN_SOURCES_MIGRATION_MONGO === "1")?.args).toContain(
+        "./packages/runtimes/ulvia-provider-server/tests/provider-contracts/native/bootstrap/migrations/sources/migration.mongo.test.ts",
+    );
     expect(steps.find(({ env }) => env?.ULVIA_RUN_FORMS_JOURNEY === "1")?.args).toContain(
         "./tests/integration/instance/forms/journey.test.ts",
     );

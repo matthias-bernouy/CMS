@@ -4,7 +4,7 @@ import type { ClusterJournalDirectory } from "@bernouy/observability/cluster";
 import type { ProviderInstanceRegistry } from "@bernouy/ulvia-provider";
 import type { MongoClient } from "mongodb";
 import { instanceDatabaseName } from "../../stores/storageRoots";
-import { ProviderExecutionSupport } from "../../instances/system/execution/support";
+import { ProviderExecutionSupport } from "../../instances/system/execution/validation/support";
 
 export function clusterJournalDirectory(
     mongo: Pick<MongoClient, "db">,

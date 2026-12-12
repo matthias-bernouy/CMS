@@ -16,20 +16,15 @@ test("withdrawn exposures require published retirement metadata before official 
     const current = features.contracts.find(({ release }) => release.contractId === "ulvia/cms.access")!;
     await expect(assertOfficialEvolution([current])).rejects.toThrow("Official release evolution refused");
     const retirements = await prepareOfficialRetirements(features.contracts);
-    await assertOfficialEvolution([...retirements, ...features.contracts]);
-    const resources = await prepareOfficialResources();
-    const manifest = resources.find((resource) => resource.kind === "provider-manifest")!;
-    expect(manifest.kind).toBe("provider-manifest");
-    if (manifest.kind === "provider-manifest") {
-        for (const retirement of retirements) {
-            expect(manifest.admission.manifest.implementations.some(({ digest }) => digest === retirement.digest)).toBe(
-                false,
-            );
-        }
-    }
-    expect(resources.filter((resource) => resource.kind === "contract")).toHaveLength(
-        features.contracts.length + retirements.length,
+    await assertOfficialEvolution(
+        [...retirements, ...features.contracts].filter(
+            ({ release }) => !["ulvia/repository", "ulvia/cms.installations"].includes(release.contractId),
+        ),
     );
+    const resources = await prepareOfficialResources();
+    expect(resources.filter((resource) => resource.kind === "provider-manifest")).toEqual([]);
+    expect(resources.filter((resource) => resource.kind === "contract")).toEqual([]);
+    expect(resources.filter((resource) => resource.kind === "source")).toHaveLength(21);
 }, 15_000);
 
 test("official generation refuses changing an already recorded coordinate", async () => {

@@ -1,78 +1,55 @@
-import { parseContractReleaseJson } from "@bernouy/ulvia-contracts";
-import { dirname } from "node:path";
 import { readFile } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { LocalSourceReleases } from "@bernouy/repository/sources";
+import { InMemoryReleaseCatalogue } from "@bernouy/repository/contracts/catalogue";
+import { sourceExecutionProjection } from "@bernouy/ulvia-sources/execution";
 import {
     LocalArtifactFiles,
-    LocalContractReleases,
-    LocalProviderReleases,
     LocalWorkflowReleases,
     withRepositoryWriteLock,
 } from "@bernouy/repository/repository/filesystem";
+import { prepareSourceResource } from "./release/source";
 
-type BootstrapIndex = Readonly<{
-    contracts: readonly string[];
-    workflows: readonly string[];
-    provider: string;
-}>;
-
-/** Admits pre-built official releases without reading authored source folders at runtime. */
+/** Image-owned source releases are admitted without executing source code. */
 export async function bootstrapOfficialRepository(
     repositoryRoot: string,
     root = resolve(import.meta.dir, "../../dist/bootstrap"),
 ): Promise<void> {
-    const index = parseBootstrapIndex(JSON.parse(await readFile(join(root, "index.json"), "utf8")));
-    await withRepositoryWriteLock(repositoryRoot, async () => {
-        const files = new LocalArtifactFiles(repositoryRoot);
-        const contracts = new LocalContractReleases(files);
-        for (const path of index.contracts) {
-            const source = await readFile(join(root, path), "utf8");
-            const metadata = parseContractReleaseJson(source);
-            const assets = await Promise.all(
-                (metadata.documentation ?? []).map(async (document) => ({
-                    id: `docs/${document.path}`,
-                    bytes: await readFile(join(root, dirname(path), "docs", document.path)),
-                })),
-            );
-            await contracts.publish(source, assets);
-        }
-        for (const path of index.workflows) {
-            await new LocalWorkflowReleases(files, contracts).publish(await readFile(join(root, path), "utf8"));
-        }
-        await new LocalProviderReleases(files, contracts).release(await readFile(join(root, index.provider), "utf8"));
-    });
-}
-
-function parseBootstrapIndex(value: unknown): BootstrapIndex {
-    if (!value || typeof value !== "object" || Array.isArray(value)) {
-        throw new Error("Official bootstrap index must be an object");
-    }
-    const index = value as Record<string, unknown>;
-    const contracts = index.contracts;
-    const workflows = index.workflows;
-    const keys = Object.keys(index).toSorted();
+    const value = JSON.parse(await readFile(join(root, "index.json"), "utf8"));
     if (
-        keys.join(",") !== "contracts,provider,workflows" ||
-        !Array.isArray(contracts) ||
-        contracts.length === 0 ||
-        contracts.length > 128 ||
-        contracts.some(
-            (path) => typeof path !== "string" || !/^contracts\/(?:cms\/)?[a-z0-9.-]+\/definition\.json$/u.test(path),
+        !value ||
+        Object.keys(value).sort().join(",") !== "executionHost,sources,workflows" ||
+        value.executionHost !== "execution-host.json" ||
+        !Array.isArray(value.sources) ||
+        !value.sources.length ||
+        value.sources.length > 128 ||
+        !Array.isArray(value.workflows) ||
+        value.workflows.length > 128 ||
+        value.sources.some(
+            (path: unknown) => typeof path !== "string" || !/^sources\/[a-z0-9.-]+\/definition\.json$/u.test(path),
         ) ||
-        new Set(contracts).size !== contracts.length ||
-        !Array.isArray(workflows) ||
-        workflows.length > 128 ||
-        workflows.some(
-            (path) => typeof path !== "string" || !/^workflows\/[a-z0-9.-]+\/definition\.json$/u.test(path),
+        value.workflows.some(
+            (path: unknown) => typeof path !== "string" || !/^workflows\/[a-z0-9.-]+\/definition\.json$/u.test(path),
         ) ||
-        new Set(workflows).size !== workflows.length ||
-        index.provider !== "providers/primary-provider/definition.json"
+        new Set(value.sources).size !== value.sources.length ||
+        new Set(value.workflows).size !== value.workflows.length
     ) {
-        throw new Error("Official bootstrap index is invalid");
+        throw new Error("Official source bootstrap index is invalid");
     }
-    return {
-        contracts,
-        workflows,
-        provider: index.provider,
-    } as BootstrapIndex;
+    await withRepositoryWriteLock(repositoryRoot, async () => {
+        const sources = new LocalSourceReleases(repositoryRoot);
+        const catalogue = new InMemoryReleaseCatalogue();
+        for (const path of value.sources) {
+            const { admission } = await prepareSourceResource(join(root, dirname(path)), sources);
+            await sources.publish(admission);
+            const api = sourceExecutionProjection(admission).api;
+            await catalogue.restore(api.canonicalJson, api.digest, admission.release.publishedAt);
+        }
+        const files = new LocalArtifactFiles(repositoryRoot);
+        for (const path of value.workflows) {
+            await new LocalWorkflowReleases(files, { catalogue: async () => catalogue }).publish(
+                await readFile(join(root, path), "utf8"),
+            );
+        }
+    });
 }

@@ -58,6 +58,9 @@
         },
         {
             "path": "../../features/workflow-library"
+        },
+        {
+            "path": "../../platform/sources"
         }
     ]
 }

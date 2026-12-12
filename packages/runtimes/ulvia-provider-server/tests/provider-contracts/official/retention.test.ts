@@ -4,7 +4,7 @@ import {
     type ProviderInstanceRecord,
     type InstanceTransitionRecord,
 } from "@bernouy/ulvia-provider";
-import { ProviderExecutionSupport } from "../../../src/runtime/instances/system/execution/support";
+import { ProviderExecutionSupport } from "../../../src/runtime/instances/system/execution/validation/support";
 import { assertHostedReleaseRetention as verifyRetention } from "../../../src/runtime/instances/system/retention";
 
 async function assertHostedReleaseRetention(

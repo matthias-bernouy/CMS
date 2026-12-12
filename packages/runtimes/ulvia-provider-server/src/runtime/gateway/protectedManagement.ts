@@ -1,4 +1,4 @@
-import type { ExecutionPlan } from "../instances/system/execution/support";
+import type { ExecutionPlan } from "../instances/system/execution/validation/support";
 import type { ProviderManagement } from "@bernouy/repository/providers/management";
 import type { ProviderInstanceRecord, UlviaProviderManagement } from "@bernouy/ulvia-provider";
 

@@ -1,3 +1,7 @@
+import { implementSource } from "@bernouy/ulvia-sdk";
+import { compileSource } from "@bernouy/ulvia-sdk/build";
+import { createSource } from "@bernouy/ulvia-sdk/provider";
+import { notesSource } from "../sources/support";
 import {
     contractBinary,
     defineFeature,
@@ -88,3 +92,30 @@ async function runtimeDependencyTypes(): Promise<void> {
     );
 }
 void runtimeDependencyTypes;
+
+async function sourceDependencyTypes(): Promise<void> {
+    const source = notesSource("https://notes.example.com");
+    const build = await compileSource(implementSource(source));
+    createSource(
+        build,
+        { notes: { read: () => "typed", write: (_value: string) => {} } },
+        {
+            scope: { siteId: "site", instanceId: "instance" },
+            authenticate: async () => null,
+            authorize: async () => true,
+        },
+    );
+    // @ts-expect-error Source service factories must preserve inferred capability dependencies.
+    implementSource(source, { services: (_dependencies: {}) => ({ notes: { read: () => 42, write: () => {} } }) });
+    createSource(
+        build,
+        // @ts-expect-error Compiled Source dependencies remain typed at runtime construction.
+        {},
+        {
+            scope: { siteId: "site", instanceId: "instance" },
+            authenticate: async () => null,
+            authorize: async () => true,
+        },
+    );
+}
+void sourceDependencyTypes;

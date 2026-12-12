@@ -1,3 +1,4 @@
+import { officialContract } from "../../../../packages/surfaces/ulvia-provider/tests/officialSourcesFixture";
 import { repositoryApi } from "../repository/client";
 import { expect } from "bun:test";
 import { resolve } from "node:path";
@@ -23,10 +24,7 @@ export async function exerciseProviders(f: Stack) {
     };
     const upstream = await readProviderCredential(f.providerName, `${f.id}-named`);
     const manifest = await Bun.file(
-        resolve(
-            import.meta.dir,
-            "../../../../packages/runtimes/ulvia-cli/dist/bootstrap/providers/primary-provider/definition.json",
-        ),
+        resolve(import.meta.dir, "../../../../packages/runtimes/ulvia-cli/dist/bootstrap/execution-host.json"),
     ).json();
     const reviewed = await command("preview-provider-connection", {
         providerId: manifest.providerId,
@@ -71,11 +69,7 @@ export async function exerciseProviders(f: Stack) {
         token: connected.token,
         allowPrivateAddresses: true,
     });
-    const path = resolve(
-        import.meta.dir,
-        "../../../../packages/runtimes/ulvia-cli/dist/bootstrap/contracts/cms/cms.observability/definition.json",
-    );
-    const release = (await admitContractReleaseJson(await Bun.file(path).text())).release;
+    const release = (await officialContract("ulvia/cms.observability")).release;
     const entry = {
         id: crypto.randomUUID(),
         time: new Date().toISOString(),

@@ -1,3 +1,8 @@
+import { sourceApiReadThrough } from "repository/repository/sources/releases/projections/readThrough";
+import { SourceApiCatalogue } from "repository/repository/sources/releases/projections/catalogue";
+import type { ReleaseCatalogue } from "repository/contracts/interfaces/ReleaseCatalogue";
+import { LocalSourceReleases } from "repository/repository/sources/releases/filesystem";
+import { admitSourceReleaseJson } from "@bernouy/ulvia-sources";
 import type { CollectionVerifier } from "repository/collections/sources/verification";
 import { LocalWorkflowReleases } from "../artifacts/workflows";
 import { collectionSourceAssets } from "../../publication/sourceAssets";
@@ -28,12 +33,18 @@ import type { FilesystemRepositoryCatalogueIndex } from "../catalogueIndex";
 /** Reference filesystem adapter for the storage-independent publication endpoint. */
 export class FilesystemRepositoryPublicationRegistry implements RepositoryPublicationRegistry {
     private readonly collections: LocalCollectionRepository;
+    private readonly sourceApis: ReleaseCatalogue;
     constructor(
         private readonly root: string,
         private readonly index?: FilesystemRepositoryCatalogueIndex,
         private readonly verifier?: CollectionVerifier,
+        installedSourceApis?: ReleaseCatalogue,
     ) {
         this.collections = new LocalCollectionRepository(root, verifier);
+        this.sourceApis = sourceApiReadThrough(
+            new SourceApiCatalogue(new LocalSourceReleases(root)),
+            installedSourceApis,
+        );
     }
 
     async publish(envelope: PublicationEnvelope): Promise<RepositoryPublicationResult> {
@@ -42,7 +53,27 @@ export class FilesystemRepositoryPublicationRegistry implements RepositoryPublic
             const yanks = new LocalRepositoryYanks(this.root);
             const contracts = new LocalContractReleases(files, yanks);
             if (envelope.kind === "collection") {
-                return publishCollectionBundle(this.root, envelope, await contracts.catalogue());
+                return publishCollectionBundle(this.root, envelope, this.sourceApis);
+            }
+            if (envelope.kind === "source") {
+                const catalogue = new LocalSourceReleases(this.root);
+                try {
+                    const source = await admitSourceReleaseJson(envelope.canonicalJson, catalogue, envelope.assets);
+                    const { added, admission } = await catalogue.publish(source);
+                    return result("source", admission.release, admission.digest, added);
+                } catch (error) {
+                    if (error instanceof TypeError) {
+                        throw new RepositoryRequestError(
+                            "REJECTED",
+                            "Source publication failed admission or dependency validation",
+                            undefined,
+                            undefined,
+                            undefined,
+                            { cause: error },
+                        );
+                    }
+                    throw error;
+                }
             }
             if (envelope.kind === "contract") {
                 const { added, admission } = await contracts.publish(envelope.canonicalJson, envelope.assets);
@@ -52,9 +83,11 @@ export class FilesystemRepositoryPublicationRegistry implements RepositoryPublic
                 if (envelope.assets.length || envelope.sourceJson !== undefined) {
                     throw new RepositoryRequestError("REJECTED", "Workflow manifests cannot contain executable assets");
                 }
-                const { added, admission } = await new LocalWorkflowReleases(files, contracts, yanks).publish(
-                    envelope.canonicalJson,
-                );
+                const { added, admission } = await new LocalWorkflowReleases(
+                    files,
+                    { catalogue: async () => this.sourceApis },
+                    yanks,
+                ).publish(envelope.canonicalJson);
                 return result("workflow", admission.manifest, admission.digest, added);
             }
             if (envelope.assets.length) {
@@ -74,11 +107,7 @@ export class FilesystemRepositoryPublicationRegistry implements RepositoryPublic
         finalize: (publish: () => Promise<RepositoryPublicationResult>) => Promise<RepositoryPublicationResult>,
         signal?: AbortSignal,
     ) {
-        const contracts = () =>
-            new LocalContractReleases(
-                new LocalArtifactFiles(this.root),
-                new LocalRepositoryYanks(this.root),
-            ).catalogue();
+        const contracts = async () => this.sourceApis;
         const built = await buildCollectionBundle(this.root, envelope, contracts, signal);
         const published = await finalize(() =>
             withRepositoryWriteLock(
@@ -178,7 +207,13 @@ async function assertPublished(root: string, coordinate: RemoteCoordinate): Prom
     }
     const files = new LocalArtifactFiles(root);
     const type =
-        coordinate.kind === "contract" ? "contracts" : coordinate.kind === "workflow" ? "workflows" : "providers";
+        coordinate.kind === "source"
+            ? "sources"
+            : coordinate.kind === "contract"
+              ? "contracts"
+              : coordinate.kind === "workflow"
+                ? "workflows"
+                : "providers";
     if (!(await files.get(type, coordinate.publisherId, coordinate.id, coordinate.version))) {
         throw new RepositoryRequestError("NOT_FOUND", `${coordinate.kind} release is not published`);
     }

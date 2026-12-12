@@ -8,7 +8,7 @@ import type { EncryptedInstanceCredentials } from "../../../src/runtime/authenti
 import { readProviderRuntimeEnv } from "../../../src/runtimeEnv";
 import { SystemBootstrap } from "../../../src/runtime/instances/system/execution/SystemBootstrap";
 import { bundledBootstrapSources } from "../../../src/runtime/instances/system/bootstrap";
-import { ProviderExecutionSupport } from "../../../src/runtime/instances/system/execution/support";
+import { ProviderExecutionSupport } from "../../../src/runtime/instances/system/execution/validation/support";
 import { ProviderInstanceHost } from "../../../src/runtime/instances/composition/ProviderInstanceHost";
 import { ProviderDocumentation } from "../../../src/runtime/instances/composition/ProviderDocumentation";
 import { assertHostedReleaseRetention } from "../../../src/runtime/instances/system/retention";

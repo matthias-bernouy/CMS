@@ -1,5 +1,7 @@
 import { dirname, resolve } from "node:path";
-import { admitContractReleaseJson } from "@bernouy/ulvia-contracts";
+import { verifySourceReleaseGraphJson } from "@bernouy/ulvia-sources";
+import { sourceExecutionProjection } from "@bernouy/ulvia-sources/execution";
+import { sha256Digest } from "@bernouy/binary-media";
 import { CmsDocumentation } from "@bernouy/documentation";
 import { TransformersEmbeddings } from "@bernouy/text-embeddings";
 
@@ -20,8 +22,14 @@ if (!cacheDirectory) {
 const index = await Bun.file(resolve(root, "index.json")).json();
 const paths = new Map<string, string>();
 const releases = await Promise.all(
-    (index.contracts as string[]).map(async (path) => {
-        const admission = await admitContractReleaseJson(await Bun.file(resolve(root, path)).text());
+    (index.sources as string[]).map(async (path) => {
+        const bytes = new TextEncoder().encode((await Bun.file(resolve(root, path)).text()).trim());
+        const source = await verifySourceReleaseGraphJson(bytes, await sha256Digest(bytes), (pin) =>
+            Bun.file(resolve(root, "sources", pin.sourceId.split("/")[1]!, "definition.json"))
+                .text()
+                .then((text) => text.trim()),
+        );
+        const admission = sourceExecutionProjection(source).api;
         paths.set(admission.digest, dirname(resolve(root, path)));
         return admission;
     }),

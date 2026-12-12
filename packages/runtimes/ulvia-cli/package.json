@@ -26,7 +26,8 @@
         "@bernouy/ulvia-sdk": "workspace:*",
         "@bernouy/browser-capture": "workspace:*",
         "@bernouy/workflows": "workspace:*",
-        "@bernouy/official-workflows": "workspace:*"
+        "@bernouy/official-workflows": "workspace:*",
+        "@bernouy/ulvia-sources": "workspace:*"
     },
     "peerDependencies": {
         "typescript": "^7.0.2"

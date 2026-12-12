@@ -147,7 +147,13 @@ function isPublicationAssetId(value: string): boolean {
 }
 
 function isKind(value: unknown): value is RepositoryArtifactKind {
-    return value === "collection" || value === "contract" || value === "provider-manifest" || value === "workflow";
+    return (
+        value === "source" ||
+        value === "collection" ||
+        value === "contract" ||
+        value === "provider-manifest" ||
+        value === "workflow"
+    );
 }
 
 function plainRecord(value: unknown): value is Record<string, unknown> {

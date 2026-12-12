@@ -1,3 +1,4 @@
+import { sourceExecutionStores } from "./stores";
 import { publishContractSet } from "@bernouy/repository/contracts/catalogue";
 import { importProviderManifest } from "@bernouy/repository/providers/sources";
 import { migrateFormsV1, formsMigrationRetirement } from "@bernouy/forms/migration/mongo";
@@ -11,7 +12,7 @@ import type { LoadedSystemArtifacts } from "../../runtime/instances/system/artif
 import type { OfficialBootstrapSources } from "../../runtime/instances/system/bootstrap";
 import { loadOfficialManifest } from "../../runtime/instances/system/artifacts";
 import { initializeAccountTemplates } from "../../runtime/authentication/templates/initialize";
-import { ProviderExecutionSupport } from "../../runtime/instances/system/execution/support";
+import { ProviderExecutionSupport } from "../../runtime/instances/system/execution/validation/support";
 import { formsMigrationInstances, formsMigrationPlan } from "./plan";
 import { MongoProviderInstanceRegistry } from "../../runtime/instances/MongoProviderInstanceRegistry";
 import type { ProviderManifestDigest } from "@bernouy/ulvia-providers";
@@ -39,11 +40,18 @@ export async function applyFormsMigration(
         const targetForms = artifacts.contracts.find((contract) => contract.release.contractId === "ulvia/cms.forms")!;
         const retirement = await formsMigrationRetirement(targetForms.release);
         await publishContractSet(row.stores.releases, [retirement.legacy, retirement.bridge]);
+        if (!bootstrap.providers.readSourceReleases) {
+            throw new Error("SYSTEM_MIGRATION_SOURCES_MISSING");
+        }
+        for (const source of await bootstrap.providers.readSourceReleases()) {
+            await row.stores.sourceReleases.publish(source);
+        }
+        const targetStores = sourceExecutionStores(row.db);
         await importProviderManifest(
             await loadOfficialManifest(bootstrap.providers, row.target),
             [bootstrap.providers],
-            row.stores.releases,
-            row.stores.manifests,
+            targetStores.releases,
+            targetStores.manifests,
         );
         const old = row.installed.installation,
             now = new Date().toISOString();
@@ -53,7 +61,7 @@ export async function applyFormsMigration(
             manifest: { version: row.target.manifest.version, digest: row.target.manifest.digest },
             implementations: row.target.contracts.map((pin) => ({ ...pin, status: "ready" })),
         };
-        const approved = await row.stores.installations.reapprove(
+        const approved = await targetStores.installations.reapprove(
             { siteId: "default", installationId: old.id },
             row.installed.revision,
             {
@@ -74,12 +82,12 @@ export async function applyFormsMigration(
                 approvedBy: "system:operator:forms-v1-to-v2",
             },
         );
-        await row.stores.installations.recordObservation(
+        await targetStores.installations.recordObservation(
             { siteId: "default", installationId: old.id },
             approved.revision,
             report,
         );
-        const selected = await row.stores.selections.replace(
+        const selected = await targetStores.selections.replace(
             "default",
             row.preview.plan.selections,
             row.selected.revision,

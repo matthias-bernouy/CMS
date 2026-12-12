@@ -1,3 +1,4 @@
+import { officialContract } from "../../../../surfaces/ulvia-provider/tests/officialSourcesFixture";
 import { resourceName } from "@bernouy/ulvia-contracts/protocol";
 import { expect, test } from "bun:test";
 import { readFile } from "node:fs/promises";
@@ -155,9 +156,5 @@ test("all administration capability areas dispatch outputs matching their offici
 });
 
 async function load(contractId: string) {
-    const root = resolve(
-        import.meta.dir,
-        `../../../ulvia-cli/dist/bootstrap/contracts/cms/${resourceName(contractId)}/definition.json`,
-    );
-    return (await admitContractReleaseJson(await readFile(root))).release;
+    return (await officialContract(contractId)).release;
 }

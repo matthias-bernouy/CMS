@@ -38,7 +38,7 @@ export function searchQuery(value: unknown): RepositorySearchQuery {
             input.kinds.length > 5 ||
             new Set(input.kinds).size !== input.kinds.length ||
             Array.from(input.kinds).some(
-                (kind) => !["collection", "bloc", "contract", "provider-manifest", "workflow"].includes(kind),
+                (kind) => !["source", "collection", "bloc", "contract", "provider-manifest", "workflow"].includes(kind),
             ))
     ) {
         throw new RepositoryDiscoveryError("INVALID_INPUT", "Invalid repository resource kinds");
@@ -70,7 +70,7 @@ export function searchQuery(value: unknown): RepositorySearchQuery {
 export function resourceReference(value: unknown): RepositoryResourceReference {
     const input = object(value, ["kind", "publisherId", "id", "version", "digest"]);
     if (
-        !["collection", "contract", "provider-manifest", "workflow"].includes(input.kind as string) ||
+        !["source", "collection", "contract", "provider-manifest", "workflow"].includes(input.kind as string) ||
         typeof input.publisherId !== "string" ||
         !isRepositoryIdentifier(input.publisherId) ||
         typeof input.id !== "string" ||

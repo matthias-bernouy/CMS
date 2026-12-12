@@ -1,4 +1,4 @@
-import type { ProviderDelegationSelector } from "@bernouy/ulvia-providers";
+import type { ProviderManifest, ProviderDelegationSelector } from "@bernouy/ulvia-providers";
 import type { ProviderConnectionDraftStore } from "./connectionDrafts";
 import type { ProviderInstallationLifecycle } from "repository/providers/installations/core/lifecycle/ProviderInstallationLifecycle";
 import type { ProviderInstallationPreparation } from "repository/providers/installations/interfaces/ProviderInstallationPreparation";
@@ -49,7 +49,11 @@ export type ProviderConnectionPreview = {
     check: string;
 };
 
-export type ProviderReportReader = (endpoint: string, token: string) => Promise<ProviderRuntimeReport>;
+export type ProviderReportReader = (
+    endpoint: string,
+    token: string,
+    source?: ProviderManifest["source"],
+) => Promise<ProviderRuntimeReport>;
 
 export type ProviderConnectionLifecycle = Pick<
     ProviderInstallationLifecycle,

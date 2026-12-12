@@ -5,7 +5,7 @@ export const publicationYankInputSchema = z.strictObject({
     kind: contractString({
         minLength: 1,
         maxLength: 32,
-        enum: ["collection", "contract", "provider-manifest", "workflow"],
+        enum: ["collection", "source", "contract", "provider-manifest", "workflow"],
     }),
     publisherId: contractString({ minLength: 1, maxLength: 96 }),
     id: contractString({ minLength: 1, maxLength: 193 }),
@@ -45,7 +45,7 @@ export const publicationStateInputSchema = z.strictObject({
     kind: contractString({
         minLength: 1,
         maxLength: 32,
-        enum: ["collection", "contract", "provider-manifest", "workflow"],
+        enum: ["collection", "source", "contract", "provider-manifest", "workflow"],
     }),
     publisherId: contractString({ minLength: 1, maxLength: 96 }),
     id: contractString({ minLength: 1, maxLength: 193 }),

@@ -22,7 +22,7 @@ import { MongoInstanceTransitionStore } from "../../src/runtime/instances/MongoI
 import { ProviderInstanceHost } from "../../src/runtime/instances/composition/ProviderInstanceHost";
 import { bundledBootstrapSources } from "../../src/runtime/instances/system/bootstrap";
 import { SystemBootstrap } from "../../src/runtime/instances/system/execution/SystemBootstrap";
-import { ProviderExecutionSupport } from "../../src/runtime/instances/system/execution/support";
+import { ProviderExecutionSupport } from "../../src/runtime/instances/system/execution/validation/support";
 import { composeHosting } from "../../src/runtime/instances/system/hosting/compose";
 import { authorizeHostedCreation } from "../../src/runtime/instances/system/hosting/creationAuthority";
 import { readHostingConfiguration } from "../../src/runtime/instances/system/hosting/configuration";
@@ -115,6 +115,7 @@ export async function hostingRuntimeFixture(mongoUrl: string) {
     });
     host.hosting = hosting.services;
     return {
+        env,
         db,
         client,
         instances,
@@ -123,11 +124,11 @@ export async function hostingRuntimeFixture(mongoUrl: string) {
         credentials,
         bootstrapFile,
         provisioner,
-        startProvider: async () => {
+        startProvider: async (listenPort = env.ULVIA_PROVIDER_PORT) => {
             const routing = await createRoutingRuntime(system, hosting.routing, "edge-test-secret".repeat(3));
             const tls = await createTlsRuntime(system, hosting.delivery.authority);
             return mountUlviaProvider({
-                env,
+                env: { ...env, ULVIA_PROVIDER_PORT: listenPort },
                 host,
                 lifecycle,
                 logger: NOOP_LOGGER,

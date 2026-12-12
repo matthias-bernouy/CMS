@@ -55,7 +55,7 @@ export class ProviderConnectionWorkflow {
         if (!manifest.endpoint.allowedOrigins.includes(input.endpoint)) {
             throw new Error("Endpoint is not allowed by the imported provider manifest");
         }
-        const report = await this.reportReader(input.endpoint, input.token);
+        const report = await this.reportReader(input.endpoint, input.token, manifest.source);
         const tokenKey = `ULVIA_PROVIDER_${this.createId().replaceAll("-", "").toUpperCase()}`;
         let previousTokenKey: string | undefined;
         let preparation: ProviderInstallationPreparation;
@@ -168,7 +168,11 @@ export class ProviderConnectionWorkflow {
         }
         let approvalReport = installed?.observation?.report;
         if (!approvalReport || !installed || installed.installation.providerTokenRef !== candidate.providerTokenRef) {
-            approvalReport = await this.reportReader(candidate.endpoint, pending.token);
+            approvalReport = await this.reportReader(
+                candidate.endpoint,
+                pending.token,
+                reviewedManifest.admission.manifest.source,
+            );
             const pinned = pending.preparation.observation.report;
             if (
                 approvalReport.instanceId !== pinned.instanceId ||

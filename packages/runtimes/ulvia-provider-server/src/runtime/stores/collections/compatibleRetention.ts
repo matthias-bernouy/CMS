@@ -1,4 +1,4 @@
-import type { ExecutionPlan } from "../../instances/system/execution/support";
+import type { ExecutionPlan } from "../../instances/system/execution/validation/support";
 import { resolveContract } from "@bernouy/ulvia-contracts";
 import { compareContractReleases, semVerMajor } from "@bernouy/ulvia-contracts/compatibility";
 import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";

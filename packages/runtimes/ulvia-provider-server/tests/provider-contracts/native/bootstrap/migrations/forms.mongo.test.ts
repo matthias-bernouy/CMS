@@ -1,10 +1,11 @@
+import { sourceExecutionStores } from "../../../../../src/maintenance/forms/stores";
 import { selectForeignEmailer } from "./foreign";
 import { beforeAll, afterAll, describe, expect, test } from "bun:test";
 import { contentMongo } from "../../../../../../../../tests/integration/content/mongo";
 import { formsMigrationPlan } from "../../../../../src/maintenance/forms/plan";
 import { applyFormsMigration } from "../../../../../src/maintenance/forms/apply";
 import { readInstalledExecution } from "../../../../../src/runtime/instances/system/execution/installed";
-import { ProviderExecutionSupport } from "../../../../../src/runtime/instances/system/execution/support";
+import { ProviderExecutionSupport } from "../../../../../src/runtime/instances/system/execution/validation/support";
 import {
     assertHostedReleaseRetention,
     managedReleaseReader,
@@ -26,6 +27,17 @@ describe.skipIf(!enabled)("offline native Forms metadata migration", () => {
             expect(f.previousRegistry.release.version).toBe("1.3.0");
             expect(f.selected.plan.selections.some((pin) => pin.contractId === "ulvia/repository")).toBe(false);
             const foreign = await selectForeignEmailer(f, true);
+            const foreignSelections = (await f.stores.selections.get("default"))!;
+            await expect(formsMigrationPlan(mongo.client, f.artifacts, f.endpoint)).rejects.toThrow(
+                "EXTERNAL_SELECTION",
+            );
+            expect(await f.stores.selections.get("default")).toEqual(foreignSelections);
+            await f.stores.selections.replace(
+                "default",
+                f.selected.plan.selections,
+                foreignSelections.revision,
+                f.selected.grants,
+            );
             await f.db.collection<{ _id: string; [key: string]: unknown }>("workflow_plans").insertOne({
                 _id: "workflow:1",
                 retired: false,
@@ -55,7 +67,7 @@ describe.skipIf(!enabled)("offline native Forms metadata migration", () => {
             });
             const instance = (await f.registry.get(f.instance.id))!;
             const support = new ProviderExecutionSupport();
-            const execution = await readInstalledExecution(instance, f.stores, support, f.endpoint);
+            const execution = await readInstalledExecution(instance, sourceExecutionStores(f.db), support, f.endpoint);
             expect(execution.plan.contracts.find((pin) => pin.contractId === "ulvia/cms.forms")?.version).toBe("3.0.0");
             expect(execution.plan.manifest).toEqual(f.artifacts.plan.manifest);
             const installed = (await f.stores.installations.list("default")).find(
@@ -71,7 +83,7 @@ describe.skipIf(!enabled)("offline native Forms metadata migration", () => {
                 (await f.stores.selections.get("default"))?.plan.selections.find(
                     (pin) => pin.contractId === foreign.pin.contractId,
                 ),
-            ).toEqual(foreign.pin);
+            ).not.toEqual(foreign.pin);
             expect(installed.installation.providerTokenRef).toBe("${PROVIDER_TOKEN}");
             expect(installed.installation.gatewayTokenRef).toBe("${GATEWAY_TOKEN}");
             expect(installed.installation.accountId).toBe(f.instance.id);

@@ -7,7 +7,7 @@ export const repositorySearchInputSchema = z.strictObject({
             contractString({
                 minLength: 1,
                 maxLength: 32,
-                enum: ["collection", "bloc", "contract", "provider-manifest"],
+                enum: ["collection", "bloc", "source", "contract", "provider-manifest"],
             }),
         )
         .max(4)
@@ -40,7 +40,7 @@ export const repositorySearchOutputSchema = z.strictObject({
                     kind: contractString({
                         minLength: 1,
                         maxLength: 32,
-                        enum: ["collection", "contract", "provider-manifest"],
+                        enum: ["collection", "source", "contract", "provider-manifest"],
                     }),
                     publisherId: contractString({ minLength: 1, maxLength: 96 }),
                     id: contractString({ minLength: 1, maxLength: 193 }),

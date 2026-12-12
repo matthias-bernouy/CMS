@@ -1,3 +1,4 @@
+import { prepareSourceEpochSource } from "./system/predecessor";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { mkdir } from "node:fs/promises";
@@ -24,6 +25,7 @@ export async function prepareHistoricalSource() {
     await prepareSource(compatibleSource, compatibleCommit);
 }
 if (import.meta.main) {
+    await prepareSourceEpochSource();
     await prepareHistoricalSource();
     for (const [source, commit, version] of [
         [historicalSource, historicalCommit, historicalVersion],

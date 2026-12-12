@@ -1,16 +1,11 @@
+import { officialSnapshot } from "../officialSourcesFixture";
 import { expect, test } from "bun:test";
-import { readFile } from "node:fs/promises";
-import { resolve } from "node:path";
-import { admitContractReleaseJson } from "@bernouy/ulvia-contracts";
 import { capabilityBindings } from "@bernouy/ulvia-contracts/bindings";
 
-const bootstrap = resolve(import.meta.dir, "../../../../runtimes/ulvia-cli/dist/bootstrap");
 test("the complete official inventory exposes HTTP only and contains no withdrawn connection or tool lookups", async () => {
-    const index = JSON.parse(await readFile(resolve(bootstrap, "index.json"), "utf8")) as { contracts: string[] };
     const seen = new Set<string>();
     let capabilities = 0;
-    for (const path of index.contracts.filter((path) => !path.startsWith("contracts/retirement-"))) {
-        const { release } = await admitContractReleaseJson(await readFile(resolve(bootstrap, path)));
+    for (const { release } of (await officialSnapshot()).contracts) {
         seen.add(release.contractId);
         expect(release.capabilities.length).toBeGreaterThan(0);
         for (const capability of release.capabilities) {

@@ -66,6 +66,7 @@
         "@bernouy/workflows": "workspace:*",
         "@bernouy/forms": "workspace:*",
         "@bernouy/official-workflows": "workspace:*",
-        "@bernouy/ulvia-client": "workspace:*"
+        "@bernouy/ulvia-client": "workspace:*",
+        "@bernouy/ulvia-sources": "workspace:*"
     }
 }

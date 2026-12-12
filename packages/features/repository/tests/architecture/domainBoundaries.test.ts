@@ -33,7 +33,8 @@ describe("repository domain boundaries", () => {
                 if (
                     (target !== undefined &&
                         !target.startsWith("contracts/") &&
-                        !target.startsWith("exports/contracts/")) ||
+                        !target.startsWith("exports/contracts/") &&
+                        !(domain === "providers" && target.startsWith("exports/providers/sources/"))) ||
                     specifier.startsWith("@bernouy/repository")
                 ) {
                     violations.push(`${relative(sourceRoot, file)} -> ${specifier}`);
@@ -66,7 +67,8 @@ describe("repository domain boundaries", () => {
                                 target === "repository/authoring/sourceTree"
                             ) &&
                             target !== "exports/contracts" &&
-                            !target.startsWith("exports/contracts/")) ||
+                            !target.startsWith("exports/contracts/") &&
+                            !(domain === "providers" && target.startsWith("exports/providers/sources/"))) ||
                         (specifier.startsWith("@bernouy/repository") &&
                             !specifier.startsWith(`@bernouy/repository/${domain}`) &&
                             !specifier.startsWith("@bernouy/repository/contracts"))

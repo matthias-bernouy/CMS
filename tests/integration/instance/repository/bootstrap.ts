@@ -1,5 +1,5 @@
 import { dirname, resolve } from "node:path";
-import { parseContractReleaseJson } from "@bernouy/ulvia-contracts";
+import type { SourceRelease } from "@bernouy/ulvia-sources";
 import { RepositoryNamespaceClient } from "@bernouy/repository/repository/namespaces";
 import { RemoteRepositoryClient } from "@bernouy/repository/repository/publication";
 
@@ -19,12 +19,12 @@ export async function publishBundledReleases(url: string, providerUrl: string, t
     const client = new RemoteRepositoryClient(url, await namespace.ownedCredential("ulvia"), {
         allowInsecureHttp: true,
     });
-    for (const path of index.contracts as string[]) {
-        const canonicalJson = await Bun.file(resolve(root, path)).text();
-        const release = parseContractReleaseJson(canonicalJson);
+    for (const path of index.sources as string[]) {
+        const canonicalJson = (await Bun.file(resolve(root, path)).text()).trim();
+        const release = JSON.parse(canonicalJson) as SourceRelease;
         await client
             .push({
-                kind: "contract",
+                kind: "source",
                 canonicalJson,
                 assets: (release.documentation ?? []).map((document) => ({
                     id: `docs/${document.path}`,
@@ -32,16 +32,11 @@ export async function publishBundledReleases(url: string, providerUrl: string, t
                 })),
             })
             .catch((error) => {
-                throw new Error(`Publishing contract ${release.contractId} failed: ${String(error)}`);
+                throw new Error(`Publishing Source ${release.sourceId} failed: ${String(error)}`);
             });
     }
-    const manifest = await Bun.file(resolve(root, index.provider)).json();
+    const manifest = await Bun.file(resolve(root, index.executionHost)).json();
     if (!manifest.endpoint.allowedOrigins.includes(providerUrl)) {
         throw new Error("Documentation Provider must use an origin admitted by the bundled manifest");
     }
-    await client
-        .push({ kind: "provider-manifest", canonicalJson: JSON.stringify(manifest), assets: [] })
-        .catch((error) => {
-            throw new Error(`Publishing the exact Provider manifest failed: ${String(error)}`);
-        });
 }

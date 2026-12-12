@@ -1,3 +1,4 @@
+import { sourceEpochCommit, sourceEpochVersion, sourceEpochSource } from "./system/predecessor";
 import { prepareSmokeNetworks } from "../../fixtures/runtimeImages";
 import { runCommand } from "../../../../src/runtime/process";
 import { localServicesIdentity } from "../../../../src/runtime/stack/orchestration/state";
@@ -16,10 +17,16 @@ import {
     historicalVersion,
     workspace,
 } from "./historical";
-export async function upgradeFixture(compatible = false, sourceMode: "historical" | "system" = "historical") {
-    const oldSource = sourceMode === "system" ? compatibleSource : historicalSource;
-    const sourceVersion = sourceMode === "system" ? compatibleVersion : historicalVersion;
-    const sourceRevision = sourceMode === "system" ? compatibleCommit : historicalCommit;
+export async function upgradeFixture(
+    compatible = false,
+    sourceMode: "historical" | "system" | "sources" = "historical",
+) {
+    const oldSource =
+        sourceMode === "sources" ? sourceEpochSource : sourceMode === "system" ? compatibleSource : historicalSource;
+    const sourceVersion =
+        sourceMode === "sources" ? sourceEpochVersion : sourceMode === "system" ? compatibleVersion : historicalVersion;
+    const sourceRevision =
+        sourceMode === "sources" ? sourceEpochCommit : sourceMode === "system" ? compatibleCommit : historicalCommit;
     const root = await mkdtemp(join(workspace, "artifacts/upgrade-crash-"));
     const bin = join(root, "bin");
     await mkdir(bin);
@@ -124,6 +131,8 @@ export async function upgradeFixture(compatible = false, sourceMode: "historical
     return {
         root,
         paths,
+        sourceMode,
+        predecessorFormsVersion: sourceMode === "sources" ? "3.0.0" : "2.0.0",
         environment,
         targetVersion,
         sourceVersion,

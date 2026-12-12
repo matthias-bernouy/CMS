@@ -1,3 +1,6 @@
+import { prepareSourceBatch } from "./sourceBatch";
+import { sourceApiCandidates } from "@bernouy/repository/sources/execution";
+import { LocalSourceReleases, planSourcePublications } from "@bernouy/repository/sources";
 import { admitWorkflowManifest, verifyWorkflowRequirements } from "@bernouy/workflows/manifest";
 import { collectionSourceAssets } from "@bernouy/repository/repository/publication";
 import {
@@ -45,7 +48,7 @@ export async function releaseBatch(
             throw new Error("Release batch exceeds its 256-resource limit");
         }
         bytes += Buffer.byteLength(resource.admission.canonicalJson);
-        if (resource.kind === "contract") {
+        if (resource.kind === "source" || resource.kind === "contract") {
             bytes += [
                 ...(resource.admission.fixtureAssets ?? []),
                 ...(resource.admission.documentationAssets ?? []),
@@ -90,7 +93,20 @@ export async function releaseBatch(
         ...ordered.map((admission) => byDigest.get(admission.digest)!),
         ...candidates.filter(({ resource }) => !planned.has(resource.admission.digest)).map(({ resource }) => resource),
     ];
-    const remaining: PreparedResource[] = [];
+    const sourceCatalogue = new LocalSourceReleases(root);
+    const sourceCandidates = await prepareSourceBatch(
+        sources,
+        sourceCatalogue,
+        modules.filter((resource) => resource.kind === "source").map((resource) => resource.admission),
+    );
+    for (const admission of sourceCandidates) {
+        if (!modules.some((resource) => resource.kind === "source" && resource.admission === admission)) {
+            include({ kind: "source", admission });
+        }
+    }
+    const plannedSources = await planSourcePublications(sourceCatalogue, sourceCandidates);
+    const sourceApis = sourceApiCandidates(sourceCatalogue, plannedSources);
+    const remaining: PreparedResource[] = plannedSources.map((admission) => ({ kind: "source", admission }));
     for (const resource of modules) {
         if (resource.kind === "provider-manifest") {
             remaining.push({
@@ -99,14 +115,14 @@ export async function releaseBatch(
             });
         } else if (resource.kind === "workflow") {
             const admission = admitWorkflowManifest(resource.admission.canonicalJson);
-            await verifyWorkflowRequirements(admission.manifest, catalogue);
+            await verifyWorkflowRequirements(admission.manifest, sourceApis);
             remaining.push({ kind: "workflow", admission });
         } else if (resource.kind === "collection") {
             const built = await compileCollectionSources(
                 join(tmpdir(), "ulvia-collection-builds"),
                 resource.sourceJson,
                 collectionSourceAssets(resource.sourceJson, resource.admission.assets),
-                catalogue,
+                sourceApis,
             );
             if (built.admission.canonicalJson !== resource.admission.canonicalJson) {
                 throw new Error("Collection release module sources differ from its admitted release");
@@ -114,14 +130,22 @@ export async function releaseBatch(
             remaining.push({ kind: "collection", ...built });
         }
     }
-    for (const source of sources.filter((source) => source.kind !== "contract" && source.kind !== "sdk")) {
-        const resource = await prepareResource(source.directory, catalogue);
+    for (const source of sources.filter(
+        (source) => source.kind !== "contract" && source.kind !== "sdk" && source.kind !== "source",
+    )) {
+        const resource = await prepareResource(source.directory, sourceApis, sourceCatalogue, catalogue);
         include(resource);
         remaining.push(resource);
     }
     remaining.sort((left, right) => {
         if (left.kind !== right.kind) {
+            if (left.kind === "source" || right.kind === "source") {
+                return left.kind === "source" ? -1 : 1;
+            }
             return left.kind === "provider-manifest" ? -1 : 1;
+        }
+        if (left.kind === "source" && right.kind === "source") {
+            return plannedSources.indexOf(left.admission) - plannedSources.indexOf(right.admission);
         }
         const a = resourceCoordinate(left);
         const b = resourceCoordinate(right);

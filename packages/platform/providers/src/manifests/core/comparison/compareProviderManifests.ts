@@ -40,6 +40,10 @@ export async function compareProviderManifests(
     compare(left.provenance.publishedAt, right.provenance.publishedAt, "$.provenance.publishedAt", "metadata");
     compare(left.version, right.version, "$.version", "metadata");
     compare(left.name, right.name, "$.name", "metadata");
+    compare(left.source?.sourceId, right.source?.sourceId, "$.source.sourceId", "identity");
+    compare(left.source?.digest, right.source?.digest, "$.source.digest", "metadata");
+    compare(left.source?.version, right.source?.version, "$.source.version", "metadata");
+    compare(left.source?.hostname, right.source?.hostname, "$.source.hostname", "endpoint");
     for (const key of ["website", "setup", "documentation", "support"] as const) {
         compare(left.links?.[key], right.links?.[key], `$.links.${key}`, "metadata");
     }

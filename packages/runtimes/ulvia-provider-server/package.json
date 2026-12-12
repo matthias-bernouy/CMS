@@ -40,7 +40,8 @@
         "@bernouy/forms": "workspace:*",
         "@bernouy/cms-events": "workspace:*",
         "@bernouy/workflows": "workspace:*",
-        "@bernouy/monitoring": "workspace:*"
+        "@bernouy/monitoring": "workspace:*",
+        "@bernouy/ulvia-sources": "workspace:*"
     },
     "peerDependencies": {
         "typescript": "^7.0.2"

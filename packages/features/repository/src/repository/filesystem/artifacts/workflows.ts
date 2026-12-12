@@ -7,13 +7,13 @@ import {
 import type { AdmittedWorkflowManifest } from "@bernouy/workflows/manifest";
 import { RepositoryRequestError } from "repository/repository/core/errors";
 import { LocalArtifactFiles } from "./files";
-import type { LocalContractReleases } from "../contracts";
+import type { ContractReleaseReader } from "@bernouy/ulvia-contracts/catalogue";
 import type { LocalRepositoryYanks } from "../yanks";
 
 export class LocalWorkflowReleases {
     constructor(
         private readonly files: LocalArtifactFiles,
-        private readonly contracts: LocalContractReleases,
+        private readonly contracts: { catalogue(): Promise<ContractReleaseReader> },
         private readonly yanks?: LocalRepositoryYanks,
     ) {}
     async publish(json: string): Promise<{ added: boolean; admission: AdmittedWorkflowManifest }> {

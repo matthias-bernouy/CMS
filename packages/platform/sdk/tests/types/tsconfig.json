@@ -50,6 +50,9 @@
             ],
             "envelope-crypto/*": [
                 "../../../../foundation/envelope-crypto/src/*"
+            ],
+            "ulvia-sources/*": [
+                "../../../sources/src/*"
             ]
         }
     },

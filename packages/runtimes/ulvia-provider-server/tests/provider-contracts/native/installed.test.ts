@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { readInstalledExecution } from "../../../src/runtime/instances/system/execution/installed";
-import { ProviderExecutionSupport } from "../../../src/runtime/instances/system/execution/support";
+import { ProviderExecutionSupport } from "../../../src/runtime/instances/system/execution/validation/support";
 import { installedFixture } from "./installedFixture";
 
 test("a newer build reopens persisted execution without its former recipe or any collection resources", async () => {

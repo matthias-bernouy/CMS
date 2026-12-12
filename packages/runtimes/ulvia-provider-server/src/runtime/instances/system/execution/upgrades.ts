@@ -4,7 +4,7 @@ import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
 import { assertSystemUpgrade } from "@bernouy/ulvia-provider";
 import type { ProviderInstanceRecord, SystemUpgradeInput, SystemUpgradeReview } from "@bernouy/ulvia-provider";
 import type { ProviderStores } from "../../../stores/providerStores";
-import type { ProviderExecutionSupport } from "./support";
+import type { ProviderExecutionSupport } from "./validation/support";
 import type { SystemBootstrap } from "./SystemBootstrap";
 import { readInstalledExecution } from "./installed";
 
@@ -12,7 +12,7 @@ import { readInstalledExecution } from "./installed";
 export async function reviewSystemUpgrade(
     instance: ProviderInstanceRecord,
     input: SystemUpgradeInput,
-    stores: Pick<ProviderStores, "releases" | "manifests" | "installations" | "selections">,
+    stores: Pick<ProviderStores, "sourceReleases" | "releases" | "manifests" | "installations" | "selections">,
     support: ProviderExecutionSupport,
     system: SystemBootstrap,
     endpoint: string,

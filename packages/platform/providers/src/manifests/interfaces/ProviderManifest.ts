@@ -68,6 +68,8 @@ export interface ProviderRecoveryPolicy {
 }
 
 export interface ProviderManifest {
+    /** Private execution projection pinned to its complete canonical Source artifact. */
+    readonly source?: Readonly<{ sourceId: string; version: string; digest: ReleaseDigest; hostname: string }>;
     readonly buildVersionRange: VersionRange;
     readonly configuration: UlviaObjectSchema;
     readonly credentialSlots: readonly ProviderCredentialSlot[];

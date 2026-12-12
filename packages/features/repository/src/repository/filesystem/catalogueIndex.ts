@@ -1,3 +1,4 @@
+import { LocalSourceReleases } from "repository/repository/sources/releases/filesystem";
 import { collectionArchive } from "./mutations/lifecycle/guards";
 import { LocalWorkflowReleases } from "./artifacts/workflows";
 import type { CollectionReferenceScope } from "./artifacts/discovery/collectionReferences";
@@ -17,7 +18,7 @@ import { LocalProviderReleases } from "./providers";
 import { LocalRepositoryYanks } from "./yanks";
 import { compareCatalogueKeys } from "./core/catalogue";
 
-export type RepositoryCatalogueType = "collections" | "contracts" | "providers" | "workflows";
+export type RepositoryCatalogueType = "sources" | "collections" | "contracts" | "providers" | "workflows";
 export type RepositoryCatalogueEntry = RepositoryCatalogueMetadata &
     Readonly<{
         publisherId: string;
@@ -27,12 +28,13 @@ export type RepositoryCatalogueEntry = RepositoryCatalogueMetadata &
         contractId?: string;
         providerId?: string;
         workflowId?: string;
+        sourceId?: string;
     }>;
 import type { RepositoryCatalogueMetadata } from "repository/application/registry/interfaces/outputs";
 
 export type RepositoryCatalogueReference = Pick<
     RepositoryCatalogueEntry,
-    "publisherId" | "version" | "collectionId" | "contractId" | "providerId" | "workflowId"
+    "publisherId" | "version" | "collectionId" | "contractId" | "providerId" | "workflowId" | "sourceId" | "sourceId"
 >;
 
 export interface RepositoryCatalogueReader {
@@ -142,13 +144,15 @@ export class FilesystemRepositoryCatalogueIndex implements RepositoryCatalogueRe
     private async current(type: RepositoryCatalogueType): Promise<Snapshot> {
         for (let attempt = 0; attempt < 3; attempt++) {
             const revision = this.revision;
-            const entries = await (type === "collections"
-                ? this.collectionEntries()
-                : type === "contracts"
-                  ? this.contractEntries()
-                  : type === "providers"
-                    ? this.providerEntries()
-                    : this.workflowEntries());
+            const entries = await (type === "sources"
+                ? this.sourceEntries()
+                : type === "collections"
+                  ? this.collectionEntries()
+                  : type === "contracts"
+                    ? this.contractEntries()
+                    : type === "providers"
+                      ? this.providerEntries()
+                      : this.workflowEntries());
             if (revision === this.revision) {
                 this.snapshots.set(type, entries);
                 return entries;
@@ -185,6 +189,36 @@ export class FilesystemRepositoryCatalogueIndex implements RepositoryCatalogueRe
             });
         }
         return sorted(entries, "collectionId");
+    }
+
+    private async sourceEntries(): Promise<readonly RepositoryCatalogueEntry[]> {
+        const catalogue = new LocalSourceReleases(this.collectionsRoot);
+        const yanked = new Set((await this.yanks.entries("source")).map(({ coordinate }) => coordinate));
+        const result: RepositoryCatalogueEntry[] = [];
+        let after: string | undefined;
+        do {
+            const page = await catalogue.page({ limit: 100, after });
+            for (const { release, digest } of page.items) {
+                if (!yanked.has(`source\0${release.publisherId}\0${release.sourceId}\0${release.version}`)) {
+                    result.push({
+                        publisherId: release.publisherId,
+                        sourceId: release.sourceId,
+                        version: release.version,
+                        digest,
+                        name: release.name,
+                        description: release.description ?? "",
+                        icon: release.catalogue?.icon,
+                        categories: release.catalogue?.categories,
+                        publishedAt: release.publishedAt,
+                    });
+                }
+            }
+            if (result.length > 4096) {
+                throw new TypeError("Source catalogue exceeds its discovery bound");
+            }
+            after = page.nextCursor;
+        } while (after);
+        return sorted(result, "sourceId");
     }
 
     private async contractEntries(): Promise<readonly RepositoryCatalogueEntry[]> {
@@ -236,14 +270,14 @@ export class FilesystemRepositoryCatalogueIndex implements RepositoryCatalogueRe
 
 function sorted(
     entries: RepositoryCatalogueEntry[],
-    idKey: "collectionId" | "contractId" | "providerId" | "workflowId",
+    idKey: "collectionId" | "contractId" | "providerId" | "workflowId" | "sourceId",
 ): readonly RepositoryCatalogueEntry[] {
     return Object.freeze(entries.sort((left, right) => compareCatalogueKeys(key(left, idKey), key(right, idKey))));
 }
 
 function key(
     entry: RepositoryCatalogueEntry,
-    idKey: "collectionId" | "contractId" | "providerId" | "workflowId",
+    idKey: "collectionId" | "contractId" | "providerId" | "workflowId" | "sourceId",
 ): string {
     return `${entry.publisherId}\0${entry[idKey]}\0${entry.version}`;
 }

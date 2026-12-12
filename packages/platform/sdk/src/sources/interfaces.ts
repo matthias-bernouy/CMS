@@ -1,0 +1,40 @@
+import type { SourceConnection, SourceRequirement, AdmittedSourceRelease } from "@bernouy/ulvia-sources";
+import type { FeatureDefinition, FeatureServices } from "ulvia-sdk/interfaces/features";
+import type { ContractImplementation, ProviderDefinition } from "ulvia-sdk/interfaces/providers";
+import type { ProviderRuntimeOptions } from "ulvia-sdk/interfaces/runtime";
+
+export interface SourceDefinition extends Omit<FeatureDefinition, "contractId" | "extends"> {
+    readonly sourceId: string;
+    readonly hostname?: string;
+    readonly publishedAt: string;
+    readonly extends?: SourceDefinition;
+    readonly connection?: Pick<ProviderDefinition<never>, keyof SourceConnection>;
+    readonly requires: readonly SourceRequirement[];
+    readonly delegation?: ContractImplementation<never>["delegation"];
+}
+
+export type SourceFeature<Source extends SourceDefinition> = Omit<Source, "extends"> & {
+    readonly contractId: Source["sourceId"];
+} & (Source extends { readonly extends: infer Parent extends SourceDefinition }
+        ? { readonly extends: SourceFeature<Parent> }
+        : {});
+
+export type SourceServices<Source extends SourceDefinition> = FeatureServices<SourceFeature<Source>>;
+
+export interface SourceImplementation<Dependencies> {
+    readonly source: SourceDefinition;
+    readonly implementation: ContractImplementation<Dependencies>;
+}
+
+declare const compiledSource: unique symbol;
+export interface CompiledSource<Dependencies> {
+    readonly source: AdmittedSourceRelease;
+    readonly dependencies: readonly AdmittedSourceRelease[];
+    readonly [compiledSource]: Dependencies;
+}
+
+export type SourceRuntimeOptions = ProviderRuntimeOptions;
+export interface SourceRuntime {
+    readonly source: AdmittedSourceRelease;
+    readonly fetch: (request: Request) => Promise<Response>;
+}

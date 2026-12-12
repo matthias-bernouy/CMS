@@ -20,8 +20,8 @@ export class ControlRouteClient {
         private readonly invoke: Invoke,
         contract: InstallationsControlContract,
     ) {
-        this.compactCatalogue = satisfiesVersionRange(contract.version, ">=1.5.0 <3.0.0");
-        this.supported = satisfiesVersionRange(contract.version, ">=1.5.0 <3.0.0");
+        this.compactCatalogue = satisfiesVersionRange(contract.version, ">=1.5.0 <4.0.0");
+        this.supported = satisfiesVersionRange(contract.version, ">=1.5.0 <4.0.0");
     }
     async route(contractId: string): Promise<GatewayRouteSource | null> {
         const lease = this.codec.definitions.lease();

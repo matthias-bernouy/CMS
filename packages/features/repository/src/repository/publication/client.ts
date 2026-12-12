@@ -1,3 +1,6 @@
+import { verifySourceReleaseGraphJson } from "@bernouy/ulvia-sources";
+import type { AdmittedSourceRelease } from "@bernouy/ulvia-sources";
+import { resourcePublisher } from "@bernouy/ulvia-contracts/protocol";
 import { parseWorkflowManifest } from "@bernouy/workflows/manifest";
 import type { RepositoryFetch } from "repository/repository-http/getBytes";
 import { contractAssetDefinitions } from "@bernouy/ulvia-contracts/documentation";
@@ -49,8 +52,35 @@ export class RemoteRepositoryClient {
         const path = releasePath(coordinate);
         const response = await this.get(path, MAX_REPOSITORY_RESPONSE_BYTES, "application/json");
         const canonicalJson = new TextDecoder("utf-8", { fatal: true }).decode(response.bytes);
-        assertCoordinate(coordinate, canonicalJson);
-        const assets = await this.assets(coordinate, canonicalJson, assetSink);
+        let source: AdmittedSourceRelease | undefined;
+        if (coordinate.kind === "source") {
+            source = await verifySourceReleaseGraphJson(canonicalJson, response.digest, async (pin) => {
+                const parent = await this.get(
+                    releasePath({
+                        kind: "source",
+                        publisherId: resourcePublisher(pin.sourceId),
+                        id: pin.sourceId,
+                        version: pin.version,
+                    }),
+                    MAX_REPOSITORY_RESPONSE_BYTES,
+                    "application/json",
+                );
+                if (parent.digest !== pin.digest) {
+                    throw new TypeError("Source parent response digest mismatch");
+                }
+                return parent.bytes;
+            });
+            if (
+                source.release.sourceId !== coordinate.id ||
+                source.release.publisherId !== coordinate.publisherId ||
+                source.release.version !== coordinate.version
+            ) {
+                throw new TypeError("Source response coordinate mismatch");
+            }
+        } else {
+            assertCoordinate(coordinate, canonicalJson);
+        }
+        const assets = await this.assets(coordinate, canonicalJson, assetSink, source);
         return { kind: coordinate.kind, canonicalJson, assets, expectedDigest: response.digest };
     }
 
@@ -83,14 +113,26 @@ export class RemoteRepositoryClient {
         return this.writer.yank(coordinate, reason);
     }
 
-    private async assets(coordinate: RemoteCoordinate, canonicalJson: string, assetSink?: RepositoryAssetDownloadSink) {
+    private async assets(
+        coordinate: RemoteCoordinate,
+        canonicalJson: string,
+        assetSink?: RepositoryAssetDownloadSink,
+        source?: AdmittedSourceRelease,
+    ) {
         if (coordinate.kind === "provider-manifest" || coordinate.kind === "workflow") {
             return [];
         }
-        const definitions =
-            coordinate.kind === "collection"
-                ? parseCollectionReleaseJson(canonicalJson).assets
-                : contractAssetDefinitions(parseContractReleaseJson(canonicalJson));
+        const definitions = source
+            ? contractAssetDefinitions({
+                  ...source.release,
+                  contractId: source.release.sourceId,
+                  kind: "contract",
+                  protocol: "ulvia-provider/v1",
+                  extends: undefined,
+              })
+            : coordinate.kind === "collection"
+              ? parseCollectionReleaseJson(canonicalJson).assets
+              : contractAssetDefinitions(parseContractReleaseJson(canonicalJson));
 
         const assets = new Array<{ id: string; bytes: Uint8Array | Blob }>(definitions.length);
         let nextIndex = 0;

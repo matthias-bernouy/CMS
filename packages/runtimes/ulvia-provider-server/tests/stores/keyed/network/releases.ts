@@ -1,7 +1,7 @@
 import { loadOfficialFeatures } from "@bernouy/ulvia-provider/capabilities";
 import { verifyStoredProviderManifestJson } from "@bernouy/ulvia-providers";
 import { bundledBootstrapSources } from "../../../../src/runtime/instances/system/bootstrap";
-import { ProviderExecutionSupport } from "../../../../src/runtime/instances/system/execution/support";
+import { ProviderExecutionSupport } from "../../../../src/runtime/instances/system/execution/validation/support";
 
 /** Use the actual generated bootstrap and execution support matrix, not handwritten SMTP pins. */
 async function readPreparedEmailer() {

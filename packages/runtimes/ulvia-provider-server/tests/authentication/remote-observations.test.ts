@@ -1,3 +1,4 @@
+import type { ProviderManifest } from "@bernouy/ulvia-providers";
 import { expect, test } from "bun:test";
 import { gatewayRoute } from "../../../../../tests/integration/gateway/fixtures";
 import { RefreshingProviderRoutes } from "../../src/runtime/gateway/providers/RefreshingProviderRoutes";
@@ -9,6 +10,7 @@ async function fixture() {
     let lookups = 0;
     let probes = 0,
         failures = 0;
+    let sourceProof: ProviderManifest["source"];
     let read = async () => route.installation.observation!.report;
     const routes = new RefreshingProviderRoutes(
         {
@@ -33,7 +35,8 @@ async function fixture() {
                 },
             } as never,
             resolveSecret: async () => "stored-report-credential",
-            readReport: async () => {
+            readReport: async (_endpoint, _token, source) => {
+                sourceProof = source;
                 probes++;
                 return read();
             },
@@ -59,6 +62,7 @@ async function fixture() {
         },
         lookups: () => lookups,
         probes: () => probes,
+        sourceProof: () => sourceProof,
         failures: () => failures,
     };
 }
@@ -205,4 +209,18 @@ test("background probes have a global pending bound and remain isolated by insta
     await f.routes.resolve("site-extra", "ulvia/catalog");
     // Successful refreshes can make the fixture current; failed CAS probes have already released their slots.
     expect(f.failures()).toBe(63);
+});
+
+test("refresh probes retain the exact approved Source identity", async () => {
+    const f = await fixture();
+    const proof = {
+        sourceId: "ulvia/catalog",
+        version: "1.0.0",
+        digest: `sha256:${"a".repeat(64)}`,
+        hostname: "catalog.example.com",
+    } as const;
+    f.route.manifest.admission.manifest = { ...f.route.manifest.admission.manifest, source: proof };
+    await f.routes.resolve("site-a", "ulvia/catalog");
+    expect(f.sourceProof()).toEqual(proof);
+    expect(f.probes()).toBe(1);
 });

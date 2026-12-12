@@ -1,6 +1,7 @@
+import { sourceExecutionProjection } from "@bernouy/ulvia-sources/execution";
 import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { compileRetainedFeatures } from "@bernouy/ulvia-provider/build";
+import { compileOfficialSources } from "@bernouy/ulvia-provider/build";
 
 /** Exact executable claims come only from the SDK-backed manifest shipped with this build. */
 export async function writeExecutionSupport(
@@ -12,9 +13,7 @@ export async function writeExecutionSupport(
     const edge = resolve(root, "../cms-edge-server/dist/generated");
     const provider = resolve(repositoryRoot, "packages/surfaces/ulvia-provider/dist/generated");
     await Promise.all([source, edge, provider].map((directory) => mkdir(directory, { recursive: true })));
-    const manifest = JSON.parse(
-        await readFile(resolve(bootstrapRoot, "providers/primary-provider/definition.json"), "utf8"),
-    ) as {
+    const manifest = JSON.parse(await readFile(resolve(bootstrapRoot, "execution-host.json"), "utf8")) as {
         providerId: string;
         implementations: { contractId: string; version: string; digest: string }[];
     };
@@ -26,13 +25,7 @@ export async function writeExecutionSupport(
         version,
         digest,
     }));
-    for (const build of await compileRetainedFeatures()) {
-        for (const { contractId, version, digest } of build.implementations) {
-            if (!releases.some((pin) => pin.digest === digest)) {
-                releases.push({ contractId, version, digest });
-            }
-        }
-    }
+    const sources = await compileOfficialSources();
     await writeFile(
         resolve(edge, "supported.json"),
         `${JSON.stringify(
@@ -41,18 +34,17 @@ export async function writeExecutionSupport(
             4,
         )}\n`,
     );
-    const routingPath = resolve(bootstrapRoot, "contracts/provider.routing/definition.json");
     const routing = releases.find(({ contractId }) => contractId === "ulvia/provider.routing");
     if (!routing) {
         throw new Error("The official inventory has no host routing contract");
     }
     await writeFile(
         resolve(edge, "routing-contract.json"),
-        `${JSON.stringify({ ...routing, canonicalJson: (await readFile(routingPath, "utf8")).trim() }, null, 4)}\n`,
+        `${JSON.stringify({ ...routing, canonicalJson: sourceExecutionProjection(sources.find(({ release }) => release.sourceId === routing.contractId)!).api.canonicalJson }, null, 4)}\n`,
     );
     await writeFile(
         resolve(source, "supported-releases.json"),
-        `${JSON.stringify({ providerId: manifest.providerId, buildVersion, releases }, null, 4)}\n`,
+        `${JSON.stringify({ providerId: manifest.providerId, buildVersion, releases, sources: sources.map(({ release, digest }) => ({ sourceId: release.sourceId, version: release.version, digest })) }, null, 4)}\n`,
     );
     await cp(resolve(bootstrapRoot, "feature-runtime.json"), resolve(provider, "runtime.json"));
 }

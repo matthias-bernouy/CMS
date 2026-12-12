@@ -1,23 +1,36 @@
+import { seedSourceDemos } from "./system/demos";
 import { expect, test } from "bun:test";
 import { join } from "node:path";
 import { readFile, writeFile } from "node:fs/promises";
 import { upgradeFixture } from "./fixture";
-import { compatibleCommit } from "./historical";
+import { sourceEpochCommit } from "./system/predecessor";
 import { crashProvider } from "./faults/provider";
 import { until, journal } from "./runtime/database";
 import { seedSystem } from "./system/seed";
 
 const journey = process.env.ULVIA_RUN_UPGRADE_CRASH_JOURNEY === "1" ? test : test.skip;
 journey(
-    "reviewed 1.0.25 system upgrade preserves Registry, accounts, PATs, Pages, receipts and rollback/restart recovery",
+    "reviewed 1.0.28 Source migration preserves Registry, accounts, PATs, Pages, receipts and rollback/restart recovery",
     async () => {
-        const f = await upgradeFixture(false, "system");
+        const f = await upgradeFixture(false, "sources");
         try {
             console.info(
-                `[system-upgrade] populate the real 1.0.25 CLI/API, including public Registry bytes (${f.root})`,
+                `[system-upgrade] populate the real 1.0.28 CLI/API, including public Registry bytes (${f.root})`,
             );
             expect(await f.run("old", ["apply", "--version", f.sourceVersion])).toBe(0);
-            const data = await seedSystem(f);
+            const control = await seedSystem(f);
+            const demos = await seedSourceDemos(f);
+            const data = {
+                ...control,
+                legacy: async () => {
+                    await control.legacy();
+                    await demos.verify();
+                },
+                current: async () => {
+                    await control.current();
+                    await demos.verify();
+                },
+            };
             await data.legacy();
             console.info("[system-upgrade] kill the paused candidate Provider and verify cold rollback");
             await crashProvider(f, data);
@@ -64,7 +77,7 @@ journey(
                     JSON.stringify({
                         version: f.targetVersion,
                         revision: process.env.ULVIA_UPGRADE_TARGET_REVISION,
-                        sourceRevision: compatibleCommit,
+                        sourceRevision: sourceEpochCommit,
                         checks: ["baseline-upgrade", "rollback-before-opening", "restart", "activation-recovery"],
                     }),
             );

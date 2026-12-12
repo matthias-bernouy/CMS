@@ -1,8 +1,6 @@
+import { officialSnapshot } from "./officialSourcesFixture";
 import { installationFixturePorts } from "./execution/installations/mount";
-import { InMemoryReleaseCatalogue, publishContractSet } from "@bernouy/repository/contracts/catalogue";
 import { expect, test } from "bun:test";
-import { readFile } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
 import {
     ProviderCapabilityDispatchError,
     ProviderOperationExecutor,
@@ -12,7 +10,7 @@ import {
     type UlviaProviderDependencies,
     type CmsFileWorkspace,
 } from "@bernouy/ulvia-provider";
-import { admitContractBundleJson, parseContractReleaseJson, resolveContract } from "@bernouy/ulvia-contracts";
+import { resolveContract } from "@bernouy/ulvia-contracts";
 import type { ProviderManifestDigest } from "@bernouy/ulvia-providers";
 import { signProviderInvocationToken, verifyProviderInvocationToken } from "@bernouy/cms-gateway/protocol";
 import { BunRunner } from "@bernouy/http-runner";
@@ -189,30 +187,12 @@ async function loadOfficialContract(contractId: string) {
 }
 
 async function loadOfficialCatalogue() {
-    const root = resolve(import.meta.dir, "../../../runtimes/ulvia-cli/dist/bootstrap");
-    const index = JSON.parse(await readFile(resolve(root, "index.json"), "utf8")) as {
-        contracts: string[];
-        provider: string;
+    const snapshot = await officialSnapshot();
+    return {
+        admissions: snapshot.contracts,
+        catalogue: snapshot.catalogue,
+        implementations: snapshot.manifest.manifest.implementations,
     };
-    const admissions = await Promise.all(
-        index.contracts.map(async (path) => {
-            const bytes = await readFile(resolve(root, path));
-            const metadata = parseContractReleaseJson(bytes);
-            return admitContractBundleJson(
-                bytes,
-                await Promise.all(
-                    (metadata.documentation ?? []).map(async (document) => ({
-                        id: `docs/${document.path}`,
-                        bytes: await readFile(resolve(root, dirname(path), "docs", document.path)),
-                    })),
-                ),
-            );
-        }),
-    );
-    const catalogue = new InMemoryReleaseCatalogue();
-    await publishContractSet(catalogue, admissions);
-    const manifest = JSON.parse(await readFile(resolve(root, index.provider), "utf8"));
-    return { admissions, catalogue, implementations: manifest.implementations };
 }
 
 function requestHeaders(

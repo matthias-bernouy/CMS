@@ -1,6 +1,6 @@
 # @bernouy/repository
 
-Feature package for immutable CMS contracts, provider manifests and authored collection bundles, plus pure
+Feature package for canonical Source catalogues, retained private contract/provider execution models and authored collection bundles, plus pure
 models and validation for CMS-owned installations and site selections.
 
 ## Layout and boundaries
@@ -34,6 +34,10 @@ models and validation for CMS-owned installations and site selections.
 - Treat all inputs as untrusted; retain strict parsing, byte/depth/count limits,
   immutable snapshots, ownership fences and artifact-last publication visibility.
 - The package root is type-only. Executable APIs use declared explicit subpaths.
+
+`src/repository/sources/releases/` owns canonical Source catalogues and execution projections.
+Normal runtime API witnesses derive from admitted Sources. Retained contract catalogues are
+explicit offline migration/transfer tools and never an implicit Source fallback.
 
 ## Contract rules
 

@@ -35,6 +35,14 @@ export class ProviderPairing {
         if (!source || source.installation.status !== "enabled") {
             throw new TypeError("Enabled Provider installation required");
         }
+        const approved = await stores.manifests.get(
+            source.installation.providerId,
+            source.installation.approval.manifestVersion,
+        );
+        if (!approved || approved.admission.digest !== source.installation.approval.manifestDigest) {
+            throw new TypeError("Approved Provider manifest is unavailable");
+        }
+        const sourcePin = approved.admission.manifest.source;
         if (source.installation.gatewayTokenRef && !input.rotate) {
             const key = secretRefToKey(source.installation.gatewayTokenRef)!;
             const token = await stores.contractSecrets.installations.get(key);
@@ -51,7 +59,12 @@ export class ProviderPairing {
                 await stores.installations.recordObservation(
                     { siteId: gateway.siteId, installationId: source.installation.id },
                     source.revision,
-                    await readRemoteProviderReport(source.installation.endpoint, upstream, this.createNetwork),
+                    await readRemoteProviderReport(
+                        source.installation.endpoint,
+                        upstream,
+                        this.createNetwork,
+                        sourcePin,
+                    ),
                 );
             }
             await gateway.providers.registerCredential(
@@ -72,7 +85,34 @@ export class ProviderPairing {
             const capability = release?.admission.release.capabilities.find(
                 (item) => item.id === "connections.configure",
             );
-            const served = source.observation?.report.implementations.find(
+            let controlReport = source.observation?.report;
+            if (sourcePin && controlReport && release) {
+                // The shared host exposes its connection control API separately from the Source business API.
+                // This probe supplies readiness only; the approved Source remains the sole gateway authority.
+                const upstream = await stores.contractSecrets.installations.get(
+                    secretRefToKey(source.installation.providerTokenRef)!,
+                );
+                if (!upstream) {
+                    throw new Error("Provider credential unavailable");
+                }
+                const host = await readRemoteProviderReport(source.installation.endpoint, upstream, this.createNetwork);
+                const implementation = approved.admission.manifest.implementations[0]!;
+                if (
+                    host.instanceId !== controlReport.instanceId ||
+                    host.account.id !== controlReport.account.id ||
+                    !host.implementations.some(
+                        (pin) =>
+                            pin.contractId === implementation.contractId &&
+                            pin.version === implementation.version &&
+                            pin.digest === implementation.digest &&
+                            pin.status === "ready",
+                    )
+                ) {
+                    throw new TypeError("Source connection control belongs to another runtime");
+                }
+                controlReport = host;
+            }
+            const served = controlReport?.implementations.find(
                 (item) =>
                     item.contractId === "ulvia/provider.connections" &&
                     item.digest === release?.admission.digest &&

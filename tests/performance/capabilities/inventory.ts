@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { compileOfficialFeatures, compileRetainedFeatures } from "@bernouy/ulvia-provider/build";
+import { compileOfficialFeatures } from "@bernouy/ulvia-provider/build";
 import type { CompiledImplementations } from "@bernouy/ulvia-sdk";
 import type { ContractParentReference } from "@bernouy/ulvia-contracts";
 import type { CapabilityInventory, CapabilityTarget } from "./types";
@@ -66,7 +66,7 @@ export function inventoryFromBuilds(current: Build, retained: readonly Build[] =
 }
 
 export async function officialCapabilityInventory(): Promise<CapabilityInventory> {
-    return inventoryFromBuilds(await compileOfficialFeatures(), await compileRetainedFeatures());
+    return inventoryFromBuilds(await compileOfficialFeatures());
 }
 
 /** Only independently declared executor paths require a full performance matrix. */

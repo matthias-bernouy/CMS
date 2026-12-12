@@ -1,3 +1,5 @@
+import { importCanonicalSource } from "./imports/source";
+import type { SourceCatalogue } from "repository/exports/providers/sources/index";
 import { admitProviderManifestJson } from "@bernouy/ulvia-providers";
 import { parseProviderManifestJson } from "@bernouy/ulvia-providers";
 import type { ProviderManifestCatalogue } from "repository/providers/manifests/interfaces/ProviderManifestCatalogue";
@@ -13,8 +15,12 @@ export async function importProviderManifest(
     sources: readonly ProviderRepositorySource[],
     contracts: ReleaseCatalogue,
     manifests: ProviderManifestCatalogue,
+    sourceCatalogue?: SourceCatalogue,
 ) {
     const parsed = parseProviderManifestJson(bytes);
+    if (sourceCatalogue) {
+        await importCanonicalSource(parsed, sources, sourceCatalogue, manifests);
+    }
     const dependencies = await loadImplementedContracts(
         sources,
         parsed.implementations,

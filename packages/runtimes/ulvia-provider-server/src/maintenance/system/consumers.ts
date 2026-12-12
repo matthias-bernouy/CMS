@@ -8,7 +8,7 @@ import { parseCapabilityGrants } from "@bernouy/ulvia-providers/selections";
 import type { Db } from "mongodb";
 import type { AdmittedContractRelease } from "@bernouy/ulvia-contracts";
 import type { StoredContractSelections } from "@bernouy/ulvia-providers/selections";
-import type { ExecutionPlan } from "../../runtime/instances/system/execution/support";
+import type { ExecutionPlan } from "../../runtime/instances/system/execution/validation/support";
 import type { migrationStores } from "../forms/stores";
 import type { previewSelection } from "../forms/preview";
 

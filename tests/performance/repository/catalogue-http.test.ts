@@ -2,15 +2,14 @@ import { expect, test } from "bun:test";
 import { createHash } from "node:crypto";
 import { admitCollectionRelease } from "@bernouy/repository/collections";
 import { HttpCollectionRepository } from "@bernouy/repository/collections/http";
-import { HttpProviderRepository } from "@bernouy/repository/providers/http";
 
 const digest = `sha256:${"a".repeat(64)}`;
 
-for (const kind of ["collections", "contracts", "providers"] as const) {
+for (const kind of ["collections"] as const) {
     for (const count of [1, 256, 1_200]) {
         test(`${kind}: ${count} releases require only one HTTP request per catalogue page`, async () => {
             const requests: string[] = [];
-            const pageSize = kind === "collections" ? 16 : 256;
+            const pageSize = 16;
             const entries = Array.from({ length: count }, (_, index) => catalogueEntry(kind, index));
             const server = Bun.serve({
                 hostname: "127.0.0.1",
@@ -22,9 +21,7 @@ for (const kind of ["collections", "contracts", "providers"] as const) {
                         return new Response(null, { status: 500 });
                     }
                     const input = (await request.json()) as { kind: string; cursor?: string; limit: number };
-                    expect(input.kind).toBe(
-                        kind === "collections" ? "collection" : kind === "contracts" ? "contract" : "provider-manifest",
-                    );
+                    expect(input.kind).toBe("collection");
                     const start = Number(input.cursor ?? 0);
                     const limit = input.limit;
                     expect(limit).toBe(pageSize);
@@ -36,12 +33,7 @@ for (const kind of ["collections", "contracts", "providers"] as const) {
                 },
             });
             try {
-                const listed =
-                    kind === "collections"
-                        ? await new HttpCollectionRepository("official", server.url.href).list()
-                        : await new HttpProviderRepository("official", server.url.href).list(
-                              kind === "contracts" ? "contract" : "provider-manifest",
-                          );
+                const listed = await new HttpCollectionRepository("official", server.url.href).list();
                 expect(listed).toHaveLength(count);
                 expect(requests).toHaveLength(Math.ceil(count / pageSize));
                 expect(new Set(requests)).toEqual(new Set(["/.cms/call/ulvia/repository/v1/catalogue"]));

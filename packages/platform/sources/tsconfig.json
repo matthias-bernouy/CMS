@@ -1,0 +1,26 @@
+{
+    "extends": "../../../tsconfig.base.json",
+    "compilerOptions": {
+        "outDir": "dist",
+        "rootDir": "./src",
+        "paths": {
+            "ulvia-sources/*": [
+                "./src/*"
+            ]
+        }
+    },
+    "include": [
+        "src/**/*.ts"
+    ],
+    "references": [
+        {
+            "path": "../contracts"
+        },
+        {
+            "path": "../providers"
+        },
+        {
+            "path": "../../foundation/resource-identity"
+        }
+    ]
+}

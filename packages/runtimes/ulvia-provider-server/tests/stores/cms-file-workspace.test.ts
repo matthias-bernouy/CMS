@@ -1,10 +1,8 @@
+import { officialContract } from "../../../../surfaces/ulvia-provider/tests/officialSourcesFixture";
 import { expect, test } from "bun:test";
-import { readFile } from "node:fs/promises";
-import { resolve } from "node:path";
 import { MemoryBlobStore } from "@bernouy/blob-store/memory";
 import { CmsFilesService } from "@bernouy/files";
 import { InMemoryCmsFilesStore } from "@bernouy/files/memory";
-import { admitContractReleaseJson } from "@bernouy/ulvia-contracts";
 import { validateSchemaValue } from "@bernouy/ulvia-contracts/schema";
 import { InMemorySecretStore } from "@bernouy/secret-store";
 import { CmsFileWorkspace } from "../../src/runtime/stores/CmsFileWorkspace";
@@ -46,6 +44,5 @@ test("the managed file workspace persists its namespace authority without exposi
 });
 
 async function officialFilesContract() {
-    const path = resolve(import.meta.dir, "../../../ulvia-cli/dist/bootstrap/contracts/cms/cms.files/definition.json");
-    return (await admitContractReleaseJson(await readFile(path))).release;
+    return (await officialContract("ulvia/cms.files")).release;
 }

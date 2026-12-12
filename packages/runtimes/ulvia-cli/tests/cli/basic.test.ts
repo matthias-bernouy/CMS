@@ -120,8 +120,10 @@ describe("Ulvia CLI", () => {
         try {
             await bootstrapOfficialRepository(root);
             const artifacts = new LocalArtifactFiles(root);
-            expect((await artifacts.list("contracts")).map(({ id }) => id)).toContain("ulvia/cms.content");
-            expect((await artifacts.list("providers")).map(({ id }) => id)).toEqual(["ulvia/primary-provider"]);
+            expect((await artifacts.list("sources")).map(({ id }) => id)).toContain("ulvia/cms.content");
+            expect(await artifacts.list("sources")).toHaveLength(21);
+            expect(await artifacts.list("contracts")).toEqual([]);
+            expect(await artifacts.list("providers")).toEqual([]);
             expect(
                 (await new LocalCollectionRepository(root).list()).map(({ release }) => release.collectionId),
             ).toEqual([]);

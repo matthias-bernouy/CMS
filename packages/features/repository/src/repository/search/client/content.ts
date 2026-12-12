@@ -1,3 +1,5 @@
+import { verifySourceReleaseGraphJson } from "@bernouy/ulvia-sources";
+import { resourcePublisher } from "@bernouy/ulvia-contracts/protocol";
 import { verifyStoredWorkflowManifest } from "@bernouy/workflows/manifest";
 import { RepositoryDiscoveryError } from "../core/errors";
 import { CollectionValidationError } from "repository/collections/core/errors";
@@ -47,6 +49,24 @@ export async function readResourceContent(
                             requires: bloc.requires,
                         })),
                     };
+        } else if (reference.kind === "source") {
+            const artifact = await verifySourceReleaseGraphJson(bytes, reference.digest, (pin) =>
+                source.read({
+                    kind: "source",
+                    publisherId: resourcePublisher(pin.sourceId),
+                    id: pin.sourceId,
+                    version: pin.version,
+                    digest: pin.digest,
+                }),
+            );
+            if (
+                artifact.release.sourceId !== reference.id ||
+                artifact.release.publisherId !== reference.publisherId ||
+                artifact.release.version !== reference.version
+            ) {
+                throw new RepositoryDiscoveryError("RELEASE_MISMATCH");
+            }
+            payload = artifact.release;
         } else if (reference.kind === "contract") {
             const artifact = await verifyStoredContractReleaseJson(bytes, reference.digest as `sha256:${string}`);
             if (

@@ -1,18 +1,14 @@
+import { officialSnapshot } from "../../officialSourcesFixture";
 import { parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
 import { expect, test } from "bun:test";
-import { resolve } from "node:path";
 import { validateSchemaValue } from "@bernouy/ulvia-contracts/schema";
 import { ERROR_MESSAGES } from "../../../src/dispatch/errors/catalogue/index";
 import { errorMessage } from "../../../src/dispatch/errors/localize";
 import { messageLanguage } from "../../../src/dispatch/errors/locale";
-import { bootstrap } from "./fixtures";
-import { admitContractReleaseJson } from "@bernouy/ulvia-contracts";
 
 test("all official errors have complete French and English message outputs in their selected release", async () => {
-    const index = await Bun.file(resolve(bootstrap, "index.json")).json();
     const codes = new Set<string>();
-    for (const path of index.contracts) {
-        const { release } = await admitContractReleaseJson(await Bun.file(resolve(bootstrap, path)).text());
+    for (const { release } of (await officialSnapshot()).contracts) {
         for (const capability of release.capabilities) {
             for (const error of capability.errors) {
                 codes.add(error.code);

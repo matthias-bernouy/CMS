@@ -123,6 +123,9 @@
         },
         {
             "path": "packages/features/monitoring"
+        },
+        {
+            "path": "packages/platform/sources"
         }
     ]
 }

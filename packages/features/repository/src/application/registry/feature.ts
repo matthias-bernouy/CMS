@@ -41,7 +41,7 @@ export const repositoryFeature = defineFeature({
     contractId: "ulvia/repository",
     name: "Ulvia Repository",
     description: "Public discovery and account-owned namespaces for immutable contracts, providers and collections.",
-    version: "1.7.0",
+    version: "2.0.0",
     publisherId: "ulvia",
     documents: new URL("../../../docs/repository/", import.meta.url),
     mapError: mapRepositoryError,

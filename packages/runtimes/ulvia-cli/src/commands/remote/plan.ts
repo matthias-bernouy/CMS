@@ -1,3 +1,6 @@
+import { LocalSourceReleases, InMemorySourceCatalogue, planSourcePublications } from "@bernouy/repository/sources";
+import { loadLocal } from "./storage";
+import { admitSourceReleaseJson } from "@bernouy/ulvia-sources";
 import type { LocalCollectionRepository } from "@bernouy/repository/repository/filesystem";
 import {
     LocalWorkflowReleases,
@@ -17,6 +20,43 @@ export async function allLocalCoordinates(
     const yanks = new LocalRepositoryYanks(root);
     const contracts = new LocalContractReleases(files, yanks);
     const coordinates: RemoteCoordinate[] = [];
+    const sources = new LocalSourceReleases(root);
+    const admissions = [];
+    let after: string | undefined;
+    do {
+        const page = await sources.page({ limit: 100, after });
+        for (const source of page.items) {
+            const coordinate = {
+                kind: "source" as const,
+                publisherId: source.release.publisherId,
+                id: source.release.sourceId,
+                version: source.release.version,
+            };
+            if (await yanks.get("source", coordinate.publisherId, coordinate.id, coordinate.version)) {
+                continue;
+            }
+            const local = await loadLocal(root, coordinate, {
+                collections,
+                contractCatalogue: () => contracts.catalogue(),
+            });
+            admissions.push(
+                await admitSourceReleaseJson(source.canonicalJson, sources, local.envelope.assets, source.digest),
+            );
+            if (admissions.length > 256) {
+                throw new TypeError("Source push batch exceeds its bound");
+            }
+        }
+        after = page.nextCursor;
+    } while (after);
+    for (const { release } of await planSourcePublications(new InMemorySourceCatalogue(), admissions)) {
+        coordinates.push({
+            kind: "source",
+            publisherId: release.publisherId,
+            id: release.sourceId,
+            version: release.version,
+        });
+    }
+
     for (const record of await orderContracts(await (await contracts.catalogue()).list())) {
         if (!record.yank) {
             const { publisherId, contractId: id, version } = record.admission.release;

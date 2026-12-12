@@ -1,3 +1,4 @@
+import type { ProviderManifest } from "@bernouy/ulvia-providers";
 import type { NodeGatewayHttpNetworkFactory } from "@bernouy/cms-gateway/http/node";
 import { NodeGatewayHttpNetwork } from "@bernouy/cms-gateway/http/node";
 import { parseProviderRuntimeReportJson } from "@bernouy/ulvia-providers/installations";
@@ -6,11 +7,15 @@ export async function readRemoteProviderReport(
     endpoint: string,
     token: string,
     createNetwork: NodeGatewayHttpNetworkFactory = (options) => new NodeGatewayHttpNetwork(options),
+    source?: ProviderManifest["source"],
 ) {
+    const query = source
+        ? `?${new URLSearchParams({ sourceId: source.sourceId, version: source.version, digest: source.digest })}`
+        : "";
     const network = createNetwork({ resolveToken: async () => token, allowPrivateAddresses: true });
     const response = await network.exchange({
         origin: endpoint,
-        pathAndQuery: "/ulvia/report",
+        pathAndQuery: `/ulvia/report${query}`,
         method: "GET",
         headers: {},
         providerTokenRef: "probe",

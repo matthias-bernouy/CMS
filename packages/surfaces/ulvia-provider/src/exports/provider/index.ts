@@ -1,10 +1,10 @@
 import { admitProviderManifest } from "@bernouy/ulvia-providers";
 import type { ContractReleaseReader } from "@bernouy/ulvia-contracts/catalogue";
 import definition from "./definition.json";
-import { compileOfficialFeatures } from "../../capabilities/features/build";
+import { compileOfficialFeatures } from "../../capabilities/features/compilation";
 
 export { compileOfficialFeatures };
-export { compileRetainedFeatures } from "../../capabilities/features/build";
+export { compileRetainedFeatures, readRetainedContracts } from "../../capabilities/features/compilation";
 export { readHistoricalContracts } from "../../capabilities/features/compatibility/archive";
 export { prepareOfficialRetirements } from "../../capabilities/features/compatibility/retirement";
 
@@ -15,3 +15,5 @@ export async function compileOfficialManifest(
 ) {
     return admitProviderManifest({ ...definition, implementations: features.implementations }, catalogue);
 }
+
+export { compileOfficialSources } from "../../capabilities/features/compilation/sources";

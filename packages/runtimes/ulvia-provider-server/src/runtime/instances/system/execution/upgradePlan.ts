@@ -48,8 +48,10 @@ export function systemUpgradePlan(
         selected.add(matches[0]!.release.contractId);
         expand();
     }
+    const ids = new Set([...selected, "ulvia/cms.forms"]);
     return {
         ...artifacts.plan,
+        sources: artifacts.plan.sources?.filter(({ sourceId }) => ids.has(sourceId)),
         contracts: artifacts.plan.contracts.filter(
             ({ contractId }) => selected.has(contractId) || contractId === "ulvia/cms.forms",
         ),

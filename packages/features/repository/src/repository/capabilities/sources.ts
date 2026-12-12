@@ -28,6 +28,7 @@ export function repositorySources(ports: RepositoryCapabilityPorts) {
                 const id = "collectionId" in input ? input.collectionId : input.id;
                 if (
                     ("kind" in input &&
+                        input.kind !== "source" &&
                         input.kind !== "contract" &&
                         input.kind !== "provider-manifest" &&
                         input.kind !== "workflow") ||

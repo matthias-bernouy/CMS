@@ -1,3 +1,5 @@
+import { SourceApiCatalogue } from "@bernouy/repository/sources/execution";
+import { LocalSourceReleases } from "@bernouy/repository/sources";
 import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import {
@@ -15,7 +17,7 @@ const HELP = `Usage: ulvia release <resource-directory> [--recursive]
 Prepare immutable releases in the local cache. Trusted local ulvia.release.ts
 modules prepare SDK releases; versions come from their declared sources.
 --recursive discovers authored
-resource roots and orders contracts before provider manifests and collections.
+resource roots and orders Sources before dependent workflows and collections.
 Use push separately to publish an exact coordinate to a remote Repository.`;
 
 export async function releaseCommand(
@@ -42,8 +44,18 @@ export async function releaseCommand(
             await releaseBatch(resources, repositoryRoot, log);
             return;
         }
-        const files = new LocalArtifactFiles(repositoryRoot);
-        const contracts = new LocalContractReleases(files, new LocalRepositoryYanks(repositoryRoot));
-        await storeResource(await prepareResource(directory, await contracts.catalogue()), repositoryRoot, log);
+        await storeResource(
+            await prepareResource(
+                directory,
+                new SourceApiCatalogue(new LocalSourceReleases(repositoryRoot)),
+                new LocalSourceReleases(repositoryRoot),
+                await new LocalContractReleases(
+                    new LocalArtifactFiles(repositoryRoot),
+                    new LocalRepositoryYanks(repositoryRoot),
+                ).catalogue(),
+            ),
+            repositoryRoot,
+            log,
+        );
     });
 }

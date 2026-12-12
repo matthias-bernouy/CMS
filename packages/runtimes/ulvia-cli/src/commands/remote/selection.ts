@@ -9,13 +9,17 @@ export async function inferLocalCoordinate(
 ): Promise<RemoteCoordinate> {
     const files = new LocalArtifactFiles(root);
     const { publisherId, id, version } = coordinate;
-    const [contract, provider, collection, workflow] = await Promise.all([
+    const [contract, provider, collection, workflow, source] = await Promise.all([
         files.get("contracts", publisherId, id, version),
         files.get("providers", publisherId, id, version),
         collections.getMetadata(publisherId, id, version),
         files.get("workflows", publisherId, id, version),
+        files.get("sources", publisherId, id, version),
     ]);
     const candidates: RemoteCoordinate[] = [];
+    if (source) {
+        candidates.push({ publisherId, id, version, kind: "source" });
+    }
     if (contract) {
         candidates.push({ publisherId, id, version, kind: "contract" });
     }

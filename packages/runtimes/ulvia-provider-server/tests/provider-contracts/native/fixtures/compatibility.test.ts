@@ -1,6 +1,6 @@
 import { readHistoricalContracts } from "@bernouy/ulvia-provider/build";
 import { expect, test } from "bun:test";
-import { ProviderExecutionSupport } from "../../../../src/runtime/instances/system/execution/support";
+import { ProviderExecutionSupport } from "../../../../src/runtime/instances/system/execution/validation/support";
 import { apiSignature } from "./apiSignature";
 import previous from "./previous-apis.json";
 
@@ -11,15 +11,7 @@ test("archived deployed v1 APIs keep their exact bytes while withdrawn protocols
         const archived = retained.find(({ digest }) => digest === reference.digest)!;
         expect(archived).toBeDefined();
         const current = archived.release;
-        const retired = current.capabilities.some(
-            (capability) =>
-                capability.id.includes("mcp") || capability.bindings.some(({ transport }) => transport === "mcp"),
-        );
-        if (retired) {
-            expect(() => support.assert(reference, previous.image)).toThrow("does not support");
-        } else {
-            expect(() => support.assert(reference, previous.image)).not.toThrow();
-        }
+        expect(() => support.assert(reference, previous.image)).toThrow("does not support");
         for (const [id, signature] of Object.entries(reference.capabilities)) {
             const capability = current.capabilities.find((capability) => capability.id === id);
             expect(capability, `${reference.contractId}/${id}`).toBeDefined();
@@ -48,7 +40,7 @@ test("the API evidence preserves business properties called description and incl
     );
 });
 
-test("the runtime support matrix includes exactly the current and explicitly retained executable claims", async () => {
+test("the first Source runtime support matrix includes exactly current executable claims", async () => {
     const { loadOfficialFeatures } = await import("@bernouy/ulvia-provider/capabilities");
     const runtime = await loadOfficialFeatures();
     const pins = runtime.implementations
@@ -69,7 +61,7 @@ test("the runtime support matrix includes exactly the current and explicitly ret
     expect(support.releases.some((pin) => pin.contractId === "ulvia/provider.cms-instances")).toBe(false);
 });
 
-test("durable publication retains the HTTP Registry pin and refuses the retired Authoring pin", () => {
+test("the Source epoch refuses old Registry and Authoring execution pins", () => {
     const support = new ProviderExecutionSupport();
     for (const [contractId, digest] of [
         ["ulvia/cms.authoring", "sha256:454926be86079d930dc811bb60d5abde818fa8e03dd9d92374f6b33fc94df891"],
@@ -77,10 +69,6 @@ test("durable publication retains the HTTP Registry pin and refuses the retired 
     ]) {
         const assert = () =>
             support.assert({ contractId: contractId!, version: "1.1.0", digest: digest! }, "previous release");
-        if (contractId === "ulvia/repository") {
-            expect(assert).not.toThrow();
-        } else {
-            expect(assert).toThrow("does not support");
-        }
+        expect(assert).toThrow("does not support");
     }
 });

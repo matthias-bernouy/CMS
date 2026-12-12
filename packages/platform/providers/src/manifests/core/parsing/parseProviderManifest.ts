@@ -1,3 +1,4 @@
+import { parseSource } from "./parseSource";
 import {
     assertIJson,
     canonicalizeIJson,
@@ -63,16 +64,19 @@ export function parseProviderManifest(
             "requires",
             "dataPolicy",
             "recovery",
+            "source",
         ],
         "$",
     );
     expectLiteral(record.kind, "provider-manifest", "$.kind");
     expectLiteral(record.protocol, "ulvia-provider/v1", "$.protocol");
     expectLiteral(record.schemaDialect, "ulvia-schema/v1", "$.schemaDialect");
+    const source = parseSource(record.source);
     const recovery = parseRecoveryPolicy(record.recovery, "$.recovery");
     const links = parseManifestLinks(record.links, "$.links");
     const dataPolicy = record.dataPolicy === undefined ? undefined : parseDataPolicy(record.dataPolicy, "$.dataPolicy");
     const manifest: ProviderManifest = {
+        ...(source ? { source } : {}),
         kind: "provider-manifest",
         protocol: "ulvia-provider/v1",
         schemaDialect: "ulvia-schema/v1",
@@ -95,6 +99,13 @@ export function parseProviderManifest(
         ...(dataPolicy ? { dataPolicy } : {}),
         ...(recovery ? { recovery } : {}),
     };
+    if (source && (source.sourceId !== manifest.providerId || source.version !== manifest.version)) {
+        throw new ProviderManifestValidationError(
+            "invalid_manifest",
+            "Source projection identity mismatch",
+            "$.source",
+        );
+    }
     if (resourcePublisher(manifest.providerId) !== manifest.provenance.publisherId) {
         throw new ProviderManifestValidationError(
             "invalid_manifest",

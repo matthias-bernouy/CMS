@@ -13,7 +13,7 @@ import { readHostingConfiguration } from "./runtime/instances/system/hosting/con
 import { composeHosting } from "./runtime/instances/system/hosting/compose";
 import { authorizeHostedCreation } from "./runtime/instances/system/hosting/creationAuthority";
 import { SystemBootstrap } from "./runtime/instances/system/execution/SystemBootstrap";
-import { ProviderExecutionSupport } from "./runtime/instances/system/execution/support";
+import { ProviderExecutionSupport } from "./runtime/instances/system/execution/validation/support";
 import { assertHostedReleaseRetention, managedReleaseReader } from "./runtime/instances/system/retention";
 import { MongoAdministratorGrantStore } from "@bernouy/cms-gateway/access/mongo";
 import { instanceDatabaseName } from "./runtime/stores/storageRoots";

@@ -1,3 +1,4 @@
+import { officialContract } from "../../../../packages/surfaces/ulvia-provider/tests/officialSourcesFixture";
 import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -104,13 +105,7 @@ export async function buildCollection() {
             writeFile(join(bloc, "markup.html"), markup()),
         ]);
         const catalogue = new InMemoryReleaseCatalogue();
-        const raw = await Bun.file(
-            resolve(
-                import.meta.dir,
-                "../../../../packages/runtimes/ulvia-cli/dist/bootstrap/contracts/cms/cms.forms/definition.json",
-            ),
-        ).text();
-        const admission = await admitContractReleaseJson(raw);
+        const admission = await officialContract("ulvia/cms.forms");
         await catalogue.restore(admission.canonicalJson, admission.digest, new Date().toISOString());
         const artifact = await prepareCollectionRelease(directory, catalogue);
         const source = await captureCollectionSources(directory);

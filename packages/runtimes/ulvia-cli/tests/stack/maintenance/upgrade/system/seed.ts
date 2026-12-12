@@ -33,7 +33,7 @@ export async function seedSystem(f: UpgradeFixture) {
         return response.json();
     };
     await seedPresentation((path, method, input) => api.request("ulvia/cms.content", path, method, input, actor));
-    expect((await formsCandidate(f.origin, session.cookie)).version).toBe("2.0.0");
+    expect((await formsCandidate(f.origin, session.cookie)).version).toBe(f.predecessorFormsVersion);
     await selectForms(f.origin, session.cookie);
     const form = (path: string, input: unknown, method = "POST") => call("ulvia/cms.forms", path, method, input);
     const formId = crypto.randomUUID();
@@ -82,7 +82,9 @@ export async function seedSystem(f: UpgradeFixture) {
     const pages = await call("ulvia/cms.content", "/pages/list", "QUERY", { limit: 25 });
     const verify = async (name: "old" | "new") => {
         await f.assertImage(name);
-        expect((await formsCandidate(f.origin, session.cookie)).version).toBe(name === "old" ? "2.0.0" : "3.0.0");
+        expect((await formsCandidate(f.origin, session.cookie)).version).toBe(
+            name === "old" ? f.predecessorFormsVersion : "3.0.0",
+        );
         expect(await call("ulvia/repository", "/v1/info")).toEqual(info);
         expect(await call("ulvia/repository", "/v1/namespaces")).toEqual(namespaces);
         expect(await bytes()).toBe(published);

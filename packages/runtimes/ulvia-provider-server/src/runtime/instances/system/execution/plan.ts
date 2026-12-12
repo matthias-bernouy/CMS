@@ -1,12 +1,14 @@
+import { assertInstalledSources } from "./validation/sources";
 import { resolveContract } from "@bernouy/ulvia-contracts";
 import type { SystemInstallationPlan } from "@bernouy/ulvia-provider";
 import type { ProviderStores } from "../../../stores/providerStores";
-import type { ProviderExecutionSupport } from "./support";
+import type { ProviderExecutionSupport } from "./validation/support";
 export async function readStoredPlan(
     plan: SystemInstallationPlan,
-    stores: Pick<ProviderStores, "releases" | "manifests">,
+    stores: Pick<ProviderStores, "sourceReleases" | "releases" | "manifests">,
     support: ProviderExecutionSupport,
 ) {
+    await assertInstalledSources(plan, stores.sourceReleases, support);
     const manifest = await stores.manifests.get(plan.manifest.providerId, plan.manifest.version);
     if (
         !manifest ||

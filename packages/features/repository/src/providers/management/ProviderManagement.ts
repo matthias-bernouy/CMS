@@ -1,3 +1,4 @@
+import type { SourceCatalogue } from "repository/exports/providers/sources/index";
 import type { ProviderConnectionDraftStore } from "./connectionDrafts";
 import { verifyStoredProviderManifestJson } from "@bernouy/ulvia-providers";
 import type { ProviderReleaseRetention } from "repository/providers/installations/interfaces/ProviderInstallationStore";
@@ -15,6 +16,7 @@ import type { ProviderManagementGateway } from "./types";
 
 export type ProviderManagementOptions = Readonly<{
     drafts?: ProviderConnectionDraftStore;
+    sourceCatalogue?: SourceCatalogue;
     sources?: readonly ProviderRepositorySource[];
     retention?: ProviderReleaseRetention;
     readReport: ProviderReportReader;
@@ -25,6 +27,7 @@ export class ProviderManagement {
     private readonly connections: ProviderConnectionWorkflow;
     private readonly lifecycle: ProviderInstallationLifecycle;
     private readonly readReport: ProviderReportReader;
+    private readonly sourceCatalogue?: SourceCatalogue;
 
     constructor(
         private readonly gateway: ProviderManagementGateway,
@@ -32,6 +35,7 @@ export class ProviderManagement {
         options: ProviderManagementOptions,
     ) {
         this.sources = options.sources ?? [];
+        this.sourceCatalogue = options.sourceCatalogue;
         this.readReport = options.readReport;
         this.connections = new ProviderConnectionWorkflow(gateway, secrets, {
             readReport: options.readReport,
@@ -54,7 +58,13 @@ export class ProviderManagement {
     private readonly sources: readonly ProviderRepositorySource[];
 
     async importManifest(manifest: string | Uint8Array) {
-        return importProviderManifest(manifest, this.sources, this.gateway.releases, this.gateway.manifests);
+        return importProviderManifest(
+            manifest,
+            this.sources,
+            this.gateway.releases,
+            this.gateway.manifests,
+            this.sourceCatalogue,
+        );
     }
 
     async catalogue() {
@@ -147,7 +157,14 @@ export class ProviderManagement {
         if (!token) {
             throw new Error("Provider credential is unavailable");
         }
-        const report = await this.readReport(current.installation.endpoint, token);
+        const approved = await this.gateway.manifests.get(
+            current.installation.providerId,
+            current.installation.approval.manifestVersion,
+        );
+        if (!approved || approved.admission.digest !== current.installation.approval.manifestDigest) {
+            throw new Error("Approved Provider manifest is unavailable");
+        }
+        const report = await this.readReport(current.installation.endpoint, token, approved.admission.manifest.source);
         return this.lifecycle.observe(scope, current.revision, report);
     }
 

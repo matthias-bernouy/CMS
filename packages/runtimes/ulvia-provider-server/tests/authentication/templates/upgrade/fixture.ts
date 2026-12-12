@@ -3,7 +3,7 @@ import { readHistoricalContracts } from "@bernouy/ulvia-provider/build";
 import type { ProviderInstanceRecord } from "@bernouy/ulvia-provider";
 import { repositoryFixture } from "../../../provider-contracts/official/fixture";
 import { SystemBootstrap } from "../../../../src/runtime/instances/system/execution/SystemBootstrap";
-import { ProviderExecutionSupport } from "../../../../src/runtime/instances/system/execution/support";
+import { ProviderExecutionSupport } from "../../../../src/runtime/instances/system/execution/validation/support";
 import type { reviewSystemUpgrade } from "../../../../src/runtime/instances/system/execution/upgrades";
 import previousManifest from "./primary-provider-1.9.0.json";
 

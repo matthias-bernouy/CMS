@@ -1,5 +1,5 @@
 import type { SystemInstallationPlan, SystemInstallationSource } from "@bernouy/ulvia-provider";
-import type { ProviderExecutionSupport } from "../execution/support";
+import type { ProviderExecutionSupport } from "../execution/validation/support";
 import type { RetentionRecords, RetentionReader } from "./interfaces";
 
 /** Bounded metadata cursors; never retain all tenants, transitions or plans in memory. */

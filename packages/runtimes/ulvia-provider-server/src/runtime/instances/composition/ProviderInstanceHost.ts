@@ -18,7 +18,11 @@ import type { SystemUpgradeInput, SystemInstallationPlan } from "@bernouy/ulvia-
 import { readStoredPlan } from "../system/execution/plan";
 import type { InstanceTransitionRecord } from "@bernouy/ulvia-provider";
 import { readInstalledExecution } from "../system/execution/installed";
-import { ProviderExecutionSupport, type ExecutionPlan } from "../system/execution/support";
+import {
+    ProviderExecutionSupport,
+    type ExecutionPlan,
+    type SourceExecutionRelease,
+} from "../system/execution/validation/support";
 import type { SystemBootstrap } from "../system/execution/SystemBootstrap";
 import { createRepositorySettings, repositoryTransport } from "./repositorySettings";
 import { MemoryVectorStore } from "@bernouy/text-search";
@@ -42,9 +46,8 @@ import { mkdir } from "node:fs/promises";
 import { HttpCollectionRepository } from "@bernouy/repository/collections/http";
 import { HttpProviderRepository } from "@bernouy/repository/providers/http";
 import { ProviderManagement } from "@bernouy/repository/providers/management";
-import type { ProviderRuntimeReport } from "@bernouy/ulvia-providers/installations";
-import type { ProviderManifestDigest } from "@bernouy/ulvia-providers";
-import type { ReleaseDigest } from "@bernouy/ulvia-contracts";
+import type { ProviderManifest } from "@bernouy/ulvia-providers";
+import { providerReport, sourceReport } from "./reports";
 import {
     CollectionSources,
     DefaultProviderCapabilityDispatcher,
@@ -419,10 +422,10 @@ export class ProviderInstanceHost {
                     this.env.ULVIA_REPOSITORY_ARCHIVE_RETENTION_DAYS ?? 30,
                 );
             }
-            const readReport = async (endpoint: string, token: string) =>
+            const readReport = async (endpoint: string, token: string, source?: ProviderManifest["source"]) =>
                 endpoint === this.env.ULVIA_PROVIDER_PUBLIC_URL && token === credentials.invocationSecret
-                    ? providerReport(instance, plan, this.support.buildVersion)
-                    : readRemoteProviderReport(endpoint, token, this.transport?.network);
+                    ? sourceReport(instance, plan, this.support, stores.sourceReleases, source)
+                    : readRemoteProviderReport(endpoint, token, this.transport?.network, source);
             const gateway = await createProviderGateway(
                 stores,
                 SITE_ID,
@@ -503,15 +506,16 @@ export class ProviderInstanceHost {
             const managementForPlan = (plan: ExecutionPlan, execution?: ProviderInstanceTransitionExecution) => {
                 const retention = createProviderRetention(gateway, stores.upgradeStorage, plan, instance.id);
                 return new ProviderManagement(gateway, stores.contractSecrets.installations, {
+                    sourceCatalogue: stores.sourceReleases,
                     retention: execution
                         ? compatibleTransitionRetention(retention, gateway, instance.id, plan, execution)
                         : retention,
                     sources: [providerSource],
                     drafts: stores.connectionDrafts,
-                    readReport: async (endpoint, token) =>
+                    readReport: async (endpoint, token, source) =>
                         endpoint === this.env.ULVIA_PROVIDER_PUBLIC_URL && token === credentials.invocationSecret
-                            ? providerReport(instance, plan, this.support.buildVersion)
-                            : readRemoteProviderReport(endpoint, token, this.transport?.network),
+                            ? sourceReport(instance, plan, this.support, stores.sourceReleases, source)
+                            : readRemoteProviderReport(endpoint, token, this.transport?.network, source),
                 });
             };
             const management = managementForPlan(plan);
@@ -756,6 +760,13 @@ export class ProviderInstanceHost {
                     siteId: SITE_ID,
                     logger: instanceLogger,
                     report,
+                    readSourceReport: async (pin: SourceExecutionRelease) => {
+                        try {
+                            return await sourceReport(instance, plan, this.support, stores.sourceReleases, pin);
+                        } catch {
+                            return null;
+                        }
+                    },
                     dispatcher,
                     schemaVersions: new MongoSchemaVersions(stores.db),
                     authorizeInvocation: createNativeInvocationAuthorizer({
@@ -836,26 +847,6 @@ export class ProviderInstanceHost {
 
 function roundDuration(value: number): number {
     return Math.round(value * 100) / 100;
-}
-
-function providerReport(
-    instance: ProviderInstanceRecord,
-    plan: ExecutionPlan,
-    buildVersion: string,
-): ProviderRuntimeReport {
-    return {
-        protocol: "ulvia-provider/v1",
-        providerId: plan.manifest.providerId,
-        instanceId: instance.id,
-        account: { id: instance.id, label: instance.label },
-        buildVersion,
-        manifest: { version: plan.manifest.version, digest: plan.manifest.digest as ProviderManifestDigest },
-        implementations: plan.contracts.map((contract) => ({
-            ...contract,
-            digest: contract.digest as ReleaseDigest,
-            status: "ready" as const,
-        })),
-    };
 }
 
 function compositionKey(instance: ProviderInstanceRecord): string {

@@ -60,3 +60,5 @@ export {
     ProviderInstallationWorkflowError,
     type ProviderInstallationWorkflowCode,
 } from "ulvia-providers/installations/core/state/errors";
+
+export { parseProviderReportPath } from "ulvia-providers/installations/core/reports/sourceReportPath";
