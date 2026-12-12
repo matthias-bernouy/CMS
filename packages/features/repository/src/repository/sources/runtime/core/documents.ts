@@ -16,22 +16,31 @@ export async function sourceInstallationDocument(value: StoredSourceInstallation
     if (bytes > SOURCE_RECORD_BYTES) {
         throw new TypeError("Source installation record exceeds its byte bound");
     }
-    return { _id: referenceKey(reference), ...reference, revision: value.revision, canonicalJson, bytes };
+    return {
+        _id: referenceKey(reference),
+        ...reference,
+        revision: value.revision,
+        authorityDigest: stored.authorityDigest,
+        canonicalJson,
+        bytes,
+    };
 }
 
 export function sourceInstallationHeader(value: SourceInstallationHeader): SourceInstallationHeader {
-    const { _id, instanceId, siteId, sourceId, installationId, revision, bytes } = value;
+    const { _id, instanceId, siteId, sourceId, installationId, revision, authorityDigest, bytes } = value;
     if (
         _id !== referenceKey({ instanceId, siteId, sourceId, installationId }) ||
         !Number.isSafeInteger(revision) ||
         revision < 1 ||
+        typeof authorityDigest !== "string" ||
+        !/^sha256:[a-f0-9]{64}$/u.test(authorityDigest) ||
         !Number.isSafeInteger(bytes) ||
         bytes < 1 ||
         bytes > SOURCE_RECORD_BYTES
     ) {
         throw new TypeError("Corrupt native Source installation header");
     }
-    return { _id, instanceId, siteId, sourceId, installationId, revision, bytes };
+    return { _id, instanceId, siteId, sourceId, installationId, revision, authorityDigest, bytes };
 }
 
 export async function readSourceInstallationDocument(
@@ -65,6 +74,7 @@ export async function readSourceInstallationDocument(
         stored.revision !== header.revision ||
         referenceKey(installationReference(stored.installation)) !== header._id ||
         stored.authorityDigest !== row.authorityDigest ||
+        stored.authorityDigest !== header.authorityDigest ||
         canonicalizeIJson({ format: "ulvia-source-installation-record/v1", ...stored }) !== value.canonicalJson
     ) {
         throw new TypeError("Corrupt native Source installation record integrity");

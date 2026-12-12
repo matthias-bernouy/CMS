@@ -29,7 +29,7 @@ production deployment are separate operations requiring the exact release proof.
 | 2 | Official inventory and version constraints | Reviewed; production inventory remains a deployment preflight |
 | 3 | Consolidate Platform language/execution engines in Sources | Validated; native model removal continues in step 4 |
 | 4 | Source-native SDK and execution without mandatory projections | Native admission, compilation and standalone loading validated; Gateway/model cleanup pending |
-| 5 | Source-only public APIs and current storage | Native authoring, public catalogue and installation stores validated; native selection storage and normal instance wiring pending |
+| 5 | Source-only public APIs and current storage | Native authoring, public catalogue, installation/selection stores validated; normal instance wiring and predecessor archive pending |
 | 6 | Stable namespace/Source DNS and external origins | Existing implementation; review in final model |
 | 7 | Explicit known-installation migration, including collection draft exports | Pending updated recipe |
 | 8 | Repository-first and cluster upgrade, crash/recovery and cold rollback | Pending new candidate |
@@ -447,3 +447,48 @@ not its labels. Its acceptance must preserve these distinctions:
   Native selection persistence, host authorization/wiring, authenticated report
   probing, explicit migration, durable identity replay and final native upgrade
   proof remain unfinished. These passing adapter tests do not establish cutover.
+
+## Native Source selection persistence evidence
+
+- Native selections use `cms_source_selections` and
+  `ulvia-source-selections/v1`, with mandatory instance/site, revision, exact
+  selections, explicit capability grants, update time and review evidence. The
+  review stores the native plan digest and the scoped installation authority
+  digests used by that review. It does not serialize a second Provider model.
+  A persisted review is intent/evidence, never sufficient dispatch authorization.
+- `SourceSelections`, `CatalogueSourceSelectionDependencies` and memory/Mongo
+  adapters are exposed through the native runtime subpaths. Preparation reads
+  only selected installation references, in batches of four. It retains at most
+  4 MiB of installation snapshots; a 20-record bound control stops after 12
+  bounded reads, before any Source metadata access. No full installation or
+  catalogue-history inventory is loaded to review a selection change.
+- Installation authority metadata uses one projected query for at most 128 exact
+  scoped references. Mandatory SHA-256 metadata is checked against canonical
+  installation bodies on full reads. Count, coordinates and missing/hash fields
+  are validated before that metadata can form a review. Observations do not
+  invalidate an unchanged approval; status/configuration/credential changes do.
+- The complete proposed native graph is planned before revision CAS, with a final
+  relevant-Source availability/pin and installation-authority recheck. Invalid,
+  foreign, withdrawn, stale-clock, stale-revision and changed-approval proposals
+  leave selection state unchanged. Input, policy and reference arrays are captured
+  before asynchronous reads. Competing replacements have one winner on memory
+  and real Mongo, including adapter reconstruction.
+- This is optimistic review across records, not an atomic multi-collection
+  authorization transaction. A dependency may change after the final check;
+  the native Gateway must independently fence current route and caller authority
+  before dispatch. Installing these stores alone does not provide that wiring.
+- Mongo selection reads use two projected queries for a stable record, with a
+  3 MiB body cap and server-side byte equality. Oversized declared headers refuse
+  after one metadata read; underdeclared bodies are not hydrated and refuse after
+  three bounded attempts. Missing fields and old coordinates/formats fail without
+  repair or predecessor fallback. Public library readers expose no cached mutable
+  authorization decision.
+- Source/SDK/storage acceptance: 340 passed, zero failed, 1,742 assertions,
+  including six real Mongo installation/selection controls and signed HTTP SDK
+  journeys. All ten static checks pass. No invocation-path performance claim is
+  made: the production Gateway still uses predecessor services. Tests directly
+  assert metadata/body read counts, loaded bytes, scope and refusal isolation.
+- Installation tests now live under `runtime/installations`, and selection tests
+  under `runtime/selections`, keeping their domain responsibilities distinct.
+  Normal host/store/API wiring, native wire/receiver authority, durable receipt
+  replay, explicit migration and native upgrade/recovery acceptance remain pending.

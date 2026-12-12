@@ -5,6 +5,7 @@ export interface SourceInstallationDocument {
     readonly sourceId: string;
     readonly installationId: string;
     readonly revision: number;
+    readonly authorityDigest: string;
     readonly bytes: number;
     readonly canonicalJson: string;
 }

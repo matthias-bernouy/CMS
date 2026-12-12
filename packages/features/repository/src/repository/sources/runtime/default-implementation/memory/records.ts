@@ -5,13 +5,28 @@ import type {
     SourceInstallationReference,
     StoredSourceInstallation,
 } from "@bernouy/ulvia-sources/runtime";
-import { sourceInstallationDocument, readSourceInstallationDocument } from "../../core/documents";
+import {
+    sourceInstallationDocument,
+    readSourceInstallationDocument,
+    sourceInstallationHeader,
+} from "../../core/documents";
 import { sourceInstallationPage } from "../../core/pagination";
 import { referenceKey } from "../../core/state";
 
 /** Revisioned semantics for tests/development; mutations become visible after complete validation. */
 export class InMemorySourceInstallationRecords implements SourceInstallationRecords {
     private readonly values = new Map<string, SourceInstallationDocument>();
+    async authorityState(references: readonly SourceInstallationReference[]) {
+        return Object.freeze(
+            references.map((reference) => {
+                const row = this.values.get(referenceKey(reference));
+                return Object.freeze({
+                    reference,
+                    authorityDigest: row ? sourceInstallationHeader(row).authorityDigest : null,
+                });
+            }),
+        );
+    }
     async get(reference: SourceInstallationReference) {
         const row = this.values.get(referenceKey(reference));
         return row ? readSourceInstallationDocument(row, reference) : null;

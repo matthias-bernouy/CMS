@@ -14,6 +14,7 @@ test("native persisted readers require explicit complete state and matching head
     expect(await readSourceInstallationDocument(document)).toEqual(original);
     for (const altered of [
         { ...document, revision: 2 },
+        { ...document, authorityDigest: `sha256:${"b".repeat(64)}` },
         { ...document, bytes: 0 },
         { ...document, bytes: document.bytes + 1 },
         { ...document, sourceId: "example/foreign" },

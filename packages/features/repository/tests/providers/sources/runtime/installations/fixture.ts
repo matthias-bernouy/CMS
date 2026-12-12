@@ -3,7 +3,7 @@ import type { SourceApprovalCommand } from "@bernouy/repository/sources/runtime"
 import type { AdmittedSourceRelease } from "@bernouy/ulvia-sources";
 import type { SourceSelectionCatalogue } from "@bernouy/ulvia-sources/runtime";
 import { InMemorySourceInstallationRecords } from "repository/repository/sources/runtime/default-implementation/memory/records";
-import { nativeStateFixture } from "../../../../../../platform/sources/tests/native/fixture";
+import { nativeStateFixture } from "../../../../../../../platform/sources/tests/native/fixture";
 
 export async function installationFixture(sourceId = "example/notes") {
     const native = await nativeStateFixture(sourceId);

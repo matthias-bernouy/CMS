@@ -1,6 +1,6 @@
 import { beforeAll, afterAll } from "bun:test";
 import { MongoSourceInstallationStore } from "@bernouy/repository/sources/runtime/mongo";
-import { contentMongo } from "../../../../../../../../tests/integration/content/mongo";
+import { contentMongo } from "../../../../../../../../../tests/integration/content/mongo";
 import { installationFixture } from "../fixture";
 
 export function nativeMongoFixture() {

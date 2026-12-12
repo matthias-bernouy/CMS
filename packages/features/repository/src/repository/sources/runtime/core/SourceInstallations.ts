@@ -19,6 +19,7 @@ import type {
     SourceInstallationPageInput,
 } from "../interfaces/installations";
 import { captureSourceApproval, prepareSourceApproval } from "./approval";
+import { sourceAuthorityReferences, sourceAuthorityState } from "./authority";
 import { installationRecord, installationReference, referenceKey, timestamp, assertMutable } from "./state";
 
 /** Trusted command boundary; the composition root binds scope and authorizes every action. */
@@ -37,6 +38,10 @@ export class SourceInstallations implements SourceInstallationStore {
         const reference = parseSourceInstallationReference(value);
         assertSourceScope(reference, this.scope);
         return this.records.get(reference);
+    }
+    authorityState(values: readonly SourceInstallationReference[]) {
+        const references = sourceAuthorityReferences(this.scope, values);
+        return this.records.authorityState(references).then((value) => sourceAuthorityState(references, value));
     }
     page(input: SourceInstallationPageInput) {
         return this.records.page(this.scope, input);

@@ -29,4 +29,10 @@ export type {
     SourceSelectionPlan,
 } from "ulvia-sources/runtime/interfaces/SourceSelectionPlan";
 export { planSourceSelections } from "ulvia-sources/runtime/core/selections/plan";
+export { parseSourceSelections } from "ulvia-sources/runtime/core/selections/parse";
+export type {
+    StoredSourceSelections,
+    SourceSelectionReader,
+    SourceSelectionInstallationPin,
+} from "ulvia-sources/runtime/interfaces/SourceSelectionState";
 export { parseSourceCapabilityGrants, sourceCapabilityGranted } from "ulvia-sources/runtime/core/selections/grants";

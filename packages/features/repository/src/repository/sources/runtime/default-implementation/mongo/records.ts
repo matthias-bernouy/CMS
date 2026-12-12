@@ -15,7 +15,16 @@ import {
 import { referenceKey } from "../../core/state";
 import { sourceInstallationPage } from "../../core/pagination";
 
-const HEADER = { _id: 1, instanceId: 1, siteId: 1, sourceId: 1, installationId: 1, revision: 1, bytes: 1 } as const;
+const HEADER = {
+    _id: 1,
+    instanceId: 1,
+    siteId: 1,
+    sourceId: 1,
+    installationId: 1,
+    revision: 1,
+    authorityDigest: 1,
+    bytes: 1,
+} as const;
 const BODY = { ...HEADER, canonicalJson: 1 } as const;
 const boundedBody = { $eq: [{ $strLenBytes: "$canonicalJson" }, "$bytes"] };
 
@@ -28,6 +37,29 @@ export class MongoSourceInstallationRecords implements SourceInstallationRecords
     async init() {
         await this.rows.createIndex({ instanceId: 1, siteId: 1, _id: 1 });
         await this.rows.createIndex({ instanceId: 1, siteId: 1, sourceId: 1, _id: 1 });
+    }
+    async authorityState(references: readonly SourceInstallationReference[]) {
+        if (!references.length) {
+            return [];
+        }
+        const rows = await this.rows
+            .find(
+                { $or: references.map((reference) => ({ ...reference, _id: referenceKey(reference) })) },
+                { projection: HEADER },
+            )
+            .limit(references.length)
+            .toArray();
+        const found = new Map(
+            rows.map((row) => {
+                const header = sourceInstallationHeader(row);
+                return [header._id, header.authorityDigest];
+            }),
+        );
+        return Object.freeze(
+            references.map((reference) =>
+                Object.freeze({ reference, authorityDigest: found.get(referenceKey(reference)) ?? null }),
+            ),
+        );
     }
     async get(reference: SourceInstallationReference) {
         const filter = { ...reference, _id: referenceKey(reference) };

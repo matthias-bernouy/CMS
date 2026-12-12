@@ -1,7 +1,7 @@
 import type { SourceScope, SourceSelection, SourceInstallation } from "../../interfaces/SourceState";
 import { snapshot, record, identifier, sourceReference } from "../fields";
 import { assertSourceScope, parseSourceInstallation } from "../installation";
-import { canonicalizeIJson } from "ulvia-sources/language/exports/protocol";
+import { canonicalizeIJson, deepFreeze } from "ulvia-sources/language/exports/protocol";
 
 export function parseSourceSelections(scope: SourceScope, value: unknown): readonly SourceSelection[] {
     assertSourceScope(scope, scope);
@@ -10,23 +10,25 @@ export function parseSourceSelections(scope: SourceScope, value: unknown): reado
         throw new TypeError("Source selection count exceeds its bound");
     }
     const seen = new Set<string>();
-    return input
-        .map((value) => {
-            const row = record(value, ["instanceId", "siteId", "sourceId", "version", "digest", "installationId"]);
-            const selection = {
-                instanceId: identifier(row.instanceId),
-                siteId: identifier(row.siteId),
-                ...sourceReference({ sourceId: row.sourceId, version: row.version, digest: row.digest }),
-                installationId: identifier(row.installationId),
-            };
-            assertSourceScope(selection, scope);
-            if (seen.has(selection.sourceId)) {
-                throw new TypeError("Duplicate selected Source identity");
-            }
-            seen.add(selection.sourceId);
-            return selection;
-        })
-        .sort((a, b) => (a.sourceId < b.sourceId ? -1 : a.sourceId > b.sourceId ? 1 : 0));
+    return deepFreeze(
+        input
+            .map((value) => {
+                const row = record(value, ["instanceId", "siteId", "sourceId", "version", "digest", "installationId"]);
+                const selection = {
+                    instanceId: identifier(row.instanceId),
+                    siteId: identifier(row.siteId),
+                    ...sourceReference({ sourceId: row.sourceId, version: row.version, digest: row.digest }),
+                    installationId: identifier(row.installationId),
+                };
+                assertSourceScope(selection, scope);
+                if (seen.has(selection.sourceId)) {
+                    throw new TypeError("Duplicate selected Source identity");
+                }
+                seen.add(selection.sourceId);
+                return selection;
+            })
+            .sort((a, b) => (a.sourceId < b.sourceId ? -1 : a.sourceId > b.sourceId ? 1 : 0)),
+    );
 }
 
 export const installationKey = (sourceId: string, installationId: string) => `${sourceId}\0${installationId}`;

@@ -9,6 +9,10 @@ test("foreign instance/site operations refuse before record or Source access", a
     const store = new SourceInstallations(
         f.scope,
         {
+            authorityState: async () => {
+                reads++;
+                return [];
+            },
             get: async () => {
                 reads++;
                 return null;
@@ -27,6 +31,7 @@ test("foreign instance/site operations refuse before record or Source access", a
     for (const fields of [{ instanceId: "foreign-instance" }, { siteId: "foreign-site" }]) {
         const reference = { ...f.reference, ...fields };
         expect(() => store.get(reference)).toThrow("another instance or site");
+        expect(() => store.authorityState([reference])).toThrow("another instance or site");
         await expect(
             store.approve({ ...f.command, candidate: { ...f.command.candidate, ...fields } }),
         ).rejects.toThrow();
