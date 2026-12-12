@@ -5,10 +5,28 @@ import type {
     SourceSelectionDocument,
 } from "../../interfaces/selections";
 import { SourceSelections } from "../../core/selections/SourceSelections";
-import { selectionScopeKey, sourceSelectionDocument, readSourceSelectionDocument } from "../../core/selections/state";
+import {
+    selectionScopeKey,
+    sourceSelectionDocument,
+    readSourceSelectionDocument,
+    validateSourceSelectionHeader,
+} from "../../core/selections/state";
 
 export class InMemorySourceSelectionRecords implements SourceSelectionRecords {
     private readonly rows = new Map<string, SourceSelectionDocument>();
+    async current(scope: SourceScope) {
+        const row = this.rows.get(selectionScopeKey(scope));
+        if (!row) {
+            return null;
+        }
+        validateSourceSelectionHeader(scope, row);
+        return Object.freeze({
+            instanceId: row.instanceId,
+            siteId: row.siteId,
+            revision: row.revision,
+            stateDigest: row.stateDigest,
+        });
+    }
     async get(scope: SourceScope) {
         const row = this.rows.get(selectionScopeKey(scope));
         return row ? readSourceSelectionDocument(scope, row) : null;

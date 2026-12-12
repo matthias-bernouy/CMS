@@ -52,12 +52,16 @@ export class MongoSourceInstallationRecords implements SourceInstallationRecords
         const found = new Map(
             rows.map((row) => {
                 const header = sourceInstallationHeader(row);
-                return [header._id, header.authorityDigest];
+                return [header._id, header];
             }),
         );
         return Object.freeze(
             references.map((reference) =>
-                Object.freeze({ reference, authorityDigest: found.get(referenceKey(reference)) ?? null }),
+                Object.freeze({
+                    reference,
+                    authorityDigest: found.get(referenceKey(reference))?.authorityDigest ?? null,
+                    revision: found.get(referenceKey(reference))?.revision ?? null,
+                }),
             ),
         );
     }
@@ -70,7 +74,13 @@ export class MongoSourceInstallationRecords implements SourceInstallationRecords
             }
             const header = sourceInstallationHeader(row);
             const body = await this.rows.findOne(
-                { ...filter, revision: header.revision, bytes: header.bytes, $expr: boundedBody },
+                {
+                    ...filter,
+                    revision: header.revision,
+                    bytes: header.bytes,
+                    authorityDigest: header.authorityDigest,
+                    $expr: boundedBody,
+                },
                 { projection: BODY },
             );
             if (body) {
@@ -122,7 +132,12 @@ export class MongoSourceInstallationRecords implements SourceInstallationRecords
             .find(
                 {
                     ...scope,
-                    $or: selected.map(({ _id, revision, bytes }) => ({ _id, revision, bytes })),
+                    $or: selected.map(({ _id, revision, bytes, authorityDigest }) => ({
+                        _id,
+                        revision,
+                        bytes,
+                        authorityDigest,
+                    })),
                     $expr: boundedBody,
                 },
                 { projection: BODY },

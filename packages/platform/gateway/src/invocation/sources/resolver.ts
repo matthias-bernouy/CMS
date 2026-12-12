@@ -1,0 +1,139 @@
+import type { SourceScope } from "@bernouy/ulvia-sources/runtime";
+import {
+    assertSourceScope,
+    parseSourceInstallationReference,
+    parseSourceSelectionStateHead,
+    sourceSelectionReference,
+    assertSourceRuntimeReady,
+} from "@bernouy/ulvia-sources/runtime";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
+import type { SourceGatewayRoute, SourceGatewayRouteResolver, SourceGatewayRouteResolverOptions } from "./interfaces";
+import { SourceMetadataCache } from "./metadata";
+import { SourceRouteSelections } from "./selections";
+import { SourceGatewayError } from "./errors";
+import { sourceRouteInstallation } from "./installation";
+
+/** Native exact Source routing; no catalogue/manifest projection and no report-derived authority. */
+export class CatalogueSourceRouteResolver implements SourceGatewayRouteResolver {
+    private readonly options: SourceGatewayRouteResolverOptions;
+    private readonly graph: SourceRouteSelections;
+    private readonly routes = new WeakSet<SourceGatewayRoute>();
+    constructor(options: SourceGatewayRouteResolverOptions) {
+        assertSourceScope(options.scope, options.scope);
+        if (
+            options.maxObservationAgeMs !== undefined &&
+            (!Number.isSafeInteger(options.maxObservationAgeMs) || options.maxObservationAgeMs < 0)
+        ) {
+            throw new TypeError("Invalid Source observation age bound");
+        }
+        this.options = Object.freeze({
+            ...options,
+            scope: Object.freeze({ instanceId: options.scope.instanceId, siteId: options.scope.siteId }),
+            selections: Object.freeze({
+                get: options.selections.get.bind(options.selections),
+                current: options.selections.current.bind(options.selections),
+            }),
+            installations: Object.freeze({
+                get: options.installations.get.bind(options.installations),
+                authorityState: options.installations.authorityState.bind(options.installations),
+            }),
+        });
+        this.graph = new SourceRouteSelections(
+            this.options.scope,
+            this.options.selections,
+            new SourceMetadataCache(options.sources),
+        );
+    }
+    async resolve(scope: SourceScope, sourceId: string): Promise<SourceGatewayRoute | null> {
+        assertSourceScope(scope, this.options.scope);
+        const requested = parseSourceInstallationReference({
+            ...this.options.scope,
+            sourceId,
+            installationId: "route",
+        });
+        const metadata = await this.options.selections.current(this.options.scope);
+        if (!metadata) {
+            return null;
+        }
+        const head = parseSourceSelectionStateHead(this.options.scope, metadata);
+        const graph = await this.graph.get(head);
+        const alias = graph.aliases.get(requested.sourceId);
+        if (!alias) {
+            return null;
+        }
+        const reference = sourceSelectionReference(alias.selection);
+        const found = await this.options.installations.get(reference);
+        if (!found) {
+            throw new SourceGatewayError("invalid_route", "Selected Source installation is missing");
+        }
+        const installation = sourceRouteInstallation(
+            this.options.scope,
+            alias.selection,
+            alias.entry.source,
+            found,
+            this.now(),
+            this.options.maxObservationAgeMs ?? 60_000,
+        );
+        const pin = graph.state.review.installations.find(
+            (pin) => canonicalizeIJson(pin.reference) === canonicalizeIJson(reference),
+        );
+        if (pin?.authorityDigest !== installation.authorityDigest) {
+            throw new SourceGatewayError("stale_route", "Selected Source approval changed since graph review");
+        }
+        const route = Object.freeze({
+            ...this.options.scope,
+            source: alias.entry.source,
+            requested: alias.requested,
+            capabilities: alias.capabilities,
+            selection: alias.selection,
+            installation,
+            selectionState: head,
+            grants: graph.state.grants,
+        });
+        this.routes.add(route);
+        if (!(await this.isCurrent(route))) {
+            throw new SourceGatewayError("stale_route", "Selected Source state changed during route lookup");
+        }
+        return route;
+    }
+    async isCurrent(route: SourceGatewayRoute): Promise<boolean> {
+        if (!this.routes.has(route)) {
+            return false;
+        }
+        const reference = sourceSelectionReference(route.selection);
+        try {
+            const [head, rows] = await Promise.all([
+                this.options.selections.current(this.options.scope),
+                this.options.installations.authorityState([reference]),
+            ]);
+            if (!head) {
+                return false;
+            }
+            const current = parseSourceSelectionStateHead(this.options.scope, head);
+            if (
+                current.revision !== route.selectionState.revision ||
+                current.stateDigest !== route.selectionState.stateDigest ||
+                !Array.isArray(rows) ||
+                rows.length !== 1 ||
+                !rows[0] ||
+                Object.keys(rows[0]).sort().join(",") !== "authorityDigest,reference,revision" ||
+                canonicalizeIJson(parseSourceInstallationReference(rows[0].reference)) !==
+                    canonicalizeIJson(reference) ||
+                rows[0].authorityDigest !== route.installation.authorityDigest ||
+                rows[0].revision !== route.installation.revision
+            ) {
+                return false;
+            }
+            assertSourceRuntimeReady(route.installation.installation, route.source, route.installation.observation!, {
+                now: this.now(),
+                maxAgeMs: this.options.maxObservationAgeMs ?? 60_000,
+            });
+            return true;
+        } catch {
+            return false;
+        }
+    }
+    private now() {
+        return (this.options.now ?? (() => new Date().toISOString()))();
+    }
+}

@@ -68,6 +68,7 @@ export async function sourceRuntimeFixture<Dependencies>(
                 return references.map((reference) => ({
                     reference,
                     authorityDigest: matches(reference) ? current.authorityDigest : null,
+                    revision: matches(reference) ? current.revision : null,
                 }));
             },
         },

@@ -13,7 +13,7 @@ import {
 import { canonicalizeIJson, deepFreeze } from "@bernouy/ulvia-sources/language/protocol";
 import type { SourceSelectionDependencies, SourceSelectionSnapshot } from "../../interfaces/selections";
 import type { SourceInstallationStore } from "../../interfaces/installations";
-import { selectionReference, parseSourceSelectionInstallationPins } from "./state";
+import { sourceSelectionReference, parseSourceSelectionInstallationPins } from "@bernouy/ulvia-sources/runtime";
 import { referenceKey } from "../state";
 
 /** Review reads only selected installations, never every installation or catalogue version. */
@@ -29,7 +29,7 @@ export class CatalogueSourceSelectionDependencies implements SourceSelectionDepe
     ): Promise<SourceSelectionSnapshot> {
         const selections = parseSourceSelections(this.store.scope, value);
         const grants = parseSourceCapabilityGrants(supplied);
-        const references = selections.map(selectionReference);
+        const references = selections.map(sourceSelectionReference);
         const before = await this.store.authorityState(references);
         const installations: SourceInstallation[] = [];
         const pins: SourceSelectionInstallationPin[] = [];
@@ -74,7 +74,7 @@ export class CatalogueSourceSelectionDependencies implements SourceSelectionDepe
     ): Promise<boolean> {
         const selections = parseSourceSelections(this.store.scope, value);
         const pins = parseSourceSelectionInstallationPins(selections, supplied);
-        const states = await this.store.authorityState(selections.map(selectionReference));
+        const states = await this.store.authorityState(selections.map(sourceSelectionReference));
         if (states.some((state, index) => state.authorityDigest !== pins[index]!.authorityDigest)) {
             return false;
         }

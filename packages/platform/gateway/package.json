@@ -18,6 +18,7 @@
         "./identity/request-scope": "./src/exports/identity/request-scope.ts",
         "./protocol": "./src/exports/protocol/index.ts",
         "./source/protocol": "./src/exports/protocol/source.ts",
+        "./source": "./src/exports/protocol/source-routing.ts",
         "./access/providers": "./src/exports/access/providers.ts",
         "./access/providers/mongo": "./src/exports/access/provider-mongo.ts",
         "./provider": "./src/exports/http/provider.ts",

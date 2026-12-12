@@ -33,9 +33,17 @@ export type {
 export { planSourceSelections } from "ulvia-sources/runtime/core/selections/plan";
 export { parseSourceSelections } from "ulvia-sources/runtime/core/selections/parse";
 export { parseSourceReference } from "ulvia-sources/runtime/core/fields";
+export {
+    parseStoredSourceSelections,
+    parseSourceSelectionInstallationPins,
+    sourceSelectionReference,
+    SOURCE_SELECTION_STATE_BYTES,
+    parseSourceSelectionStateHead,
+} from "ulvia-sources/runtime/core/selections/state";
 export type {
     StoredSourceSelections,
     SourceSelectionReader,
     SourceSelectionInstallationPin,
+    SourceSelectionStateHead,
 } from "ulvia-sources/runtime/interfaces/SourceSelectionState";
 export { parseSourceCapabilityGrants, sourceCapabilityGranted } from "ulvia-sources/runtime/core/selections/grants";

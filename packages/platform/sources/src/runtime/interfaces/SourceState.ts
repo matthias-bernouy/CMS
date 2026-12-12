@@ -64,6 +64,7 @@ export interface SourceInstallationReader {
 export interface SourceInstallationAuthority {
     readonly reference: SourceInstallationReference;
     readonly authorityDigest: string | null;
+    readonly revision: number | null;
 }
 export interface SourceInstallationAuthorityReader extends SourceInstallationReader {
     authorityState(references: readonly SourceInstallationReference[]): Promise<readonly SourceInstallationAuthority[]>;

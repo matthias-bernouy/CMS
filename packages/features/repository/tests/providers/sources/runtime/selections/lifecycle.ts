@@ -10,8 +10,14 @@ export async function selectionLifecycle(
     f: Pick<Awaited<ReturnType<typeof selectionFixture>>, "scope" | "selections" | "store" | "reference" | "setClock">,
 ) {
     expect(await store.get(f.scope)).toBeNull();
+    expect(await store.current(f.scope)).toBeNull();
     const first = await store.replace(f.scope, f.selections, 0, grants);
     expect(first.state.revision).toBe(1);
+    expect(await store.current(f.scope)).toEqual({
+        ...f.scope,
+        revision: 1,
+        stateDigest: await sha256Digest(new TextEncoder().encode(canonicalizeIJson(first.state))),
+    });
     expect(first.state.selections).toEqual(f.selections);
     expect(first.state.review.installations[0]!.authorityDigest).toBe(
         (await f.store.get(f.reference))!.authorityDigest,

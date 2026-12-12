@@ -22,7 +22,9 @@ export async function currentSourceAuthority(target: SourceInvocationTarget, opt
         !Array.isArray(rows) ||
         rows.length !== 1 ||
         !rows[0] ||
-        Object.keys(rows[0]).sort().join(",") !== "authorityDigest,reference" ||
+        Object.keys(rows[0]).sort().join(",") !== "authorityDigest,reference,revision" ||
+        !Number.isSafeInteger(rows[0].revision) ||
+        (rows[0].revision as number) < 1 ||
         rows[0].authorityDigest !== claims.authorityDigest ||
         canonicalizeIJson(parseSourceInstallationReference(rows[0].reference)) !== canonicalizeIJson(reference)
     ) {

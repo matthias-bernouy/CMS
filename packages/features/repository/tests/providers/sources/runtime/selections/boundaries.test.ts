@@ -8,6 +8,10 @@ test("foreign instance/site operations refuse before selection, installation or 
     const store = new SourceSelections(
         f.scope,
         {
+            current: async () => {
+                reads++;
+                return null;
+            },
             get: async () => {
                 reads++;
                 return null;
@@ -30,6 +34,7 @@ test("foreign instance/site operations refuse before selection, installation or 
     for (const patch of [{ instanceId: "foreign-instance" }, { siteId: "foreign-site" }]) {
         const scope = { ...f.scope, ...patch };
         expect(() => store.get(scope)).toThrow("another instance or site");
+        expect(() => store.current(scope)).toThrow("another instance or site");
         await expect(store.replace(scope, f.selections, 0, grants)).rejects.toThrow("another instance or site");
         await expect(store.replace(f.scope, [{ ...f.selections[0], ...scope }], 0, grants)).rejects.toThrow();
     }

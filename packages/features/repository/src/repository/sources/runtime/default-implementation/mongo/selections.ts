@@ -14,13 +14,29 @@ import {
     validateSourceSelectionHeader,
 } from "../../core/selections/state";
 
-const HEADER = { _id: 1, instanceId: 1, siteId: 1, revision: 1, bytes: 1 } as const;
+const HEADER = { _id: 1, instanceId: 1, siteId: 1, revision: 1, bytes: 1, stateDigest: 1 } as const;
 const BODY = { ...HEADER, canonicalJson: 1 } as const;
 
 class MongoSourceSelectionRecords implements SourceSelectionRecords {
     private readonly rows;
     constructor(db: Db) {
         this.rows = db.collection<SourceSelectionDocument>("cms_source_selections");
+    }
+    async current(scope: SourceScope) {
+        const row = await this.rows.findOne(
+            { instanceId: scope.instanceId, siteId: scope.siteId, _id: selectionScopeKey(scope) },
+            { projection: HEADER },
+        );
+        if (!row) {
+            return null;
+        }
+        validateSourceSelectionHeader(scope, row);
+        return Object.freeze({
+            instanceId: row.instanceId,
+            siteId: row.siteId,
+            revision: row.revision,
+            stateDigest: row.stateDigest,
+        });
     }
     async get(scope: SourceScope) {
         const filter = { instanceId: scope.instanceId, siteId: scope.siteId, _id: selectionScopeKey(scope) };
@@ -35,6 +51,7 @@ class MongoSourceSelectionRecords implements SourceSelectionRecords {
                     ...filter,
                     revision: header.revision,
                     bytes: header.bytes,
+                    stateDigest: header.stateDigest,
                     $expr: { $eq: [{ $strLenBytes: "$canonicalJson" }, "$bytes"] },
                 },
                 { projection: BODY },

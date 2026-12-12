@@ -69,6 +69,11 @@ describe.skipIf(process.env.ULVIA_RUN_SOURCES_MIGRATION_MONGO !== "1")("native S
             expect(bodies.every((body) => !body.canonicalJson)).toBe(true);
             queries.length = 0;
             bodies.length = 0;
+            expect((await f.selectionStore.current(f.scope))?.revision).toBe(1);
+            expect(queries).toHaveLength(1);
+            expect(bodies.every((body) => !body.canonicalJson)).toBe(true);
+            queries.length = 0;
+            bodies.length = 0;
             await f.selectionStore.get(f.scope);
             expect(queries).toHaveLength(2);
             expect(bodies.filter((body) => body.canonicalJson)).toHaveLength(1);

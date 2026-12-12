@@ -21,4 +21,9 @@ export interface StoredSourceSelections extends SourceScope {
 
 export interface SourceSelectionReader {
     get(scope: SourceScope): Promise<StoredSourceSelections | null>;
+    current(scope: SourceScope): Promise<SourceSelectionStateHead | null>;
+}
+export interface SourceSelectionStateHead extends SourceScope {
+    readonly revision: number;
+    readonly stateDigest: string;
 }

@@ -23,6 +23,7 @@ export class InMemorySourceInstallationRecords implements SourceInstallationReco
                 return Object.freeze({
                     reference,
                     authorityDigest: row ? sourceInstallationHeader(row).authorityDigest : null,
+                    revision: row?.revision ?? null,
                 });
             }),
         );

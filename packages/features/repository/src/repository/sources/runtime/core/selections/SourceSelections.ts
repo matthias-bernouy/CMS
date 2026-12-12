@@ -12,7 +12,7 @@ import type {
     SourceSelectionRecords,
     SourceSelectionDependencies,
 } from "../../interfaces/selections";
-import { parseStoredSourceSelections } from "./state";
+import { parseStoredSourceSelections } from "@bernouy/ulvia-sources/runtime";
 import { timestamp } from "../state";
 
 /** Persists reviewed intent. Independent live authority fencing remains required at dispatch. */
@@ -30,6 +30,10 @@ export class SourceSelections implements SourceSelectionStore {
     get(scope: SourceScope): Promise<StoredSourceSelections | null> {
         assertSourceScope(scope, this.scope);
         return this.records.get(this.scope);
+    }
+    current(scope: SourceScope) {
+        assertSourceScope(scope, this.scope);
+        return this.records.current(this.scope);
     }
     async replace(scope: SourceScope, value: unknown, revision: number, policy: SourceCapabilityGrants) {
         assertSourceScope(scope, this.scope);

@@ -44,5 +44,6 @@ export interface SourceSelectionDocument extends SourceScope {
     readonly _id: string;
     readonly revision: number;
     readonly bytes: number;
+    readonly stateDigest: string;
     readonly canonicalJson: string;
 }

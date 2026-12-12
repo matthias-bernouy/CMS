@@ -592,3 +592,52 @@ not its labels. Its acceptance must preserve these distinctions:
   actual completed-operation/keyed-receipt replay, explicit migration, independent
   listeners/artifacts, mTLS and final native upgrade/rollback/recovery journeys
   remain required. Normal aggregate production still calls `createProvider`.
+
+## Native Source route resolution evidence
+
+- `@bernouy/cms-gateway/source` exposes native route/metadata interfaces and
+  `CatalogueSourceRouteResolver`. It consumes exact Source metadata, native
+  selections and current native installation/report state. Routes retain the
+  concrete Source, exact requested ancestor and declaring capability owners;
+  they contain no Provider manifest or admitted Contract projection.
+- Native selection state parsing belongs to Platform and is shared by persistence
+  and Gateway. Persisted selection documents now require a canonical state digest;
+  scoped `current()` reads return only revision/digest metadata. Body reads bind
+  the exact header revision/bytes/digest. Installation authority metadata also
+  carries the observation revision: reports do not change approval authority, but
+  a report change invalidates a prepared route's readiness snapshot.
+- A resolver owns one instance/site and one bounded selection graph. Graphs retain
+  at most 32 MiB of canonical metadata, 512 lineage nodes and 8,192 capability
+  aliases, with one graph preparation in flight. Unknown scopes and forged routes
+  refuse before any IO. Current grants, observation freshness, selected pins,
+  authority hashes and reviewed approvals remain independently fenced. An approval
+  changed after graph review requires a reviewed selection replacement; the future
+  connection workflow must coordinate that under its maintenance fence.
+- Immutable metadata caches use complete Source/version/digest keys, at most 128
+  entries and 32 MiB canonical metadata, plus at most eight pending loads sharing
+  a separate 32 MiB retained-input budget. Pending duplicates coalesce; excess
+  concurrency refuses before issuing another read. Failed loads release their
+  budget and can retry. Entry/byte eviction and large concurrent lineage controls
+  pass. These are canonical-data/count bounds, not a measured JS heap budget.
+- `sourceMetadata` preserves verified native metadata while dropping documentation
+  and fixture blob handles. Route caches retain these metadata-only admissions.
+  A three-level cold graph reads each Source once through the supplied port and
+  performs zero extra admission hashes; a warm graph performs zero Source reads.
+  Withdrawal/publication availability is not inferred as new authority for an
+  already selected immutable pin. Reports cannot add releases or capabilities.
+- The isolated real Mongo journey measures five database reads per warm route:
+  two small selection metadata reads, one installation header/body pair and one
+  current installation metadata read. It loads no Source metadata, selection body,
+  assets or predecessor catalogue. Initial selection graph loading additionally
+  reads the exact native selection body and Source metadata. Grants/report changes,
+  stale/future observations, revocation, altered approval and mid-read races refuse.
+- Native storage/caller acceptance passed 477 tests, zero failures, 2,523 assertions,
+  including seven real Mongo controls and signed SDK HTTP journeys. All ten static
+  checks and SDK negative type fixtures pass. The Mongo installation adapter stays
+  cohesive at 156 lines after metadata-header handling; no fanout error was added.
+- This is native route resolution, not yet normal Gateway invocation or runtime
+  wiring. Native transport, actor/grant/dependency/delegation enforcement, response
+  validation/seals, audit/identity ordering, authenticated control packets and
+  host wiring remain required. Generic invocation still uses predecessor routes.
+  Full verification, explicit known migration, actual durable replay, independent
+  listeners/artifacts, mTLS and exact upgrade/rollback/recovery proof remain pending.

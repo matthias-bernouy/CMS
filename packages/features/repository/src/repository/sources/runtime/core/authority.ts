@@ -28,16 +28,23 @@ export function sourceAuthorityState(
     }
     return Object.freeze(
         rows.map((value, index) => {
-            const row = object(value, ["reference", "authorityDigest"]);
+            const row = object(value, ["reference", "authorityDigest", "revision"]);
             const reference = parseSourceInstallationReference(row.reference);
             if (
                 referenceKey(reference) !== referenceKey(references[index]!) ||
                 (row.authorityDigest !== null &&
-                    (typeof row.authorityDigest !== "string" || !/^sha256:[a-f0-9]{64}$/u.test(row.authorityDigest)))
+                    (typeof row.authorityDigest !== "string" || !/^sha256:[a-f0-9]{64}$/u.test(row.authorityDigest))) ||
+                (row.authorityDigest === null
+                    ? row.revision !== null
+                    : !Number.isSafeInteger(row.revision) || (row.revision as number) < 1)
             ) {
                 throw new TypeError("Source authority metadata coordinate or digest mismatch");
             }
-            return Object.freeze({ reference, authorityDigest: row.authorityDigest as string | null });
+            return Object.freeze({
+                reference,
+                authorityDigest: row.authorityDigest as string | null,
+                revision: row.revision as number | null,
+            });
         }),
     );
 }

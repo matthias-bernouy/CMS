@@ -18,5 +18,6 @@ export { compareSourceReleases } from "ulvia-sources/core/compatibility";
 export { resolveSource } from "ulvia-sources/core/execution/resolve";
 export type { ResolvedSource } from "ulvia-sources/interfaces/ResolvedSource";
 export { assertSourceAdmission as assertAdmittedSource } from "ulvia-sources/core/admission/registry";
+export { sourceMetadata } from "ulvia-sources/core/admission/registry";
 
 export { SOURCE_FIXTURE_LIMITS } from "ulvia-sources/core/admission/assets";
