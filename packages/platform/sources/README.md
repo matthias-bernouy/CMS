@@ -13,7 +13,7 @@ storage adapter, environment reader or listener.
 | `./language/bindings` | HTTP plans and scalar codecs. |
 | `./language/compatibility` | Versions and directional API compatibility. |
 | `./language/protocol` | Strict I-JSON, identities, immutable values and canonical bytes. |
-| `./runtime` | Strict native installation/report state and readiness validation. |
+| `./runtime` | Strict native installation/report state, readiness and exact selection/authority planning. |
 | `./execution` | Verified execution views and retained connection/implementation metadata. |
 | `./execution/installations` | Installation/report models, validation and readiness. |
 | `./execution/selections` | Exact selections, grants and dependency validation. |
@@ -46,3 +46,10 @@ Native dependency records and delegation `allow` selectors use `sourceId`.
 Contract coordinates and mixed old/new selector fields are rejected, including
 in code-owned Source runtime artifact claims. Private execution bridges translate
 coordinates explicitly; they do not add a reader alias or an independent release.
+
+`planSourceSelections` reviews a complete instance/site graph using exact Source
+pins and explicit current availability/grant evidence. It resolves ancestor API
+aliases without artifact projections, rejects ambiguity, validates dependencies
+and bounds machine/delegated authority. It does not choose versions, mutate
+installations, probe providers or grant user roles. Normal Gateway/store wiring
+remains a separate refactor gate.

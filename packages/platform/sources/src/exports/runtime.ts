@@ -16,3 +16,14 @@ export {
     validateSourceRuntimeReport,
     assertSourceRuntimeReady,
 } from "ulvia-sources/runtime/core/observation";
+export type {
+    SourceCapabilityGrants,
+    SourceSelectionCatalogue,
+    SourceSelectionContext,
+    SourceSelectionDependency,
+    SourceAuthorityCapability,
+    SourceSelectionAuthority,
+    SourceSelectionPlan,
+} from "ulvia-sources/runtime/interfaces/SourceSelectionPlan";
+export { planSourceSelections } from "ulvia-sources/runtime/core/selections/plan";
+export { parseSourceCapabilityGrants, sourceCapabilityGranted } from "ulvia-sources/runtime/core/selections/grants";

@@ -374,3 +374,34 @@ not its labels. Its acceptance must preserve these distinctions:
 - Normal production selection/Gateway models and the earlier full-verify migration
   and performance-model failures remain pending. Current Source descriptions with
   delegation receive new canonical hashes; historical bytes are not rewritten.
+
+## Native Source selection planning
+
+- `planSourceSelections` resolves native admitted Source digests and complete exact
+  ancestors directly, without Contract/Provider artifact admission. Selections,
+  installations and site denials snapshot before asynchronous reads. Every lookup
+  includes CMS instance/site and the Source/opaque-installation coordinate.
+  Cross-instance input and unapproved installation aliases refuse before Source IO.
+- Concrete, requested and declaring-owner identities remain distinct. A dependency
+  on a parent uses that parent's exact version, not the implementation's version.
+  Shared ancestor implementations are ambiguous. Selected withdrawn roots refuse;
+  readable withdrawn ancestors do not become selected dependency roots.
+- Native machine/delegated authority expands exact capabilities. Site denials apply
+  to concrete/requested/owner aliases, preventing alias bypass. Query origins cannot
+  delegate commands; existing sensitivity selector semantics remain intact. Role,
+  user authorization, actual readiness and live revision fences remain host-owned.
+- Bounds: 128 selections, 256 installation snapshots/4 MiB, 512 unique metadata
+  coordinates/32 MiB, 4,096 dependencies, eight dependency levels, 8,192 alias
+  capability candidates, 1,024 machine/delegated grants and 262,144 delegation
+  comparisons, including no-match scans. Result serialization is at most 8 MiB.
+  Denial indexes are private weak entries keyed only by parsed immutable policy;
+  each policy has at most 4,096 denials and a 2 MiB input budget. Failed parses
+  retain no index and mutable caller objects never become cached authority.
+- Source/SDK acceptance: 151 passed/610 assertions; static checks: ten passed.
+  New native controls include zero additional hashes on a three-record ancestry
+  plan, three metadata reads, foreign-scope refusal without reads, policy snapshots,
+  alias denials, optional/mandatory dependencies, cycles and shared-tail DAG depth,
+  inherited version ranges, metadata volume and successful/no-match grant bounds.
+- This pure plan is not persisted or used by normal Gateway routing yet. Stores,
+  mutation workflows, invocation protocols and exact predecessor conversion still
+  need the next integration gates; the full verify failures remain unresolved.
