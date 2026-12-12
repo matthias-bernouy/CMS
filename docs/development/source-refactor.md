@@ -801,3 +801,43 @@ not its labels. Its acceptance must preserve these distinctions:
   wait after authorization: Node pools are bounded to 16 sockets per authority and
   64 total per HTTP/HTTPS agent, but final authorization currently precedes Node's
   socket allocation. Do not describe that as a zero-race socket-time grant check.
+
+### Native delegation Mongo checkpoint (2026-12-12)
+
+- `@bernouy/cms-gateway/source/delegation/mongo` exposes an explicitly scoped
+  `MongoSourceDelegationStore`. Its `cms_source_delegations` collection is separate
+  from predecessor leases. One CMS/site bucket holds at most 256 immutable roots,
+  each capped at 16 KiB canonical JSON. Root admission and call/byte consumption are
+  atomic under concurrent requests; wrong scopes refuse before database access.
+  The bucket is bounded to 4 MiB of known canonical data plus metadata. Unknown
+  stored fields are excluded from client projections. TTL only cleans buckets;
+  domain timestamps independently reject expired/future roots. Expired entries can
+  be reclaimed and absent ephemeral buckets can be created with complete v1 data.
+- Header projection validates mandatory format, scope, revision, counts, numeric
+  types, dates, unique ticket hashes, canonical byte bounds and counters. It returns
+  one small matching header and an aggregate live count. Malformed persisted state
+  fails without normalizing or backfilling it. Existing header/body/counter corruption
+  controls verify that refused get/create/consume/close operations leave state intact.
+- One existing root read performs two queries: bounded header metadata followed by
+  its projected canonical body. A missing root needs one query. A domain-separated
+  immutable record digest binds body to header without fencing unrelated mutable
+  counter revisions; a real Mongo interleaving proves quota updates do not cause
+  read retry/starvation. One bounded body hash is computed per loaded record. Root
+  creation/consumption/closure ordinarily use one header read and one atomic write;
+  initial bucket insertion retries duplicate-key races up to three times.
+- Real Mongo tests admit exactly 256 of 260 simultaneous roots, exactly 32 of 64
+  concurrent call consumptions and four 1 MiB inputs under a 4 MiB budget. They
+  prove restart/reconstruction, independent CMS scopes, closure, expiry, malformed
+  fields and decimal counters, oversized bodies, wrong body digests and projected
+  loaded volume while ignoring two unrelated 4 MiB stored fields. Header validation
+  does bounded server-side work over the bucket; these are query/volume bounds,
+  not latency/CPU throughput measurements.
+- The affected Source/Gateway/SDK suite passes 690 tests, zero failures, 4,679
+  assertions, including 12 real Mongo controls. All ten static checks pass. The
+  cohesive Mongo adapter remains 161 lines after its read/write lifecycle checks;
+  no blocking fanout is introduced.
+- The native invoker still refuses browser delegation tickets until the next
+  integration checkpoint. No production host is switched by adding this adapter.
+  Root/child lease lifetimes, authenticated provenance, nested schema policy/quota
+  checks, stream closure and actual HTTP integration remain to be implemented and
+  tested. All previously recorded host/migration/runtime/mTLS/release gates remain.

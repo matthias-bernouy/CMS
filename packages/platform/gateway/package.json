@@ -22,6 +22,7 @@
         "./source/http": "./src/exports/http/source/index.ts",
         "./source/node": "./src/exports/http/source/node.ts",
         "./source/delegation": "./src/exports/protocol/source-delegation.ts",
+        "./source/delegation/mongo": "./src/exports/protocol/source-delegation-mongo.ts",
         "./access/providers": "./src/exports/access/providers.ts",
         "./access/providers/mongo": "./src/exports/access/provider-mongo.ts",
         "./provider": "./src/exports/http/provider.ts",
