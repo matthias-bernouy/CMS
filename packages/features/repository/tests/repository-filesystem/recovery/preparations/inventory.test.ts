@@ -42,8 +42,8 @@ test("all preparation kinds expose local publication evidence without dropping c
     const root = await fs.mkdtemp("/tmp/preparation-metadata-");
     try {
         await seedPreparation(root, 1);
-        await seedPreparation(root, 2, "contract", "sources-pending");
-        await seedPreparation(root, 3, "provider-manifest", "published");
+        await seedPreparation(root, 2, "source", "sources-pending");
+        await seedPreparation(root, 3, "workflow", "published");
         await seedPreparation(root, 4, "workflow");
         const corrupt = await seedPreparation(root, 5);
         await fs.writeFile(join(corrupt.path, "prepared.json"), "{");
@@ -52,8 +52,8 @@ test("all preparation kinds expose local publication evidence without dropping c
         const page = await listPreparations(root);
         expect(page.items.map((item) => [item.kind, item.publicationState])).toEqual([
             ["collection", "not-recorded"],
-            ["contract", "sources-pending"],
-            ["provider-manifest", "published"],
+            ["source", "sources-pending"],
+            ["workflow", "published"],
             ["workflow", "not-recorded"],
             [null, "unreadable"],
             [null, "unreadable"],

@@ -1,3 +1,4 @@
+import { InMemorySourceCatalogue } from "@bernouy/repository/sources";
 import { RepositoryAuthoring } from "@bernouy/repository/repository/authoring";
 import { InMemoryReleaseCatalogue } from "@bernouy/repository/contracts/catalogue";
 
@@ -8,7 +9,12 @@ export function localAuthoring(root: string, onCredential = () => {}) {
     };
     const status = async () => ({ configured: false, repositoryUrl: "http://127.0.0.1", repositoryId: null });
     return new RepositoryAuthoring(
-        { root, contracts: new InMemoryReleaseCatalogue(), readAsset: unavailable },
+        {
+            root,
+            contracts: new InMemoryReleaseCatalogue(),
+            sources: new InMemorySourceCatalogue(),
+            readAsset: unavailable,
+        },
         {
             repositoryUrl: "http://127.0.0.1",
             repositorySourceId: "local",

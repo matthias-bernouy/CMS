@@ -1,3 +1,4 @@
+import { InMemorySourceCatalogue } from "@bernouy/repository/sources";
 import { expect, test } from "bun:test";
 import { rm, readFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -32,6 +33,7 @@ test("a durable receipt replays after restart without a CMS rebuild or a separat
             {
                 root: join(f.root, "preparations"),
                 contracts: f.contracts,
+                sources: new InMemorySourceCatalogue(),
                 readAsset: async () => {
                     throw new Error("No rebuild expected");
                 },

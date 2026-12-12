@@ -5,26 +5,14 @@ export const publishInputSchema = z.strictObject({
     expectedDigest: contractString({ maxLength: 71 }),
 });
 
-export const publishContractOutputSchema = z
+export const publishSourceOutputSchema = z
     .strictObject({
         repositoryId: contractString({ maxLength: 96 }),
         publisherId: contractString({ maxLength: 96 }),
-        contractId: contractString({ maxLength: 193 }),
+        sourceId: contractString({ maxLength: 193 }),
         version: contractString({ maxLength: 64 }),
         digest: contractString({ maxLength: 71 }),
-        kind: contractString({ maxLength: 8, enum: ["contract"] }),
-        added: z.boolean(),
-    })
-    .readonly();
-
-export const publishProviderManifestOutputSchema = z
-    .strictObject({
-        repositoryId: contractString({ maxLength: 96 }),
-        publisherId: contractString({ maxLength: 96 }),
-        providerId: contractString({ maxLength: 193 }),
-        version: contractString({ maxLength: 64 }),
-        digest: contractString({ maxLength: 71 }),
-        kind: contractString({ maxLength: 17, enum: ["provider-manifest"] }),
+        kind: contractString({ maxLength: 8, enum: ["source"] }),
         added: z.boolean(),
     })
     .readonly();
@@ -41,9 +29,9 @@ export const publishCollectionOutputSchema = z
     })
     .readonly();
 
-export const publishWorkflowOutputSchema = publishContractOutputSchema
+export const publishWorkflowOutputSchema = publishSourceOutputSchema
     .unwrap()
-    .omit({ contractId: true, kind: true })
+    .omit({ sourceId: true, kind: true })
     .extend({
         workflowId: contractString({ maxLength: 225 }),
         kind: contractString({ maxLength: 8, enum: ["workflow"] as const }),

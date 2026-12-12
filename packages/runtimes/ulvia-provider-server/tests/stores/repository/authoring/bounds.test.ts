@@ -1,3 +1,4 @@
+import { InMemorySourceCatalogue } from "@bernouy/repository/sources";
 import { expect, spyOn, test } from "bun:test";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { join } from "node:path";
@@ -42,7 +43,12 @@ test("expired, altered and foreign-instance preparations refuse before remote wr
         await expect(f.authoring.publish(prepared.preparationId, prepared.digest)).rejects.toThrow("sources changed");
         await writeFile(markup, originalMarkup);
         const other = new CollectionAuthoring(
-            { root: join(f.root, "another-instance"), contracts: f.contracts, readAsset: async () => new Blob() },
+            {
+                root: join(f.root, "another-instance"),
+                contracts: f.contracts,
+                sources: new InMemorySourceCatalogue(),
+                readAsset: async () => new Blob(),
+            },
             f.publisher,
         );
         await expect(other.publish(prepared.preparationId, prepared.digest)).rejects.toThrow("invalid");

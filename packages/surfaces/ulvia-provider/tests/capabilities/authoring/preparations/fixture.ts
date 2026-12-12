@@ -1,3 +1,4 @@
+import { InMemorySourceCatalogue } from "@bernouy/repository/sources";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { RepositoryAuthoring } from "@bernouy/repository/repository/authoring";
@@ -28,6 +29,7 @@ export function authoringAt(root: string) {
         {
             root,
             contracts: new InMemoryReleaseCatalogue(),
+            sources: new InMemorySourceCatalogue(),
             readAsset: async () => {
                 throw new Error("Unexpected asset read");
             },

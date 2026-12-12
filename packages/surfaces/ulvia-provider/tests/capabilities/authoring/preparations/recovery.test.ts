@@ -77,7 +77,7 @@ test("listing and discard refuse missing authority, foreign instances and invali
     expect(accessed).toEqual([]);
 });
 
-test.each(["contract", "provider-manifest", "workflow"] as const)(
+test.each(["source", "workflow"] as const)(
     "%s preparation reports the shared quota without changing retained work",
     async (kind) => {
         const root = await mkdtemp("/tmp/authoring-artifact-quota-");
@@ -91,8 +91,7 @@ test.each(["contract", "provider-manifest", "workflow"] as const)(
                         path: "definition.json",
                         content: JSON.stringify({
                             kind,
-                            [kind === "contract" ? "contractId" : kind === "workflow" ? "workflowId" : "providerId"]:
-                                "publisher/kit",
+                            [kind === "source" ? "sourceId" : "workflowId"]: "publisher/kit",
                         }),
                     },
                 ],

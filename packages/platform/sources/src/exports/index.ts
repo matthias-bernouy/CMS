@@ -5,7 +5,7 @@ export type {
     SourceRequirement,
 } from "ulvia-sources/interfaces/SourceRelease";
 export type { AdmittedSourceRelease, SourceReleaseReader } from "ulvia-sources/interfaces/SourceAdmission";
-export { admitSourceRelease } from "ulvia-sources/core/admission/index";
+export { admitSourceRelease, inspectSourceRelease } from "ulvia-sources/core/admission/index";
 export { sourceHostname, assertSourceHostname, assertSourceOrigin } from "ulvia-sources/core/hostname";
 export {
     admitSourceReleaseJson,

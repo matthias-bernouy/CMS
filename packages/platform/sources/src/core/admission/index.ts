@@ -29,6 +29,11 @@ export async function admitSourceRelease(
     return prepareSourceRelease(value, reader, assets);
 }
 
+/** Normalize authored metadata before a host follows bounded asset declarations. */
+export async function inspectSourceRelease(value: unknown, reader: SourceReleaseReader): Promise<SourceRelease> {
+    return (await prepareSourceRelease(value, reader, null)).release;
+}
+
 /** Stored verification does not hydrate separately retained document/fixture bytes. */
 export async function prepareSourceRelease(
     value: unknown,

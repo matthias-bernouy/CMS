@@ -8,6 +8,7 @@ import type { AdmittedCollectionRelease } from "repository/collections/interface
 import { prepareCollectionRelease } from "repository/collections/tooling/authoring/source";
 import { parseSourceSnapshot, type SourceAsset } from "repository/repository/authoring/snapshot";
 import type { ReleaseCatalogue } from "repository/exports/contracts/catalogue";
+import type { SourceCatalogue } from "repository/repository/sources/releases/interfaces";
 import {
     collectionBrowserRisk,
     collectionBrowserRiskDigest,
@@ -23,6 +24,7 @@ import {
 export interface AuthoringHost {
     readonly root: string;
     readonly contracts: ReleaseCatalogue;
+    readonly sources: SourceCatalogue;
     readonly readAsset: (asset: SourceAsset) => Promise<Blob>;
 }
 

@@ -1,11 +1,11 @@
 import { defineCapability } from "repository/application/authoring/capabilities/define";
-import { publishInputSchema, publishContractOutputSchema } from "repository/application/authoring/schemas/publication";
+import { publishInputSchema, publishSourceOutputSchema } from "repository/application/authoring/schemas/publication";
 import { publicationErrors as errors } from "repository/application/authoring/schemas/errors";
 import { requiredText } from "repository/application/authoring/core/input";
-export const publishContract = defineCapability({
-    id: "publish-contract",
+export const publishSource = defineCapability({
+    id: "publish-source",
     description:
-        "Publish the exact prepared contract digest and retain its private sources. This does not install or deploy it.",
+        "Publish the exact prepared Source digest and retain its private sources. This does not install or deploy it.",
     access: "admin",
     behavior: { effect: "command", execution: "sync", idempotency: "none", sensitive: true },
     bindings: [
@@ -13,7 +13,7 @@ export const publishContract = defineCapability({
             id: "http",
             transport: "http",
             method: "POST",
-            path: "/publish-contract",
+            path: "/publish-source",
             input: { body: true },
             response: {
                 successStatuses: [200],
@@ -22,13 +22,13 @@ export const publishContract = defineCapability({
             },
         },
     ],
-    docs: ["overview.md", "artifact-authoring.md", "sources/contract-source.md"],
+    docs: ["overview.md", "artifact-authoring.md", "sources/source.md"],
     input: publishInputSchema,
-    output: publishContractOutputSchema,
+    output: publishSourceOutputSchema,
     errors,
     execute: ({ services, input }) =>
         services.authoring.publishArtifact(
-            "contract",
+            "source",
             requiredText(input.preparationId),
             requiredText(input.expectedDigest),
         ),

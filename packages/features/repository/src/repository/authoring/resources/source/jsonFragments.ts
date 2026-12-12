@@ -1,4 +1,5 @@
-import { readFile } from "node:fs/promises";
+import { basename, dirname } from "node:path";
+import { readSourceFile } from "./files";
 import { DEFAULT_RELEASE_LIMITS } from "@bernouy/ulvia-sources/language";
 import { parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
 import { scanJsonSourceTree, type SourceFile } from "repository/repository/authoring/sourceTree";
@@ -9,7 +10,7 @@ export type JsonSourceRecord = Readonly<{
 }>;
 
 export async function readJsonSourceRecord(path: string, source: string): Promise<JsonSourceRecord> {
-    const bytes = await readFile(path);
+    const bytes = await readSourceFile(dirname(path), basename(path), DEFAULT_RELEASE_LIMITS.maxDocumentBytes);
     const value = parseStrictJson(bytes, DEFAULT_RELEASE_LIMITS.maxDocumentBytes, DEFAULT_RELEASE_LIMITS.maxJsonDepth);
     if (!value || typeof value !== "object" || Array.isArray(value)) {
         throw new Error(`${source} must contain a JSON object`);

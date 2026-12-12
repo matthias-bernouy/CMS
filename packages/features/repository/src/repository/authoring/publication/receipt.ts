@@ -17,14 +17,14 @@ export type PublicationReceipt = ReceiptFields &
         | { readonly schema: "ulvia.collection-publication.v1" }
         | {
               readonly schema: "ulvia.artifact-publication.v1";
-              readonly kind: "contract" | "provider-manifest" | "workflow";
+              readonly kind: "source" | "workflow";
           }
     );
 export async function readReceipt(
     path: string,
     digest: string,
     credential: RepositoryNamespaceCredential,
-    kind: "collection" | "contract" | "provider-manifest" | "workflow" = "collection",
+    kind: "collection" | "source" | "workflow" = "collection",
 ): Promise<PublicationReceipt | null> {
     const file = join(path, "publication.json");
     const info = await stat(file).catch((error: NodeJS.ErrnoException) => {

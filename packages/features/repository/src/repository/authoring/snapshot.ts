@@ -18,7 +18,7 @@ export interface SourceAsset {
     readonly generation?: string;
     readonly publisherId?: string;
     readonly collectionId?: string;
-    readonly contractId?: string;
+    readonly sourceId?: string;
     readonly version?: string;
     readonly releaseDigest?: string;
     readonly assetId?: string;
@@ -66,9 +66,8 @@ export function parseSourceSnapshot(
     for (const asset of value.assets ?? []) {
         sourcePath(asset.path, kind);
         if (
-            kind === "provider-manifest" ||
             kind === "workflow" ||
-            !asset.path.startsWith(kind === "contract" ? "fixtures/" : "assets/") ||
+            !asset.path.startsWith(kind === "source" ? "fixtures/" : "assets/") ||
             Object.keys(asset).some(
                 (key) =>
                     ![
@@ -77,7 +76,7 @@ export function parseSourceSnapshot(
                         "generation",
                         "publisherId",
                         "collectionId",
-                        "contractId",
+                        "sourceId",
                         "version",
                         "releaseDigest",
                         "assetId",
@@ -90,7 +89,7 @@ export function parseSourceSnapshot(
             typeof asset.fileId === "string" &&
             typeof asset.generation === "string" &&
             Object.keys(asset).every((key) => ["path", "fileId", "generation"].includes(key));
-        const ownerKey = asset.contractId === undefined ? "collectionId" : "contractId";
+        const ownerKey = asset.sourceId === undefined ? "collectionId" : "sourceId";
         const release =
             [asset.publisherId, asset[ownerKey], asset.version, asset.releaseDigest, asset.assetId].every(
                 (item) => typeof item === "string" && item.length > 0 && item.length <= 256,
@@ -120,7 +119,7 @@ function sourcePath(path: string, kind: RepositoryArtifactKind) {
     const directories =
         kind === "collection"
             ? COLLECTION_SOURCE_DIRECTORIES
-            : kind === "contract"
+            : kind === "source"
               ? ["capabilities", "mocks", "docs", "fixtures"]
               : [];
     if (

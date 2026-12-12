@@ -1,4 +1,4 @@
-import { readdir } from "node:fs/promises";
+import { readdir, lstat } from "node:fs/promises";
 import { join } from "node:path";
 
 export class SourceTreeValidationError extends Error {}
@@ -63,6 +63,9 @@ async function visitFileTree(
 }
 
 export async function readSourceEntries(directory: string) {
+    if (!(await lstat(directory)).isDirectory()) {
+        throw new SourceTreeValidationError("Source trees require directories without symbolic links");
+    }
     return (await readdir(directory, { withFileTypes: true })).sort((left, right) =>
         left.name.localeCompare(right.name),
     );

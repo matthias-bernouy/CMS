@@ -1,3 +1,4 @@
+import { InMemorySourceCatalogue } from "@bernouy/repository/sources";
 import { resourceRuntimeNamespace } from "@bernouy/ulvia-sources/language/protocol";
 import { join } from "node:path";
 import { mkdtemp, rm } from "node:fs/promises";
@@ -72,6 +73,7 @@ export async function authoringFixture() {
     const server = Bun.serve({ hostname: "127.0.0.1", port: 0, fetch: application.handle });
     const secrets = new InMemorySecretStore();
     const contracts = new InMemoryReleaseCatalogue();
+    const sources = new InMemorySourceCatalogue();
     const publisher = new RepositoryPublisher(server.url.origin, "local", secrets);
     const account = await application.account();
     await publisher.configureConnection(account.token);
@@ -80,6 +82,7 @@ export async function authoringFixture() {
         {
             root: join(root, "preparations"),
             contracts,
+            sources,
             readAsset: async () => {
                 throw new Error("Unexpected asset read");
             },
@@ -93,6 +96,7 @@ export async function authoringFixture() {
         server,
         secrets,
         contracts,
+        sources,
         authoring,
         publisher,
         base: server.url.origin,

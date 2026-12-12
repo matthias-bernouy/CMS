@@ -20,11 +20,13 @@ import type { RepositoryNamespaceCredential } from "repository/repository/public
 import { discardPreparationWorkspace } from "./preparations/workspace";
 import { listPreparations } from "./preparations/inventory/list";
 import type { PreparationInventoryQuery } from "repository/application/authoring/interfaces/AuthoringDtos";
+import type { RepositoryFetch } from "repository/repository-http/getBytes";
 
 export interface CollectionPublisher {
     readonly repositoryUrl: string;
     readonly repositorySourceId: string;
     readonly allowInsecureHttp?: boolean;
+    readonly request?: RepositoryFetch;
     credential(namespace: string): Promise<RepositoryNamespaceCredential>;
     connectionStatus(): Promise<RepositoryConnectionStatus>;
     configureConnection(token: string): Promise<RepositoryConnectionStatus>;

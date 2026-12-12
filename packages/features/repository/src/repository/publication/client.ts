@@ -1,6 +1,5 @@
-import { verifySourceReleaseGraphJson } from "@bernouy/ulvia-sources";
+import { SourceDownloads } from "./transport/sources";
 import type { AdmittedSourceRelease } from "@bernouy/ulvia-sources";
-import { resourcePublisher } from "@bernouy/ulvia-sources/language/protocol";
 import { parseWorkflowManifest } from "@bernouy/workflows/manifest";
 import type { RepositoryFetch } from "repository/repository-http/getBytes";
 import { contractAssetDefinitions } from "@bernouy/ulvia-sources/language/documentation";
@@ -34,6 +33,7 @@ export class RemoteRepositoryClient {
     private readonly base: URL;
     private readonly writer: RemoteRepositoryWriter;
     private readonly request: RepositoryFetch;
+    private readonly sources: SourceDownloads;
 
     constructor(
         baseUrl: string,
@@ -43,6 +43,10 @@ export class RemoteRepositoryClient {
         this.base = repositoryUrl(baseUrl, options);
         this.request = options.request ?? ((url, init) => fetch(url, init));
         this.writer = new RemoteRepositoryWriter(this.base, credential, this.request);
+        this.sources = new SourceDownloads(
+            (coordinate) => this.get(releasePath(coordinate), MAX_REPOSITORY_RESPONSE_BYTES, "application/json"),
+            (path, definition) => this.asset(path, definition),
+        );
     }
 
     async pull(
@@ -54,29 +58,7 @@ export class RemoteRepositoryClient {
         const canonicalJson = new TextDecoder("utf-8", { fatal: true }).decode(response.bytes);
         let source: AdmittedSourceRelease | undefined;
         if (coordinate.kind === "source") {
-            source = await verifySourceReleaseGraphJson(canonicalJson, response.digest, async (pin) => {
-                const parent = await this.get(
-                    releasePath({
-                        kind: "source",
-                        publisherId: resourcePublisher(pin.sourceId),
-                        id: pin.sourceId,
-                        version: pin.version,
-                    }),
-                    MAX_REPOSITORY_RESPONSE_BYTES,
-                    "application/json",
-                );
-                if (parent.digest !== pin.digest) {
-                    throw new TypeError("Source parent response digest mismatch");
-                }
-                return parent.bytes;
-            });
-            if (
-                source.release.sourceId !== coordinate.id ||
-                source.release.publisherId !== coordinate.publisherId ||
-                source.release.version !== coordinate.version
-            ) {
-                throw new TypeError("Source response coordinate mismatch");
-            }
+            source = await this.sources.read(coordinate, canonicalJson, response.digest);
         } else {
             assertCoordinate(coordinate, canonicalJson);
         }
@@ -107,6 +89,10 @@ export class RemoteRepositoryClient {
         }
         const path = `v1/assets/contract/${encodeURIComponent(coordinate.publisherId)}/${encodeURIComponent(coordinate.id)}/${encodeURIComponent(coordinate.version)}/${encodeURIComponent(assetId)}`;
         return this.asset(path, definition);
+    }
+
+    pullSourceAsset(coordinate: RemoteCoordinate, expectedDigest: string, assetId: string) {
+        return this.sources.asset(coordinate, expectedDigest, assetId);
     }
 
     async yank(coordinate: RemoteCoordinate, reason: string | null): Promise<void> {

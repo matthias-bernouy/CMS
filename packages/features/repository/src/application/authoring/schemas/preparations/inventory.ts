@@ -20,7 +20,7 @@ export const preparationInventorySchema = z.strictObject({
             z.strictObject({
                 preparationId: contractString({ minLength: 36, maxLength: 36 }),
                 kind: contractString({
-                    enum: ["collection", "contract", "provider-manifest", "workflow"],
+                    enum: ["collection", "source", "workflow"],
                     maxLength: 17,
                 }).nullable(),
                 resourceId: contractString({ minLength: 1, maxLength: 225 }).nullable(),

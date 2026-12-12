@@ -96,9 +96,7 @@ export async function publishPreparedArtifact(
         publisherId: prepared.publisherId,
         version: prepared.version,
     };
-    return kind === "contract"
-        ? { ...common, kind, contractId: prepared.id }
-        : kind === "workflow"
-          ? { ...common, kind, workflowId: prepared.id }
-          : { ...common, kind, providerId: prepared.id };
+    return kind === "source"
+        ? { ...common, kind, sourceId: prepared.id }
+        : { ...common, kind, workflowId: prepared.id };
 }

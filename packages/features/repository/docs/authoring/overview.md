@@ -1,6 +1,6 @@
 # CMS authoring
 
-Prepare, validate and publish immutable collection, contract and Provider manifest releases through a configured Repository. This contract does not host the registry or deploy Provider implementations.
+Prepare, validate and publish immutable collection, Source and Workflow releases through a configured Repository. This Source does not host the registry or deploy runtime code.
 
 ## Connect an account
 
@@ -19,12 +19,11 @@ Call `configure-connection` with the PAT. The runtime controls the target origin
 - `prepare-collection` validates and builds a complete collection source snapshot. Preparation does not require publication credentials.
 - `publish-collection-operation` submits durable publication of the exact prepared digest. Follow `get-publication-operation`; the Repository compiles and retains verified sources before exposing the release. It does not install the release. The synchronous `publish-collection` keeps its existing response shape.
 - `get-collection-sources` reads the private source snapshot for a namespace currently owned by the configured Repository account.
-- `prepare-contract`, `publish-contract` and `get-contract-sources` provide the equivalent contract workflow, including versioned Markdown documentation and fixture assets.
-- `prepare-provider-manifest`, `publish-provider-manifest` and `get-provider-manifest-sources` provide manifest authoring against exact contract pins.
+- `prepare-source`, `publish-source` and `get-source-snapshot` provide Source authoring, including versioned Markdown documentation and fixture assets.
 - `list-preparations` lists local preparation IDs, resource identities, expiration and publication state. Follow `nextCursor`; the page limit is eight. No Repository account connection is required.
 - `discard-preparation` explicitly removes a selected local preparation of any supported kind, including completed publication receipts; remote published releases and their retained sources remain intact.
 
-Read [artifact authoring](artifact-authoring.md), [contract sources](sources/contract-source.md) and [Provider manifest sources](sources/provider-manifest-source.md) before these workflows.
+Read [artifact authoring](artifact-authoring.md), [Source snapshots](sources/source.md) before these workflows.
 
 Durable collection publication checks the current local administrator grant before queueing and again in recovered workers.
 
@@ -55,7 +54,7 @@ Read back the published release and its digest. Verify installation separately w
 
 Use `get-source-snapshot` through its HTTP binding with `kind`,
 `namespace`, `id` and `version` for private sources up to 8 MiB. The kind is
-`collection`, `contract` or `provider-manifest`; administrator and connected
+`collection`, `source` or `workflow`; administrator and connected
 Repository account checks still apply. Existing kind-specific source getters
 retain their 1,048,576 UTF-16-unit output bounds and refuse larger snapshots.
 

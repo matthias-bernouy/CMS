@@ -9,18 +9,14 @@ import { listPublicationOperations } from "./capabilities/publication/list-publi
 import { getPublicationOperation } from "./capabilities/publication/get-publication-operation";
 import { defineFeature } from "@bernouy/ulvia-sdk";
 import { mapAuthoringError } from "repository/application/authoring/capabilities/mapError";
-import { prepareContract } from "repository/application/authoring/capabilities/preparations/prepare-contract";
-import { prepareProviderManifest } from "repository/application/authoring/capabilities/preparations/prepare-provider-manifest";
-import { publishContract } from "repository/application/authoring/capabilities/publication/publish-contract";
-import { publishProviderManifest } from "repository/application/authoring/capabilities/publication/publish-provider-manifest";
+import { prepareSource } from "repository/application/authoring/capabilities/preparations/prepare-source";
+import { publishSource } from "repository/application/authoring/capabilities/publication/publish-source";
 import { claimNamespace } from "repository/application/authoring/capabilities/namespaces/claim-namespace";
 import { configureConnection } from "repository/application/authoring/capabilities/connection/configure-connection";
 import { discardPreparation } from "repository/application/authoring/capabilities/preparations/discard-preparation";
 import { disconnectConnection } from "repository/application/authoring/capabilities/connection/disconnect-connection";
 import { prepareCollection } from "repository/application/authoring/capabilities/preparations/prepare-collection";
 import { publishCollection } from "repository/application/authoring/capabilities/publication/publish-collection";
-import { getContractSources } from "repository/application/authoring/capabilities/sources/get-contract-sources";
-import { getProviderManifestSources } from "repository/application/authoring/capabilities/sources/get-provider-manifest-sources";
 import { getCollectionSources } from "repository/application/authoring/capabilities/sources/get-collection-sources";
 import { getConnection } from "repository/application/authoring/capabilities/connection/get-connection";
 import { listNamespaces } from "repository/application/authoring/capabilities/namespaces/list-namespaces";
@@ -29,7 +25,7 @@ export const authoringFeature = defineFeature({
     contractId: "ulvia/cms.authoring",
     name: "CMS Authoring",
     description:
-        "Prepare immutable collection, contract and Provider manifest sources and publish through a pinned Repository account connection.",
+        "Prepare immutable collection, Source and Workflow sources and publish through a pinned Repository account connection.",
     version: "2.2.0",
     publisherId: "ulvia",
     catalogue: { icon: "package", categories: ["administration", "authoring"] },
@@ -41,10 +37,8 @@ export const authoringFeature = defineFeature({
         getWorkflowSources,
         capturePreparedExample,
         getSourceSnapshot,
-        prepareContract,
-        prepareProviderManifest,
-        publishContract,
-        publishProviderManifest,
+        prepareSource,
+        publishSource,
         claimNamespace,
         configureConnection,
         discardPreparation,
@@ -54,8 +48,6 @@ export const authoringFeature = defineFeature({
         publishCollectionOperation,
         getPublicationOperation,
         listPublicationOperations,
-        getContractSources,
-        getProviderManifestSources,
         getCollectionSources,
         convertCollectionSources,
         getConnection,
@@ -69,8 +61,7 @@ export type {
 } from "repository/application/authoring/interfaces/AuthoringServices";
 
 export type {
-    ContractPublication,
-    ProviderManifestPublication,
+    SourcePublication,
     CollectionPublication,
 } from "repository/application/authoring/interfaces/AuthoringDtos";
 export { AuthoringInputError } from "./core/input";

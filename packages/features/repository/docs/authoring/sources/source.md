@@ -1,16 +1,17 @@
-# Contract source snapshot
+# Source snapshot
 
-Use prepare-contract with one serialized source object. It has the same files
-array as collection authoring; contract paths are definition.json and recursive
-capabilities/, mocks/, docs/ and fixtures/ files. Never provide an authored
-documentation manifest. The compiler derives it from verified Markdown bytes.
+Use prepare-source with one serialized source object. It has the same files
+array as collection authoring; Source paths are definition.json and recursive
+capabilities/, mocks/, docs/ and fixtures/ files. For fragment authoring, the compiler derives documentation from verified Markdown bytes.
+A complete SDK-exported `definition.json` may instead contain capabilities and an
+explicit documentation manifest; every declared asset still requires its exact bytes.
 
 ## Definition and capabilities
 
-Keep contract identity and version in definition.json:
+Keep Source identity and version in definition.json:
 
 ```json
-{"kind":"contract","protocol":"ulvia-provider/v1","schemaDialect":"ulvia-schema/v1","contractId":"community/notes","publisherId":"community","version":"1.0.0","name":"Notes"}
+{"kind":"source","protocol":"ulvia-source/v1","schemaDialect":"ulvia-schema/v1","sourceId":"community/notes","publisherId":"community","version":"1.0.0","name":"Notes","hostname":"notes.community.cluster","publishedAt":"2026-12-12T00:00:00Z","requires":[]}
 ```
 
 A capability fragment, for example capabilities/queries/read.json, declares its
@@ -29,7 +30,7 @@ already be available in the host or configured Repository.
 
 ## Binary fixtures
 
-Contract fixture metadata belongs to the contract definition; exact bytes come
+Source fixture metadata belongs to the Source definition; exact bytes come
 from fixtures/<asset-id>. A textual fixture can be an ordinary files entry.
 For a binary fixture, reference an immutable managed site-file generation:
 
@@ -42,7 +43,7 @@ files. The referenced bytes must match the declared fixture length and digest.
 The retained source replaces the site reference with a portable exact reference:
 
 ```json
-{"path":"fixtures/sample.bin","publisherId":"community","contractId":"community/notes","version":"1.0.0","releaseDigest":"sha256:<returned-digest>","assetId":"sample.bin"}
+{"path":"fixtures/sample.bin","publisherId":"community","sourceId":"community/notes","version":"1.0.0","releaseDigest":"sha256:<returned-digest>","assetId":"sample.bin"}
 ```
 
 Packaged fixtures become public release assets when published, including bytes
@@ -53,12 +54,21 @@ base64 string is not an immutable asset reference.
 ## Bounds and validation
 
 Source JSON is bounded to 8 MiB UTF-8, 16,384 files including asset references,
-1,024 asset references, 20 path segments and 1 MiB UTF-8 per text file. Contract fixtures are read
+1,024 asset references, 20 path segments and 1 MiB UTF-8 per text file. Source fixtures are read
 sequentially, limited to 16 MiB each and 64 MiB combined, independently of source JSON.
 Each path is relative, unique and nonoverlapping; traversal and hidden segments
-are refused. Contract admission applies its additional schema, fixture,
+are refused. Source admission applies its additional schema, fixture,
 documentation and protocol limits.
 
 Follow [artifact authoring](../artifact-authoring.md) for exact publication,
 source-retention recovery and namespace checks. Publishing documentation changes
-a contract's immutable digest; it does not update an installed site selection.
+a Source's immutable digest; it does not update an installed site selection.
+
+The Source hostname is mandatory. Internal names derive from the complete
+namespace and Source ID; dots and hyphens are escaped independently. External
+canonical domain names are supported. A hostname is a stable address reference,
+not an execution grant. Connection policy, when present, declares allowed origins,
+build ranges, configuration and credential slots, never live credentials.
+`requires` uses `sourceId`, capability ID, version range and an explicit optional flag.
+Specialization pins `extends: {sourceId, version, digest}`. Published descriptions
+contain no executable implementation code.

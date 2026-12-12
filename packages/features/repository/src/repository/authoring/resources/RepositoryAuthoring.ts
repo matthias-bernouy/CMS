@@ -1,7 +1,6 @@
 import type {
     WorkflowPublication,
-    ContractPublication,
-    ProviderManifestPublication,
+    SourcePublication,
     ArtifactPublication,
 } from "repository/application/authoring/interfaces/AuthoringDtos";
 import { CollectionAuthoring, CollectionPreparationError } from "repository/repository/authoring/CollectionAuthoring";
@@ -13,7 +12,7 @@ import { prepareRemoteArtifact } from "./prepare";
 import { AuthoringDependencyError } from "./dependencies/transport";
 import type { AuthoredArtifactKind } from "./compiler";
 
-/** Shares collection credentials and isolation with contract and manifest authoring. */
+/** Shares collection credentials and isolation with Source authoring. */
 export class RepositoryAuthoring extends CollectionAuthoring {
     async prepareArtifact(kind: AuthoredArtifactKind, sourceJson: string) {
         try {
@@ -37,12 +36,7 @@ export class RepositoryAuthoring extends CollectionAuthoring {
         }
     }
     publishArtifact(kind: "workflow", id: string, expectedDigest: string): Promise<WorkflowPublication>;
-    publishArtifact(kind: "contract", id: string, expectedDigest: string): Promise<ContractPublication>;
-    publishArtifact(
-        kind: "provider-manifest",
-        id: string,
-        expectedDigest: string,
-    ): Promise<ProviderManifestPublication>;
+    publishArtifact(kind: "source", id: string, expectedDigest: string): Promise<SourcePublication>;
     publishArtifact(kind: AuthoredArtifactKind, id: string, expectedDigest: string): Promise<ArtifactPublication>;
     publishArtifact(kind: AuthoredArtifactKind, id: string, expectedDigest: string): Promise<ArtifactPublication> {
         return publishPreparedArtifact(this.host, this.publisher, kind, id, expectedDigest);

@@ -21,19 +21,20 @@ export function createRepositoryAuthoring(
         {
             root: join(filesDirectory, "collection-preparations"),
             contracts: stores.releases,
+            sources: stores.sourceReleases,
             readAsset: async (asset) => {
                 if (asset.fileId && asset.generation) {
                     return fileWorkspace.readAsset(asset.fileId, asset.generation);
                 }
-                if (asset.contractId) {
+                if (asset.sourceId) {
                     const bytes = await new RemoteRepositoryClient(repositoryUrl, undefined, {
                         allowInsecureHttp,
                         request,
-                    }).pullContractAsset(
+                    }).pullSourceAsset(
                         {
-                            kind: "contract",
+                            kind: "source",
                             publisherId: asset.publisherId!,
-                            id: asset.contractId,
+                            id: asset.sourceId,
                             version: asset.version!,
                         },
                         asset.releaseDigest!,

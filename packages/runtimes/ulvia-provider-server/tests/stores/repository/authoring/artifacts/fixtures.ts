@@ -3,20 +3,23 @@ import { RepositoryAuthoring } from "@bernouy/repository/repository/authoring";
 import type { SourceAsset } from "@bernouy/repository/repository/authoring";
 import { authoringFixture } from "../fixture";
 
-export const contractId = "community/notes";
-export function contractSnapshot(version = "1.0.0") {
+export const sourceId = "community/notes";
+export function capabilitySourceSnapshot(version = "1.0.0") {
     return JSON.stringify({
         files: [
             {
                 path: "definition.json",
                 content: JSON.stringify({
-                    kind: "contract",
-                    protocol: "ulvia-provider/v1",
+                    kind: "source",
+                    protocol: "ulvia-source/v1",
                     schemaDialect: "ulvia-schema/v1",
-                    contractId,
+                    sourceId,
                     publisherId: "community",
                     version,
                     name: "Notes",
+                    hostname: "notes.community.cluster",
+                    publishedAt: "2026-12-12T00:00:00Z",
+                    requires: [],
                 }),
             },
             {
@@ -45,38 +48,21 @@ export function contractSnapshot(version = "1.0.0") {
         ],
     });
 }
-export function providerSnapshot(digest: string, version = "1.0.0") {
-    return JSON.stringify({
-        files: [
-            {
-                path: "definition.json",
-                content: JSON.stringify({
-                    kind: "provider-manifest",
-                    protocol: "ulvia-provider/v1",
-                    schemaDialect: "ulvia-schema/v1",
-                    providerId: "community/notes-provider",
-                    version,
-                    name: "Notes Provider",
-                    provenance: { publisherId: "community", publishedAt: "2026-11-05T00:00:00Z" },
-                    buildVersionRange: ">=1.0.0 <2.0.0",
-                    endpoint: {
-                        allowedOrigins: ["https://provider.example.com"],
-                        defaultOrigin: "https://provider.example.com",
-                    },
-                    configuration: { type: "object", properties: {}, required: [] },
-                    credentialSlots: [],
-                    implementations: [{ contractId, version: "1.0.0", digest, requires: [] }],
-                    requires: [],
-                }),
-            },
-        ],
-    });
+export function dependentSourceSnapshot(_digest?: string, version = "1.0.0") {
+    const source = JSON.parse(capabilitySourceSnapshot(version));
+    const definition = JSON.parse(source.files[0].content);
+    definition.sourceId = "community/dependent-notes";
+    definition.hostname = "dependent--hnotes.community.cluster";
+    definition.requires = [{ sourceId, versionRange: "^1.0.0", capabilityId: "read", optional: false }];
+    source.files[0].content = JSON.stringify(definition);
+    return JSON.stringify(source);
 }
 export async function artifactFixture(readAsset?: (asset: SourceAsset) => Promise<Blob>) {
     const f = await authoringFixture();
     const host = {
         root: join(f.root, "preparations"),
         contracts: f.contracts,
+        sources: f.sources,
         readAsset:
             readAsset ??
             (async () => {

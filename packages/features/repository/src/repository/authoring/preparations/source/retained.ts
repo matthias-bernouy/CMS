@@ -18,7 +18,7 @@ export function retainedSourceSnapshot(snapshot: AuthoringSourceSnapshot, releas
         assets: snapshot.assets.map(({ path }) => ({
             path,
             publisherId: release.publisherId,
-            ...(release.kind === "collection" ? { collectionId: release.id } : { contractId: release.id }),
+            ...(release.kind === "collection" ? { collectionId: release.id } : { sourceId: release.id }),
             version: release.version,
             releaseDigest: release.digest,
             assetId: path.slice(release.kind === "collection" ? 7 : 9),

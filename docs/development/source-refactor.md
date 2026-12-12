@@ -29,7 +29,7 @@ production deployment are separate operations requiring the exact release proof.
 | 2 | Official inventory and version constraints | Reviewed; production inventory remains a deployment preflight |
 | 3 | Consolidate Platform language/execution engines in Sources | Validated; native model removal continues in step 4 |
 | 4 | Source-native SDK and execution without mandatory projections | Native admission, compilation and standalone loading validated; Gateway/model cleanup pending |
-| 5 | Source-only public APIs and current storage | Pending |
+| 5 | Source-only public APIs and current storage | Native Source authoring validated; public catalogue kinds and storage cleanup pending |
 | 6 | Stable namespace/Source DNS and external origins | Existing implementation; review in final model |
 | 7 | Explicit known-installation migration, including collection draft exports | Pending updated recipe |
 | 8 | Repository-first and cluster upgrade, crash/recovery and cold rollback | Pending new candidate |
@@ -157,3 +157,45 @@ The storage change must account for more than catalogue field names:
   after migration, prove no duplicate business side effects, and recheck denied
   replays and cross-instance access. These constraints are recorded before changing
   installation, identity or journal storage; their migration is not yet implemented.
+
+## Native Source authoring evidence
+
+- CMS Authoring exposes `prepare-source`, `publish-source` and the existing full
+  `get-source-snapshot` with `kind: source`. Contract/Provider-manifest authoring
+  capabilities and their DTOs are removed, without introducing authoring aliases.
+  Preparation, exact publication, private retention and deployment remain separate.
+- Complete SDK descriptions and split capability/mock/document trees share one
+  native compiler with the CLI. Metadata is normalized and verified before asset
+  IO. Every asset component and terminal file must be regular and nonsymbolic;
+  mixed complete definitions and fragment trees refuse. The shared fragment tree
+  scanner now also checks its root directory, and JSON reads are bounded before
+  allocation. Tests compare canonical bytes across both authoring formats.
+- Remote preparation reads Source metadata only. Exact ancestors remain available
+  to private collection/workflow witnesses without becoming new available
+  dependency roots. Local disconnected preparation performs no remote read.
+  Catalogue queries and exact metadata coalesce within one preparation, with
+  64-coordinate/64-query/128-request/four-flight/8-MiB limits. A two-capability
+  requirement on one Source performs one catalogue query, one metadata download
+  and zero asset reads. Three-node ancestry downloads each metadata record once;
+  later private API ancestor reads perform no additional network request.
+- Prepared asset references now carry `sourceId` and a native Source digest.
+  Namespace ownership, account/PAT revocation, per-instance isolation, exact
+  source/fixture pins and quota fences retain their existing checks. Restarted
+  publication resumes a verified receipt without rebuilding or reuploading;
+  lost commit responses retry idempotently. Refused changes leave publication
+  state unchanged. This is publication recovery, not an instance upgrade proof.
+- Source/SDK/CLI/authoring acceptance: 208 passed, zero failed, 898 assertions.
+  Additional policy controls passed eight tests/73 assertions, including withdrawn
+  ancestors and disconnected evidence. Static `check`: all ten stages passed.
+- Reviewed Source-specific download logic moved into its own transport helper;
+  the existing generic publication client is smaller than before this gate and
+  remains cohesive above the 180-line guidance threshold. No directory-fanout
+  error was introduced. Runtime invocation costs are unchanged; these new bounded
+  reads run only during explicit authoring/preparation or asset transfer.
+- Ordinary public Repository catalogue/upload/download kinds still include old
+  artifacts until the next gate. Current private Gateway installation/report
+  models also remain. Previous private snapshots with contract-owned asset pins
+  require explicit predecessor conversion; no implicit parser alias was added.
+  Source-only storage, independent runtimes, mTLS and native release validation
+  remain unfinished. The historical Source digests from earlier gates no longer
+  describe the changed Authoring definition and documentation.

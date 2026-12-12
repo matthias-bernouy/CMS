@@ -65,19 +65,12 @@ export async function readArtifactPreparation(root: string, kind: AuthoredArtifa
             throw refuse();
         }
         const canonical = parseStrictJson(value.canonicalJson, 8 * 1024 * 1024, 64) as Record<string, unknown>;
-        const owner =
-            kind !== "provider-manifest"
-                ? canonical.publisherId
-                : (canonical.provenance as Record<string, unknown>)?.publisherId;
+        const owner = canonical.publisherId;
         if (
             canonical.kind !== kind ||
             canonical.version !== value.version ||
             owner !== value.publisherId ||
-            (kind === "contract"
-                ? canonical.contractId
-                : kind === "workflow"
-                  ? canonical.workflowId
-                  : canonical.providerId) !== value.id
+            (kind === "source" ? canonical.sourceId : canonical.workflowId) !== value.id
         ) {
             throw refuse();
         }

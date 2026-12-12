@@ -1,3 +1,4 @@
+import { InMemorySourceCatalogue } from "@bernouy/repository/sources";
 import { afterEach, expect, test } from "bun:test";
 import { mkdtemp, mkdir, rm } from "node:fs/promises";
 import { join } from "node:path";
@@ -53,7 +54,7 @@ async function fixture() {
         },
     } as unknown as CollectionPublisher;
     const authoring = new CollectionAuthoring(
-        { root, contracts: {} as never, readAsset: async () => new Blob() },
+        { root, contracts: {} as never, sources: new InMemorySourceCatalogue(), readAsset: async () => new Blob() },
         publisher,
     );
     return {

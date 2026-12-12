@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { RemoteRepositoryClient } from "@bernouy/repository/repository/publication";
-import { artifactFixture, contractSnapshot, contractId } from "./fixtures";
+import { artifactFixture, capabilitySourceSnapshot, sourceId } from "./fixtures";
 
 const bytes = new Uint8Array(
     await Bun.file(
@@ -13,15 +13,15 @@ const bytes = new Uint8Array(
     ).arrayBuffer(),
 );
 const fixtureDigest = "sha256:61cc3d4fd2135663e047b9dfab68367dedf9df8e2516dded57257a06463ffaa9";
-test("binary contract fixtures retain portable release pins and changed bytes refuse before upload", async () => {
+test("binary Source fixtures retain portable release pins and changed bytes refuse before upload", async () => {
     let client: RemoteRepositoryClient;
     const f = await artifactFixture(async (asset) => {
         if (asset.fileId) {
             expect(asset.generation).toBe("generation-1");
             return new Blob([bytes]);
         }
-        const loaded = await client.pullContractAsset(
-            { kind: "contract", publisherId: asset.publisherId!, id: asset.contractId!, version: asset.version! },
+        const loaded = await client.pullSourceAsset(
+            { kind: "source", publisherId: asset.publisherId!, id: asset.sourceId!, version: asset.version! },
             asset.releaseDigest!,
             asset.assetId!,
         );
@@ -30,7 +30,7 @@ test("binary contract fixtures retain portable release pins and changed bytes re
     const original = globalThis.fetch;
     try {
         client = new RemoteRepositoryClient(f.base);
-        const source = JSON.parse(contractSnapshot());
+        const source = JSON.parse(capabilitySourceSnapshot());
         const definition = JSON.parse(source.files[0].content);
         definition.fixtureAssets = [
             { id: "receipt.svg", mediaType: "image/svg+xml", byteLength: bytes.length, digest: fixtureDigest },
@@ -50,15 +50,15 @@ test("binary contract fixtures retain portable release pins and changed bytes re
             }),
         });
         source.assets = [{ path: "fixtures/receipt.svg", fileId: "file-1", generation: "generation-1" }];
-        const first = await f.artifacts.prepareArtifact("contract", JSON.stringify(source));
-        await f.artifacts.publishArtifact("contract", first.preparationId, first.digest);
-        const retained = await f.artifacts.artifactSources("contract", "community", contractId, "1.0.0");
+        const first = await f.artifacts.prepareArtifact("source", JSON.stringify(source));
+        await f.artifacts.publishArtifact("source", first.preparationId, first.digest);
+        const retained = await f.artifacts.artifactSources("source", "community", sourceId, "1.0.0");
         const snapshot = JSON.parse(retained!.sourceJson);
         expect(snapshot.assets).toEqual([
             {
                 path: "fixtures/receipt.svg",
                 publisherId: "community",
-                contractId,
+                sourceId,
                 version: "1.0.0",
                 releaseDigest: first.digest,
                 assetId: "receipt.svg",
@@ -73,10 +73,10 @@ test("binary contract fixtures retain portable release pins and changed bytes re
         let uploads = 0;
         globalThis.fetch = Object.assign(async (input: RequestInfo | URL, init?: RequestInit) => {
             const url = String(input);
-            if (url.includes("/v1/releases/contract/")) {
+            if (url.includes("/v1/releases/source/")) {
                 metadata++;
             }
-            if (url.includes("/v1/assets/contract/")) {
+            if (url.includes("/v1/assets/source/")) {
                 assets++;
             }
             if (url.includes("/v1/uploads")) {
@@ -84,14 +84,14 @@ test("binary contract fixtures retain portable release pins and changed bytes re
             }
             return original(input, init);
         }, original);
-        const second = await f.artifacts.prepareArtifact("contract", JSON.stringify(snapshot));
+        const second = await f.artifacts.prepareArtifact("source", JSON.stringify(snapshot));
         expect({ metadata, assets, uploads }).toEqual({ metadata: 1, assets: 1, uploads: 0 });
         await writeFile(join(f.host.root, second.preparationId, "notes/fixtures/receipt.svg"), "changed");
-        await expect(f.artifacts.publishArtifact("contract", second.preparationId, second.digest)).rejects.toThrow(
+        await expect(f.artifacts.publishArtifact("source", second.preparationId, second.digest)).rejects.toThrow(
             "sources changed",
         );
         expect(uploads).toBe(0);
-        expect(await f.artifacts.artifactSources("contract", "community", contractId, "1.0.1")).toBeNull();
+        expect(await f.artifacts.artifactSources("source", "community", sourceId, "1.0.1")).toBeNull();
     } finally {
         globalThis.fetch = original;
         await f.close();

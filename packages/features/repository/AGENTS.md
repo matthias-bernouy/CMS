@@ -6,8 +6,8 @@ models and validation for CMS-owned installations and site selections.
 ## Layout and boundaries
 
 - Platform contract definitions, admission, bindings and compatibility live in
-  `@bernouy/ulvia-contracts`; Provider models and generic validation live in
-  `@bernouy/ulvia-providers`. Use their declared exports, never their source trees.
+  `@bernouy/ulvia-sources/language`; Provider models and generic validation live in
+  `@bernouy/ulvia-sources/execution`. Use their declared exports, never their source trees.
 - `src/application/authoring/` authors the `ulvia/cms.authoring` SDK feature through `./features/authoring`. Keep default execution, schemas and error classification here, ordinary docs in `docs/authoring/`, and domain workflows under `repository/`. The root export remains type-only. Service ports are structural and public DTOs derive from schemas.
 - `src/application/registry/` authors `ulvia/repository` through `./features/repository`. Keep its grouped capabilities, Zod schemas, inferred public DTOs and error policy here, with Markdown under `docs/repository/`. The typed domain facade under `repository/capabilities/` exposes reads, namespaces, sources and publications; never restore an unknown-valued ID dispatcher. Account alias resolution is a host-injected port. All direct private operations retain account and namespace ownership fences.
 - `src/application/installations/` authors the complete `ulvia/cms.installations` SDK feature through `./features/installations`: grouped capabilities, schema-inferred DTOs, default execution and a shared error policy. Ordinary documents live in `docs/installations/`. Structural gateway, administration, source and operation-query ports prevent a Feature-to-Surface dependency. The durable queue and persisted failure localization remain host-owned. The Provider selects this complete feature through its shared inventory; its four durable default executors return terminal DTOs to the host queue. Preserve exact release parity during structural changes.
@@ -63,7 +63,7 @@ explicit offline migration/transfer tools and never an implicit Source fallback.
   compatibility comparison and reviewed delegation expansion.
 - Object schemas are closed; dynamic string-keyed objects use `map`. String and
   map-key lengths use UTF-16 code units. The format profile follows
-  the `@bernouy/ulvia-contracts` format validators, not a full JSON Schema dialect. Reject
+  the `@bernouy/ulvia-sources/language` format validators, not a full JSON Schema dialect. Reject
   known impossible format-length and map-key/count combinations without claiming
   a general proof that every schema has a value.
 - Compatibility is directional: old inputs remain valid for the new release;
@@ -316,11 +316,11 @@ explicit offline migration/transfer tools and never an implicit Source fallback.
 
 - `./collections/build` also owns recursive authored source assembly shared by
   CLI and instance preparation. Keep compiler imports behind this explicit API.
-- `./repository/authoring` owns bounded collection, contract and Provider manifest
+- `./repository/authoring` owns bounded collection, Source and Workflow
   preparations and exact publication. `./repository/authoring/build` exposes the
-  shared authored contract/docs compiler; the CLI must not own another compiler.
+  shared authored Source/docs compiler; the CLI must not own another compiler.
   `./repository/sources` owns private immutable owner-authorized source snapshots
-  for all three kinds. Preparation dependency evidence is bounded and request-local;
+  for these resource kinds. Preparation dependency evidence is bounded and request-local;
   it never imports releases into host catalogues, installs resources or deploys code.
   Neither authoring nor source retention grants implicit installation or exposes private keys.
 
@@ -358,3 +358,19 @@ explicit offline migration/transfer tools and never an implicit Source fallback.
 - `collections/delivery/rendering` owns shared presentation/example bytes;
   browser execution remains in CLI/Foundation. `collections/delivery/http`
   serves installed same-site documents with bounded revision-fenced caches.
+
+## Native Source authoring
+
+- CMS authoring exposes `prepare-source`, `publish-source` and
+  `get-source-snapshot` with `kind: source`. It does not expose contract or
+  Provider-manifest authoring aliases. Complete SDK exports and split capability
+  sources share native admission, bounded regular-file reads and exact asset pins.
+- Preparation dependency transport reads only Source catalogue entries and Source
+  releases. Retain all exact verified ancestors for private collection/workflow
+  API witnesses; an ancestor's presence must not make it an available dependency.
+  Connected requirement witnesses use the current Repository list. Disconnected
+  preparation uses admitted local Sources and must not perform remote reads.
+- Preparation remains request-local and read-only with 64 Source coordinates,
+  64 catalogue queries, 128 requests, four network slots and 8 MiB metadata bounds.
+  Namespace authority, digest-bound receipts, refusal isolation and instance-scoped
+  workspace limits also apply to Sources.

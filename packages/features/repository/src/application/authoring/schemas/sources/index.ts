@@ -9,15 +9,9 @@ export const sourceSnapshotSchema = z
     .readonly()
     .nullable();
 
-export const getContractSourcesInputSchema = z.strictObject({
+const artifactSourceIdentitySchema = z.strictObject({
     namespace: contractString({ maxLength: 96 }),
-    contractId: contractString({ maxLength: 193 }),
-    version: contractString({ maxLength: 64 }),
-});
-
-export const getProviderManifestSourcesInputSchema = z.strictObject({
-    namespace: contractString({ maxLength: 96 }),
-    providerId: contractString({ maxLength: 193 }),
+    sourceId: contractString({ maxLength: 193 }),
     version: contractString({ maxLength: 64 }),
 });
 
@@ -31,7 +25,7 @@ export const getSourceSnapshotInputSchema = z.strictObject({
     namespace: contractString({ maxLength: 96 }),
     id: contractString({ maxLength: 193 }),
     version: contractString({ maxLength: 64 }),
-    kind: contractString({ enum: ["collection", "contract", "provider-manifest", "workflow"], maxLength: 17 }),
+    kind: contractString({ enum: ["collection", "source", "workflow"], maxLength: 17 }),
 });
 export const expandedSourceSnapshotSchema = z
     .strictObject({
@@ -41,6 +35,6 @@ export const expandedSourceSnapshotSchema = z
     .readonly()
     .nullable();
 
-export const getWorkflowSourcesInputSchema = getContractSourcesInputSchema
-    .omit({ contractId: true })
+export const getWorkflowSourcesInputSchema = artifactSourceIdentitySchema
+    .omit({ sourceId: true })
     .extend({ workflowId: contractString({ maxLength: 225 }) });

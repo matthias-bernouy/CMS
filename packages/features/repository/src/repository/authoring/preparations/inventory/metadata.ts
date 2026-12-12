@@ -35,7 +35,7 @@ export async function preparationMetadata(root: string, id: string, expiresAt: n
         }
         const canonical = canonicalValue as Record<string, unknown>;
         const kind = collection ? "collection" : record.kind;
-        if (kind !== "collection" && kind !== "contract" && kind !== "provider-manifest" && kind !== "workflow") {
+        if (kind !== "collection" && kind !== "source" && kind !== "workflow") {
             return fallback;
         }
         const resourceId = collection ? canonical.collectionId : record.id;

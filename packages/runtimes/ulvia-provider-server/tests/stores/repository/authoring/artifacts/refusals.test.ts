@@ -2,13 +2,13 @@ import { expect, test } from "bun:test";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { RepositoryAuthoring } from "@bernouy/repository/repository/authoring";
-import { artifactFixture, contractSnapshot } from "./fixtures";
+import { artifactFixture, capabilitySourceSnapshot } from "./fixtures";
 
 test("artifact preparation kind, digest, source, expiry, instance and Repository are checked before writes", async () => {
     const f = await artifactFixture();
     const original = globalThis.fetch;
     try {
-        const prepared = await f.artifacts.prepareArtifact("contract", contractSnapshot());
+        const prepared = await f.artifacts.prepareArtifact("source", capabilitySourceSnapshot());
         const path = join(f.host.root, prepared.preparationId, "prepared.json");
         const saved = await readFile(path, "utf8");
         let writes = 0;
@@ -18,12 +18,12 @@ test("artifact preparation kind, digest, source, expiry, instance and Repository
             }
             return original(input, init);
         }, original);
+        await expect(f.artifacts.publishArtifact("workflow", prepared.preparationId, prepared.digest)).rejects.toThrow(
+            "invalid",
+        );
+        await expect(f.artifacts.publishArtifact("source", "../escape", prepared.digest)).rejects.toThrow("invalid");
         await expect(
-            f.artifacts.publishArtifact("provider-manifest", prepared.preparationId, prepared.digest),
-        ).rejects.toThrow("invalid");
-        await expect(f.artifacts.publishArtifact("contract", "../escape", prepared.digest)).rejects.toThrow("invalid");
-        await expect(
-            f.artifacts.publishArtifact("contract", prepared.preparationId, `sha256:${"0".repeat(64)}`),
+            f.artifacts.publishArtifact("source", prepared.preparationId, `sha256:${"0".repeat(64)}`),
         ).rejects.toThrow("invalid");
         for (const change of [
             { sourceJson: "altered" },
@@ -34,16 +34,16 @@ test("artifact preparation kind, digest, source, expiry, instance and Repository
         ]) {
             await writeFile(path, JSON.stringify({ ...JSON.parse(saved), ...change }));
             await expect(
-                f.artifacts.publishArtifact("contract", prepared.preparationId, prepared.digest),
+                f.artifacts.publishArtifact("source", prepared.preparationId, prepared.digest),
             ).rejects.toThrow();
         }
         await writeFile(path, saved);
         const other = new RepositoryAuthoring({ ...f.host, root: join(f.root, "another-instance") }, f.publisher);
-        await expect(other.publishArtifact("contract", prepared.preparationId, prepared.digest)).rejects.toThrow(
+        await expect(other.publishArtifact("source", prepared.preparationId, prepared.digest)).rejects.toThrow(
             "invalid",
         );
         await writeFile(join(f.host.root, prepared.preparationId, "notes/docs/overview.md"), "# Changed\n");
-        await expect(f.artifacts.publishArtifact("contract", prepared.preparationId, prepared.digest)).rejects.toThrow(
+        await expect(f.artifacts.publishArtifact("source", prepared.preparationId, prepared.digest)).rejects.toThrow(
             "sources changed",
         );
         expect(writes).toBe(0);
@@ -60,13 +60,13 @@ test("invalid source trees and unresolved manifests leave Repository business st
             JSON.stringify({ files: [{ path: "../escape", content: "unsafe" }] }),
             JSON.stringify({
                 files: [{ path: "definition.json", content: "{}" }],
-                assets: [{ path: "fixtures/b.bin", fileId: "file", generation: "g", contractId: "mixed/value" }],
+                assets: [{ path: "fixtures/b.bin", fileId: "file", generation: "g", sourceId: "mixed/value" }],
             }),
         ]) {
-            await expect(f.artifacts.prepareArtifact("contract", source)).rejects.toThrow();
+            await expect(f.artifacts.prepareArtifact("source", source)).rejects.toThrow();
         }
-        await expect(f.artifacts.prepareArtifact("provider-manifest", contractSnapshot())).rejects.toThrow();
-        expect(await f.application.service.reads.catalogue({ kind: "contract", limit: 10 })).toMatchObject({
+        await expect(f.artifacts.prepareArtifact("workflow", capabilitySourceSnapshot())).rejects.toThrow();
+        expect(await f.application.service.reads.catalogue({ kind: "source", limit: 10 })).toMatchObject({
             releases: [],
         });
         expect((await f.application.namespaces.get("community"))?.revision).toBe(1);

@@ -1,14 +1,11 @@
 import { defineCapability } from "repository/application/authoring/capabilities/define";
-import {
-    prepareInputSchema,
-    prepareProviderManifestOutputSchema,
-} from "repository/application/authoring/schemas/preparations";
+import { prepareInputSchema, prepareSourceOutputSchema } from "repository/application/authoring/schemas/preparations";
 import { authoringErrors as errors } from "repository/application/authoring/schemas/errors";
 import { prepareCandidate } from "repository/application/authoring/core/preparation";
 import { requiredText } from "repository/application/authoring/core/input";
-export const prepareProviderManifest = defineCapability({
-    id: "prepare-provider-manifest",
-    description: "Validate and prepare provider-manifest source files without publication or installation.",
+export const prepareSource = defineCapability({
+    id: "prepare-source",
+    description: "Validate and prepare Source files without publication or installation.",
     access: "admin",
     behavior: { effect: "command", execution: "sync", idempotency: "none", sensitive: true },
     bindings: [
@@ -16,7 +13,7 @@ export const prepareProviderManifest = defineCapability({
             id: "http",
             transport: "http",
             method: "POST",
-            path: "/prepare-provider-manifest",
+            path: "/prepare-source",
             input: { body: true },
             response: {
                 successStatuses: [200],
@@ -25,10 +22,9 @@ export const prepareProviderManifest = defineCapability({
             },
         },
     ],
-    docs: ["overview.md", "artifact-authoring.md", "sources/provider-manifest-source.md"],
+    docs: ["overview.md", "artifact-authoring.md", "sources/source.md"],
     input: prepareInputSchema,
-    output: prepareProviderManifestOutputSchema,
+    output: prepareSourceOutputSchema,
     errors,
-    execute: ({ services, input }) =>
-        prepareCandidate(services.authoring, "provider-manifest", requiredText(input.sourceJson)),
+    execute: ({ services, input }) => prepareCandidate(services.authoring, "source", requiredText(input.sourceJson)),
 });

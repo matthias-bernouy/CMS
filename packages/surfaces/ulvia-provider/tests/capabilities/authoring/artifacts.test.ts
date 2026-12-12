@@ -8,11 +8,11 @@ import { officialContract, resolvedContract, invokeHttp } from "../../execution/
 
 const preparationId = "c9ddc861-4e76-48cb-8188-7cfa4a94a11d";
 const digest = `sha256:${"a".repeat(64)}`;
-test.each(["contract", "provider-manifest"] as const)(
+test.each(["source"] as const)(
     "%s authoring round trips through admitted HTTP schemas and enforces signed administrator authority",
     async (kind) => {
         const contract = await resolvedContract("ulvia/cms.authoring");
-        const field = kind === "contract" ? "contractId" : "providerId";
+        const field = "sourceId";
         const coordinate = { publisherId: "community", version: "1.0.0", [field]: "community/notes" };
         const dispatcher = new DefaultProviderCapabilityDispatcher();
         const fake = {
@@ -41,16 +41,17 @@ test.each(["contract", "provider-manifest"] as const)(
         });
         expect(publish.status).toBe(200);
         expect(await publish.json()).toMatchObject({ kind, digest });
-        const source = await invokeHttp(contract, dispatcher, `get-${kind}-sources`, {
+        const source = await invokeHttp(contract, dispatcher, "get-source-snapshot", {
             namespace: "community",
-            [field]: "community/notes",
+            id: "community/notes",
+            kind,
             version: "1.0.0",
         });
         expect(source.status).toBe(200);
         expect(await source.json()).toMatchObject({ releaseDigest: digest });
         const admission = await officialContract("ulvia/cms.authoring");
         const signed = await authoringTransport(fake);
-        for (const capabilityId of [`prepare-${kind}`, `publish-${kind}`, `get-${kind}-sources`]) {
+        for (const capabilityId of [`prepare-${kind}`, `publish-${kind}`, "get-source-snapshot"]) {
             const capability = admission.release.capabilities.find(({ id }) => id === capabilityId)!;
             expect(capability.access).toBe("admin");
             expect(capability.bindings.every(({ transport }) => transport === "http")).toBe(true);
@@ -58,7 +59,7 @@ test.each(["contract", "provider-manifest"] as const)(
                 ? { sourceJson: "{}" }
                 : capabilityId.startsWith("publish-")
                   ? { preparationId, expectedDigest: digest }
-                  : { namespace: "community", [field]: "community/notes", version: "1.0.0" };
+                  : { namespace: "community", id: "community/notes", kind, version: "1.0.0" };
             const accepted = await signed.call(capabilityId, input);
             expect(accepted.status).toBe(200);
             await accepted.body?.cancel();
@@ -68,7 +69,7 @@ test.each(["contract", "provider-manifest"] as const)(
         }
     },
 );
-test.each(["contract", "provider-manifest"] as const)(
+test.each(["source"] as const)(
     "%s source-retention recovery retains its exact capability-specific retry instruction",
     async (kind) => {
         const dispatcher = new DefaultProviderCapabilityDispatcher();

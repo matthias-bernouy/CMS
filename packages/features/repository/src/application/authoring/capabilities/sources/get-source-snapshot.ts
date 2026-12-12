@@ -24,7 +24,7 @@ export const getSourceSnapshot = defineCapability({
             },
         },
     ],
-    docs: ["overview.md", "sources/collection-source.md", "sources/contract-source.md"],
+    docs: ["overview.md", "sources/collection-source.md", "sources/source.md"],
     input: getSourceSnapshotInputSchema,
     output: expandedSourceSnapshotSchema,
     errors,

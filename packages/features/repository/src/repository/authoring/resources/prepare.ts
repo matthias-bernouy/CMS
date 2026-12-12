@@ -30,12 +30,7 @@ export async function prepareRemoteArtifact(
         AUTHORING_SOURCE_LIMITS.snapshotBytes,
         AUTHORING_SOURCE_LIMITS.jsonDepth,
     ) as Record<string, unknown>;
-    const id =
-        kind === "contract"
-            ? definition.contractId
-            : kind === "workflow"
-              ? definition.workflowId
-              : definition.providerId;
+    const id = kind === "source" ? definition.sourceId : definition.workflowId;
     if (definition.kind !== kind || !isResourceId(id)) {
         throw new Error("Invalid artifact kind or identifier");
     }
@@ -46,7 +41,7 @@ export async function prepareRemoteArtifact(
             directory,
             snapshot,
             (asset) => host.readAsset(asset),
-            kind === "contract" ? CONTRACT_SOURCE_ASSET_LIMITS : undefined,
+            kind === "source" ? CONTRACT_SOURCE_ASSET_LIMITS : undefined,
         );
         const artifact = await compileArtifact(host, publisher, kind, directory);
         const status = await publisher.connectionStatus();
@@ -81,11 +76,7 @@ export async function prepareRemoteArtifact(
             version: artifact.version,
             digest: artifact.digest,
             sourceDigest: prepared.sourceDigest,
-            ...(kind === "contract"
-                ? { contractId: artifact.id }
-                : kind === "workflow"
-                  ? { workflowId: artifact.id }
-                  : { providerId: artifact.id }),
+            ...(kind === "source" ? { sourceId: artifact.id } : { workflowId: artifact.id }),
             repositoryId: publisher.repositorySourceId,
             diagnostics: [],
         };

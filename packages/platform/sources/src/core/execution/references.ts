@@ -8,8 +8,9 @@ import { resolveSource } from "./resolve";
 export async function verifySourceReferences(
     source: AdmittedSourceRelease,
     inventory: readonly AdmittedSourceRelease[],
+    available: readonly AdmittedSourceRelease[] = inventory,
 ): Promise<void> {
-    if (inventory.length > 512) {
+    if (inventory.length > 512 || available.length > 512) {
         throw new TypeError("Source reference inventory exceeds its count bound");
     }
     const coordinates = new Map<string, AdmittedSourceRelease>();
@@ -20,6 +21,12 @@ export async function verifySourceReferences(
             throw new TypeError("Duplicate Source reference coordinate");
         }
         coordinates.set(key, entry);
+    }
+    for (const entry of available) {
+        assertSourceAdmission(entry);
+        if (coordinates.get(`${entry.release.sourceId}\0${entry.release.version}`)?.digest !== entry.digest) {
+            throw new TypeError("Available Source witness is absent from the verified inventory");
+        }
     }
     const reader = { get: async (id: string, version: string) => coordinates.get(`${id}\0${version}`) ?? null };
     const resolved = new Map<AdmittedSourceRelease, Promise<ResolvedSource>>();
@@ -40,7 +47,7 @@ export async function verifySourceReferences(
     for (const requirement of source.release.requires) {
         const range = parseVersionRange(requirement.versionRange, "$.requires.versionRange");
         let witnessed = false;
-        for (const entry of inventory) {
+        for (const entry of available) {
             if (
                 entry.release.sourceId === requirement.sourceId &&
                 satisfiesVersionRange(entry.release.version, range) &&

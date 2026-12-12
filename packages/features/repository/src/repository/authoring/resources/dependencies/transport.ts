@@ -20,13 +20,14 @@ export function dependencyReader(publisher: CollectionPublisher) {
         try {
             const bytes = await getRepositoryBytes(origin, path, "Authoring", {
                 ...options,
+                request: publisher.request,
                 maxBytes: 1024 * 1024,
             }).catch(() => {
                 throw new AuthoringDependencyError();
             });
             bytesRead += bytes.byteLength;
             if (bytesRead > 8 * 1024 * 1024) {
-                throw new Error("Preparation contract metadata exceeds 8 MiB");
+                throw new Error("Preparation Source metadata exceeds 8 MiB");
             }
             return bytes;
         } finally {

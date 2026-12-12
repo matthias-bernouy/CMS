@@ -12,7 +12,7 @@ export const prepareInputSchema = z.strictObject({
     }),
 });
 
-export const prepareContractOutputSchema = z
+export const prepareSourceOutputSchema = z
     .strictObject({
         valid: z.boolean().describe("Publish only when valid is true and a preparationId and digest were returned."),
         diagnostics: z.array(authoringDiagnosticSchema).max(16).readonly(),
@@ -23,22 +23,7 @@ export const prepareContractOutputSchema = z
         digest: contractString({ maxLength: 71 }).optional(),
         preparationId: contractString({ maxLength: 36 }).optional(),
         sourceDigest: contractString({ maxLength: 71 }).optional(),
-        contractId: contractString({ maxLength: 193 }).optional(),
-    })
-    .readonly();
-
-export const prepareProviderManifestOutputSchema = z
-    .strictObject({
-        valid: z.boolean().describe("Publish only when valid is true and a preparationId and digest were returned."),
-        diagnostics: z.array(authoringDiagnosticSchema).max(16).readonly(),
-        quota: preparationQuotaSchema.optional(),
-        repositoryId: contractString({ maxLength: 96 }).optional(),
-        publisherId: contractString({ maxLength: 96 }).optional(),
-        version: contractString({ maxLength: 64 }).optional(),
-        digest: contractString({ maxLength: 71 }).optional(),
-        preparationId: contractString({ maxLength: 36 }).optional(),
-        sourceDigest: contractString({ maxLength: 71 }).optional(),
-        providerId: contractString({ maxLength: 193 }).optional(),
+        sourceId: contractString({ maxLength: 193 }).optional(),
     })
     .readonly();
 
@@ -84,8 +69,8 @@ export const prepareCollectionOutputSchema = z
     })
     .readonly();
 
-export const prepareWorkflowOutputSchema = prepareContractOutputSchema
+export const prepareWorkflowOutputSchema = prepareSourceOutputSchema
     .unwrap()
-    .omit({ contractId: true })
+    .omit({ sourceId: true })
     .extend({ workflowId: contractString({ maxLength: 225 }).optional() })
     .readonly();
