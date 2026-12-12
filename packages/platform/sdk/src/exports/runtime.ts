@@ -20,7 +20,8 @@ export { loadCompatibleImplementation } from "ulvia-sdk/provider/artifacts/compa
 export { selectImplementationBuilds } from "ulvia-sdk/provider/selection";
 
 export { createSource } from "ulvia-sdk/sources/runtime";
-export type { SourceRuntime, SourceRuntimeOptions } from "ulvia-sdk/sources/interfaces";
+export type { CompiledSource, SourceRuntime, SourceRuntimeOptions } from "ulvia-sdk/sources/interfaces";
 
 export { loadSourceImplementations } from "ulvia-sdk/sources/artifacts/load";
 export type { SourceImplementationArtifact } from "ulvia-sdk/sources/artifacts/interfaces";
+export { loadSource } from "ulvia-sdk/sources/artifacts/runtime";

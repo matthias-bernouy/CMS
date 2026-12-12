@@ -26,6 +26,11 @@ The [Source fixture](tests/sources/support.ts) demonstrates `defineSource`,
 `implementSource` and `compileSource`. The [signed Source journey](tests/sources/journey.test.ts)
 mounts `createSource` with host-owned scope, authentication and authorization.
 Compilation and mounting require no separately admitted Provider manifest.
+`createSourceArtifact(compiled)` emits the shipped metadata during build.
+At startup, `loadSource(implementation, artifact)` verifies and links that metadata
+before `createSource` mounts handlers. Loading performs no authored document/fixture
+IO and no Zod schema compilation. Hosts still own listeners, identity, authorization,
+durable execution and adapters.
 Retained feature/Provider assembly remains an internal transition while the
 [Source refactor gates](../../../docs/development/source-refactor.md) are completed.
 The [example tests](tests/) cover inferred types, exact parent pins, signed HTTP,

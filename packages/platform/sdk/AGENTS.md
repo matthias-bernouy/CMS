@@ -4,6 +4,9 @@ Typed authoring and Provider assembly SDK. Depend only on Platform and Foundatio
 
 - Release discovery and publication remain CLI/infrastructure responsibilities.
 - Root definitions perform no filesystem, network, environment or runtime initialization.
+- Source builds use `createSourceArtifact` and runtime attachment uses `loadSource`.
+  Loading must preserve inferred service ports, exact Source pins, parent ordering,
+  code-owned dependency/delegation policy and refusal before service projection.
   `./build` admits artifacts and emits `ulvia-sdk-runtime/v1` metadata; it does
   not publish or approve them. `./runtime` attaches matching default/alternative
   executors with `loadImplementations`, without scanning source assets or converting

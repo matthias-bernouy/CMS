@@ -1,6 +1,6 @@
 import { implementSource, defineSource, capabilitiesFor } from "@bernouy/ulvia-sdk";
-import { compileSource } from "@bernouy/ulvia-sdk/build";
-import { createSource } from "@bernouy/ulvia-sdk/runtime";
+import { compileSource, createSourceArtifact } from "@bernouy/ulvia-sdk/build";
+import { createSource, loadSource } from "@bernouy/ulvia-sdk/runtime";
 import { notesSource } from "../sources/support";
 import {
     contractBinary,
@@ -110,6 +110,17 @@ async function sourceDependencyTypes(): Promise<void> {
     createSource(
         build,
         // @ts-expect-error Compiled Source dependencies remain typed at runtime construction.
+        {},
+        {
+            scope: { siteId: "site", instanceId: "instance" },
+            authenticate: async () => null,
+            authorize: async () => true,
+        },
+    );
+    const loaded = await loadSource(implementSource(source), await createSourceArtifact(build));
+    createSource(
+        loaded,
+        // @ts-expect-error Runtime artifact loading preserves the Source's inferred service ports.
         {},
         {
             scope: { siteId: "site", instanceId: "instance" },

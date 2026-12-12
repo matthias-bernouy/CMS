@@ -28,7 +28,7 @@ production deployment are separate operations requiring the exact release proof.
 | 1 | Model and migration constraints | Reviewed |
 | 2 | Official inventory and version constraints | Reviewed; production inventory remains a deployment preflight |
 | 3 | Consolidate Platform language/execution engines in Sources | Validated; native model removal continues in step 4 |
-| 4 | Source-native SDK and execution without mandatory projections | Native admission/description compilation validated; runtime loading and Gateway model cleanup pending |
+| 4 | Source-native SDK and execution without mandatory projections | Native admission, compilation and standalone loading validated; Gateway/model cleanup pending |
 | 5 | Source-only public APIs and current storage | Pending |
 | 6 | Stable namespace/Source DNS and external origins | Existing implementation; review in final model |
 | 7 | Explicit known-installation migration, including collection draft exports | Pending updated recipe |
@@ -117,3 +117,43 @@ candidate. Earlier integration evidence does not validate this new implementatio
 - Normal Gateway execution/storage still consumes explicit transitional views.
   Source-only public APIs, native installation/report state, independent deployment,
   mTLS and the final candidate's native upgrade proof remain unfinished gates.
+
+## Standalone runtime loading evidence
+
+- `createSourceArtifact` emits exact Source metadata in ancestor order from the
+  code-owned build. `loadSource` verifies the shipped artifact and returns a
+  code-owned build for `createSource`, without authored IO or Zod compilation.
+- Standalone loading requires exact code-owned dependency/delegation policy.
+  The transitional aggregate loader also checks code requirements against Source
+  declarations and resolves witnesses; host-wide requirements remain explicit in
+  the complete Source description until aggregate composition is removed.
+- Service ports remain inferred through loading. Corrupt metadata, unsupported
+  versions/coverage, changed digests and weakened/extra standalone authority
+  refuse before any service projection or handler registration.
+- SDK/Source/durable-adapter/generated-metadata acceptance: 300 passed, zero
+  failed, 1,382 assertions. Final standalone policy/type/reproducibility checks:
+  17 passed, zero failed, 109 assertions. Static checks passed all ten stages.
+- The artifact test remains cohesive at 180 lines; its successful load, exact
+  ancestors and refusal cases exercise one public lifecycle rather than duplicating
+  implementation details. No directory-fanout error was introduced.
+
+## Persisted identity constraints for the next gate
+
+The storage change must account for more than catalogue field names:
+
+- `ulvia_provider_keyed_receipts` stores only hashed IDs/fingerprints, state and
+  terminal outcomes. Its command identity includes provider/instance/site/API/
+  version/capability/key; its principal fingerprint also includes authority aliases,
+  machine/delegation and connection identity. A scan cannot recover those original
+  scopes from hashes to invent replacement keys.
+- `ulvia_provider_operations` retains exact invocation contexts and has unique
+  indexes over site/API/version/capability/idempotency key. Those contexts and
+  indexes require an explicit conversion and unchanged replay semantics.
+- User aliases are persisted under an authority identity shared across sites.
+  Replacing that authority with a new Source identifier would create different
+  aliases and change receipt fingerprints. Preserve opaque identities explicitly;
+  do not implement runtime lookups trying several historical scopes.
+- Native acceptance must replay successful keyed commands and completed operations
+  after migration, prove no duplicate business side effects, and recheck denied
+  replays and cross-instance access. These constraints are recorded before changing
+  installation, identity or journal storage; their migration is not yet implemented.

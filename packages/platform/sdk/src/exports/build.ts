@@ -10,5 +10,5 @@ export { compileWorkflow } from "ulvia-sdk/compiler/workflows/compile";
 export { compileSource, compileSourceDescriptions } from "ulvia-sdk/sources/compile";
 export type { CompiledSource } from "ulvia-sdk/sources/interfaces";
 
-export { createSourceImplementationArtifact } from "ulvia-sdk/sources/artifacts/compile";
+export { createSourceImplementationArtifact, createSourceArtifact } from "ulvia-sdk/sources/artifacts/compile";
 export type { SourceImplementationArtifact } from "ulvia-sdk/sources/artifacts/interfaces";

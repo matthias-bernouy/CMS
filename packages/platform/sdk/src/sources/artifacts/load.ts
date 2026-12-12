@@ -1,19 +1,24 @@
-import { canonicalizeIJson, parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { verifyStoredSourceReleaseJson } from "@bernouy/ulvia-sources";
 import type { AdmittedSourceRelease } from "@bernouy/ulvia-sources";
-import { sourceExecutionProjection } from "@bernouy/ulvia-sources/execution";
+import {
+    sourceExecutionProjection,
+    verifySourceReferences,
+    normalizeSourceRequirements,
+    normalizeSourceDelegation,
+} from "@bernouy/ulvia-sources/execution";
 import type { ContractImplementation, CompiledImplementations } from "ulvia-sdk/interfaces/providers";
 import { captureImplementations } from "ulvia-sdk/compiler/implementations/capture";
 import { linkImplementations } from "ulvia-sdk/compiler/implementations/link";
-import type { SourceImplementationArtifact } from "./interfaces";
+import { parseSourceArtifact } from "./protocol";
 
 /** Attach captured executors without compiling Zod schemas or reading source documents. */
-export async function loadSourceImplementations<Dependencies>(
+export async function loadSourceBuild<Dependencies>(
     implementations: readonly ContractImplementation<Dependencies>[],
     value: unknown,
-): Promise<CompiledImplementations<Dependencies>> {
+) {
     const captured = captureImplementations(implementations);
-    const artifact = parseArtifact(value);
+    const artifact = parseSourceArtifact(value);
     const sources: AdmittedSourceRelease[] = [];
     const coordinates = new Set<string>();
     const reader = {
@@ -46,37 +51,38 @@ export async function loadSourceImplementations<Dependencies>(
             ) {
                 throw new TypeError("Source runtime claims do not match exact verified declarations");
             }
+            const required = normalizeSourceRequirements(
+                claim.requires.map(({ contractId: sourceId, ...entry }) => ({ ...entry, sourceId })),
+            );
+            for (const requirement of required) {
+                const declared = source.release.requires.find(
+                    (entry) =>
+                        entry.sourceId === requirement.sourceId && entry.capabilityId === requirement.capabilityId,
+                );
+                if (!declared || canonicalizeIJson(declared) !== canonicalizeIJson(requirement)) {
+                    throw new TypeError("Source runtime dependency policy differs from captured code");
+                }
+            }
+            if (
+                canonicalizeIJson(source.release.delegation ?? null) !==
+                canonicalizeIJson(normalizeSourceDelegation(claim.delegation) ?? null)
+            ) {
+                throw new TypeError("Source runtime delegation policy differs from captured code");
+            }
+            await verifySourceReferences(source, sources);
             return { ...claim, contractId, digest };
         }),
     );
     if (canonicalizeIJson(claims) !== canonicalizeIJson(build.implementations)) {
         throw new TypeError("Source runtime claims differ from captured executable support");
     }
-    return build;
+    return { build, sources };
 }
 
-function parseArtifact(value: unknown): SourceImplementationArtifact {
-    const artifact = parseStrictJson(canonicalizeIJson(value), 32 * 1024 * 1024, 64) as SourceImplementationArtifact;
-    if (
-        !artifact ||
-        artifact.kind !== "ulvia-sdk-source-runtime/v1" ||
-        Object.keys(artifact).sort().join(",") !== "implementations,kind,sources" ||
-        !Array.isArray(artifact.sources) ||
-        artifact.sources.length > 512 ||
-        !Array.isArray(artifact.implementations) ||
-        artifact.implementations.length > 512
-    ) {
-        throw new TypeError("Invalid source runtime artifact");
-    }
-    for (const metadata of artifact.sources) {
-        if (
-            !metadata ||
-            Object.keys(metadata).sort().join(",") !== "canonicalJson,digest" ||
-            typeof metadata.canonicalJson !== "string" ||
-            typeof metadata.digest !== "string"
-        ) {
-            throw new TypeError("Invalid source runtime descriptor");
-        }
-    }
-    return artifact;
+/** Attach code-owned metadata; installed catalogue objects cannot supply executable support. */
+export async function loadSourceImplementations<Dependencies>(
+    implementations: readonly ContractImplementation<Dependencies>[],
+    value: unknown,
+): Promise<CompiledImplementations<Dependencies>> {
+    return (await loadSourceBuild(implementations, value)).build;
 }
