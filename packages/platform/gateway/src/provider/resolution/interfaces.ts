@@ -14,6 +14,12 @@ export interface SchemaVersionScope {
 export interface SchemaVersionStore {
     seal(scope: SchemaVersionScope, descriptor: SchemaDescriptor): Promise<void>;
 }
+/** Private native receiver bridge. The host checks complete signed scope before writing its seal. */
+export type SourceSchemaSeal = (
+    resolver: CapabilityDefinition,
+    descriptor: SchemaDescriptor,
+    context: ProviderCapabilityInvocationContext,
+) => Promise<void>;
 export type ProviderSchemaResolution = (
     capability: CapabilityDefinition,
     schema: UlviaSchema,

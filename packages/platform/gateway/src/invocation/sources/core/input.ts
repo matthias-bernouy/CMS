@@ -2,10 +2,13 @@ import type { CapabilityDefinition } from "@bernouy/ulvia-sources/language";
 import { validateSchemaEnvelope } from "@bernouy/ulvia-sources/language/resolution";
 import { canonicalizeIJson, parseStrictJson, deepFreeze } from "@bernouy/ulvia-sources/language/protocol";
 import { MAX_GATEWAY_JSON_BYTES } from "cms-gateway/invocation/core/snapshotInvocation";
-import type { SourceTransportRequest } from "./interfaces";
+import type { SourceBinaryBody } from "./interfaces/invocation";
 import { SourceGatewayError } from "../errors";
 
-export function sourceHttpInput(capability: CapabilityDefinition, value: SourceTransportRequest) {
+export function sourceInvocationInput(
+    capability: CapabilityDefinition,
+    value: { input: unknown; binaryBody?: SourceBinaryBody },
+) {
     const binary = Object.entries(capability.input.properties).find(([, schema]) => schema.type === "binary");
     try {
         const input = deepFreeze(parseStrictJson(canonicalizeIJson(value.input, 64), MAX_GATEWAY_JSON_BYTES, 64));

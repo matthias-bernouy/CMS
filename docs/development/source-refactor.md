@@ -689,3 +689,71 @@ not its labels. Its acceptance must preserve these distinctions:
   control handshakes and runtime host wiring remain required. mTLS, native queued
   provenance, known-state migration, complete verification and actual release
   upgrade/rollback/recovery proof are still pending.
+
+### Native generic invocation checkpoint (2026-12-12)
+
+- `@bernouy/cms-gateway/source` exposes `SourceCapabilityGateway`, native
+  invocation/transport/identity/audit/schema ports and exact target pins. The core
+  consumes native routes directly. It does not construct an admitted Contract or
+  Provider manifest. The same HTTP transport is a native generic dispatch adapter;
+  an omitted binding selects an admitted HTTP exposure, while an explicit binding
+  must match exactly. Protocol-neutral adapters retain responsibility for their
+  admitted wire exposure and bounded IO.
+- Caller JSON, actors, ports, representation and expected target are captured
+  before asynchronous reads. Unknown fields, accessors, invalid metadata and
+  foreign CMS/site scope refuse before catalogue/installation/identity/audit IO.
+  Browser access levels and current capability denials apply to concrete,
+  requested and declaring-owner identities. Machine calls require their exact
+  selected Source pin/installation, compatible declared requested-API dependency,
+  matching selection review and current host credential/grant inspection. A
+  dependency on an ancestor API does not grant every concrete alias. Root and
+  origin approval/readiness changes invalidate prepared authority.
+- Browser subjects always become stable authority aliases before crossing the
+  native Source wire, including public user calls. Authorization revisions stay
+  in host scope. Commands require durable audit, alias before their started
+  marker, transport-consumed single-use final authority and a terminal marker.
+  Pre-dispatch refusals record rejection; uncertain dispatched commands expose
+  `outcome_unknown` with their request ID and never retry themselves. Invalid
+  input and rejected authority do not run handlers. Keyed commands require their
+  external key before audit; durable receipt execution/replay remains SDK/host-owned.
+- The Node adapter runs the core's final host fence after DNS and credential
+  preparation, then checks the signed lease again before socket dispatch. The
+  core checks current authority after domain validation and asynchronous output
+  resolution. It does not cache mutable actor or grant decisions. An ordinary warm
+  native call performs 11 database reads: five selection metadata reads and six installation reads
+  (one header/body pair and four current headers). The real Mongo journey measures
+  those counts, zero Source/selection-body/asset/predecessor reads, and three host
+  grant checks. No latency/CPU or production throughput claim is made here.
+- Input-dependent DTOs resolve through ordinary nested native invocations pinned
+  to the declaring Source on the same approved installation. The graph is bounded
+  to 128 calls/eight nested levels. Mandatory native schema seals retain CMS/site,
+  authority, installation, declaring Source, resolver and resource/version identity;
+  release/build/credential and actor revisions cannot reset them. Both SDK and
+  Gateway independently refuse schema drift without a new resource version. A real
+  signed HTTP journey proves valid input/output, malformed DTO refusal before the
+  business call, resolver denial and each seal authority's drift protection.
+- `SourceRuntimeOptions.schemaVersions` is now native. A private receiver hook
+  passes actual native installation/declaring Source and signed root actor to the
+  host, with current approval checks before/after sealing. It does not fabricate
+  a reverse connection or serialize native fields into old seal records. Private
+  predecessor receiver scopes remain unchanged for still-unconverted callers.
+  A negative type fixture rejects assigning that predecessor store to native options.
+- Domain outcome metadata rejects arbitrary browser headers, malformed status,
+  streams and session effects. Shared protocol-neutral binary validation now
+  releases readers on EOF, invalid chunks, overflow and cancellation without
+  awaiting untrusted cancellation hooks. A revoked in-flight binary query cancels
+  its withheld result. Existing Gateway and SDK callers remain in acceptance.
+- This checkpoint passes 671 acceptance tests, zero failures, 4,222 assertions,
+  including seven isolated real Mongo controls, native HTTP and both receiver
+  branches. All ten static checks and SDK negative type fixtures pass. The existing
+  receiver relay remains a cohesive 287-line state machine after adding its native
+  seal hook; its pre-existing size warning is retained. The generic binary validator
+  stays cohesive at 155 lines. No blocking directory fanout was introduced.
+- Native browser delegation is not mounted: supplied tickets refuse explicitly,
+  and no root delegation ticket is issued yet. Its bounded ledger, current actor
+  revision and credential fences, quotas and stream lifetime are next. Native
+  control/connection handshakes, durable audit/identity/schema adapters and normal
+  host wiring remain required. These libraries do not constitute the instance
+  cutover. Native queued provenance and actual receipt replay, known-state migration,
+  full verification, independent Source runtimes/artifacts, mTLS and exact release
+  upgrade/rollback/recovery proof remain pending.

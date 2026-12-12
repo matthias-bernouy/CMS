@@ -4,6 +4,7 @@ import type { SourceRuntimeOptions } from "@bernouy/ulvia-sdk/runtime";
 import { createSource, loadSource } from "@bernouy/ulvia-sdk/runtime";
 import { notesSource } from "../../sources/support";
 import { z } from "@bernouy/ulvia-sdk";
+import type { SchemaVersionStore } from "@bernouy/cms-gateway/provider/server";
 const sourceOptions: SourceRuntimeOptions = {
     scope: {
         siteId: "site",
@@ -16,6 +17,15 @@ const sourceOptions: SourceRuntimeOptions = {
     authenticate: async () => null,
     authorize: async () => true,
 };
+function sourceSchemaTypes(predecessorSchemaVersions: SchemaVersionStore) {
+    const invalidSourceSchemaOptions: SourceRuntimeOptions = {
+        ...sourceOptions,
+        // @ts-expect-error Native Source seals require exact tenant/authority/Source scope, not the predecessor's private scope.
+        schemaVersions: predecessorSchemaVersions,
+    };
+    void invalidSourceSchemaOptions;
+}
+void sourceSchemaTypes;
 async function sourceDependencyTypes(): Promise<void> {
     const source = notesSource("https://notes.example.com");
     const build = await compileSource(implementSource(source));

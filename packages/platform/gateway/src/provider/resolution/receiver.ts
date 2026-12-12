@@ -13,7 +13,7 @@ import type {
 } from "cms-gateway/provider/server/dispatch/registry";
 import { ProviderCapabilityResponse, ProviderResourceResponse } from "cms-gateway/provider/server/dispatch/responses";
 import type { ProviderRoute } from "cms-gateway/provider/server/transport/routes";
-import type { SchemaVersionStore } from "./interfaces";
+import type { SchemaVersionStore, SourceSchemaSeal } from "./interfaces";
 import type { CapabilityDefinition } from "@bernouy/ulvia-sources/language";
 import type { UlviaSchema } from "@bernouy/ulvia-sources/language/schema";
 
@@ -25,14 +25,21 @@ export function receiverSchemaResolution(
     authorize: (claims: ProviderInvocationClaims, controlAuthority?: boolean) => Promise<boolean>,
     controlAuthority: boolean,
     versions?: SchemaVersionStore,
+    sealSourceSchema?: SourceSchemaSeal,
 ) {
     const seal = async (resolver: CapabilityDefinition, output: unknown, input?: Readonly<Record<string, unknown>>) => {
-        if (!versions || !claims.connectionId) {
-            throw new SchemaResolutionError("SCHEMA_RESOLVER_UNAVAILABLE");
-        }
         const descriptor = parseSchemaDescriptor(output);
         if (input?.version !== undefined && descriptor.version !== input.version) {
             throw new SchemaResolutionError("SCHEMA_VERSION_CONFLICT");
+        }
+        if (context.sourceInvocation) {
+            if (!sealSourceSchema) {
+                throw new SchemaResolutionError("SCHEMA_RESOLVER_UNAVAILABLE");
+            }
+            return sealSourceSchema(resolver, descriptor, context);
+        }
+        if (!versions || !claims.connectionId) {
+            throw new SchemaResolutionError("SCHEMA_RESOLVER_UNAVAILABLE");
         }
         await versions.seal(
             {

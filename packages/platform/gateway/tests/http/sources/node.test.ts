@@ -101,3 +101,27 @@ test("unsafe origins, DNS, context collisions and reserved headers never reach t
     expect({ authorizations, sends }).toEqual({ authorizations: 0, sends: 0 });
     expect(() => new NodeSourceHttpNetwork({ resolveToken: async () => SECRET } as never)).toThrow("broker");
 });
+
+test("a native lease expiring during the final host fence is refused before dispatch", async () => {
+    const f = await sourceExchangeFixture();
+    let now = NOW;
+    let sends = 0;
+    const network = new NodeSourceHttpNetwork({
+        nowSeconds: () => now,
+        resolveAddresses: async () => [{ address: "93.184.216.34", family: 4 }],
+        authorize: async (request) => ({ token: signSourceInvocationToken(SECRET, request.claims) }),
+        sendPinned: async () => {
+            sends++;
+            return Response.json(true);
+        },
+    });
+    await expect(
+        network.exchange({
+            ...f.exchange,
+            authorizeDispatch: async () => {
+                now += 60;
+            },
+        }),
+    ).rejects.toHaveProperty("code", "not_authorized");
+    expect(sends).toBe(0);
+});

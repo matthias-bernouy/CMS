@@ -9,6 +9,7 @@ import type { ContractImplementation, ProviderDefinition, HandlerFactories } fro
 import type { ContractHandlers } from "ulvia-sdk/interfaces/handlers";
 import type { ProviderRuntimeOptions } from "ulvia-sdk/interfaces/runtime";
 import type { SourceInstallationAuthorityReader } from "@bernouy/ulvia-sources/runtime";
+import type { SourceSchemaVersions } from "@bernouy/cms-gateway/source";
 import type {
     SourceInvocationClaims,
     SourceInvocationTarget,
@@ -54,9 +55,11 @@ export interface SourceAuthorizationRequest extends SourceInvocationTarget {
     /** Claims retain the signed root capability; only a declared schema resolver may differ here. */
     readonly internalResolver: boolean;
 }
-export interface SourceRuntimeOptions extends Omit<ProviderRuntimeOptions, "scope" | "authenticate" | "authorize"> {
+export interface SourceRuntimeOptions
+    extends Omit<ProviderRuntimeOptions, "scope" | "authenticate" | "authorize" | "schemaVersions"> {
     readonly scope: SourceReceiverScope;
     readonly installations: SourceInstallationAuthorityReader;
+    readonly schemaVersions?: SourceSchemaVersions;
     authenticate(request: Request): Promise<SourceInvocationClaims | null>;
     authorize(request: SourceAuthorizationRequest): Promise<boolean>;
     readonly nowSeconds?: () => number;

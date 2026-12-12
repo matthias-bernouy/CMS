@@ -1,13 +1,7 @@
-import { CatalogueSourceRouteResolver } from "@bernouy/cms-gateway/source";
+import { nativeExecutionState } from "./state";
 import { SourceHttpTransport } from "@bernouy/cms-gateway/source/http";
 import { NodeSourceHttpNetwork } from "@bernouy/cms-gateway/source/node";
 import { signSourceInvocationToken, verifySourceInvocationToken } from "@bernouy/cms-gateway/source/protocol";
-import { InMemorySourceCatalogue } from "@bernouy/repository/sources";
-import {
-    InMemorySourceInstallationStore,
-    InMemorySourceSelectionStore,
-    CatalogueSourceSelectionDependencies,
-} from "@bernouy/repository/sources/runtime";
 import { createSource } from "@bernouy/ulvia-sdk/runtime";
 import { compileNotes } from "../../../../packages/platform/sdk/tests/sources/support";
 import type { SourceHttpExchange } from "@bernouy/cms-gateway/source/http";
@@ -18,62 +12,11 @@ export async function nativeHttpJourney() {
     const server = Bun.serve({ hostname: "127.0.0.1", port: 0, fetch: (request) => receive(request) });
     try {
         const origin = `http://127.0.0.1:${server.port}`;
-        const now = "2026-12-12T00:00:01Z";
-        const nowSeconds = () => Date.parse(now) / 1000;
         const build = await compileNotes(origin);
-        const sources = new InMemorySourceCatalogue();
-        await sources.publish(build.source);
-        const catalogue = {
-            get: sources.get.bind(sources),
-            isSelectable: async (id: string, version: string) => Boolean(await sources.get(id, version)),
-        };
-        const scope = { instanceId: "cms:native", siteId: "site:native" };
-        const pin = {
-            sourceId: build.source.release.sourceId,
-            version: build.source.release.version,
-            digest: build.source.digest,
-        };
-        const installations = new InMemorySourceInstallationStore(scope, catalogue, () => now);
-        const row = await installations.approve({
-            candidate: {
-                ...scope,
-                id: "retained-installation",
-                authorityId: "example/retained-authority",
-                source: pin,
-                accountId: "remote-account",
-                runtimeInstanceId: "runtime:separate-audience",
-                endpoint: origin,
-                configuration: {},
-                credentialRef: "${SOURCE_NATIVE_TOKEN}",
-            },
-            report: {
-                protocol: "ulvia-source-runtime/v1",
-                source: pin,
-                instanceId: "runtime:separate-audience",
-                account: { id: "remote-account", label: "Owned test account" },
-                build: { version: "1.0.0", digest: `sha256:${"a".repeat(64)}` },
-                status: "ready",
-            },
-            preparedAt: now,
-            approvedBy: "administrator",
-        });
-        const selections = new InMemorySourceSelectionStore(
-            scope,
-            new CatalogueSourceSelectionDependencies(catalogue, installations),
-            () => now,
+        const { scope, pin, installations, row, selections, resolver, route, nowSeconds } = await nativeExecutionState(
+            build.source,
+            origin,
         );
-        await selections.replace(scope, [{ ...scope, ...pin, installationId: row.installation.id }], 0, {
-            default: "allow-selected",
-            denied: [],
-        });
-        const resolver = new CatalogueSourceRouteResolver({
-            scope,
-            sources,
-            installations,
-            selections,
-            now: () => now,
-        });
-        const route = (await resolver.resolve(scope, pin.sourceId))!;
         const hooks: { afterDns?: () => Promise<void>; allow: boolean; lastExchange?: SourceHttpExchange } = {
             allow: true,
         };

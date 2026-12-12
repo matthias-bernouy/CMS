@@ -12,6 +12,7 @@ import type { CompiledSource, SourceRuntime, SourceRuntimeOptions } from "../int
 import { executionClaims } from "./claims";
 import { receiverOptions } from "./options";
 import { sourceAuthorization, currentSourceAuthority } from "./authorization";
+import { sourceSchemaSeal } from "./schemas";
 
 /** Hosts retain authentication, authorization, current approvals, durable adapters and listener ownership. */
 export async function createSource<Dependencies>(
@@ -21,6 +22,7 @@ export async function createSource<Dependencies>(
 ): Promise<SourceRuntime> {
     const execution = sourceBuild(build);
     const options = receiverOptions(value);
+    const { schemaVersions: _versions, ...executionOptions } = options;
     const sources = [build.source, ...build.dependencies];
     const verifier = await prepareSourceInvocationVerifier(
         build.source,
@@ -56,7 +58,7 @@ export async function createSource<Dependencies>(
         options.scope.authorityId,
         dependencies,
         {
-            ...options,
+            ...executionOptions,
             scope: { instanceId: options.scope.instanceId, siteId: options.scope.siteId },
             ...(options.executeKeyed
                 ? {
@@ -120,6 +122,7 @@ export async function createSource<Dependencies>(
             authorize: sourceAuthorization(verifier, requests, options),
         },
         assertDispatch,
+        sourceSchemaSeal(verifier, requests, options),
     );
     return Object.freeze({ source: build.source, fetch });
 }

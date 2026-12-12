@@ -1,5 +1,6 @@
 import { createProviderHandler, DefaultProviderCapabilityDispatcher } from "@bernouy/cms-gateway/provider/server";
 import type { ProviderCapabilityInvocationContext } from "@bernouy/cms-gateway/provider/server";
+import type { SourceSchemaSeal } from "@bernouy/cms-gateway/provider/server";
 import type { ProviderInvocationClaims } from "@bernouy/cms-gateway/protocol";
 import type { CompiledImplementations } from "ulvia-sdk/interfaces/providers";
 import type { ProviderRuntimeOptions } from "ulvia-sdk/interfaces/runtime";
@@ -12,6 +13,7 @@ export function createImplementationHandler<Dependencies>(
     dependencies: Dependencies,
     options: ProviderRuntimeOptions,
     assertDispatch?: (context: ProviderCapabilityInvocationContext) => void,
+    sealSourceSchema?: SourceSchemaSeal,
 ): (request: Request) => Promise<Response> {
     const scope = Object.freeze({ ...options.scope });
     if (!scope.siteId || !scope.instanceId || typeof options.authorize !== "function") {
@@ -21,7 +23,8 @@ export function createImplementationHandler<Dependencies>(
         build.implementedContracts.some(({ capabilities }) =>
             capabilities.some(({ definition }) => definition.schemaResolver),
         ) &&
-        !options.schemaVersions
+        !options.schemaVersions &&
+        !sealSourceSchema
     ) {
         throw new TypeError("Schema resolver capabilities require a host-owned durable version store");
     }
@@ -55,6 +58,7 @@ export function createImplementationHandler<Dependencies>(
         ...(logger ? { logger } : {}),
         authorize,
         schemaVersions: runtimeOptions.schemaVersions,
+        ...(sealSourceSchema ? { sealSourceSchema } : {}),
         authenticate: async (request) => {
             try {
                 const verified = await authenticate(request);

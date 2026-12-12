@@ -24,6 +24,7 @@ export function captureSourceExchange(value: SourceHttpExchange): SourceHttpExch
         !["application/json", "*/*"].includes(value.accept) ||
         !(value.signal instanceof AbortSignal) ||
         (value.onDispatch !== undefined && typeof value.onDispatch !== "function") ||
+        (value.authorizeDispatch !== undefined && typeof value.authorizeDispatch !== "function") ||
         !Array.isArray(value.boundHeaderNames) ||
         value.boundHeaderNames.length > 32 ||
         value.boundHeaderNames.some((name) => !applicationHeaderName(name)) ||

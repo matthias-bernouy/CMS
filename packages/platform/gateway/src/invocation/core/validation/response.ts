@@ -108,31 +108,48 @@ export function validateResponse(
 function boundedBinary(stream: ReadableStream<Uint8Array>, maximum: number): ReadableStream<Uint8Array> {
     const reader = stream.getReader();
     let length = 0;
+    let finished = false;
+    const finish = (cancel = false, reason?: unknown) => {
+        if (!finished) {
+            finished = true;
+            if (cancel) {
+                void reader.cancel(reason).catch(() => undefined);
+            }
+            reader.releaseLock();
+        }
+    };
     return new ReadableStream({
         async pull(controller) {
+            if (finished) {
+                return;
+            }
             try {
                 const part = await reader.read();
+                if (finished) {
+                    return;
+                }
                 if (part.done) {
+                    finish();
                     controller.close();
-                    reader.releaseLock();
                     return;
                 }
                 if (!(part.value instanceof Uint8Array)) {
-                    await reader.cancel("binary result contains a non-byte chunk");
                     throw new Error("Binary result contains a non-byte chunk");
                 }
                 length += part.value.byteLength;
                 if (length > maximum) {
-                    await reader.cancel("binary result exceeds capability limit");
                     throw new Error("Binary result exceeds capability limit");
                 }
                 controller.enqueue(part.value);
             } catch (error) {
-                controller.error(error);
+                if (!finished) {
+                    finish(true, error);
+                    controller.error(error);
+                }
             }
         },
-        async cancel(reason) {
-            await reader.cancel(reason);
+        cancel(reason) {
+            finish(true, reason);
         },
     });
 }

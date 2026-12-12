@@ -1,7 +1,7 @@
 import { SchemaResolutionError } from "@bernouy/ulvia-sources/language/resolution";
 import { SchemaValueError } from "@bernouy/ulvia-sources/language/schema";
 import { receiverSchemaResolution } from "cms-gateway/provider/resolution/receiver";
-import type { SchemaVersionStore } from "cms-gateway/provider/resolution/interfaces";
+import type { SchemaVersionStore, SourceSchemaSeal } from "cms-gateway/provider/resolution/interfaces";
 import { runWithTraceContext } from "@bernouy/logging/tracing";
 import { projectSchemaValue, validateSchemaValue } from "@bernouy/ulvia-sources/language/schema";
 import { parseCapabilityOperationHandle } from "@bernouy/ulvia-sources/language/protocol";
@@ -35,6 +35,7 @@ export function createProviderContractRelay(
         controlAuthority: boolean,
     ) => Promise<Response>,
     schemaVersions?: SchemaVersionStore,
+    sealSourceSchema?: SourceSchemaSeal,
 ): (request: Request, claims: ProviderInvocationClaims, controlAuthority?: boolean) => Promise<Response | null> {
     const relay = async (
         request: Request,
@@ -97,6 +98,7 @@ export function createProviderContractRelay(
                 authorize,
                 controlAuthority,
                 schemaVersions,
+                sealSourceSchema,
             );
             await resolution.validateResolverInput(capability, input);
             const inputSchema = await resolution.schema(capability.input, input, input);

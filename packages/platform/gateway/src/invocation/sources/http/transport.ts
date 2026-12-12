@@ -55,6 +55,7 @@ export class SourceHttpTransport {
             signal,
             ...(request.requestContext ? { requestContext: request.requestContext } : {}),
             ...(request.onDispatch ? { onDispatch: request.onDispatch } : {}),
+            ...(request.authorizeDispatch ? { authorizeDispatch: request.authorizeDispatch } : {}),
             ...(request.idempotencyKey ? { idempotencyKey: request.idempotencyKey } : {}),
             ...(request.actorCredential ? { actorCredential: request.actorCredential } : {}),
             accept:

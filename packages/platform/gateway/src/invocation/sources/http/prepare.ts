@@ -3,14 +3,17 @@ import { parseSourceInvocationClaims } from "cms-gateway/protocol/source/claims"
 import { snapshotRequestContext } from "cms-gateway/protocol/http/requestContext";
 import type { SourceTransportRequest } from "./interfaces";
 import { SourceGatewayError } from "../errors";
-import { sourceHttpInput } from "./input";
+import { sourceInvocationInput } from "../core/input";
 
 /** Snapshot all serializable inputs before the network can await DNS or host authority. */
 export function prepareSourceHttpRequest(value: SourceTransportRequest, nowSeconds: number) {
     const route = value.route;
     const resolved = route.capabilities.find(({ definition }) => definition.id === value.capabilityId);
     const definition = resolved?.definition.bindings.find(
-        ({ id, transport }) => id === value.bindingId && transport === "http",
+        ({ id, transport }) =>
+            (value.bindingId === undefined || id === value.bindingId) &&
+            transport === "http" &&
+            (value.bindingTransport === undefined || value.bindingTransport === transport),
     );
     if (!resolved || !definition || definition.transport !== "http") {
         throw new SourceGatewayError("invalid_input", "Selected Source does not expose this exact HTTP binding");
@@ -72,7 +75,7 @@ export function prepareSourceHttpRequest(value: SourceTransportRequest, nowSecon
         },
         requested: route.requested,
         capabilityId: resolved.definition.id,
-        binding: { id: value.bindingId, transport: "http" },
+        binding: { id: definition.id, transport: "http" },
         actor: value.actor,
         issuedAt: nowSeconds,
         expiresAt: nowSeconds + 30,
@@ -87,12 +90,13 @@ export function prepareSourceHttpRequest(value: SourceTransportRequest, nowSecon
         endpoint: route.installation.installation.endpoint,
         capability: resolved.definition,
         binding,
-        ...sourceHttpInput(resolved.definition, value),
+        ...sourceInvocationInput(resolved.definition, value),
         claims,
         credentialRef: route.installation.installation.credentialRef,
         ...(value.binaryBody ? { binaryBody: Object.freeze({ ...value.binaryBody }) } : {}),
         ...(value.signal ? { signal: value.signal } : {}),
         ...(value.onDispatch ? { onDispatch: value.onDispatch } : {}),
+        ...(value.authorizeDispatch ? { authorizeDispatch: value.authorizeDispatch } : {}),
         ...(value.requestContext ? { requestContext: snapshotRequestContext(value.requestContext) } : {}),
         ...(value.idempotencyKey ? { idempotencyKey: value.idempotencyKey } : {}),
         ...(value.actorCredential ? { actorCredential: Object.freeze({ ...value.actorCredential }) } : {}),

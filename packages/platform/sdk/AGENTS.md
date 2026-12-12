@@ -40,6 +40,13 @@ Typed authoring and Provider assembly SDK. Depend only on Platform and Foundatio
   for that internal query. Live handler contexts retain the complete native root
   in `sourceInvocation`; private execution labels remain subject to the reviewed
   durable-identity migration. Normal aggregate-host wiring is still tracked work.
+- Native `SourceRuntimeOptions.schemaVersions` consumes `SourceSchemaVersions`.
+  The private receiver bridge supplies exact CMS/site, stable authority, native
+  installation, declaring Source/resolver and signed actor scope. Missing native
+  seal authority refuses mounting or resolution; never invent a reverse connection
+  ID or route native seals through the predecessor's private scope. Recheck current
+  approval before and after the host seal write. Release and credential changes do
+  not reset existing resource/version seals.
 - Synchronous keyed commands require a host-owned durable executeKeyed adapter.
   Default operation executors return terminal JSON DTOs and require a host-owned
   operations adapter for registration, queueing, receipts and recovery. Never add

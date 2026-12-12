@@ -1,4 +1,4 @@
-import type { SchemaVersionStore } from "cms-gateway/provider/resolution/interfaces";
+import type { SchemaVersionStore, SourceSchemaSeal } from "cms-gateway/provider/resolution/interfaces";
 import { NOOP_LOGGER, type Logger } from "@bernouy/logging";
 import type { ResolvedContract } from "@bernouy/ulvia-sources/language";
 import type { ProviderInvocationClaims } from "cms-gateway/protocol/ProviderInvocationToken";
@@ -12,6 +12,7 @@ export interface ProviderHandlerOptions {
     readonly dispatcher: ProviderCapabilityRegistry;
     readonly logger?: Logger;
     readonly schemaVersions?: SchemaVersionStore;
+    readonly sealSourceSchema?: SourceSchemaSeal;
     /** Verify credentials, signed audience and exact release before returning host-owned scope. */
     authenticate(request: Request): Promise<{
         readonly claims: ProviderInvocationClaims;
@@ -38,6 +39,7 @@ export function createProviderHandler(options: ProviderHandlerOptions): (request
             options.authorize ? (claims) => options.authorize!(claims, request) : undefined,
             undefined,
             options.schemaVersions,
+            options.sealSourceSchema,
         );
         return (await relay(request, verified.claims)) ?? new Response(null, { status: 404 });
     };

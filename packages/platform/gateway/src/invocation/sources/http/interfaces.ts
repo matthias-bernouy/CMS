@@ -16,12 +16,14 @@ export interface SourceTransportRequest {
     readonly route: SourceGatewayRoute;
     readonly requestId: string;
     readonly capabilityId: string;
-    readonly bindingId: string;
+    readonly bindingId?: string;
+    readonly bindingTransport?: string;
     readonly actor: SourceInvocationActor;
     readonly input: Readonly<Record<string, unknown>>;
     readonly binaryBody?: BoundHttpInvocation["binaryBody"];
     readonly signal?: AbortSignal;
     readonly onDispatch?: () => void;
+    readonly authorizeDispatch?: () => Promise<void>;
     readonly requestContext?: GatewayRequestContext;
     readonly trace?: TraceContext;
     readonly eventCausation?: readonly string[];
@@ -41,6 +43,7 @@ export interface SourceHttpExchange extends PreparedHttpInvocation {
     readonly boundHeaderNames: readonly string[];
     readonly signal: AbortSignal;
     readonly onDispatch?: () => void;
+    readonly authorizeDispatch?: () => Promise<void>;
     readonly requestContext?: GatewayRequestContext;
     readonly idempotencyKey?: string;
     readonly actorCredential?: GatewayActorCredential;

@@ -7,3 +7,19 @@ export type {
 } from "cms-gateway/invocation/sources/interfaces";
 export { CatalogueSourceRouteResolver } from "cms-gateway/invocation/sources/resolver";
 export { SourceGatewayError, type SourceGatewayErrorCode } from "cms-gateway/invocation/sources/errors";
+export { SourceCapabilityGateway } from "cms-gateway/invocation/sources/core/Gateway";
+export type {
+    SourceGatewayActor,
+    SourceGatewayInvocation,
+    SourceGatewayDispatch,
+    SourceGatewayInvoker,
+    SourceGatewayTransport,
+    SourceTargetPin,
+} from "cms-gateway/invocation/sources/core/interfaces/invocation";
+export type {
+    SourceGatewayOptions,
+    SourceIdentityService,
+    SourceCommandAuditEvent,
+    SourceCommandAuditStore,
+    SourceSchemaVersions,
+} from "cms-gateway/invocation/sources/core/interfaces/ports";

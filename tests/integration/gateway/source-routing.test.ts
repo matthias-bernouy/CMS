@@ -1,6 +1,6 @@
 import { beforeAll, afterAll, describe, expect, test } from "bun:test";
 import type { CommandStartedEvent } from "mongodb";
-import { CatalogueSourceRouteResolver } from "@bernouy/cms-gateway/source";
+import { CatalogueSourceRouteResolver, SourceCapabilityGateway } from "@bernouy/cms-gateway/source";
 import { MongoSourceCatalogue } from "@bernouy/repository/sources/mongo";
 import { MongoSourceInstallationStore, MongoSourceSelectionStore } from "@bernouy/repository/sources/runtime/mongo";
 import { CatalogueSourceSelectionDependencies } from "@bernouy/repository/sources/runtime";
@@ -84,6 +84,32 @@ describe.skipIf(process.env.ULVIA_RUN_SOURCES_MIGRATION_MONGO !== "1")(
                     ),
                 ).toHaveLength(1);
                 expect(queries.every((query) => !/contract|provider|asset/u.test(query.find))).toBe(true);
+                queries.length = 0;
+                const gateway = new SourceCapabilityGateway({
+                    scope,
+                    routes: resolver,
+                    authorize: async () => true,
+                    transport: {
+                        sendForGateway: async (request) => {
+                            await request.authorizeDispatch();
+                            request.onDispatch();
+                            return { output: true };
+                        },
+                    },
+                });
+                expect(
+                    await gateway.invoke({
+                        ...scope,
+                        sourceId: f.source.release.sourceId,
+                        capabilityId: "notes.available",
+                        actor: { kind: "anonymous" },
+                        input: {},
+                    }),
+                ).toMatchObject({ kind: "success", output: true });
+                expect(queries).toHaveLength(11);
+                expect(queries.filter((query) => query.find === "cms_source_selections")).toHaveLength(5);
+                expect(queries.filter((query) => query.find === "cms_source_installations")).toHaveLength(6);
+                expect(queries.every((query) => !/contract|provider|asset|releases/u.test(query.find))).toBe(true);
                 queries.length = 0;
                 await expect(
                     resolver.resolve({ ...scope, instanceId: "foreign-cms" }, f.source.release.sourceId),

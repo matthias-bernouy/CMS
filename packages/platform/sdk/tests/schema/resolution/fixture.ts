@@ -10,6 +10,7 @@ import {
 } from "@bernouy/ulvia-sdk";
 import { SchemaResolutionError } from "@bernouy/ulvia-sources/language/resolution";
 import type { SchemaVersionStore } from "@bernouy/cms-gateway/provider/server";
+import type { SourceSchemaVersions } from "@bernouy/cms-gateway/source";
 import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { notesProviderDefinition } from "../../../examples/provider";
 export function dynamicFixture() {
@@ -99,6 +100,25 @@ export function dynamicFixture() {
             seals.set(key, descriptor.digest);
         },
     };
-    return { state, feature, provider, capability, resolver, versions };
+    const nativeVersions: SourceSchemaVersions = {
+        seal: async ({ instanceId, siteId, target, descriptor }) => {
+            const key = canonicalizeIJson({
+                instanceId,
+                siteId,
+                authorityId: target.authorityId,
+                installationId: target.installationId,
+                declaringSourceId: target.owner.sourceId,
+                resolverId: target.capabilityId,
+                resourceId: descriptor.resourceId,
+                version: descriptor.version,
+            });
+            const prior = seals.get(key);
+            if (prior && prior !== descriptor.digest) {
+                throw new SchemaResolutionError("SCHEMA_VERSION_CONFLICT");
+            }
+            seals.set(key, descriptor.digest);
+        },
+    };
+    return { state, feature, provider, capability, resolver, versions, nativeVersions };
 }
 export const value = { formId: "contact", formVersion: 1, payload: { email: "a@example.test" } };

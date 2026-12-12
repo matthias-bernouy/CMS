@@ -55,6 +55,25 @@ or grant capability access. Recipients must verify the signature and current
 approval independently. Normal aggregate runtime wiring still uses the predecessor
 invocation path until the explicit host cutover.
 
+`SourceCapabilityGateway` is the native protocol-neutral invoker. Bind one CMS/site
+scope and mandatory current host grants. Source machine actors additionally require
+their exact selected installation/pin and a compatible declared dependency. Every
+transport must run `authorizeDispatch` after asynchronous preparation and consume
+`onDispatch` once immediately before sending. The Node Source adapter does this
+after DNS and credential preparation, then checks the signed lease again.
+Keep CMS identities out of all Source claims, including public user calls. Resolve
+the stable authority alias before a command's durable started marker. A dispatched
+command without a validated/journaled outcome remains unknown with its request ID.
+Native browser delegation is still unmounted and tickets refuse explicitly.
+
+Native dynamic schema resolvers use ordinary authorization, exact installation and
+declaring Source pins, a bounded nested call graph and mandatory host seals. Seal
+keys retain tenant, stable authority, installation, declaring Source, resolver and
+resource/version; release/build/credential changes and actor revisions must not reset
+them. Native SDK seals use their installation directly, without fabricating a reverse
+connection. Predecessor private seal scope and durable identity formats stay separate
+until their explicit migration. No normal runtime host cutover is implied by these APIs.
+
 All HTTP paths share bounded response decoding and Node streaming. Borrowed readers
 must release their locks on EOF, refusal and cancellation; an untrusted cancellation
 hook cannot hold an invocation open. Stop partial uploads on early responses and

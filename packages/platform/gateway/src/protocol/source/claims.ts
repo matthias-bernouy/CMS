@@ -40,6 +40,11 @@ function actor(value: unknown): SourceInvocationActor {
     }
 }
 
+/** Parse a bounded actor envelope; authentication and current host grants remain separate. */
+export function parseSourceInvocationActor(value: unknown): SourceInvocationActor {
+    return deepFreeze(actor(snapshot(value)));
+}
+
 export function parseSourceInvocationClaims(value: unknown): SourceInvocationClaims {
     const row = fields(
         snapshot(value),

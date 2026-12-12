@@ -74,7 +74,7 @@ for (const mode of ["provider", "source"] as const) {
                               {},
                               {
                                   ...native.options,
-                                  schemaVersions: f.versions,
+                                  schemaVersions: f.nativeVersions,
                                   authorize: async (target) => {
                                       if (target.internalResolver) {
                                           internalRoots.push(target.claims.capabilityId);

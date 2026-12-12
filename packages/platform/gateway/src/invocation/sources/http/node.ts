@@ -87,6 +87,12 @@ export class NodeSourceHttpNetwork implements SourceHttpNetwork {
             );
         }
         const headers = sourceHeaders(request, token);
+        if (request.authorizeDispatch) {
+            await withAbort(() => request.authorizeDispatch!(), request.signal);
+        }
+        if (!sourceInvocationIsCurrent(claims, (this.options.nowSeconds ?? (() => Math.floor(Date.now() / 1000)))())) {
+            throw new SourceGatewayError("not_authorized", "Source broker lease expired during final authorization");
+        }
         request.signal.throwIfAborted();
         request.onDispatch?.();
         return (this.options.sendPinned ?? sendPinnedHttpRequest)({

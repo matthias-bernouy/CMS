@@ -19,5 +19,6 @@ export { evaluateHttpPreconditions, type HttpValidators } from "@bernouy/http-ru
 export type {
     SchemaVersionScope,
     SchemaVersionStore,
+    SourceSchemaSeal,
     ProviderSchemaResolution,
 } from "cms-gateway/provider/resolution/interfaces";
