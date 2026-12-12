@@ -2,13 +2,13 @@ import type { GatewayAuthorityReads } from "../core/dispatch/GatewayAuthorityRea
 import type { ResourceMetadata } from "../resource/metadata";
 import type { TraceContext } from "@bernouy/logging";
 import type { DelegationContext } from "cms-gateway/access/delegation/interfaces";
-import type { CapabilityDefinition, ContractRelease } from "@bernouy/ulvia-contracts";
-import type { AdmittedContractRelease } from "@bernouy/ulvia-contracts";
-import type { CatalogueContractRelease } from "@bernouy/ulvia-contracts/catalogue";
-import type { CatalogueProviderManifest } from "@bernouy/ulvia-providers/catalogue";
-import type { StoredProviderInstallation } from "@bernouy/ulvia-providers/installations";
-import type { ContractSelection } from "@bernouy/ulvia-providers/selections";
-import type { ContractParentReference, ReleaseDigest } from "@bernouy/ulvia-contracts";
+import type { CapabilityDefinition, ContractRelease } from "@bernouy/ulvia-sources/language";
+import type { AdmittedContractRelease } from "@bernouy/ulvia-sources/language";
+import type { CatalogueContractRelease } from "@bernouy/ulvia-sources/language/catalogue";
+import type { CatalogueProviderManifest } from "@bernouy/ulvia-sources/execution/catalogue";
+import type { StoredProviderInstallation } from "@bernouy/ulvia-sources/execution/installations";
+import type { ContractSelection } from "@bernouy/ulvia-sources/execution/selections";
+import type { ContractParentReference, ReleaseDigest } from "@bernouy/ulvia-sources/language";
 import type { GatewayActorCredential, GatewayResponseEffect } from "cms-gateway/protocol/TrustedCapabilityEffects";
 export type GatewayActor =
     | { readonly kind: "anonymous" }

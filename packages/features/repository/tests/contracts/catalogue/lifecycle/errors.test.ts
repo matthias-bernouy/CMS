@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { admitContractRelease } from "@bernouy/ulvia-contracts";
-import { compareContractReleases } from "@bernouy/ulvia-contracts/compatibility";
+import { admitContractRelease } from "@bernouy/ulvia-sources/language";
+import { compareContractReleases } from "@bernouy/ulvia-sources/language/compatibility";
 import { InMemoryReleaseCatalogue } from "repository/contracts/default-implementation/memory/InMemoryReleaseCatalogue";
 import { publishContractSet } from "repository/contracts/core/catalogue/publishContractSet";
 import { MongoReleaseCatalogue } from "repository/contracts/default-implementation/mongo/MongoReleaseCatalogue";
@@ -10,7 +10,7 @@ import {
     contractDocument,
     objectSchema,
     stringSchema,
-} from "../../../../../../platform/contracts/tests/support/fixtures";
+} from "../../../../../../platform/sources/tests/language/support/fixtures";
 
 const message = objectSchema({ message: stringSchema(100) }, ["message"]);
 const extended = objectSchema(

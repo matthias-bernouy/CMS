@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import type { CapabilityDefinition } from "@bernouy/ulvia-contracts";
-import type { CompiledHttpBinding } from "@bernouy/ulvia-contracts/bindings";
+import type { CapabilityDefinition } from "@bernouy/ulvia-sources/language";
+import type { CompiledHttpBinding } from "@bernouy/ulvia-sources/language/bindings";
 import { validateHttpResponse as validateResponse } from "cms-gateway/invocation/http/response/validate";
 
 const capability = {

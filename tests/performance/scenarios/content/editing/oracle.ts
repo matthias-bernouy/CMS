@@ -1,4 +1,4 @@
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { assertCondition, requireRecord } from "../../queries/types";
 
 /** Preserve structural identities and slots while changing only text and display metadata. */

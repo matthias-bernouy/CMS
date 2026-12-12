@@ -1,7 +1,7 @@
 import { verifyStoredWorkflowManifest } from "workflows/core/manifest/admit";
-import { parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
-import { validateSchemaValue } from "@bernouy/ulvia-contracts/schema";
-import { satisfiesVersionRange } from "@bernouy/ulvia-contracts/compatibility";
+import { parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
+import { validateSchemaValue } from "@bernouy/ulvia-sources/language/schema";
+import { satisfiesVersionRange } from "@bernouy/ulvia-sources/language/compatibility";
 import type { WorkflowServices } from "workflows/interfaces/services";
 import type { WorkflowInstallation, WorkflowArtifactReference } from "workflows/interfaces/installations";
 import type { WorkflowManifest } from "workflows/interfaces/manifest";

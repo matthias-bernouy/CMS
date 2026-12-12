@@ -4,7 +4,7 @@ import { readHistoricalContracts } from "@bernouy/ulvia-provider/build";
 import reviewed from "../../../../../../src/maintenance/system/reviewed.json";
 import type { MongoClient } from "mongodb";
 import { publishContractSet } from "@bernouy/repository/contracts/catalogue";
-import { admitProviderManifest } from "@bernouy/ulvia-providers";
+import { admitProviderManifest } from "@bernouy/ulvia-sources/execution";
 import { repositoryFixture } from "../../../../official/fixture";
 import { loadSystemArtifacts } from "../../../../../../src/runtime/instances/system/artifacts";
 import { migrationStores } from "../../../../../../src/maintenance/forms/stores";

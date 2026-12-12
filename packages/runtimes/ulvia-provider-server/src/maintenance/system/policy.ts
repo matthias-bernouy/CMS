@@ -1,9 +1,9 @@
 import { readRetainedContracts } from "@bernouy/ulvia-provider/build";
 import { priorSourceKinds } from "./sourceKinds";
-import { compareContractReleases } from "@bernouy/ulvia-contracts/compatibility";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
-import { resolveContract } from "@bernouy/ulvia-contracts";
-import type { AdmittedContractRelease } from "@bernouy/ulvia-contracts";
+import { compareContractReleases } from "@bernouy/ulvia-sources/language/compatibility";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
+import { resolveContract } from "@bernouy/ulvia-sources/language";
+import type { AdmittedContractRelease } from "@bernouy/ulvia-sources/language";
 import { formsMigrationContracts } from "@bernouy/forms/migration/mongo";
 import { ProviderExecutionSupport } from "../../runtime/instances/system/execution/validation/support";
 import type { ExecutionPlan, ExecutionRelease } from "../../runtime/instances/system/execution/validation/support";

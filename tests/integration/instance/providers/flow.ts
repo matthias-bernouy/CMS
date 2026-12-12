@@ -2,7 +2,7 @@ import { officialContract } from "../../../../packages/surfaces/ulvia-provider/t
 import { repositoryApi } from "../repository/client";
 import { expect } from "bun:test";
 import { resolve } from "node:path";
-import { admitContractReleaseJson } from "@bernouy/ulvia-contracts";
+import { admitContractReleaseJson } from "@bernouy/ulvia-sources/language";
 import { GatewayProviderClient } from "@bernouy/cms-gateway/provider/node";
 import { createConnectedProviderLogger } from "@bernouy/ulvia-provider/sdk/node";
 import type { instanceContainers } from "../containers";

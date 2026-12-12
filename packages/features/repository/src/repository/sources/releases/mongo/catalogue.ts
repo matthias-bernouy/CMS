@@ -1,4 +1,4 @@
-import { VerifiedArtifactCache } from "@bernouy/ulvia-contracts/catalogue";
+import { VerifiedArtifactCache } from "@bernouy/ulvia-sources/language/catalogue";
 import { sourceExecutionProjection } from "@bernouy/ulvia-sources/execution";
 import { createHash } from "node:crypto";
 import { MongoServerError } from "mongodb";

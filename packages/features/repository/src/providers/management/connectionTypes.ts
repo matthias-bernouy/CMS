@@ -1,8 +1,8 @@
-import type { ProviderManifest, ProviderDelegationSelector } from "@bernouy/ulvia-providers";
+import type { ProviderManifest, ProviderDelegationSelector } from "@bernouy/ulvia-sources/execution";
 import type { ProviderConnectionDraftStore } from "./connectionDrafts";
 import type { ProviderInstallationLifecycle } from "repository/providers/installations/core/lifecycle/ProviderInstallationLifecycle";
 import type { ProviderInstallationPreparation } from "repository/providers/installations/interfaces/ProviderInstallationPreparation";
-import type { ProviderRuntimeReport } from "@bernouy/ulvia-providers/installations";
+import type { ProviderRuntimeReport } from "@bernouy/ulvia-sources/execution/installations";
 
 export type ProviderConnectionPreviewInput = {
     providerId: string;

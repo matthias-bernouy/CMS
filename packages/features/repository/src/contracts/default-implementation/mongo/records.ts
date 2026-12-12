@@ -1,16 +1,16 @@
-import { verifyStoredContractReleaseJson } from "@bernouy/ulvia-contracts";
+import { verifyStoredContractReleaseJson } from "@bernouy/ulvia-sources/language";
 import type { Collection } from "mongodb";
-import type { AdmittedContractRelease } from "@bernouy/ulvia-contracts";
-import type { ReleaseDigest } from "@bernouy/ulvia-contracts";
-import { verifyAdmission } from "@bernouy/ulvia-contracts/validation";
-import type { ReleaseLimits } from "@bernouy/ulvia-contracts";
-import { ReleaseValidationError } from "@bernouy/ulvia-contracts";
-import { deepFreeze } from "@bernouy/ulvia-contracts/protocol";
+import type { AdmittedContractRelease } from "@bernouy/ulvia-sources/language";
+import type { ReleaseDigest } from "@bernouy/ulvia-sources/language";
+import { verifyAdmission } from "@bernouy/ulvia-sources/language/validation";
+import type { ReleaseLimits } from "@bernouy/ulvia-sources/language";
+import { ReleaseValidationError } from "@bernouy/ulvia-sources/language";
+import { deepFreeze } from "@bernouy/ulvia-sources/language/protocol";
 import type {
     CatalogueContractRelease,
     ContractReleaseDeprecation,
     ContractReleaseYank,
-} from "@bernouy/ulvia-contracts/catalogue";
+} from "@bernouy/ulvia-sources/language/catalogue";
 
 export interface ReleaseVersionEntry {
     readonly version: string;

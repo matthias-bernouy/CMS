@@ -1,6 +1,6 @@
-import { verifyStoredContractReleaseJson } from "@bernouy/ulvia-contracts";
-import { validateSchemaValue } from "@bernouy/ulvia-contracts/schema";
-import { parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
+import { verifyStoredContractReleaseJson } from "@bernouy/ulvia-sources/language";
+import { validateSchemaValue } from "@bernouy/ulvia-sources/language/schema";
+import { parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
 import { signProviderInvocationToken, assertProviderInvocationSecret } from "@bernouy/cms-gateway/protocol";
 import type { EdgeRoute } from "@bernouy/hosting/routing";
 import { currentRequestHeaders } from "@bernouy/http-runner/observability";

@@ -1,5 +1,5 @@
 import type { AdmittedSourceRelease, SourceReleaseReader } from "@bernouy/ulvia-sources";
-import type { ReleaseDigest } from "@bernouy/ulvia-contracts";
+import type { ReleaseDigest } from "@bernouy/ulvia-sources/language";
 
 export interface SourceCatalogue extends SourceReleaseReader {
     revision(): Promise<string>;

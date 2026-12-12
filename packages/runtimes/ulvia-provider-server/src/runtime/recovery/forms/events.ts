@@ -4,7 +4,7 @@ import type { EventServices } from "@bernouy/cms-events";
 import type { FormsSubmissionEvents, FormsRepository } from "@bernouy/forms";
 import { FormsError, submissionValues } from "@bernouy/forms";
 import type { composeForms } from "./composition";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 
 type Options = Parameters<typeof composeForms>[0];
 export function formsEventServices(options: Options, events: EventServices, forms: FormsRepository) {

@@ -1,5 +1,5 @@
-import { compareSemVer, releaseChannel, satisfiesVersionRange } from "@bernouy/ulvia-contracts/compatibility";
-import { canonicalIJsonBytes } from "@bernouy/ulvia-contracts/protocol";
+import { compareSemVer, releaseChannel, satisfiesVersionRange } from "@bernouy/ulvia-sources/language/compatibility";
+import { canonicalIJsonBytes } from "@bernouy/ulvia-sources/language/protocol";
 import { inlineCollectionVerifier } from "repository/collections/sources/verification";
 import type { CollectionVerifier } from "repository/collections/sources/verification";
 import type { VerifiedCollectionReleaseMetadata } from "repository/collections/interfaces/CollectionAdmission";

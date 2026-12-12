@@ -3,7 +3,7 @@ import { assertProviderInvocationSecret } from "@bernouy/cms-gateway/protocol";
 import { open } from "node:fs/promises";
 import { isAbsolute } from "node:path";
 import { domainHostname, hostingOrigin } from "@bernouy/hosting";
-import { parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
+import { parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
 import type { ProviderInstanceAdministrator } from "@bernouy/hosting/instances";
 import type { RuntimeEnvSource } from "../../../../runtimeEnvParsing";
 import { readTlsConfiguration } from "./tls/configuration";

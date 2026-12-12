@@ -7,7 +7,7 @@ import {
 import type { AdmittedWorkflowManifest } from "@bernouy/workflows/manifest";
 import { RepositoryRequestError } from "repository/repository/core/errors";
 import { LocalArtifactFiles } from "./files";
-import type { ContractReleaseReader } from "@bernouy/ulvia-contracts/catalogue";
+import type { ContractReleaseReader } from "@bernouy/ulvia-sources/language/catalogue";
 import type { LocalRepositoryYanks } from "../yanks";
 
 export class LocalWorkflowReleases {

@@ -1,4 +1,4 @@
-import { parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
+import { parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
 
 /** Publication metadata is bounded independently of registry Content-Length declarations. */
 export async function metadataBytes(

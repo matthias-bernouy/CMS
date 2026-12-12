@@ -1,4 +1,4 @@
-import { SchemaValueError } from "@bernouy/ulvia-contracts/schema";
+import { SchemaValueError } from "@bernouy/ulvia-sources/language/schema";
 import { decodeRequestContext, REQUEST_CONTEXT_HEADER } from "./requestContext";
 import { negotiateMessageLanguage } from "./messageLanguage";
 

@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { compactSignature } from "../../src/invocation/client/signature";
-import type { CapabilityDefinition } from "@bernouy/ulvia-contracts";
+import type { CapabilityDefinition } from "@bernouy/ulvia-sources/language";
 test("shape previews disclose truncation instead of fabricating complete result schemas", () => {
     const output = {
         type: "object",

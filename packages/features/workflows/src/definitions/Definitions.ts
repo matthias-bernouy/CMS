@@ -1,5 +1,5 @@
-import { parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
-import { validateSchemaValue } from "@bernouy/ulvia-contracts/schema";
+import { parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
+import { validateSchemaValue } from "@bernouy/ulvia-sources/language/schema";
 import type { WorkflowServices } from "workflows/interfaces/services";
 import { compileWorkflow } from "workflows/core/compiler";
 import { parseWorkflow } from "workflows/core/parse";

@@ -2,7 +2,7 @@ import { preparedContractIntent } from "./intent";
 import { seedContractRecovery } from "./seed";
 import { contractReview, completedUpgrade } from "../oracles";
 import { assertCondition } from "../../../queries/types";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { assertRecoveredReader } from "./readOracle";
 import type { UpgradeContext } from "../context";
 import type { PreparedSample } from "../../../../harness/execution/samples";

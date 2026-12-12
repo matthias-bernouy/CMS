@@ -1,7 +1,7 @@
 import { readPublicationHistory } from "../mutations/lifecycle/evidence/history";
 import { opendir } from "node:fs/promises";
 import { join } from "node:path";
-import { resourceName } from "@bernouy/ulvia-contracts/protocol";
+import { resourceName } from "@bernouy/ulvia-sources/language/protocol";
 import { verifyCollectionPublicationHistory } from "repository/collections/core/admission/history";
 import type { CollectionRelease } from "repository/collections/interfaces/CollectionRelease";
 import type { LocalCollectionRepository } from "./collections";

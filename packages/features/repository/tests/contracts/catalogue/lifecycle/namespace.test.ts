@@ -1,9 +1,9 @@
 import { expect, test } from "bun:test";
-import { admitContractRelease } from "@bernouy/ulvia-contracts";
+import { admitContractRelease } from "@bernouy/ulvia-sources/language";
 import { InMemoryReleaseCatalogue } from "repository/contracts/default-implementation/memory/InMemoryReleaseCatalogue";
-import { admitProviderManifest } from "@bernouy/ulvia-providers";
+import { admitProviderManifest } from "@bernouy/ulvia-sources/execution";
 import { InMemoryProviderManifestCatalogue } from "repository/providers/manifests/default-implementation/InMemoryProviderManifestCatalogue";
-import { contractDocument } from "../../../../../../platform/contracts/tests/support/fixtures";
+import { contractDocument } from "../../../../../../platform/sources/tests/language/support/fixtures";
 import { manifestDocument } from "../../../providers/support/fixtures";
 
 test("two publishers independently publish the same contract and Provider names", async () => {

@@ -1,4 +1,4 @@
-import { assertProviderConnectionToken } from "@bernouy/ulvia-providers/installations";
+import { assertProviderConnectionToken } from "@bernouy/ulvia-sources/execution/installations";
 
 export class InstallationsProviderTransport {
     readonly #endpoint: URL;

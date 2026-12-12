@@ -91,7 +91,7 @@ export {
 } from "ulvia-sdk/definitions/protocols/schema-resolution/schemas";
 export type { SchemaChoices } from "ulvia-sdk/definitions/protocols/schema-resolution/schemas";
 
-export { schemaDescriptorWire } from "@bernouy/ulvia-contracts/resolution";
+export { schemaDescriptorWire } from "@bernouy/ulvia-sources/language/resolution";
 
 export { defineWorkflow } from "ulvia-sdk/definitions/protocols/workflows/defineWorkflow";
 export type { WorkflowManifest, WorkflowDefinition, WorkflowStep, WorkflowExpression } from "@bernouy/ulvia-workflows";

@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { canonicalIJsonBytes } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalIJsonBytes } from "@bernouy/ulvia-sources/language/protocol";
 import { resolveCollectionTranslation } from "repository/collections/core/texts/translationCatalogue";
 import { RepositoryRequestError } from "repository/repository/core/errors";
 import type { RecipeCatalogueInput } from "repository/application/registry/interfaces/inputs";

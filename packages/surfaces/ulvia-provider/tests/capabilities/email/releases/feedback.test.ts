@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { readHistoricalContracts } from "@bernouy/ulvia-provider/build";
-import { compareContractReleases } from "@bernouy/ulvia-contracts/compatibility";
+import { compareContractReleases } from "@bernouy/ulvia-sources/language/compatibility";
 
 test("historical feedback contracts preserve their exact predecessors and compatible additions", async () => {
     const current = {

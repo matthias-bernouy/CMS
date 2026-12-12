@@ -1,5 +1,5 @@
-import { verifyStoredContractReleaseJson } from "@bernouy/ulvia-contracts";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { verifyStoredContractReleaseJson } from "@bernouy/ulvia-sources/language";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import type { ContractImplementation, CompiledImplementations } from "ulvia-sdk/interfaces/providers";
 import { captureImplementations } from "ulvia-sdk/compiler/implementations/capture";
 import { linkImplementations } from "ulvia-sdk/compiler/implementations/link";

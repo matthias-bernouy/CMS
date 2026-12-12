@@ -1,15 +1,21 @@
 import { RevisionedRecordReader } from "repository/providers/persistence/mongo/RevisionedRecordReader";
-import { parseCapabilityGrants } from "@bernouy/ulvia-providers/selections";
-import type { CapabilityGrantPolicy } from "@bernouy/ulvia-providers/selections";
+import { parseCapabilityGrants } from "@bernouy/ulvia-sources/execution/selections";
+import type { CapabilityGrantPolicy } from "@bernouy/ulvia-sources/execution/selections";
 import type { Db } from "mongodb";
 import { MongoServerError } from "mongodb";
-import { assertIJson, deepFreeze } from "@bernouy/ulvia-contracts/protocol";
-import { ContractSelectionValidationError } from "@bernouy/ulvia-providers/selections";
-import { DEFAULT_CONTRACT_SELECTION_LIMITS, type ContractSelectionLimits } from "@bernouy/ulvia-providers/selections";
-import { selectionLimits } from "@bernouy/ulvia-providers/validation";
-import { parseContractSelections, parseSelectionSiteId } from "@bernouy/ulvia-providers/selections";
-import { planContractSelections } from "@bernouy/ulvia-providers/selections";
-import type { ContractSelectionDependencySource, StoredContractSelections } from "@bernouy/ulvia-providers/selections";
+import { assertIJson, deepFreeze } from "@bernouy/ulvia-sources/language/protocol";
+import { ContractSelectionValidationError } from "@bernouy/ulvia-sources/execution/selections";
+import {
+    DEFAULT_CONTRACT_SELECTION_LIMITS,
+    type ContractSelectionLimits,
+} from "@bernouy/ulvia-sources/execution/selections";
+import { selectionLimits } from "@bernouy/ulvia-sources/execution/validation";
+import { parseContractSelections, parseSelectionSiteId } from "@bernouy/ulvia-sources/execution/selections";
+import { planContractSelections } from "@bernouy/ulvia-sources/execution/selections";
+import type {
+    ContractSelectionDependencySource,
+    StoredContractSelections,
+} from "@bernouy/ulvia-sources/execution/selections";
 import type { ContractSelectionStore } from "repository/providers/selections/interfaces/ContractSelectionStore";
 
 interface SelectionDocument extends StoredContractSelections {

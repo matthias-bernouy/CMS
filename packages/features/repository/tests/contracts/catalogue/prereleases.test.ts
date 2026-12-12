@@ -1,12 +1,12 @@
 import { describe, expect, test } from "bun:test";
-import { admitContractRelease } from "@bernouy/ulvia-contracts";
+import { admitContractRelease } from "@bernouy/ulvia-sources/language";
 import { InMemoryReleaseCatalogue } from "repository/contracts/default-implementation/memory/InMemoryReleaseCatalogue";
 import {
     capabilityDocument,
     contractDocument,
     objectSchema,
     stringSchema,
-} from "../../../../../platform/contracts/tests/support/fixtures";
+} from "../../../../../platform/sources/tests/language/support/fixtures";
 
 const release = (version: string, maximum = 100) =>
     admitContractRelease(

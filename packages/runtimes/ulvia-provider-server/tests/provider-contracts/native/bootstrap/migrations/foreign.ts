@@ -1,4 +1,4 @@
-import { admitProviderManifest } from "@bernouy/ulvia-providers";
+import { admitProviderManifest } from "@bernouy/ulvia-sources/execution";
 import type { migrationFixture } from "./fixture";
 export async function selectForeignEmailer(f: Awaited<ReturnType<typeof migrationFixture>>, forms = false) {
     const claim = f.artifacts.manifest.implementations.find((pin) => pin.contractId === "ulvia/cms.emailer.smtp")!;

@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
 import { ReadConcern } from "mongodb";
 import type { Db } from "mongodb";
-import type { SchemaDescriptor } from "@bernouy/ulvia-contracts/schema";
-import { SchemaResolutionError } from "@bernouy/ulvia-contracts/resolution";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import type { SchemaDescriptor } from "@bernouy/ulvia-sources/language/schema";
+import { SchemaResolutionError } from "@bernouy/ulvia-sources/language/resolution";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import type { SchemaVersionStore, SchemaVersionScope } from "./interfaces";
 
 /** One atomic immutable record; safe across hosts without multi-document transactions. */

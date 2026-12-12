@@ -4,7 +4,7 @@ import {
     type AdmittedProviderManifest,
     type ProviderManifestDigest,
     verifyStoredProviderManifestJson,
-} from "@bernouy/ulvia-providers";
+} from "@bernouy/ulvia-sources/execution";
 import { InMemoryProviderManifestCatalogue } from "repository/providers/manifests/default-implementation/InMemoryProviderManifestCatalogue";
 import { LocalArtifactFiles } from "./artifacts/files";
 import { LocalContractReleases } from "./contracts";

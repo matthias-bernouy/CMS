@@ -9,7 +9,7 @@ import { InMemoryContentRepository, ValidatingContentRepository } from "@bernouy
 import { createContentReader, expandCompositions, generateStyleEntry } from "@bernouy/content/rendering";
 import { parseHTML } from "linkedom";
 import { compileBlocStyle } from "repository/collections/core/validation/styles/compile";
-import { admitContractRelease } from "@bernouy/ulvia-contracts";
+import { admitContractRelease } from "@bernouy/ulvia-sources/language";
 import { InMemoryReleaseCatalogue } from "repository/contracts/default-implementation/memory/InMemoryReleaseCatalogue";
 
 const release = collectionFixture({

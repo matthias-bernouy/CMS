@@ -13,7 +13,7 @@ import { MongoSourceCatalogue } from "@bernouy/repository/sources/mongo";
 import { SourceApiCatalogue } from "@bernouy/repository/sources/execution";
 import { CatalogueSelectionDependencies } from "@bernouy/repository/providers/selections";
 import { MongoSiteUpgradeStorage } from "@bernouy/repository/upgrades/mongo";
-import type { ContractSelection } from "@bernouy/ulvia-providers/selections";
+import type { ContractSelection } from "@bernouy/ulvia-sources/execution/selections";
 import { instanceDatabaseName } from "../../../stores/storageRoots";
 
 export function managedReleaseReader(

@@ -1,6 +1,6 @@
 import { isIP } from "node:net";
 import { isAbsolute } from "node:path";
-import { parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
+import { parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
 import { domainHostname } from "@bernouy/hosting";
 import type { RuntimeEnvSource } from "../../../../../runtimeEnvParsing";
 

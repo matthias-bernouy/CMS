@@ -1,5 +1,5 @@
 import type { ProviderManagementGateway } from "./types";
-import { resolveContractLineage } from "@bernouy/ulvia-contracts";
+import { resolveContractLineage } from "@bernouy/ulvia-sources/language";
 
 /** Pin one contract release to one approved provider account. */
 export async function activateProviderContract(

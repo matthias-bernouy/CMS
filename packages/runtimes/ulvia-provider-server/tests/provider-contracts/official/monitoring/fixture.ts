@@ -4,8 +4,8 @@ export async function monitoringUpgradeFixture() {
     const { InMemoryReleaseCatalogue } = await import("@bernouy/repository/contracts/catalogue");
     const { InMemoryProviderManifestCatalogue } = await import("@bernouy/repository/providers");
     const { InMemoryContractSelectionStore } = await import("@bernouy/repository/providers/selections");
-    const { admitProviderManifest } = await import("@bernouy/ulvia-providers");
-    const { parseProviderInstallation } = await import("@bernouy/ulvia-providers/installations");
+    const { admitProviderManifest } = await import("@bernouy/ulvia-sources/execution");
+    const { parseProviderInstallation } = await import("@bernouy/ulvia-sources/execution/installations");
     const release = await compileContract(monitoringFeature);
     const releases = new InMemoryReleaseCatalogue();
     await releases.publish(release);

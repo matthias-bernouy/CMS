@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
 import { installationWorkflow } from "./fixtures";
 import { contractDocument, implementation } from "../../support/fixtures";
-import { admitContractRelease } from "@bernouy/ulvia-contracts";
-import { admitProviderManifest } from "@bernouy/ulvia-providers";
+import { admitContractRelease } from "@bernouy/ulvia-sources/language";
+import { admitProviderManifest } from "@bernouy/ulvia-sources/execution";
 import type { ProviderReleaseRetention } from "repository/providers/installations/interfaces/ProviderInstallationStore";
 
 async function fixture(retention?: ProviderReleaseRetention) {

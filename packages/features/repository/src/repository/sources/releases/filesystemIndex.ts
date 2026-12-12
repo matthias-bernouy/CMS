@@ -7,7 +7,7 @@ import {
     resourceName,
     resourcePublisher,
     parseStrictJson,
-} from "@bernouy/ulvia-contracts/protocol";
+} from "@bernouy/ulvia-sources/language/protocol";
 import { ensureDurableDirectory } from "repository/repository/filesystem/core/durable";
 import { writeImmutableFile } from "repository/repository/filesystem/core/immutableFiles";
 import type { AdmittedSourceRelease } from "@bernouy/ulvia-sources";

@@ -1,6 +1,6 @@
 import type { z } from "zod";
-import { parseUlviaSchema } from "@bernouy/ulvia-contracts/schema";
-import type { UlviaSchema } from "@bernouy/ulvia-contracts/schema";
+import { parseUlviaSchema } from "@bernouy/ulvia-sources/language/schema";
+import type { UlviaSchema } from "@bernouy/ulvia-sources/language/schema";
 import { SchemaCompiler } from "ulvia-sdk/schema/visit";
 import { SdkDefinitionError } from "ulvia-sdk/schema/errors";
 

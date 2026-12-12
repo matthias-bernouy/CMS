@@ -1,10 +1,10 @@
 import { expect, test } from "bun:test";
 import { createHash } from "node:crypto";
-import { admitContractRelease, verifyStoredContractReleaseJson } from "@bernouy/ulvia-contracts";
-import { compareContractReleases } from "@bernouy/ulvia-contracts/compatibility";
-import { capabilityBindings } from "@bernouy/ulvia-contracts/bindings";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
-import { capabilityDocument, contractDocument } from "../../../../../platform/contracts/tests/support/fixtures";
+import { admitContractRelease, verifyStoredContractReleaseJson } from "@bernouy/ulvia-sources/language";
+import { compareContractReleases } from "@bernouy/ulvia-sources/language/compatibility";
+import { capabilityBindings } from "@bernouy/ulvia-sources/language/bindings";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
+import { capabilityDocument, contractDocument } from "../../../../../platform/sources/tests/language/support/fixtures";
 
 function document(bindings: unknown) {
     const capability = capabilityDocument();

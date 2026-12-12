@@ -37,8 +37,7 @@
         "@bernouy/http-runner": "workspace:*",
         "@bernouy/logging": "workspace:*",
         "@bernouy/resource-identity": "workspace:*",
-        "@bernouy/ulvia-contracts": "workspace:*",
-        "@bernouy/ulvia-providers": "workspace:*"
+        "@bernouy/ulvia-sources": "workspace:*"
     },
     "peerDependencies": {
         "mongodb": "^7.2.0",

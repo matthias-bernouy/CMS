@@ -3,7 +3,7 @@ import { DefaultProviderCapabilityDispatcher } from "@bernouy/ulvia-provider";
 import { BunRunner } from "@bernouy/http-runner";
 import { serveForTest } from "@bernouy/http-runner/testing";
 import { createMemoryLogger } from "@bernouy/logging/testing";
-import { MAX_CAPABILITY_JSON_BYTES } from "@bernouy/ulvia-contracts/protocol";
+import { MAX_CAPABILITY_JSON_BYTES } from "@bernouy/ulvia-sources/language/protocol";
 import { UlviaProvider } from "../src/exports/index";
 import {
     contractRelease,

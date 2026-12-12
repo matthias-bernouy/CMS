@@ -1,7 +1,7 @@
-import type { ProviderManifest } from "@bernouy/ulvia-providers";
+import type { ProviderManifest } from "@bernouy/ulvia-sources/execution";
 import type { NodeGatewayHttpNetworkFactory } from "@bernouy/cms-gateway/http/node";
 import { NodeGatewayHttpNetwork } from "@bernouy/cms-gateway/http/node";
-import { parseProviderRuntimeReportJson } from "@bernouy/ulvia-providers/installations";
+import { parseProviderRuntimeReportJson } from "@bernouy/ulvia-sources/execution/installations";
 
 export async function readRemoteProviderReport(
     endpoint: string,

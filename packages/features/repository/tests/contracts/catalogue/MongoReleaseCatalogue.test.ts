@@ -1,5 +1,5 @@
 import { expect, spyOn, test } from "bun:test";
-import { admitContractRelease } from "@bernouy/ulvia-contracts";
+import { admitContractRelease } from "@bernouy/ulvia-sources/language";
 import { MongoReleaseCatalogue } from "repository/contracts/default-implementation/mongo/MongoReleaseCatalogue";
 import { fakeCatalogueDb } from "../../support/fakeCatalogueDb";
 import {
@@ -7,7 +7,7 @@ import {
     contractDocument,
     objectSchema,
     stringSchema,
-} from "../../../../../platform/contracts/tests/support/fixtures";
+} from "../../../../../platform/sources/tests/language/support/fixtures";
 
 test("Mongo release catalogue publishes immutable pins across adapter restarts", async () => {
     const db = fakeCatalogueDb();

@@ -1,5 +1,5 @@
 import { repositoryFeature } from "@bernouy/repository/features/repository";
-import { encodeHttpParameter } from "@bernouy/ulvia-contracts/bindings";
+import { encodeHttpParameter } from "@bernouy/ulvia-sources/language/bindings";
 import { createProviderHandler, compileProviderRoutes } from "@bernouy/cms-gateway/provider/server";
 import { signProviderInvocationToken, verifyProviderInvocationToken } from "@bernouy/cms-gateway/protocol";
 import type { ProviderInvocationClaims } from "@bernouy/cms-gateway/protocol";

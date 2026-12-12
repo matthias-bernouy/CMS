@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
-import { admitContractRelease } from "@bernouy/ulvia-contracts";
+import { admitContractRelease } from "@bernouy/ulvia-sources/language";
 import { InMemoryReleaseCatalogue } from "repository/contracts/default-implementation/memory/InMemoryReleaseCatalogue";
 import { publishContractSet } from "repository/contracts/core/catalogue/publishContractSet";
-import { admitProviderManifest } from "@bernouy/ulvia-providers";
+import { admitProviderManifest } from "@bernouy/ulvia-sources/execution";
 import { InMemoryProviderManifestCatalogue } from "repository/providers/manifests/default-implementation/InMemoryProviderManifestCatalogue";
 import { importRepositoryArtifact } from "repository/providers/sources/importRepositoryArtifact";
 import {

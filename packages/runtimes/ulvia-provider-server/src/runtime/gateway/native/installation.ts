@@ -1,5 +1,5 @@
-import type { ContractSelection } from "@bernouy/ulvia-providers/selections";
-import type { ProviderRuntimeReport, StoredProviderInstallation } from "@bernouy/ulvia-providers/installations";
+import type { ContractSelection } from "@bernouy/ulvia-sources/execution/selections";
+import type { ProviderRuntimeReport, StoredProviderInstallation } from "@bernouy/ulvia-sources/execution/installations";
 
 export function nativeInstallationMatches(
     siteId: string,

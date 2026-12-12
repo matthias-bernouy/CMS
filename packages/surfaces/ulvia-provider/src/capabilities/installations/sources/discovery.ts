@@ -1,7 +1,7 @@
 import { CollectionDiscoveryMetadata } from "./metadata";
 import { createHash } from "node:crypto";
 import type { CollectionRepositorySource, CollectionVerifier } from "@bernouy/repository/collections/sources";
-import { releaseChannel } from "@bernouy/ulvia-contracts/compatibility";
+import { releaseChannel } from "@bernouy/ulvia-sources/language/compatibility";
 import type { CmsCollectionDependencies } from "../../../ports/index";
 import { ProviderCapabilityDispatchError } from "../../../dispatch/registry";
 import { requiredText } from "../support";

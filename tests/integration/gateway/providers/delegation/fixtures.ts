@@ -6,7 +6,7 @@ import {
 } from "@bernouy/cms-gateway/access/delegation";
 import { InMemoryReleaseCatalogue } from "@bernouy/repository/contracts/catalogue";
 import { InMemoryProviderManifestCatalogue } from "@bernouy/repository/providers/catalogue";
-import { planContractSelections } from "@bernouy/ulvia-providers/selections";
+import { planContractSelections } from "@bernouy/ulvia-sources/execution/selections";
 import { gatewayRoute } from "../../fixtures";
 
 export async function delegationFixture(

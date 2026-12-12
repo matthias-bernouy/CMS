@@ -1,4 +1,4 @@
-import { resourceRuntimeNamespace } from "@bernouy/ulvia-contracts/protocol";
+import { resourceRuntimeNamespace } from "@bernouy/ulvia-sources/language/protocol";
 
 /** Bounded real source compilation keeps the operation pending long enough to inspect its public state. */
 export function buildReadSources(namespace: string) {

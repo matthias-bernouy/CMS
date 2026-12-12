@@ -6,7 +6,7 @@ import { DENIED_READ } from "./context";
 import { prepareContractSwitch } from "./contracts";
 import type { UpgradeContext } from "./context";
 import type { CapabilityUsageEvidence } from "@bernouy/repository/providers/selections";
-import type { ContractSelection } from "@bernouy/ulvia-providers/selections";
+import type { ContractSelection } from "@bernouy/ulvia-sources/execution/selections";
 
 test("upgrade grant fixtures preserve required diagnostic consumers with real official contract definitions", async () => {
     const build = await compileOfficialFeatures();

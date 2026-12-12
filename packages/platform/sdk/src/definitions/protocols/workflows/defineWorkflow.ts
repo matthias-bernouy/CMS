@@ -1,5 +1,5 @@
 import type { WorkflowManifest } from "@bernouy/ulvia-workflows";
-import { canonicalizeIJson, parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson, parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
 
 /** Snapshot authored declarative data without filesystem, network or execution. Compile before publication. */
 export function defineWorkflow<const T extends WorkflowManifest>(definition: T): T {

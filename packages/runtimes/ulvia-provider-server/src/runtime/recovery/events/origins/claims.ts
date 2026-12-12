@@ -1,5 +1,5 @@
 import { z } from "@bernouy/ulvia-sdk";
-import { parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
+import { parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
 import type { FieldCrypto } from "@bernouy/envelope-crypto";
 import { EventsError } from "@bernouy/cms-events";
 const id = z.string().min(1).max(256);

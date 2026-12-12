@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
-import { admitContractRelease, resolveContract } from "@bernouy/ulvia-contracts";
+import { admitContractRelease, resolveContract } from "@bernouy/ulvia-sources/language";
 import { InMemoryReleaseCatalogue } from "repository/contracts/default-implementation/memory/InMemoryReleaseCatalogue";
-import { contractDocument } from "../../../../../platform/contracts/tests/support/fixtures";
+import { contractDocument } from "../../../../../platform/sources/tests/language/support/fixtures";
 
 const event = { id: "payment.succeeded", sensitive: false, schema: { type: "string", maxLength: 64 } };
 const release = (version: string, events: unknown[]) => admitContractRelease(contractDocument({ version, events }));

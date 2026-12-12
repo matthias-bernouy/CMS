@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { gatewayFailure } from "cms-gateway/provider/client/gatewayFailure";
 import { inputFailureResponse } from "@bernouy/cms-gateway/protocol";
-import { SchemaValueError } from "@bernouy/ulvia-contracts/schema";
+import { SchemaValueError } from "@bernouy/ulvia-sources/language/schema";
 
 test("provider clients retain localized gateway validation output and safe language metadata", async () => {
     const response = inputFailureResponse(

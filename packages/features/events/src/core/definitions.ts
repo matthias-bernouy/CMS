@@ -2,7 +2,7 @@ import type { EventOwner, EventReadScope } from "cms-events/interfaces/definitio
 import type { EventServices } from "cms-events/interfaces/services";
 import { eventHash, eventDefinitionDigest, pageSize } from "./identity";
 import { EventsError } from "./errors";
-export { isJsonEventSchema as jsonEventSchema } from "@bernouy/ulvia-contracts";
+export { isJsonEventSchema as jsonEventSchema } from "@bernouy/ulvia-sources/language";
 
 /** Stored definitions are immutable projections of admitted installed contracts, never authored schemas. */
 export class EventDefinitions {

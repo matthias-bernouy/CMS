@@ -1,5 +1,5 @@
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
-import { parseProviderRuntimeReportJson } from "@bernouy/ulvia-providers/installations";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
+import { parseProviderRuntimeReportJson } from "@bernouy/ulvia-sources/execution/installations";
 import { observeSignedProvider } from "../../../harness/clients/signed";
 import { responseBytes } from "../../../harness/transport/http";
 import { assertCondition, requireRecord } from "../../queries/types";

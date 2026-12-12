@@ -1,7 +1,7 @@
 import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { admitCollectionRelease } from "@bernouy/repository/collections";
 
 /** Synthetic metadata only: approximate the incident's volume without copying production documents. */

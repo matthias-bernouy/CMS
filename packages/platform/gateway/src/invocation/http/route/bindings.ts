@@ -1,5 +1,5 @@
-import { compileHttpBinding, capabilityBindings, matchPathTemplate } from "@bernouy/ulvia-contracts/bindings";
-import type { CompiledHttpBinding } from "@bernouy/ulvia-contracts/bindings";
+import { compileHttpBinding, capabilityBindings, matchPathTemplate } from "@bernouy/ulvia-sources/language/bindings";
+import type { CompiledHttpBinding } from "@bernouy/ulvia-sources/language/bindings";
 import type { GatewayTransportRequest } from "../../interfaces/Invocation";
 import { GatewayError } from "../../core/GatewayError";
 import type {

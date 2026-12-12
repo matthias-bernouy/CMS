@@ -6,13 +6,13 @@ import {
     parseContractRelease,
     parseContractReleaseJson,
     ReleaseValidationError,
-} from "@bernouy/ulvia-contracts";
+} from "@bernouy/ulvia-sources/language";
 import {
     capabilityDocument,
     contractDocument,
     objectSchema,
     stringSchema,
-} from "../../../../../platform/contracts/tests/support/fixtures";
+} from "../../../../../platform/sources/tests/language/support/fixtures";
 
 describe("contract release parsing", () => {
     test("returns a normalized immutable contract release", () => {

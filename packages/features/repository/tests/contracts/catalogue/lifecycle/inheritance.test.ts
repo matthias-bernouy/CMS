@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { admitContractRelease } from "@bernouy/ulvia-contracts";
+import { admitContractRelease } from "@bernouy/ulvia-sources/language";
 import { InMemoryReleaseCatalogue } from "repository/contracts/default-implementation/memory/InMemoryReleaseCatalogue";
 import { publishContractSet } from "repository/contracts/core/catalogue/publishContractSet";
 import {
@@ -7,7 +7,7 @@ import {
     contractDocument,
     objectSchema,
     stringSchema,
-} from "../../../../../../platform/contracts/tests/support/fixtures";
+} from "../../../../../../platform/sources/tests/language/support/fixtures";
 
 test("changing an exact parent cannot hide an incompatible inherited capability", async () => {
     const catalogue = new InMemoryReleaseCatalogue();

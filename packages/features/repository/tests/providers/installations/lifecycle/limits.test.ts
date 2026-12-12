@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { DEFAULT_PROVIDER_INSTALLATION_LIMITS } from "@bernouy/ulvia-providers/installations";
+import { DEFAULT_PROVIDER_INSTALLATION_LIMITS } from "@bernouy/ulvia-sources/execution/installations";
 import { installationWorkflow } from "./fixtures";
 
 describe("installation approval document budgets", () => {

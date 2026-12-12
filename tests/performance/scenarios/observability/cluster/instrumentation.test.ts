@@ -5,7 +5,7 @@ import { DefaultProviderCapabilityDispatcher, mountOperatorCapabilities } from "
 import { compileOfficialFeatures } from "@bernouy/ulvia-provider/build";
 import { registerOfficialFeatures } from "@bernouy/ulvia-provider/capabilities";
 import type { UlviaProviderInstanceRuntime } from "@bernouy/ulvia-provider";
-import type { ProviderManifestDigest } from "@bernouy/ulvia-providers";
+import type { ProviderManifestDigest } from "@bernouy/ulvia-sources/execution";
 import { instrumentPublicBinding } from "../../../harness/instrumentation/public";
 import { instrumentDispatcher } from "../../../harness/instrumentation/dispatch";
 import { traceFile } from "../../../harness/instrumentation/records";

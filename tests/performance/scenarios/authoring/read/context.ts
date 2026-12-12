@@ -1,4 +1,4 @@
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { randomUUID } from "node:crypto";
 import { repositoryApi } from "../../../../integration/instance/repository/client";
 import { scenarioClient } from "../../../harness/clients/session";

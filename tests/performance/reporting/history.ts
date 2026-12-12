@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
+import { parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
 import { renderReport } from "./html";
 import { realDirectory, regularBytes } from "./storage/io";
 import type { Comparison, RunReport } from "./types";

@@ -1,5 +1,5 @@
-import { resolveContract } from "@bernouy/ulvia-contracts";
-import type { AdmittedContractRelease } from "@bernouy/ulvia-contracts";
+import { resolveContract } from "@bernouy/ulvia-sources/language";
+import type { AdmittedContractRelease } from "@bernouy/ulvia-sources/language";
 import type { SourceReleaseReader } from "ulvia-sources/interfaces/SourceAdmission";
 import { sourceExecutionProjection } from "../projections";
 

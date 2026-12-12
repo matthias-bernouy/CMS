@@ -1,4 +1,4 @@
-import { admitContractBundleJson } from "@bernouy/ulvia-contracts";
+import { admitContractBundleJson } from "@bernouy/ulvia-sources/language";
 import snapshots from "./contracts.json";
 import type { FormsV1Version } from "./convert";
 export async function formsMigrationContracts() {

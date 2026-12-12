@@ -1,7 +1,7 @@
-import { admitContractBundle, resolveContract } from "@bernouy/ulvia-contracts";
-import type { AdmittedContractRelease } from "@bernouy/ulvia-contracts";
-import { verifySpecialization } from "@bernouy/ulvia-contracts/catalogue";
-import type { ContractReleaseReader } from "@bernouy/ulvia-contracts/catalogue";
+import { admitContractBundle, resolveContract } from "@bernouy/ulvia-sources/language";
+import type { AdmittedContractRelease } from "@bernouy/ulvia-sources/language";
+import { verifySpecialization } from "@bernouy/ulvia-sources/language/catalogue";
+import type { ContractReleaseReader } from "@bernouy/ulvia-sources/language/catalogue";
 import type { FeatureDefinition } from "ulvia-sdk/interfaces/features";
 import { compileFixtures } from "ulvia-sdk/compiler/contracts/fixtures";
 import { compileDocuments } from "ulvia-sdk/compiler/contracts/documents";

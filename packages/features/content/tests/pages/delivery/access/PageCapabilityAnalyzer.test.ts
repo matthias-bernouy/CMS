@@ -1,4 +1,4 @@
-import { satisfiesVersionRange } from "@bernouy/ulvia-contracts/compatibility";
+import { satisfiesVersionRange } from "@bernouy/ulvia-sources/language/compatibility";
 import { expect, test } from "bun:test";
 import type { TPage } from "@bernouy/content/rendering";
 import { PageCapabilityAnalyzer, pageRequiresCapabilityAnalysis } from "@bernouy/content/public-delivery";

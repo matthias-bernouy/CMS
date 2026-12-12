@@ -1,14 +1,14 @@
-import type { CapabilityDefinition } from "@bernouy/ulvia-contracts";
-import type { CapabilityOperationHandle } from "@bernouy/ulvia-contracts/protocol";
+import type { CapabilityDefinition } from "@bernouy/ulvia-sources/language";
+import type { CapabilityOperationHandle } from "@bernouy/ulvia-sources/language/protocol";
 import type {
     ProviderHandlerOptions,
     ProviderCapabilityInvocationContext,
     ProviderSchemaResolution,
     SchemaVersionStore,
 } from "@bernouy/cms-gateway/provider/server";
-import type { AdmittedProviderManifest } from "@bernouy/ulvia-providers";
+import type { AdmittedProviderManifest } from "@bernouy/ulvia-sources/execution";
 import type { CapabilityFailure } from "ulvia-sdk/definitions/errors";
-import type { ResolvedContract } from "@bernouy/ulvia-contracts";
+import type { ResolvedContract } from "@bernouy/ulvia-sources/language";
 
 export interface KeyedExecution {
     readonly providerId: string;

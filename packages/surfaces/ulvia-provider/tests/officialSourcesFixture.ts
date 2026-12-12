@@ -3,7 +3,7 @@ import { resolve, join } from "node:path";
 import { SourceExecutionRepository } from "@bernouy/repository/sources/execution";
 import { sourceExecutionProjection } from "@bernouy/ulvia-sources/execution";
 import { InMemoryReleaseCatalogue, publishContractSet } from "@bernouy/repository/contracts/catalogue";
-import { admitProviderManifestJson } from "@bernouy/ulvia-providers";
+import { admitProviderManifestJson } from "@bernouy/ulvia-sources/execution";
 import type { CollectionRepositorySource } from "@bernouy/repository/collections/sources";
 
 const root = resolve(import.meta.dir, "../../../runtimes/ulvia-cli/dist/bootstrap/repository");

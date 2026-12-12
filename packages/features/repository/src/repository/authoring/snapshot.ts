@@ -1,6 +1,6 @@
 import { SourcePathIndex } from "./preparations/source/paths";
 import { AUTHORING_SOURCE_LIMITS } from "./preparations/source/limits";
-import { parseStrictJson, canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { parseStrictJson, canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import type { RepositoryArtifactKind } from "../publication/types";
 
 export const COLLECTION_SOURCE_DIRECTORIES: readonly string[] = Object.freeze([

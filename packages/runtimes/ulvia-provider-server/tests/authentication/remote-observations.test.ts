@@ -1,4 +1,4 @@
-import type { ProviderManifest } from "@bernouy/ulvia-providers";
+import type { ProviderManifest } from "@bernouy/ulvia-sources/execution";
 import { expect, test } from "bun:test";
 import { gatewayRoute } from "../../../../../tests/integration/gateway/fixtures";
 import { RefreshingProviderRoutes } from "../../src/runtime/gateway/providers/RefreshingProviderRoutes";

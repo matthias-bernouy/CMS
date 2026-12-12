@@ -1,6 +1,6 @@
 import { expect, spyOn, test } from "bun:test";
 import { join } from "node:path";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { admitCollectionReleaseJson } from "repository/collections/core/admission/admitCollectionRelease";
 import { LocalCollectionRepository } from "repository/repository/filesystem/artifacts/collections";
 import { sourceFixture } from "../../../../../../../tests/fixtures/repository/sourceBuild";

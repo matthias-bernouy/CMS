@@ -1,5 +1,5 @@
-import { isResourceId, resourcePublisher, resourceName } from "@bernouy/ulvia-contracts/protocol";
-import { documentationPath } from "@bernouy/ulvia-contracts/documentation";
+import { isResourceId, resourcePublisher, resourceName } from "@bernouy/ulvia-sources/language/protocol";
+import { documentationPath } from "@bernouy/ulvia-sources/language/documentation";
 import { RepositoryRequestError } from "../../core/errors";
 import { createHash } from "node:crypto";
 import { readFile, readdir } from "node:fs/promises";
@@ -7,7 +7,7 @@ import { dirname, join } from "node:path";
 import { stat, lstat } from "node:fs/promises";
 import { ensureDurableDirectory } from "../core/durable";
 import { listDirectories, writeImmutableFile } from "../core/immutableFiles";
-import { isRepositoryIdentifier } from "@bernouy/ulvia-contracts/compatibility";
+import { isRepositoryIdentifier } from "@bernouy/ulvia-sources/language/compatibility";
 
 export type ArtifactType = "contracts" | "providers" | "workflows" | "sources";
 export type StoredArtifact = {

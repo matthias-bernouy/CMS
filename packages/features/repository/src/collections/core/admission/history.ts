@@ -4,7 +4,7 @@ import {
     isSemVerPrerelease,
     semVerMajor,
     semVerReleaseTarget,
-} from "@bernouy/ulvia-contracts/compatibility";
+} from "@bernouy/ulvia-sources/language/compatibility";
 import type { CollectionRelease } from "../../interfaces/CollectionRelease";
 import { collectionUpgradeBreakingResources } from "../../installations/core/upgradeCompatibility";
 import {

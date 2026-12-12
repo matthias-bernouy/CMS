@@ -4,7 +4,7 @@ import { AUTHORING_SOURCE_LIMITS, CONTRACT_SOURCE_ASSET_LIMITS } from "../prepar
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { PREPARATION_TTL_MS } from "../preparations/limits";
-import { isResourceId, resourceName, parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
+import { isResourceId, resourceName, parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
 import type { CollectionPublisher } from "../CollectionAuthoring";
 import type { AuthoringHost } from "../preparations/prepare";
 import {

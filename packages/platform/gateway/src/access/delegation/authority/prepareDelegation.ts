@@ -8,7 +8,7 @@ import { DELEGATION_LIMITS } from "../limits";
 import { fingerprint, selectionFingerprint, ticketHash } from "../ticket";
 import { actorMayInvoke, denied, implementation, isDelegationActor } from "../validation";
 import { randomBytes } from "node:crypto";
-import { capabilityGranted } from "@bernouy/ulvia-providers/selections";
+import { capabilityGranted } from "@bernouy/ulvia-sources/execution/selections";
 import { providerInstallationFingerprint } from "../../providers/credentials";
 import { GatewayError } from "cms-gateway/invocation/core/GatewayError";
 

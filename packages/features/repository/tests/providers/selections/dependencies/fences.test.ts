@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { planContractSelections } from "@bernouy/ulvia-providers/selections";
+import { planContractSelections } from "@bernouy/ulvia-sources/execution/selections";
 import { CatalogueSelectionDependencies } from "repository/providers/selections/default-implementation/CatalogueSelectionDependencies";
 import { InMemoryContractSelectionStore } from "repository/providers/selections/default-implementation/InMemoryContractSelectionStore";
 import { captureFixture } from "./fixture";

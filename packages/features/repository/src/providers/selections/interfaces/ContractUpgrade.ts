@@ -1,6 +1,6 @@
-import type { SelectionAuthority } from "@bernouy/ulvia-providers/selections";
-import type { ContractSelection } from "@bernouy/ulvia-providers/selections";
-import type { CapabilityGrantPolicy } from "@bernouy/ulvia-providers/selections";
+import type { SelectionAuthority } from "@bernouy/ulvia-sources/execution/selections";
+import type { ContractSelection } from "@bernouy/ulvia-sources/execution/selections";
+import type { CapabilityGrantPolicy } from "@bernouy/ulvia-sources/execution/selections";
 
 export type CapabilityUsageEvidence = Readonly<{
     contracts?: readonly Readonly<{ contractId: string; location: string }>[];

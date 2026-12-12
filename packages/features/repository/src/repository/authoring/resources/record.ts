@@ -2,7 +2,12 @@ import { AUTHORING_SOURCE_LIMITS } from "../preparations/source/limits";
 import { readFile, stat, open } from "node:fs/promises";
 import { constants } from "node:fs";
 import { join } from "node:path";
-import { isResourceId, resourcePublisher, resourceName, parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
+import {
+    isResourceId,
+    resourcePublisher,
+    resourceName,
+    parseStrictJson,
+} from "@bernouy/ulvia-sources/language/protocol";
 import { RepositoryRequestError } from "../../core/errors";
 import { sourceDigest, MAX_PREPARATION_RECORD_BYTES } from "../preparations/record";
 import { parseSourceSnapshot } from "../snapshot";

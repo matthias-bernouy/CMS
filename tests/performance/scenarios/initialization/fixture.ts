@@ -8,7 +8,7 @@ import { assertCondition, requireRecord } from "../queries/types";
 import { bootstrapDataset, datasetPublisher } from "./datasets";
 import type { Dataset } from "./datasets";
 import type { QueryEnvironment } from "../queries/execute";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { expectedAfterRestarts } from "./state";
 import { restoreAdministration } from "../../fixtures/administration/restore";
 

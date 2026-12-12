@@ -1,5 +1,5 @@
 import { discoveryPeer } from "./peer";
-import { compareSemVer, releaseChannel } from "@bernouy/ulvia-contracts/compatibility";
+import { compareSemVer, releaseChannel } from "@bernouy/ulvia-sources/language/compatibility";
 import { afterEach } from "bun:test";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -8,7 +8,7 @@ import { FilesystemRepositoryCatalogueIndex } from "repository/repository/filesy
 import { RecipeProjections } from "repository/repository/filesystem/artifacts/discovery/projections";
 import { LocalRepositoryYanks } from "repository/repository/filesystem/yanks";
 import { createHash } from "node:crypto";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import {
     admitCollectionRelease,
     collectionBrowserRiskDigest,

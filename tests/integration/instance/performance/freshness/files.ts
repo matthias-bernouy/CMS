@@ -1,5 +1,5 @@
 import { expect } from "bun:test";
-import { resourceRuntimeNamespace } from "@bernouy/ulvia-contracts/protocol";
+import { resourceRuntimeNamespace } from "@bernouy/ulvia-sources/language/protocol";
 import { cachedPage, publishPage, type Connection } from "./context";
 import { verifyFileIsolation } from "./fileIsolation";
 import type { FileIsolationTarget } from "./fileIsolation";

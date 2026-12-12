@@ -1,5 +1,5 @@
 import type { GatewaySchemaVersions } from "@bernouy/cms-gateway";
-import type { CatalogueContractRelease } from "@bernouy/ulvia-contracts/catalogue";
+import type { CatalogueContractRelease } from "@bernouy/ulvia-sources/language/catalogue";
 import type {
     ProviderCommandPreparation,
     ProviderMachinePreparation,

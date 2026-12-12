@@ -1,7 +1,10 @@
 import { materializeWorkflowCapability } from "workflows/core/compiler/schemaResolution";
-import { applySchemaBindings } from "@bernouy/ulvia-contracts/resolution";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
-import { firstSchemaSubsetViolation, firstProjectedOutputViolation } from "@bernouy/ulvia-contracts/compatibility";
+import { applySchemaBindings } from "@bernouy/ulvia-sources/language/resolution";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
+import {
+    firstSchemaSubsetViolation,
+    firstProjectedOutputViolation,
+} from "@bernouy/ulvia-sources/language/compatibility";
 import type { WorkflowCapability, WorkflowContracts, WorkflowPlan } from "workflows/interfaces/definition";
 import type { WorkflowDiagnostic } from "workflows/interfaces/store";
 import { WorkflowError } from "workflows/core/errors";

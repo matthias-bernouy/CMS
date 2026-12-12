@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { admitProviderManifest } from "@bernouy/ulvia-providers";
-import type { ProviderManifestYank } from "@bernouy/ulvia-providers/catalogue";
+import { admitProviderManifest } from "@bernouy/ulvia-sources/execution";
+import type { ProviderManifestYank } from "@bernouy/ulvia-sources/execution/catalogue";
 import { manifestCatalogueFixture } from "./fixtures";
 
 describe("provider catalogue history", () => {

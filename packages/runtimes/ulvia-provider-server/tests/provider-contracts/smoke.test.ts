@@ -1,5 +1,5 @@
 import { officialContract } from "../../../../surfaces/ulvia-provider/tests/officialSourcesFixture";
-import { resourceName } from "@bernouy/ulvia-contracts/protocol";
+import { resourceName } from "@bernouy/ulvia-sources/language/protocol";
 import { expect, test } from "bun:test";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -10,8 +10,8 @@ import {
     MemoryProviderOperationStore,
     registerOfficialProviderCapabilities,
 } from "@bernouy/ulvia-provider";
-import { admitContractReleaseJson } from "@bernouy/ulvia-contracts";
-import { validateSchemaValue } from "@bernouy/ulvia-contracts/schema";
+import { admitContractReleaseJson } from "@bernouy/ulvia-sources/language";
+import { validateSchemaValue } from "@bernouy/ulvia-sources/language/schema";
 import { MemoryBlobStore } from "@bernouy/blob-store/memory";
 import { loadOfficialFeatures } from "@bernouy/ulvia-provider/capabilities";
 import { CmsFileWorkspace } from "../../src/runtime/stores/CmsFileWorkspace";

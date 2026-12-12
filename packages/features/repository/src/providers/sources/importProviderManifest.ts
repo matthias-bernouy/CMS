@@ -1,7 +1,7 @@
 import { importCanonicalSource } from "./imports/source";
 import type { SourceCatalogue } from "repository/exports/providers/sources/index";
-import { admitProviderManifestJson } from "@bernouy/ulvia-providers";
-import { parseProviderManifestJson } from "@bernouy/ulvia-providers";
+import { admitProviderManifestJson } from "@bernouy/ulvia-sources/execution";
+import { parseProviderManifestJson } from "@bernouy/ulvia-sources/execution";
 import type { ProviderManifestCatalogue } from "repository/providers/manifests/interfaces/ProviderManifestCatalogue";
 import type { ReleaseCatalogue } from "repository/exports/contracts/catalogue";
 import type { ProviderRepositorySource } from "./interfaces";

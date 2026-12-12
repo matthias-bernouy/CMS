@@ -1,5 +1,5 @@
 import type { DelegationContext } from "cms-gateway/access/delegation/interfaces";
-import type { ContractRelease } from "@bernouy/ulvia-contracts";
+import type { ContractRelease } from "@bernouy/ulvia-sources/language";
 import type { GatewayTransportRequest, GatewayTransportResponse } from "cms-gateway/invocation/interfaces/Invocation";
 
 export type ProviderInvocationOptions = Pick<

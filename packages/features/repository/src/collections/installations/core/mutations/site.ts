@@ -1,4 +1,4 @@
-import { validateSchemaValue } from "@bernouy/ulvia-contracts/schema";
+import { validateSchemaValue } from "@bernouy/ulvia-sources/language/schema";
 import type { CollectionStorage } from "../../interfaces/store";
 import { writeCollectionSiteState } from "../siteState";
 

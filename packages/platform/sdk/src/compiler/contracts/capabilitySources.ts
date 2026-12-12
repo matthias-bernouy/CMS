@@ -1,4 +1,4 @@
-import { DEFAULT_RELEASE_LIMITS } from "@bernouy/ulvia-contracts";
+import { DEFAULT_RELEASE_LIMITS } from "@bernouy/ulvia-sources/language";
 import type { CapabilitySource } from "ulvia-sdk/interfaces/capabilities";
 import type { FeatureDefinition } from "ulvia-sdk/interfaces/features";
 import { SdkDefinitionError } from "ulvia-sdk/schema/errors";

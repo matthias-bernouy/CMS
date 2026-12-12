@@ -1,4 +1,4 @@
-import { releaseChannel } from "@bernouy/ulvia-contracts/compatibility";
+import { releaseChannel } from "@bernouy/ulvia-sources/language/compatibility";
 import { fusedRanking, lexicalRanking, semanticRanking } from "@bernouy/text-search";
 import type { RepositorySearchQuery, RepositorySearchRow } from "../interfaces";
 

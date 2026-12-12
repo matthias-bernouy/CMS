@@ -1,8 +1,8 @@
-import { compareSemVer } from "@bernouy/ulvia-contracts/compatibility";
+import { compareSemVer } from "@bernouy/ulvia-sources/language/compatibility";
 import { sourceExecutionProjection } from "@bernouy/ulvia-sources/execution";
 import { admitSourceReleaseJson } from "@bernouy/ulvia-sources";
 import type { AdmittedSourceRelease } from "@bernouy/ulvia-sources";
-import { satisfiesVersionRange, parseVersionRange } from "@bernouy/ulvia-providers";
+import { satisfiesVersionRange, parseVersionRange } from "@bernouy/ulvia-sources/execution";
 import type { SourceCatalogue } from "./interfaces";
 import { assertSourceEvolution, sourceCoordinate } from "./evolution";
 

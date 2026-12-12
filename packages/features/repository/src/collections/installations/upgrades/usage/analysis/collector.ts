@@ -1,4 +1,4 @@
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import type { UsageReference } from "../interfaces";
 
 export const USAGE_LIMITS = Object.freeze({

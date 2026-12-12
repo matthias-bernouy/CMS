@@ -1,5 +1,5 @@
 import { loadOfficialFeatures } from "@bernouy/ulvia-provider/capabilities";
-import { verifyStoredProviderManifestJson } from "@bernouy/ulvia-providers";
+import { verifyStoredProviderManifestJson } from "@bernouy/ulvia-sources/execution";
 import { bundledBootstrapSources } from "../../../../src/runtime/instances/system/bootstrap";
 import { ProviderExecutionSupport } from "../../../../src/runtime/instances/system/execution/validation/support";
 

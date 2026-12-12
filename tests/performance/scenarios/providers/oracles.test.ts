@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { parseVersionRange } from "@bernouy/ulvia-providers";
+import { parseVersionRange } from "@bernouy/ulvia-sources/execution";
 import { officialCapabilityInventory } from "../../capabilities/inventory";
 import { auditPlan, coverageMatrix } from "../../capabilities/coverage";
 import { settingsTenants } from "../content/settings/tenant";

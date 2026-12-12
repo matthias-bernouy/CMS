@@ -1,6 +1,6 @@
-import { DEFAULT_RELEASE_LIMITS } from "@bernouy/ulvia-contracts";
-import type { AdmittedContractRelease } from "@bernouy/ulvia-contracts";
-import { verifyEvolution } from "@bernouy/ulvia-contracts/validation";
+import { DEFAULT_RELEASE_LIMITS } from "@bernouy/ulvia-sources/language";
+import type { AdmittedContractRelease } from "@bernouy/ulvia-sources/language";
+import { verifyEvolution } from "@bernouy/ulvia-sources/language/validation";
 import { readHistoricalContracts } from "@bernouy/ulvia-provider/build";
 
 /** Validate against historical stable releases before producing any distribution artifacts. */

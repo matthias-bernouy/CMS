@@ -1,4 +1,4 @@
-import type { ProviderManifest } from "@bernouy/ulvia-providers";
+import type { ProviderManifest } from "@bernouy/ulvia-sources/execution";
 import type { SourceRelease, SourceRequirement, SourceReference } from "ulvia-sources/interfaces/SourceRelease";
 
 function record(value: unknown, name: string, optional = false): Record<string, unknown> | undefined {

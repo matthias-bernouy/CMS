@@ -1,10 +1,10 @@
 import type { Collection } from "mongodb";
-import { deepFreeze } from "@bernouy/ulvia-contracts/protocol";
-import type { AdmittedProviderManifest, ProviderManifestDigest } from "@bernouy/ulvia-providers";
-import { verifyProviderManifestAdmission } from "@bernouy/ulvia-providers/validation";
-import { ProviderManifestValidationError } from "@bernouy/ulvia-providers";
-import type { ProviderManifestLimits } from "@bernouy/ulvia-providers";
-import type { CatalogueProviderManifest, ProviderManifestYank } from "@bernouy/ulvia-providers/catalogue";
+import { deepFreeze } from "@bernouy/ulvia-sources/language/protocol";
+import type { AdmittedProviderManifest, ProviderManifestDigest } from "@bernouy/ulvia-sources/execution";
+import { verifyProviderManifestAdmission } from "@bernouy/ulvia-sources/execution/validation";
+import { ProviderManifestValidationError } from "@bernouy/ulvia-sources/execution";
+import type { ProviderManifestLimits } from "@bernouy/ulvia-sources/execution";
+import type { CatalogueProviderManifest, ProviderManifestYank } from "@bernouy/ulvia-sources/execution/catalogue";
 
 export interface ManifestVersionEntry {
     readonly version: string;

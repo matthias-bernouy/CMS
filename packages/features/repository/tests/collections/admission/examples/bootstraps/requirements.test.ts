@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { admitCollectionRelease } from "repository/collections/core/admission/admitCollectionRelease";
-import { admitContractRelease } from "@bernouy/ulvia-contracts";
+import { admitContractRelease } from "@bernouy/ulvia-sources/language";
 import { InMemoryReleaseCatalogue } from "repository/contracts/default-implementation/memory/InMemoryReleaseCatalogue";
 import { bootstrapCollection } from "./fixture";
 

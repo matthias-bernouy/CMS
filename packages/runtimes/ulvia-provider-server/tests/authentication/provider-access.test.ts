@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
-import { admitProviderManifest } from "@bernouy/ulvia-providers";
-import { admitContractRelease } from "@bernouy/ulvia-contracts";
-import { validateSchemaValue } from "@bernouy/ulvia-contracts/schema";
+import { admitProviderManifest } from "@bernouy/ulvia-sources/execution";
+import { admitContractRelease } from "@bernouy/ulvia-sources/language";
+import { validateSchemaValue } from "@bernouy/ulvia-sources/language/schema";
 import { providerSite, siteId } from "../../../../features/repository/tests/providers/workflows/fixtures";
 import { contractDocument } from "../../../../features/repository/tests/providers/support/fixtures";
 import { providerAdministration } from "../../src/runtime/gateway/providers/administration";

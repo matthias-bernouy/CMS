@@ -1,6 +1,6 @@
-import type { ContractReleaseReader } from "@bernouy/ulvia-contracts/catalogue";
-import { resolveContract } from "@bernouy/ulvia-contracts";
-import { satisfiesVersionRange } from "@bernouy/ulvia-contracts/compatibility";
+import type { ContractReleaseReader } from "@bernouy/ulvia-sources/language/catalogue";
+import { resolveContract } from "@bernouy/ulvia-sources/language";
+import { satisfiesVersionRange } from "@bernouy/ulvia-sources/language/compatibility";
 import type { WorkflowManifest } from "workflows/interfaces/manifest";
 import { workflowIssue } from "../errors";
 

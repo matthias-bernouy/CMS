@@ -1,10 +1,10 @@
-import { SchemaResolutionError } from "@bernouy/ulvia-contracts/resolution";
-import { SchemaValueError } from "@bernouy/ulvia-contracts/schema";
+import { SchemaResolutionError } from "@bernouy/ulvia-sources/language/resolution";
+import { SchemaValueError } from "@bernouy/ulvia-sources/language/schema";
 import { receiverSchemaResolution } from "cms-gateway/provider/resolution/receiver";
 import type { SchemaVersionStore } from "cms-gateway/provider/resolution/interfaces";
 import { runWithTraceContext } from "@bernouy/logging/tracing";
-import { projectSchemaValue, validateSchemaValue } from "@bernouy/ulvia-contracts/schema";
-import { parseCapabilityOperationHandle } from "@bernouy/ulvia-contracts/protocol";
+import { projectSchemaValue, validateSchemaValue } from "@bernouy/ulvia-sources/language/schema";
+import { parseCapabilityOperationHandle } from "@bernouy/ulvia-sources/language/protocol";
 import type { ProviderInvocationClaims } from "cms-gateway/protocol/ProviderInvocationToken";
 import { inputFailureResponse } from "cms-gateway/protocol/http/inputFailure";
 import { RequestBodyTooLargeError } from "@bernouy/http-runner";

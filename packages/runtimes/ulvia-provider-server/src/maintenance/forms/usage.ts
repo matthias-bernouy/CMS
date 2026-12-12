@@ -5,7 +5,7 @@ import { MongoContentRepository } from "@bernouy/content/mongo";
 import { validateCapabilityUsage } from "@bernouy/repository/providers/selections";
 import { workflowUsage } from "@bernouy/workflows/mongo";
 import type { Db } from "mongodb";
-import type { StoredContractSelections } from "@bernouy/ulvia-providers/selections";
+import type { StoredContractSelections } from "@bernouy/ulvia-sources/execution/selections";
 import type { previewSelection } from "./preview";
 import type { migrationStores } from "./stores";
 export async function inspectConsumers(

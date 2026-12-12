@@ -2,7 +2,7 @@ import * as installationMutations from "workflows/application/installations/muta
 import * as installationQueries from "workflows/application/installations/queries";
 import * as installationPublication from "workflows/application/installations/publication";
 import { defineFeature, z } from "@bernouy/ulvia-sdk";
-import { SchemaValueError } from "@bernouy/ulvia-contracts/schema";
+import { SchemaValueError } from "@bernouy/ulvia-sources/language/schema";
 import * as definitions from "workflows/application/definitions";
 import * as triggers from "workflows/application/triggers";
 import * as runs from "workflows/application/runs";

@@ -1,7 +1,10 @@
-import { timestamp, assertMaxAge } from "@bernouy/ulvia-providers/validation";
+import { timestamp, assertMaxAge } from "@bernouy/ulvia-sources/execution/validation";
 import type { ProviderInstallationCandidate } from "repository/providers/installations/interfaces/ProviderInstallationStore";
-import type { ProviderInstallationScope, StoredProviderInstallation } from "@bernouy/ulvia-providers/installations";
-import { ProviderInstallationWorkflowError } from "@bernouy/ulvia-providers/installations";
+import type {
+    ProviderInstallationScope,
+    StoredProviderInstallation,
+} from "@bernouy/ulvia-sources/execution/installations";
+import { ProviderInstallationWorkflowError } from "@bernouy/ulvia-sources/execution/installations";
 
 export function installationScope(record: StoredProviderInstallation): ProviderInstallationScope {
     return { installationId: record.installation.id, siteId: record.installation.siteId };

@@ -1,10 +1,13 @@
 import { expect, test } from "bun:test";
-import { admitContractRelease, resolveContract } from "@bernouy/ulvia-contracts";
+import { admitContractRelease, resolveContract } from "@bernouy/ulvia-sources/language";
 import { InMemoryReleaseCatalogue } from "repository/contracts/default-implementation/memory/InMemoryReleaseCatalogue";
 import { planContractPublications } from "repository/contracts/core/catalogue/planPublications";
 import { MongoReleaseCatalogue } from "repository/contracts/default-implementation/mongo/MongoReleaseCatalogue";
 import { fakeCatalogueDb } from "../../../support/fakeCatalogueDb";
-import { capabilityDocument, contractDocument } from "../../../../../../platform/contracts/tests/support/fixtures";
+import {
+    capabilityDocument,
+    contractDocument,
+} from "../../../../../../platform/sources/tests/language/support/fixtures";
 
 test.each(["memory", "mongo"])(
     "%s supports deprecation toward an inherited replacement before major removal",

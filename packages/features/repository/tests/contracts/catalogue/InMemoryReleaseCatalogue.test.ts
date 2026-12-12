@@ -1,12 +1,12 @@
 import { describe, expect, test } from "bun:test";
-import { admitContractRelease, DEFAULT_RELEASE_LIMITS } from "@bernouy/ulvia-contracts";
+import { admitContractRelease, DEFAULT_RELEASE_LIMITS } from "@bernouy/ulvia-sources/language";
 import { InMemoryReleaseCatalogue } from "repository/contracts/default-implementation/memory/InMemoryReleaseCatalogue";
 import {
     capabilityDocument,
     contractDocument,
     objectSchema,
     stringSchema,
-} from "../../../../../platform/contracts/tests/support/fixtures";
+} from "../../../../../platform/sources/tests/language/support/fixtures";
 
 describe("InMemoryReleaseCatalogue", () => {
     test("publishes and resolves only admitted immutable releases", async () => {

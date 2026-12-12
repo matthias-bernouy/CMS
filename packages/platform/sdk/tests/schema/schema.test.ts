@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { contractString, z } from "@bernouy/ulvia-sdk";
 import { compileSchema } from "@bernouy/ulvia-sdk/build";
-import { validateSchemaValue } from "@bernouy/ulvia-contracts/schema";
+import { validateSchemaValue } from "@bernouy/ulvia-sources/language/schema";
 
 function sameAcceptance(schema: z.ZodType, values: readonly unknown[]): void {
     const compiled = compileSchema(schema);

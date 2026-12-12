@@ -1,6 +1,6 @@
 import { officialSnapshot } from "../officialSourcesFixture";
 import { expect, test } from "bun:test";
-import { capabilityBindings } from "@bernouy/ulvia-contracts/bindings";
+import { capabilityBindings } from "@bernouy/ulvia-sources/language/bindings";
 
 test("the complete official inventory exposes HTTP only and contains no withdrawn connection or tool lookups", async () => {
     const seen = new Set<string>();

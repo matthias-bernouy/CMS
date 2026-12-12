@@ -1,7 +1,7 @@
 import { CmsDocumentation } from "@bernouy/documentation";
 import type { DocumentationEmbeddings, DocumentationScope } from "@bernouy/documentation";
 import { MongoDocumentationVectors } from "@bernouy/documentation/mongo";
-import type { AdmittedContractRelease } from "@bernouy/ulvia-contracts";
+import type { AdmittedContractRelease } from "@bernouy/ulvia-sources/language";
 import type { ProviderStores } from "../../stores/providerStores";
 
 export async function createInstanceDocumentation(

@@ -1,4 +1,4 @@
-import { deepFreeze } from "@bernouy/ulvia-contracts/protocol";
+import { deepFreeze } from "@bernouy/ulvia-sources/language/protocol";
 import supported from "../../../../../../dist/generated/supported-releases.json";
 
 export type ExecutionRelease = Readonly<{ contractId: string; version: string; digest: string }>;

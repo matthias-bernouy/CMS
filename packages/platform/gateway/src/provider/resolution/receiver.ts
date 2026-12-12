@@ -3,9 +3,9 @@ import {
     parseSchemaDescriptor,
     SchemaResolutionError,
     containsResolvedSchema,
-} from "@bernouy/ulvia-contracts/resolution";
-import { parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
-import { validateSchemaValue } from "@bernouy/ulvia-contracts/schema";
+} from "@bernouy/ulvia-sources/language/resolution";
+import { parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
+import { validateSchemaValue } from "@bernouy/ulvia-sources/language/schema";
 import type { ProviderInvocationClaims } from "cms-gateway/protocol/ProviderInvocationToken";
 import type {
     ProviderCapabilityDispatcher,
@@ -14,8 +14,8 @@ import type {
 import { ProviderCapabilityResponse, ProviderResourceResponse } from "cms-gateway/provider/server/dispatch/responses";
 import type { ProviderRoute } from "cms-gateway/provider/server/transport/routes";
 import type { SchemaVersionStore } from "./interfaces";
-import type { CapabilityDefinition } from "@bernouy/ulvia-contracts";
-import type { UlviaSchema } from "@bernouy/ulvia-contracts/schema";
+import type { CapabilityDefinition } from "@bernouy/ulvia-sources/language";
+import type { UlviaSchema } from "@bernouy/ulvia-sources/language/schema";
 
 export function receiverSchemaResolution(
     routes: readonly ProviderRoute[],

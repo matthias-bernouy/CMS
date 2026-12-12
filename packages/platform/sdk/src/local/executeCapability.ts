@@ -1,8 +1,12 @@
-import { parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
-import type { UlviaSchema } from "@bernouy/ulvia-contracts/schema";
-import { resolveSchema, containsResolvedSchema, parseSchemaDescriptor } from "@bernouy/ulvia-contracts/resolution";
-import { validateSchemaValue } from "@bernouy/ulvia-contracts/schema";
-import type { SchemaResolutionOptions } from "@bernouy/ulvia-contracts/resolution";
+import { parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
+import type { UlviaSchema } from "@bernouy/ulvia-sources/language/schema";
+import {
+    resolveSchema,
+    containsResolvedSchema,
+    parseSchemaDescriptor,
+} from "@bernouy/ulvia-sources/language/resolution";
+import { validateSchemaValue } from "@bernouy/ulvia-sources/language/schema";
+import type { SchemaResolutionOptions } from "@bernouy/ulvia-sources/language/resolution";
 import { compileCapability } from "ulvia-sdk/compiler/contracts/capabilities";
 import { ProviderCapabilityResponse } from "@bernouy/cms-gateway/provider/responses";
 import type { CapabilityOutput } from "ulvia-sdk/interfaces/capabilities";

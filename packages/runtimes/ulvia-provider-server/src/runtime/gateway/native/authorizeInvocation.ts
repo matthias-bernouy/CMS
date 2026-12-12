@@ -1,8 +1,8 @@
-import { deepFreeze } from "@bernouy/ulvia-contracts/protocol";
+import { deepFreeze } from "@bernouy/ulvia-sources/language/protocol";
 import type { ReleaseCatalogue } from "@bernouy/repository/contracts/catalogue";
-import { capabilityGranted, type ProviderExecutionStateReader } from "@bernouy/ulvia-providers/selections";
+import { capabilityGranted, type ProviderExecutionStateReader } from "@bernouy/ulvia-sources/execution/selections";
 import { providerInvocationIsCurrent, type ProviderInvocationClaims } from "@bernouy/cms-gateway/protocol";
-import type { ProviderRuntimeReport } from "@bernouy/ulvia-providers/installations";
+import type { ProviderRuntimeReport } from "@bernouy/ulvia-sources/execution/installations";
 import { prepareNativeContracts } from "./contracts";
 import { nativeInstallationMatches } from "./installation";
 

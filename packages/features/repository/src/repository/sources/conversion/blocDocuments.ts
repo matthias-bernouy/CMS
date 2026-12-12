@@ -1,5 +1,5 @@
 import { parseSourceSnapshot, canonicalSourceSnapshot } from "repository/repository/authoring/snapshot";
-import { parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
+import { parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
 export type BlocCategoryMapping = { category: string; subcategory?: string; tags?: readonly string[] };
 export type CollectionSourceConversionIssue = {
     path: string;

@@ -1,5 +1,5 @@
 import { writeSdkContractFixture } from "../authoredContractFixture";
-import { resourceName } from "@bernouy/ulvia-contracts/protocol";
+import { resourceName } from "@bernouy/ulvia-sources/language/protocol";
 import { expect, test } from "bun:test";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";

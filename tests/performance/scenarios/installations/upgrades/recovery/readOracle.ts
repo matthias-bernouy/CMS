@@ -1,4 +1,4 @@
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { assertCondition } from "../../../queries/types";
 
 /** Expected identities/revisions are fixture-owned; no successful reader response supplies its own business oracle. */

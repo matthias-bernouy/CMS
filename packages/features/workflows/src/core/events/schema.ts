@@ -1,7 +1,7 @@
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import type { EventDefinition } from "@bernouy/cms-events";
-import type { UlviaObjectSchema } from "@bernouy/ulvia-contracts/schema";
-import { SchemaResolutionError, containsResolvedSchema } from "@bernouy/ulvia-contracts/resolution";
+import type { UlviaObjectSchema } from "@bernouy/ulvia-sources/language/schema";
+import { SchemaResolutionError, containsResolvedSchema } from "@bernouy/ulvia-sources/language/resolution";
 import type { WorkflowDefinition, WorkflowContracts } from "workflows/interfaces/definition";
 import { requireExpression } from "../expressions/assignment";
 import { evaluateExpression } from "../expressions/evaluate";

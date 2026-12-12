@@ -3,7 +3,7 @@ import { installationsFeature } from "@bernouy/repository/features/installations
 import { mountInstallations } from "./mount";
 import { expect, test } from "bun:test";
 import { DefaultProviderCapabilityDispatcher } from "@bernouy/ulvia-provider";
-import { parseUlviaSchema, validateSchemaValue } from "@bernouy/ulvia-contracts/schema";
+import { parseUlviaSchema, validateSchemaValue } from "@bernouy/ulvia-sources/language/schema";
 
 const context = {
     siteId: "site:one",

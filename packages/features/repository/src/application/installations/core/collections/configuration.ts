@@ -6,7 +6,7 @@ import {
     MAX_CAPABILITY_JSON_BYTES,
     MAX_CAPABILITY_JSON_DEPTH,
     parseStrictJson,
-} from "@bernouy/ulvia-contracts/protocol";
+} from "@bernouy/ulvia-sources/language/protocol";
 import { InstallationError } from "repository/application/installations/core/errors";
 export function parseConfiguration(value: string): unknown {
     return parseStrictJson(new TextEncoder().encode(value), MAX_CAPABILITY_JSON_BYTES, MAX_CAPABILITY_JSON_DEPTH);

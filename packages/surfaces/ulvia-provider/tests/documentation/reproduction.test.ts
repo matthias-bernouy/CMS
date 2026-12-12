@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { resolve } from "node:path";
 import { CmsDocumentation } from "@bernouy/documentation";
 import { CapabilityClientCatalogue } from "@bernouy/cms-gateway/client";
-import { resourceName } from "@bernouy/ulvia-contracts/protocol";
+import { resourceName } from "@bernouy/ulvia-sources/language/protocol";
 import { DefaultProviderCapabilityDispatcher } from "@bernouy/ulvia-provider";
 import { mountInstallations } from "../execution/installations/mount";
 import { officialContract, resolvedContract, invokeHttp, bootstrap } from "../execution/messages/fixtures";

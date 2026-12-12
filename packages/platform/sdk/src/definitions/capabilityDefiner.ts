@@ -4,7 +4,7 @@ import type {
     CapabilityAuthorization,
 } from "ulvia-sdk/interfaces/execution";
 import type { z } from "zod";
-import type { CapabilityAccess, CapabilityBehavior } from "@bernouy/ulvia-contracts";
+import type { CapabilityAccess, CapabilityBehavior } from "@bernouy/ulvia-sources/language";
 import type { HttpCapabilityBinding } from "ulvia-sdk/interfaces/capabilities";
 import { SdkDefinitionError } from "ulvia-sdk/schema/errors";
 import type { CapabilityDefinition, CapabilityErrors } from "ulvia-sdk/interfaces/capabilities";

@@ -1,8 +1,8 @@
 import { isResourceId } from "@bernouy/resource-identity";
-import { isCanonicalSemVer } from "@bernouy/ulvia-contracts/compatibility";
-import { parseStrictJson, canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
-import { validateSchemaValue } from "@bernouy/ulvia-contracts/schema";
-import type { CapabilityDefinition } from "@bernouy/ulvia-contracts";
+import { isCanonicalSemVer } from "@bernouy/ulvia-sources/language/compatibility";
+import { parseStrictJson, canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
+import { validateSchemaValue } from "@bernouy/ulvia-sources/language/schema";
+import type { CapabilityDefinition } from "@bernouy/ulvia-sources/language";
 import type { EventMessage, EventReceipt } from "./interfaces";
 import { eventMessageSchema, eventReceiptSchema } from "./schema";
 

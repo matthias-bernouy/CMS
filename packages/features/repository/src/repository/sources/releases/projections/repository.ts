@@ -3,7 +3,7 @@ import { planSourcePublications } from "../plan";
 import { createHash } from "node:crypto";
 import { LocalArtifactFiles } from "repository/repository/filesystem/artifacts/files";
 import { admitSourceReleaseJson } from "@bernouy/ulvia-sources";
-import { admitProviderManifestJson } from "@bernouy/ulvia-providers";
+import { admitProviderManifestJson } from "@bernouy/ulvia-sources/execution";
 import { sourceExecutionProjection } from "@bernouy/ulvia-sources/execution";
 import { InMemoryReleaseCatalogue } from "repository/contracts/default-implementation/memory/InMemoryReleaseCatalogue";
 import type { AdmittedSourceRelease } from "@bernouy/ulvia-sources";

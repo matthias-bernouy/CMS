@@ -1,7 +1,7 @@
 import { beforeAll, afterAll, describe, expect, test } from "bun:test";
 import { createHash } from "node:crypto";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
-import { parseSchemaDescriptor } from "@bernouy/ulvia-contracts/resolution";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
+import { parseSchemaDescriptor } from "@bernouy/ulvia-sources/language/resolution";
 import { MongoSchemaVersions } from "@bernouy/cms-gateway/provider/schema-mongo";
 import { contentMongo } from "../../../../tests/integration/content/mongo";
 const enabled = process.env.ULVIA_RUN_EVENTS_MONGO === "1";

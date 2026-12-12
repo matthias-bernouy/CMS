@@ -1,6 +1,11 @@
 import { z } from "zod";
-import { canonicalizeIJson, parseStrictJson, isResourceId, resourcePublisher } from "@bernouy/ulvia-contracts/protocol";
-import { isCanonicalSemVer, parseVersionRange } from "@bernouy/ulvia-contracts/compatibility";
+import {
+    canonicalizeIJson,
+    parseStrictJson,
+    isResourceId,
+    resourcePublisher,
+} from "@bernouy/ulvia-sources/language/protocol";
+import { isCanonicalSemVer, parseVersionRange } from "@bernouy/ulvia-sources/language/compatibility";
 import type { WorkflowManifest } from "../../interfaces/manifest";
 import { parseWorkflow } from "../parse";
 import { workflowIssue } from "../errors";

@@ -1,4 +1,4 @@
-import type { CapabilityDefinition, ContractParentReference } from "@bernouy/ulvia-contracts";
+import type { CapabilityDefinition, ContractParentReference } from "@bernouy/ulvia-sources/language";
 
 export type Variant = "nominal" | "cold" | "warm" | "large" | "history" | "concurrent" | "invalidation";
 

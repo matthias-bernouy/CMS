@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import type { AdmittedWorkflowManifest } from "../../interfaces/manifest";
 import { parseWorkflowManifest } from "./parse";
 import { workflowOrder } from "../graph";

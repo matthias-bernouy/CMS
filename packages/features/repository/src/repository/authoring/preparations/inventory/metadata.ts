@@ -1,7 +1,7 @@
 import { constants } from "node:fs";
 import { open } from "node:fs/promises";
 import { join } from "node:path";
-import { isResourceId, parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
+import { isResourceId, parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
 import type { PreparationInventoryPage } from "repository/application/authoring/interfaces/AuthoringDtos";
 import { MAX_PREPARATION_RECORD_BYTES } from "../record";
 

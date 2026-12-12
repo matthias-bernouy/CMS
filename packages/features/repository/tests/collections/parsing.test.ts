@@ -16,7 +16,7 @@ import {
     parseCollectionReleaseJson,
 } from "repository/collections/core/parsing/parseCollectionRelease";
 import { resolveCollectionTranslation } from "repository/collections/core/texts/translationCatalogue";
-import { canonicalIJsonBytes } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalIJsonBytes } from "@bernouy/ulvia-sources/language/protocol";
 import { collectionDocument } from "./fixtures";
 
 describe("collection release parsing", () => {

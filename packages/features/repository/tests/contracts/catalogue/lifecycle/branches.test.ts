@@ -1,9 +1,12 @@
 import { expect, test } from "bun:test";
-import { admitContractRelease } from "@bernouy/ulvia-contracts";
+import { admitContractRelease } from "@bernouy/ulvia-sources/language";
 import { InMemoryReleaseCatalogue } from "repository/contracts/default-implementation/memory/InMemoryReleaseCatalogue";
 import { MongoReleaseCatalogue } from "repository/contracts/default-implementation/mongo/MongoReleaseCatalogue";
 import { fakeCatalogueDb } from "../../../support/fakeCatalogueDb";
-import { capabilityDocument, contractDocument } from "../../../../../../platform/contracts/tests/support/fixtures";
+import {
+    capabilityDocument,
+    contractDocument,
+} from "../../../../../../platform/sources/tests/language/support/fixtures";
 
 const extra = (access = "admin") =>
     capabilityDocument({

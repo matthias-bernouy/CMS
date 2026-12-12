@@ -11,7 +11,7 @@
     "dependencies": {
         "@bernouy/binary-media": "workspace:*",
         "@bernouy/text-search": "workspace:*",
-        "@bernouy/ulvia-contracts": "workspace:*"
+        "@bernouy/ulvia-sources": "workspace:*"
     },
     "peerDependencies": {
         "mongodb": "^7.6.0",
@@ -21,7 +21,6 @@
         "evaluate": "bun run tests/evaluation.ts"
     },
     "devDependencies": {
-        "@bernouy/text-embeddings": "workspace:*",
-        "@bernouy/ulvia-sources": "workspace:*"
+        "@bernouy/text-embeddings": "workspace:*"
     }
 }

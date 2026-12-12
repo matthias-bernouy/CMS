@@ -8,7 +8,7 @@ import { registerOfficialFeatures } from "@bernouy/ulvia-provider/capabilities";
 import { instrumentPublicBinding } from "./public";
 import { instrumentDispatcher } from "./dispatch";
 import { scope, traceFile } from "./records";
-import type { ProviderManifestDigest } from "@bernouy/ulvia-providers";
+import type { ProviderManifestDigest } from "@bernouy/ulvia-sources/execution";
 import type { UlviaProviderInstanceRuntime } from "@bernouy/ulvia-provider";
 
 class TestRunner extends BunRunner {

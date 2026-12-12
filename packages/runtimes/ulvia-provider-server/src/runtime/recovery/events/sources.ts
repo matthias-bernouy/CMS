@@ -1,4 +1,4 @@
-import { resolveContract } from "@bernouy/ulvia-contracts";
+import { resolveContract } from "@bernouy/ulvia-sources/language";
 import { EventDefinitions } from "@bernouy/cms-events";
 import type { EventServices } from "@bernouy/cms-events";
 import type { ProviderStores } from "../../stores/providerStores";

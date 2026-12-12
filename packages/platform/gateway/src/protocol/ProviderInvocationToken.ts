@@ -2,9 +2,9 @@ import { isResourceId } from "@bernouy/resource-identity";
 import { isTraceContext, type TraceContext } from "@bernouy/logging";
 import type { DelegationContext } from "cms-gateway/access/delegation/interfaces";
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
-import { isCanonicalSemVer } from "@bernouy/ulvia-contracts/compatibility";
-import { parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
-import { assertProviderConnectionToken } from "@bernouy/ulvia-providers/installations";
+import { isCanonicalSemVer } from "@bernouy/ulvia-sources/language/compatibility";
+import { parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
+import { assertProviderConnectionToken } from "@bernouy/ulvia-sources/execution/installations";
 
 const TOKEN_VERSION = 1;
 const MAX_TOKEN_BYTES = 4_096;

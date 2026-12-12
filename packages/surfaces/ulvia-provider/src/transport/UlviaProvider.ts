@@ -1,10 +1,10 @@
-import { parseProviderReportPath } from "@bernouy/ulvia-providers/installations";
+import { parseProviderReportPath } from "@bernouy/ulvia-sources/execution/installations";
 import type { SchemaVersionStore } from "@bernouy/cms-gateway/provider/server";
 import { retainResponseResource } from "@bernouy/http-runner";
 import type { HttpMethod, Runner } from "@bernouy/http-runner";
 import type { Logger } from "@bernouy/logging";
-import type { ResolvedContract } from "@bernouy/ulvia-contracts";
-import type { ProviderRuntimeReport } from "@bernouy/ulvia-providers/installations";
+import type { ResolvedContract } from "@bernouy/ulvia-sources/language";
+import type { ProviderRuntimeReport } from "@bernouy/ulvia-sources/execution/installations";
 import type { ProviderInvocationClaims } from "@bernouy/cms-gateway/protocol";
 import type { ProviderCapabilityRegistry } from "../dispatch/registry";
 import { createProviderContractRelay } from "./relay";

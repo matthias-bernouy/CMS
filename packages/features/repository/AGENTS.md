@@ -104,7 +104,7 @@ explicit offline migration/transfer tools and never an implicit Source fallback.
   `HEAD` is derived only from binary `GET`. HEAD errors encode their code and
   request ID in reserved `x-ulvia-error-code` and `x-ulvia-request-id`
   response headers, never a body. See the
-  [HTTP profile](../../platform/contracts/fixtures/protocol-v1/http-parameters.md).
+  [HTTP profile](../../platform/sources/fixtures/language/protocol-v1/http-parameters.md).
 - Capability mocks are validated examples, not executable provider responses.
   Binary mock leaves reference declared fixture assets by ID. Bundle admission
   verifies immutable bytes against declared size and SHA-256 before publication;

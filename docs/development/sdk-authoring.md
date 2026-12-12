@@ -49,7 +49,7 @@ transforms, unions, recursive schemas and unrepresentable checks reject with
 source paths. Readonly wrappers preserve emitted schemas. Literal enum unions
 remain inferred alongside explicit bounds. Omission differs from null;
 JavaScript `undefined` is not a wire value. Child adapters share node/depth
-budgets. The [contract model](../../packages/platform/contracts/src/README.md)
+budgets. The [contract model](../../packages/platform/sources/src/language/README.md)
 defines the underlying value and transport language.
 
 ## Documents and source assets

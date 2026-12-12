@@ -2,7 +2,7 @@ import { AUTHORING_SOURCE_LIMITS } from "../authoring/preparations/source/limits
 import { parseSourceSnapshot } from "../authoring/snapshot";
 import { RepositoryRequestError } from "../core/errors";
 import { isSha256Digest } from "@bernouy/binary-media";
-import { parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
+import { parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
 import { MAX_REPOSITORY_RESPONSE_BYTES } from "repository/repository-http/getBytes";
 import type { PublicationUploadManifest, RepositoryArtifactKind } from "./types";
 

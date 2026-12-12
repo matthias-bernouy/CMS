@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { stat, readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { resourceName, canonicalizeIJson, parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
+import { resourceName, canonicalizeIJson, parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
 import { validCollectionReference } from "repository/collections/sources/parseCatalogue";
 import { parseCollectionTranslations } from "repository/collections/core/texts/translationCatalogue";
 import type { VerifiedCollectionReleaseMetadata } from "repository/collections/interfaces/CollectionAdmission";

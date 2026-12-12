@@ -3,8 +3,8 @@ import {
     admitProviderManifest,
     DEFAULT_PROVIDER_MANIFEST_LIMITS,
     type AdmittedProviderManifest,
-} from "@bernouy/ulvia-providers";
-import { compareProviderManifests } from "@bernouy/ulvia-providers/compatibility";
+} from "@bernouy/ulvia-sources/execution";
+import { compareProviderManifests } from "@bernouy/ulvia-sources/execution/compatibility";
 import { manifestCatalogueFixture } from "../catalogue/fixtures";
 import { contractDocument, implementation, manifestDocument, releaseCatalogue } from "../../support/fixtures";
 

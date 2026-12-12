@@ -1,4 +1,4 @@
-import { admitContractRelease } from "@bernouy/ulvia-contracts";
+import { admitContractRelease } from "@bernouy/ulvia-sources/language";
 import { gatewayRoute } from "../fixtures";
 
 export async function handlerContract() {

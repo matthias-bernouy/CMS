@@ -1,7 +1,7 @@
 import { compileContract } from "@bernouy/ulvia-sdk/build";
 import { installationsFeature } from "@bernouy/repository/features/installations";
 import { mountInstallations } from "../installations/mount";
-import { parseUlviaSchema, validateSchemaValue } from "@bernouy/ulvia-contracts/schema";
+import { parseUlviaSchema, validateSchemaValue } from "@bernouy/ulvia-sources/language/schema";
 import { expect, test } from "bun:test";
 import {
     DefaultProviderCapabilityDispatcher,

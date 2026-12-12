@@ -1,4 +1,4 @@
-import { getProviderInstallationReadiness } from "@bernouy/ulvia-providers/installations";
+import { getProviderInstallationReadiness } from "@bernouy/ulvia-sources/execution/installations";
 import type { GatewayRoute } from "cms-gateway/invocation/interfaces/Invocation";
 import { GatewayError } from "cms-gateway/invocation/core/GatewayError";
 

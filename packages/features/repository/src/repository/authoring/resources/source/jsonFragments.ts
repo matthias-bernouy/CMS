@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
-import { DEFAULT_RELEASE_LIMITS } from "@bernouy/ulvia-contracts";
-import { parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
+import { DEFAULT_RELEASE_LIMITS } from "@bernouy/ulvia-sources/language";
+import { parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
 import { scanJsonSourceTree, type SourceFile } from "repository/repository/authoring/sourceTree";
 
 export type JsonSourceRecord = Readonly<{

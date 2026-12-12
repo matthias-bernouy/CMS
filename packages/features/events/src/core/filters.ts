@@ -1,4 +1,4 @@
-import { validateSchemaValue } from "@bernouy/ulvia-contracts/schema";
+import { validateSchemaValue } from "@bernouy/ulvia-sources/language/schema";
 import type { EventDefinition } from "cms-events/interfaces/definition";
 import { eventJson, eventHash } from "./identity";
 import { EventsError } from "./errors";

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import type { UlviaSchema } from "@bernouy/ulvia-contracts/schema";
+import type { UlviaSchema } from "@bernouy/ulvia-sources/language/schema";
 import {
     MemoryProviderOperationStore,
     ProviderOperationExecutor,

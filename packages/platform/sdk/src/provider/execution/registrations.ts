@@ -1,7 +1,7 @@
 import type { ProviderCapabilityInvocationContext, ProviderRoute } from "@bernouy/cms-gateway/provider/server";
 import type { ProviderOperationRegistration } from "ulvia-sdk/interfaces/runtime";
 import type { RuntimeCapabilityPlan } from "ulvia-sdk/compiler/plan";
-import { deepFreeze } from "@bernouy/ulvia-contracts/protocol";
+import { deepFreeze } from "@bernouy/ulvia-sources/language/protocol";
 
 type OperationEntry<Dependencies> = {
     readonly entry: RuntimeCapabilityPlan<Dependencies>;

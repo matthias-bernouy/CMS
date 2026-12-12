@@ -1,4 +1,4 @@
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import type { EventDefinitionSummary, EventDefinition } from "cms-events/interfaces/definition";
 import type { EventSubscription } from "cms-events/interfaces/subscription";
 export function definitionSummary(definition: EventDefinitionSummary) {

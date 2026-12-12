@@ -1,7 +1,7 @@
 import { ProviderCapabilityDispatchError } from "@bernouy/cms-gateway/provider/server";
 import type { ProviderRoute } from "@bernouy/cms-gateway/provider/server";
-import type { CapabilityDefinition, CapabilityErrorDefinition } from "@bernouy/ulvia-contracts";
-import { validateSchemaValue, projectSchemaValue } from "@bernouy/ulvia-contracts/schema";
+import type { CapabilityDefinition, CapabilityErrorDefinition } from "@bernouy/ulvia-sources/language";
+import { validateSchemaValue, projectSchemaValue } from "@bernouy/ulvia-sources/language/schema";
 import type { CapabilityFailure } from "ulvia-sdk/definitions/errors";
 import type { ProviderRegistrationOptions, CapabilityFailurePresentationContext } from "ulvia-sdk/interfaces/runtime";
 

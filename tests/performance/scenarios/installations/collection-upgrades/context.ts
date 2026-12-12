@@ -1,4 +1,4 @@
-import { resourceRuntimeNamespace, canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { resourceRuntimeNamespace, canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { operationCompletion } from "../../../harness/clients/operation";
 import { expectBodyRefusal } from "../../../harness/clients/refusal";
 import { collectionTarget } from "../resources";

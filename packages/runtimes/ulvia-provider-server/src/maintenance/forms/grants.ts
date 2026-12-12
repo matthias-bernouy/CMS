@@ -1,6 +1,6 @@
-import { parseCapabilityGrants } from "@bernouy/ulvia-providers/selections";
-import type { StoredContractSelections } from "@bernouy/ulvia-providers/selections";
-import type { ContractRelease } from "@bernouy/ulvia-contracts";
+import { parseCapabilityGrants } from "@bernouy/ulvia-sources/execution/selections";
+import type { StoredContractSelections } from "@bernouy/ulvia-sources/execution/selections";
+import type { ContractRelease } from "@bernouy/ulvia-sources/language";
 /** Retiring an identifier must never reopen its replacement when the old action was denied. */
 export function migrationGrants(
     selected: StoredContractSelections,

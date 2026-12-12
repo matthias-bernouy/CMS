@@ -1,6 +1,6 @@
 import type { GatewayPinnedArtifacts } from "./GatewayPinnedArtifacts";
-import { resolveContract } from "@bernouy/ulvia-contracts";
-import type { ContractReleaseReader } from "@bernouy/ulvia-contracts/catalogue";
+import { resolveContract } from "@bernouy/ulvia-sources/language";
+import type { ContractReleaseReader } from "@bernouy/ulvia-sources/language/catalogue";
 import type { CatalogueGatewayRouteResolverOptions } from "../CatalogueGatewayRouteResolver";
 import type { GatewayAuthorityReads } from "./GatewayAuthorityReads";
 import { GatewayError } from "../GatewayError";

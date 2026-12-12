@@ -1,6 +1,6 @@
 import { materializeSourceSnapshot } from "./source/materialize";
 import { retainedSourceSnapshot } from "./source/retained";
-import { isResourceId, resourceName } from "@bernouy/ulvia-contracts/protocol";
+import { isResourceId, resourceName } from "@bernouy/ulvia-sources/language/protocol";
 import { join } from "node:path";
 import { writePreparation, sourceDigest } from "./record";
 import type { PublicationPreflight } from "../preflight";

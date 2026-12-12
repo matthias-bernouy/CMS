@@ -1,4 +1,4 @@
-import type { ContractRelease } from "@bernouy/ulvia-contracts";
+import type { ContractRelease } from "@bernouy/ulvia-sources/language";
 import { type ProviderCapabilityClient, ProviderClientError } from "@bernouy/cms-gateway/provider";
 import { assertLogAcknowledgement } from "@bernouy/observability";
 import { createObservabilityLogger, LogDeliveryError } from "@bernouy/observability/logging";

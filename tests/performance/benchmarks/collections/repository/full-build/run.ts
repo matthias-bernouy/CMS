@@ -4,7 +4,7 @@ import { expect } from "bun:test";
 import { instanceContainers, docker } from "../../../../../integration/instance/containers";
 import { RepositoryNamespaceClient } from "@bernouy/repository/repository/namespaces";
 import { RemoteRepositoryClient } from "@bernouy/repository/repository/publication";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { buildReports, collectionId, digest, fullBuildInput, restoreHistory } from "./fixture";
 
 const [provider, edge, directory, output, memory = "2"] = Bun.argv.slice(2);

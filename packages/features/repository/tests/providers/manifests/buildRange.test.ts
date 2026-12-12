@@ -6,8 +6,8 @@ import {
     parseProviderManifest,
     parseProviderManifestJson,
     parseVersionRange,
-} from "@bernouy/ulvia-providers";
-import { validateProviderRuntimeReport } from "@bernouy/ulvia-providers/installations";
+} from "@bernouy/ulvia-sources/execution";
+import { validateProviderRuntimeReport } from "@bernouy/ulvia-sources/execution/installations";
 import { contractDocument, implementation, manifestDocument, releaseCatalogue } from "../support/fixtures";
 
 async function manifestWithBuildRange(buildVersionRange: string) {

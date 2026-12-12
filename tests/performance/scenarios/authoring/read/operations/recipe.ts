@@ -1,4 +1,4 @@
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { randomUUID } from "node:crypto";
 import { operationCompletion } from "../../../../harness/clients/operation";
 import { assertCondition, requireRecord } from "../../../queries/types";

@@ -9,11 +9,11 @@ import { type AdmittedCollectionRelease } from "repository/collections/interface
 import { DEFAULT_COLLECTION_LIMITS } from "repository/collections/core/limits";
 import { verifyCollectionPublicationHistory } from "repository/collections/core/admission/history";
 import { verifyStoredCollectionReleaseJson } from "repository/collections/core/admission/collectionArtifact";
-import { resourceName, resourcePublisher, deepFreeze } from "@bernouy/ulvia-contracts/protocol";
+import { resourceName, resourcePublisher, deepFreeze } from "@bernouy/ulvia-sources/language/protocol";
 import { snapshotCollectionAssets, verifyCollectionAssets } from "repository/collections/core/admission/assets";
 import type { CollectionAssetDefinition } from "repository/collections/interfaces/CollectionAssets";
 import type { VerifiedCollectionReleaseMetadata } from "repository/collections/interfaces/CollectionAdmission";
-import { isRepositoryIdentifier } from "@bernouy/ulvia-contracts/compatibility";
+import { isRepositoryIdentifier } from "@bernouy/ulvia-sources/language/compatibility";
 import { durableWriteFile, ensureDurableDirectory, syncDirectory } from "repository/repository/filesystem/core/durable";
 import { writeImmutableFile } from "../core/immutableFiles";
 import { collectionDirectories, collectionEntries } from "../mutations/lifecycle/evidence/entries";

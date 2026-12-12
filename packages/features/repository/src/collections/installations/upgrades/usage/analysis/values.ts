@@ -1,4 +1,4 @@
-import { resourceRuntimeNamespace } from "@bernouy/ulvia-contracts/protocol";
+import { resourceRuntimeNamespace } from "@bernouy/ulvia-sources/language/protocol";
 import type { CollectionRelease } from "../../../../interfaces/CollectionRelease";
 import type { UsageSnapshot } from "../snapshot";
 import { documentReferenceReader } from "../scan";

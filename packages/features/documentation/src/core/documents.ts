@@ -1,5 +1,5 @@
 import { sha256Digest } from "@bernouy/binary-media";
-import { parseDocumentationMarkdown } from "@bernouy/ulvia-contracts/documentation";
+import { parseDocumentationMarkdown } from "@bernouy/ulvia-sources/language/documentation";
 import type { DocumentationChunk, DocumentationScope, DocumentationSource } from "../interfaces/Documentation";
 import { DocumentationError } from "./input";
 

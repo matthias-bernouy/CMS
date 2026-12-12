@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { materializeStateSchemas } from "../../../../src/collections/tooling/authoring/stateSchemas";
-import { admitContractRelease } from "@bernouy/ulvia-contracts";
+import { admitContractRelease } from "@bernouy/ulvia-sources/language";
 import { InMemoryReleaseCatalogue } from "repository/contracts/default-implementation/memory/InMemoryReleaseCatalogue";
 import { contractDocument } from "../../../providers/support/fixtures";
 

@@ -1,5 +1,5 @@
 import { confirmNpm } from "./confirmation";
-import { compareSemVer } from "@bernouy/ulvia-contracts/compatibility";
+import { compareSemVer } from "@bernouy/ulvia-sources/language/compatibility";
 import { isReleaseVersion } from "../options";
 import { CLI_PACKAGE, NPM_REGISTRY, npmMetadata, NpmMetadataUnavailableError } from "./registry";
 import type { NpmPackage, NpmTransport } from "./registry";

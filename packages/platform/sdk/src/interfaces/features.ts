@@ -1,5 +1,5 @@
 import type { EventDefinition } from "ulvia-sdk/interfaces/events";
-import type { ContractRelease } from "@bernouy/ulvia-contracts";
+import type { ContractRelease } from "@bernouy/ulvia-sources/language";
 import type { CapabilitySource } from "ulvia-sdk/interfaces/capabilities";
 import type { CapabilityServices } from "ulvia-sdk/interfaces/execution";
 

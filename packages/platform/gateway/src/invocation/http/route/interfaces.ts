@@ -1,5 +1,5 @@
-import type { AdmittedContractRelease, CapabilityDefinition } from "@bernouy/ulvia-contracts";
-import type { CompiledHttpBinding } from "@bernouy/ulvia-contracts/bindings";
+import type { AdmittedContractRelease, CapabilityDefinition } from "@bernouy/ulvia-sources/language";
+import type { CompiledHttpBinding } from "@bernouy/ulvia-sources/language/bindings";
 import type {
     GatewayInvoker,
     GatewayTransportRequest,

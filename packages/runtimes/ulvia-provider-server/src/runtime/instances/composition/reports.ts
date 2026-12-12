@@ -1,8 +1,8 @@
-import type { ProviderRuntimeReport } from "@bernouy/ulvia-providers/installations";
+import type { ProviderRuntimeReport } from "@bernouy/ulvia-sources/execution/installations";
 import { createHash } from "node:crypto";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
-import type { ProviderManifestDigest } from "@bernouy/ulvia-providers";
-import type { ReleaseDigest } from "@bernouy/ulvia-contracts";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
+import type { ProviderManifestDigest } from "@bernouy/ulvia-sources/execution";
+import type { ReleaseDigest } from "@bernouy/ulvia-sources/language";
 import type { SourceReleaseReader } from "@bernouy/ulvia-sources";
 import { sourceExecutionProjection } from "@bernouy/ulvia-sources/execution";
 import type { ProviderInstanceRecord } from "@bernouy/ulvia-provider";

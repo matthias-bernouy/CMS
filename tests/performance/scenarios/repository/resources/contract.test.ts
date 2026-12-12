@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { admitContractBundleJson } from "@bernouy/ulvia-contracts";
+import { admitContractBundleJson } from "@bernouy/ulvia-sources/language";
 import { publicationContract } from "./contract";
 
 test("publication fixtures retain canonical namespace identities and independently verified documentation bytes", async () => {

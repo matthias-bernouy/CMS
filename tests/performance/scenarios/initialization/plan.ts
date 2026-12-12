@@ -1,4 +1,4 @@
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { budgetFor, loadPolicy } from "../../capabilities/policies";
 import { sampleScenario } from "../../harness/execution/samples";
 import { assertCondition } from "../queries/types";

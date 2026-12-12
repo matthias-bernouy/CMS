@@ -1,4 +1,4 @@
-import { validateProviderRuntimeReport } from "@bernouy/ulvia-providers/installations";
+import { validateProviderRuntimeReport } from "@bernouy/ulvia-sources/execution/installations";
 import { ProviderIdentityAliases } from "@bernouy/cms-gateway/identity";
 import { MongoAdministratorGrantStore } from "@bernouy/cms-gateway/access/mongo";
 import type { sourceTestTransport } from "./transport";

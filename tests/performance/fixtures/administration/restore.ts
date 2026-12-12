@@ -2,7 +2,7 @@ import { administrationControls, canonicalDigest } from "./model";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { docker } from "../../../integration/instance/docker";
 import { administrationBundle, administrationDataset, MOSSA_FIXTURE } from "./bundle";
 

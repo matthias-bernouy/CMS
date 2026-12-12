@@ -53,7 +53,7 @@ import {
     MongoProviderManifestCatalogue,
 } from "@bernouy/repository/providers/mongo";
 import { CatalogueSelectionDependencies } from "@bernouy/repository/providers/selections";
-import type { StoredContractSelections } from "@bernouy/ulvia-providers/selections";
+import type { StoredContractSelections } from "@bernouy/ulvia-sources/execution/selections";
 import { selectedCapabilityResolver, selectedPublicSvgCapabilityValidator } from "./selections/capabilities";
 import type { Logger } from "@bernouy/logging";
 import { CmsSecrets } from "@bernouy/secrets";

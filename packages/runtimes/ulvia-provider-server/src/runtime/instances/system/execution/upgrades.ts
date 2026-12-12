@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { compareContractReleases } from "@bernouy/ulvia-contracts/compatibility";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { compareContractReleases } from "@bernouy/ulvia-sources/language/compatibility";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { assertSystemUpgrade } from "@bernouy/ulvia-provider";
 import type { ProviderInstanceRecord, SystemUpgradeInput, SystemUpgradeReview } from "@bernouy/ulvia-provider";
 import type { ProviderStores } from "../../../stores/providerStores";

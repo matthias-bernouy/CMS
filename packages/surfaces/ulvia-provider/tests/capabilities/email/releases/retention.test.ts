@@ -4,7 +4,7 @@ import {
     compileRetainedFeatures,
     readHistoricalContracts,
 } from "@bernouy/ulvia-provider/build";
-import { compareContractReleases } from "@bernouy/ulvia-contracts/compatibility";
+import { compareContractReleases } from "@bernouy/ulvia-sources/language/compatibility";
 import baseline from "./data/baseline.json";
 
 test("withdrawn protocols and connection operations remain readable without an executable compatibility claim", async () => {

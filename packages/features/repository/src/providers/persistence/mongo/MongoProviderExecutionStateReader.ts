@@ -1,11 +1,11 @@
 import type { Db } from "mongodb";
-import type { ProviderExecutionStateReader } from "@bernouy/ulvia-providers/selections";
+import type { ProviderExecutionStateReader } from "@bernouy/ulvia-sources/execution/selections";
 import type { ContractSelectionStore } from "repository/providers/selections/interfaces/ContractSelectionStore";
-import type { StoredContractSelections } from "@bernouy/ulvia-providers/selections";
+import type { StoredContractSelections } from "@bernouy/ulvia-sources/execution/selections";
 import type { ProviderInstallationStore } from "repository/providers/installations/interfaces/ProviderInstallationStore";
-import type { StoredProviderInstallation } from "@bernouy/ulvia-providers/installations";
-import { parseSelectionSiteId } from "@bernouy/ulvia-providers/selections";
-import { parseOpaqueId } from "@bernouy/ulvia-providers/validation";
+import type { StoredProviderInstallation } from "@bernouy/ulvia-sources/execution/installations";
+import { parseSelectionSiteId } from "@bernouy/ulvia-sources/execution/selections";
+import { parseOpaqueId } from "@bernouy/ulvia-sources/execution/validation";
 import { RevisionedRecordReader } from "./RevisionedRecordReader";
 
 interface Headers {

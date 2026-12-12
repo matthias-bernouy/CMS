@@ -1,6 +1,6 @@
 import type { BindingCapability, BindingCapabilityResolver } from "@bernouy/content/page-document";
 import { ContentValidationError, type SvgCapabilityValidator } from "@bernouy/content";
-import { compileContractBindings, matchPathTemplate } from "@bernouy/ulvia-contracts/bindings";
+import { compileContractBindings, matchPathTemplate } from "@bernouy/ulvia-sources/language/bindings";
 import type { ReleaseCatalogue } from "@bernouy/repository/contracts/catalogue";
 import type { ContractSelectionStore } from "@bernouy/repository/providers/selections";
 

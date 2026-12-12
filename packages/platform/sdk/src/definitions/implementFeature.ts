@@ -1,6 +1,6 @@
 import { defaultHandlerFactory } from "ulvia-sdk/definitions/execution/factories";
 import { executeWithErrorMapping, featureErrorMapper } from "ulvia-sdk/definitions/execution/errorPolicy";
-import { DEFAULT_RELEASE_LIMITS } from "@bernouy/ulvia-contracts";
+import { DEFAULT_RELEASE_LIMITS } from "@bernouy/ulvia-sources/language";
 import type { FeatureDefinition, FeatureServices } from "ulvia-sdk/interfaces/features";
 import type { CapabilitySource } from "ulvia-sdk/interfaces/capabilities";
 import { authorizeHandler } from "ulvia-sdk/definitions/execution/authorization";

@@ -3,7 +3,7 @@ import { prepareOfficialRetirements } from "@bernouy/ulvia-provider/build";
 import { sourceExecutionProjection } from "@bernouy/ulvia-sources/execution";
 import { createHash } from "node:crypto";
 import type { MongoClient } from "mongodb";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { loadDocumentedContract } from "@bernouy/repository/providers/sources";
 import { MongoSiteUpgradeStorage } from "@bernouy/repository/upgrades/mongo";
 import type { LoadedSystemArtifacts } from "../../runtime/instances/system/artifacts";

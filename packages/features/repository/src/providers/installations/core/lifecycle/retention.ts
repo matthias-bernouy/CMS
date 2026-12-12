@@ -3,8 +3,11 @@ import type {
     ProviderInstallationCandidate,
     ProviderInstallationWorkflowOptions,
 } from "repository/providers/installations/interfaces/ProviderInstallationStore";
-import type { ProviderInstallationScope, StoredProviderInstallation } from "@bernouy/ulvia-providers/installations";
-import { ProviderInstallationWorkflowError } from "@bernouy/ulvia-providers/installations";
+import type {
+    ProviderInstallationScope,
+    StoredProviderInstallation,
+} from "@bernouy/ulvia-sources/execution/installations";
+import { ProviderInstallationWorkflowError } from "@bernouy/ulvia-sources/execution/installations";
 
 /** A public Repository never infers usage. The owning Provider supplies authoritative site evidence. */
 export async function checkProviderRetention(

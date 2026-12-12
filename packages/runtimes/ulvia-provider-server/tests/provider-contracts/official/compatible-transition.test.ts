@@ -1,6 +1,6 @@
 import { beforeAll, expect, test } from "bun:test";
-import { admitContractRelease } from "@bernouy/ulvia-contracts";
-import type { ContractRelease } from "@bernouy/ulvia-contracts";
+import { admitContractRelease } from "@bernouy/ulvia-sources/language";
+import type { ContractRelease } from "@bernouy/ulvia-sources/language";
 import type { ProviderInstallationCandidate } from "@bernouy/repository/providers/installations";
 import type { ProviderManagementGateway } from "@bernouy/repository/providers/management";
 import { compatibleTransitionRetention } from "../../../src/runtime/stores/collections/compatibleRetention";

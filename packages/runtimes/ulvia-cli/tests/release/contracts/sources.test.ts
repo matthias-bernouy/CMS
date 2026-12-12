@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { admitContractReleaseJson } from "@bernouy/ulvia-contracts";
+import { admitContractReleaseJson } from "@bernouy/ulvia-sources/language";
 import { LocalArtifactFiles, LocalContractReleases } from "@bernouy/repository/repository/filesystem";
 import { runCli } from "../../../src/cli";
 import { compileContractSource } from "@bernouy/repository/repository/authoring/build";

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { catalogueRevision } from "@bernouy/ulvia-contracts/protocol";
+import { catalogueRevision } from "@bernouy/ulvia-sources/language/protocol";
 import { preparedContractIntent } from "./intent";
 import { assertUpgradeSeedScope } from "../../recovery/scope";
 

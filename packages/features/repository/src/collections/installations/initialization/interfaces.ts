@@ -1,5 +1,5 @@
 import type { CollectionVerifier } from "../../sources/verification";
-import type { ContractParentReference, ResolvedContract } from "@bernouy/ulvia-contracts";
+import type { ContractParentReference, ResolvedContract } from "@bernouy/ulvia-sources/language";
 import type {
     CollectionBootstrapPage,
     CollectionBootstrapReference,

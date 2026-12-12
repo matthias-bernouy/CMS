@@ -83,10 +83,7 @@
             "path": "packages/foundation/text-embeddings"
         },
         {
-            "path": "packages/platform/contracts"
-        },
-        {
-            "path": "packages/platform/providers"
+            "path": "packages/platform/sources"
         },
         {
             "path": "packages/platform/sdk"
@@ -123,9 +120,6 @@
         },
         {
             "path": "packages/features/monitoring"
-        },
-        {
-            "path": "packages/platform/sources"
         }
     ]
 }

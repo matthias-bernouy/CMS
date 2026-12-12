@@ -3,7 +3,7 @@ import {
     compareVersionRanges,
     isVersionRangeSubset,
     satisfiesVersionRange,
-} from "@bernouy/ulvia-contracts/compatibility";
+} from "@bernouy/ulvia-sources/language/compatibility";
 
 describe("range prerelease inclusion", () => {
     test("preserves tuple opt-in even when the stable range grows", () => {

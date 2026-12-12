@@ -5,8 +5,8 @@ import type {
     ProviderDelegationPolicy,
     ProviderRecoveryPolicy,
     AdmittedProviderManifest,
-} from "@bernouy/ulvia-providers";
-import type { AdmittedContractRelease, ResolvedContract } from "@bernouy/ulvia-contracts";
+} from "@bernouy/ulvia-sources/execution";
+import type { AdmittedContractRelease, ResolvedContract } from "@bernouy/ulvia-sources/language";
 import type { FeatureDefinition } from "ulvia-sdk/interfaces/features";
 import type { ContractHandlers } from "ulvia-sdk/interfaces/handlers";
 

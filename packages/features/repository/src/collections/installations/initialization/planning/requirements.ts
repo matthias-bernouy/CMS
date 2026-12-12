@@ -1,6 +1,6 @@
 import { ordinal } from "../../../core/values";
 import { parseHTML } from "linkedom";
-import { satisfiesVersionRange } from "@bernouy/ulvia-contracts/compatibility";
+import { satisfiesVersionRange } from "@bernouy/ulvia-sources/language/compatibility";
 import type { CollectionRelease, CollectionCapabilityRequirement } from "../../../interfaces/CollectionRelease";
 import type { CollectionBloc } from "../../../interfaces/CollectionBloc";
 import type { InitializationPage, InitializationOptions } from "../interfaces";

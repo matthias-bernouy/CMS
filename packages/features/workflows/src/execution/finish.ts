@@ -1,4 +1,4 @@
-import { validateSchemaValue } from "@bernouy/ulvia-contracts/schema";
+import { validateSchemaValue } from "@bernouy/ulvia-sources/language/schema";
 import type { GatewayResult } from "@bernouy/cms-gateway";
 import type { WorkflowRun, WorkflowStepState } from "workflows/interfaces/store";
 import type { WorkflowServices } from "workflows/interfaces/services";

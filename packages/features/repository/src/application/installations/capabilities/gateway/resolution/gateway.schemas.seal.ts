@@ -1,5 +1,5 @@
 import { z, contractString } from "@bernouy/ulvia-sdk";
-import { parseSchemaDescriptor, SchemaResolutionError } from "@bernouy/ulvia-contracts/resolution";
+import { parseSchemaDescriptor, SchemaResolutionError } from "@bernouy/ulvia-sources/language/resolution";
 import { defineCapability } from "repository/application/installations/capabilities/policy/define";
 import { control, required, requiredGateway } from "repository/application/installations/core/gateway/requirements";
 import { gatewayActor } from "repository/application/installations/core/gateway/actors";

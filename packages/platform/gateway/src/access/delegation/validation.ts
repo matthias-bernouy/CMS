@@ -1,7 +1,7 @@
 import { fingerprint, selectionFingerprint } from "./ticket";
 import type { DelegationAuthorityOptions, DelegationRecord } from "./interfaces";
-import type { CapabilityDefinition } from "@bernouy/ulvia-contracts";
-import type { SelectionAuthority, AuthorityCapability } from "@bernouy/ulvia-providers/selections";
+import type { CapabilityDefinition } from "@bernouy/ulvia-sources/language";
+import type { SelectionAuthority, AuthorityCapability } from "@bernouy/ulvia-sources/execution/selections";
 import type { GatewayActor, GatewayRoute } from "cms-gateway/invocation/interfaces/Invocation";
 import type { DelegationActor } from "./interfaces";
 import { GatewayError } from "cms-gateway/invocation/core/GatewayError";

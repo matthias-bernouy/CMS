@@ -1,4 +1,4 @@
-import type { CapabilityDefinition } from "@bernouy/ulvia-contracts";
+import type { CapabilityDefinition } from "@bernouy/ulvia-sources/language";
 
 /** Reviewed epoch conversion: the new kind is opt-in; all prior fields/bindings retain their shapes. */
 export function priorSourceKinds(capabilities: readonly CapabilityDefinition[]): readonly CapabilityDefinition[] {

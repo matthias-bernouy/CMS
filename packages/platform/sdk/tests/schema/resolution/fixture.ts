@@ -8,9 +8,9 @@ import {
     implementFeature,
     z,
 } from "@bernouy/ulvia-sdk";
-import { SchemaResolutionError } from "@bernouy/ulvia-contracts/resolution";
+import { SchemaResolutionError } from "@bernouy/ulvia-sources/language/resolution";
 import type { SchemaVersionStore } from "@bernouy/cms-gateway/provider/server";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { notesProviderDefinition } from "../../../examples/provider";
 export function dynamicFixture() {
     const state = { calls: 0, resolutions: 0, denyResolver: false, malformedOutput: false, changed: false };

@@ -1,6 +1,6 @@
 import { systemUpgradePlan } from "./upgradePlan";
 import type { SystemInstallationPlan, SystemInstallationSource } from "@bernouy/ulvia-provider";
-import { deepFreeze } from "@bernouy/ulvia-contracts/protocol";
+import { deepFreeze } from "@bernouy/ulvia-sources/language/protocol";
 import { loadSystemArtifacts, type LoadedSystemArtifacts } from "../artifacts";
 import type { OfficialBootstrapSources } from "../bootstrap";
 

@@ -1,7 +1,7 @@
-import { resourcePublisher } from "@bernouy/ulvia-contracts/protocol";
+import { resourcePublisher } from "@bernouy/ulvia-sources/language/protocol";
 import { validateCollectionLifecycles } from "../validation/lifecycle/validate";
-import { canonicalIJsonBytes, deepFreeze, parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
-import { satisfiesVersionRange } from "@bernouy/ulvia-contracts/compatibility";
+import { canonicalIJsonBytes, deepFreeze, parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
+import { satisfiesVersionRange } from "@bernouy/ulvia-sources/language/compatibility";
 import type { CollectionRelease } from "../../interfaces/CollectionRelease";
 import { CollectionValidationError, invalid, translateCollectionError } from "../errors";
 import {

@@ -67,13 +67,10 @@
             "path": "../../foundation/text-search"
         },
         {
-            "path": "../../platform/contracts"
+            "path": "../../platform/sources"
         },
         {
             "path": "../../platform/gateway"
-        },
-        {
-            "path": "../../platform/providers"
         },
         {
             "path": "../../surfaces/ulvia-provider"
@@ -91,9 +88,6 @@
             "path": "../../features/email-templates"
         },
         {
-            "path": "../../features/email/base"
-        },
-        {
             "path": "../../features/forms"
         },
         {
@@ -104,9 +98,6 @@
         },
         {
             "path": "../../features/monitoring"
-        },
-        {
-            "path": "../../platform/sources"
         }
     ]
 }

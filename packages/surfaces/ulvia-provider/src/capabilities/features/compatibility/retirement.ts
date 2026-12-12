@@ -1,5 +1,5 @@
-import { admitContractRelease } from "@bernouy/ulvia-contracts";
-import type { AdmittedContractRelease } from "@bernouy/ulvia-contracts";
+import { admitContractRelease } from "@bernouy/ulvia-sources/language";
+import type { AdmittedContractRelease } from "@bernouy/ulvia-sources/language";
 import { readHistoricalContracts } from "./archive";
 
 const transitions = [

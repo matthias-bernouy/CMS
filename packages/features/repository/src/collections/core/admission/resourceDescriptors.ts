@@ -1,4 +1,4 @@
-import { canonicalIJsonBytes } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalIJsonBytes } from "@bernouy/ulvia-sources/language/protocol";
 import type {
     CollectionRelease,
     CollectionResourceDescriptor,

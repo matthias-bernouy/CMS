@@ -1,4 +1,4 @@
-import { resolveSchema, containsResolvedSchema } from "@bernouy/ulvia-contracts/resolution";
+import { resolveSchema, containsResolvedSchema } from "@bernouy/ulvia-sources/language/resolution";
 import type { EventDefinition } from "cms-events/interfaces/definition";
 import type { EventServices } from "cms-events/interfaces/services";
 /** Events supplies source authority; the shared schema engine owns typing. */

@@ -6,7 +6,7 @@ import type {
     CapabilityDeprecation,
     CapabilityResponseEffect,
     CapabilityMockDefinition,
-} from "@bernouy/ulvia-contracts";
+} from "@bernouy/ulvia-sources/language";
 
 export interface CapabilityError {
     readonly description?: string;

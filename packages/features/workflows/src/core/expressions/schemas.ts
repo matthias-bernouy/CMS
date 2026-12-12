@@ -1,5 +1,5 @@
-import { firstSchemaSubsetViolation } from "@bernouy/ulvia-contracts/compatibility";
-import type { UlviaSchema } from "@bernouy/ulvia-contracts/schema";
+import { firstSchemaSubsetViolation } from "@bernouy/ulvia-sources/language/compatibility";
+import type { UlviaSchema } from "@bernouy/ulvia-sources/language/schema";
 import type { WorkflowExpression } from "workflows/interfaces/definition";
 import { schemaAt } from "../paths";
 import { workflowIssue } from "../errors";

@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { ProviderCapabilityDispatchError } from "@bernouy/cms-gateway/provider/server";
 import type { KeyedExecution } from "@bernouy/ulvia-sdk/provider";
 import type { KeyedOutcome, KeyedReceiptStore } from "./interfaces";

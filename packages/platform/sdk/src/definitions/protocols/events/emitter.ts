@@ -1,7 +1,7 @@
 import type { EventDefinition, EventPayload } from "ulvia-sdk/interfaces/events";
 import type { FeatureDefinition } from "ulvia-sdk/interfaces/features";
 import type { DomainEventPublication } from "./producer";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 
 type OwnEvents<Feature> = Feature extends { readonly events: readonly (infer Event extends EventDefinition)[] }
     ? Event

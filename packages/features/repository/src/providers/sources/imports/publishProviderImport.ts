@@ -1,10 +1,10 @@
-import type { AdmittedContractRelease } from "@bernouy/ulvia-contracts";
+import type { AdmittedContractRelease } from "@bernouy/ulvia-sources/language";
 import { planContractPublications } from "repository/exports/contracts/catalogue";
 import { type ReleaseCatalogue } from "repository/exports/contracts/catalogue";
-import type { AdmittedProviderManifest } from "@bernouy/ulvia-providers";
-import { validateProviderManifestReferences } from "@bernouy/ulvia-providers/validation";
-import { ProviderManifestValidationError } from "@bernouy/ulvia-providers";
-import type { CatalogueProviderManifest } from "@bernouy/ulvia-providers/catalogue";
+import type { AdmittedProviderManifest } from "@bernouy/ulvia-sources/execution";
+import { validateProviderManifestReferences } from "@bernouy/ulvia-sources/execution/validation";
+import { ProviderManifestValidationError } from "@bernouy/ulvia-sources/execution";
+import type { CatalogueProviderManifest } from "@bernouy/ulvia-sources/execution/catalogue";
 import type { ProviderManifestCatalogue } from "repository/providers/manifests/interfaces/ProviderManifestCatalogue";
 import { stagedReleaseCatalogue } from "./stagedReleaseCatalogue";
 

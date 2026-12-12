@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import type { CapabilityDeprecation } from "@bernouy/ulvia-contracts";
+import type { CapabilityDeprecation } from "@bernouy/ulvia-sources/language";
 
 export interface EventDefinition<Schema extends z.ZodType = z.ZodType> {
     readonly id: string;

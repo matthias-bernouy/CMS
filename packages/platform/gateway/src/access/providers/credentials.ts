@@ -1,6 +1,9 @@
 import { createHash, timingSafeEqual } from "node:crypto";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
-import type { StoredProviderInstallation, ProviderInstallationReader } from "@bernouy/ulvia-providers/installations";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
+import type {
+    StoredProviderInstallation,
+    ProviderInstallationReader,
+} from "@bernouy/ulvia-sources/execution/installations";
 import type { ProviderAccessStore } from "./interfaces";
 
 export async function currentProviderCredential(

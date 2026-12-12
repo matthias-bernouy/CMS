@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { performanceCapabilityInventory } from "../../../../../../../capabilities/inventory";
-import { validateSchemaValue } from "@bernouy/ulvia-contracts/schema";
+import { validateSchemaValue } from "@bernouy/ulvia-sources/language/schema";
 import { consumerReferences, referenceKey } from "../expected";
 import { verifyUsagePages, usagePageInput } from "../pages";
 import type { ScenarioClient } from "../../../../../../../harness/clients/session";

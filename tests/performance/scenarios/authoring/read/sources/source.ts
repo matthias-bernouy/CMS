@@ -1,7 +1,7 @@
 import { authoredFixture } from "../../../../fixtures/authored";
 import { assertCondition } from "../../../queries/types";
 import type { AuthoredKind } from "../../../../fixtures/authored";
-import type { ContractParentReference } from "@bernouy/ulvia-contracts";
+import type { ContractParentReference } from "@bernouy/ulvia-sources/language";
 
 export type AuthoredSource = Readonly<{
     kind: AuthoredKind;

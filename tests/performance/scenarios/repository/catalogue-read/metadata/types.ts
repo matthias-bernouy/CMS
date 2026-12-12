@@ -1,4 +1,4 @@
-import type { ContractParentReference } from "@bernouy/ulvia-contracts";
+import type { ContractParentReference } from "@bernouy/ulvia-sources/language";
 import type { registryCalls } from "../../client";
 
 export type PublicKind = "collection" | "contract" | "provider-manifest";

@@ -1,5 +1,5 @@
 import { mountInstallations } from "../execution/installations/mount";
-import { resourceName } from "@bernouy/ulvia-contracts/protocol";
+import { resourceName } from "@bernouy/ulvia-sources/language/protocol";
 import { expect, test } from "bun:test";
 import { resolve } from "node:path";
 import { CmsDocumentation } from "@bernouy/documentation";

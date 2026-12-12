@@ -2,7 +2,7 @@ import { resolveWorkflowCall } from "workflows/definitions/health";
 import { workflowLease, recoverStepFailure } from "./lease";
 import { finishStep } from "./finish";
 import { createHash } from "node:crypto";
-import { validateSchemaValue } from "@bernouy/ulvia-contracts/schema";
+import { validateSchemaValue } from "@bernouy/ulvia-sources/language/schema";
 import type { WorkflowServices } from "workflows/interfaces/services";
 import { evaluateExpression } from "workflows/core/expressions/evaluate";
 import { WorkflowError } from "workflows/core/errors";

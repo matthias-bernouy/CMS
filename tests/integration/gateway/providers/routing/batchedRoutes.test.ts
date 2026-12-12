@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { CatalogueGatewayRouteResolver, type CatalogueGatewayRouteResolverOptions } from "@bernouy/cms-gateway";
-import type { ProviderExecutionState } from "@bernouy/ulvia-providers/selections";
+import type { ProviderExecutionState } from "@bernouy/ulvia-sources/execution/selections";
 import { gatewayRoute } from "../../fixtures";
 
 test("a routing hint cannot retain an old destination after a selection redirect", async () => {

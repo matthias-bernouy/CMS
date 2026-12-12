@@ -1,4 +1,4 @@
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { installedCollectionDetail, installedCollectionRow } from "../resources/expected";
 import { assertCondition, requireRecord } from "../../../../queries/types";
 import type { CollectionReadState } from "../context/types";

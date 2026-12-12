@@ -1,4 +1,4 @@
-import { parseCapabilityGrants } from "@bernouy/ulvia-providers/selections";
+import { parseCapabilityGrants } from "@bernouy/ulvia-sources/execution/selections";
 import type { InstallationServices } from "repository/application/installations/interfaces/services";
 import type {
     PlanContractUpgradeInput,

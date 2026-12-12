@@ -1,12 +1,12 @@
 import { describe, expect, test } from "bun:test";
-import { computeReleaseDigest, DEFAULT_RELEASE_LIMITS, parseContractRelease } from "@bernouy/ulvia-contracts";
-import { compareContractReleases } from "@bernouy/ulvia-contracts/compatibility";
+import { computeReleaseDigest, DEFAULT_RELEASE_LIMITS, parseContractRelease } from "@bernouy/ulvia-sources/language";
+import { compareContractReleases } from "@bernouy/ulvia-sources/language/compatibility";
 import {
     capabilityDocument,
     contractDocument,
     objectSchema,
     stringSchema,
-} from "../../../../../platform/contracts/tests/support/fixtures";
+} from "../../../../../platform/sources/tests/language/support/fixtures";
 
 const input = { recipient: "reader@example.com", templateId: "welcome" };
 const success = { id: "sent", input, outcome: { kind: "success", output: { messageId: "message-1" } } };

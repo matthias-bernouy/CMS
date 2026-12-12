@@ -1,4 +1,4 @@
-import { isResourceId } from "@bernouy/ulvia-contracts/protocol";
+import { isResourceId } from "@bernouy/ulvia-sources/language/protocol";
 import { COLLECTION_DOCUMENTS_ROUTE } from "../../rendering/paths";
 import { parseExampleSettingOverrides, type ExampleSettingOverrides } from "../../rendering/controls";
 export type DocumentRequest = {

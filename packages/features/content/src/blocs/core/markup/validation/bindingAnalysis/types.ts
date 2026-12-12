@@ -1,4 +1,4 @@
-import type { UlviaResolvedSchema } from "@bernouy/ulvia-contracts/schema";
+import type { UlviaResolvedSchema } from "@bernouy/ulvia-sources/language/schema";
 export type BindingValueSchema =
     | UlviaResolvedSchema
     | {

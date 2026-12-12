@@ -1,4 +1,4 @@
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { namespaceReadContext } from "./context";
 import { assertAuthoringPage, assertNamespaceList, namespaceEvidence, verifyNamespacePages } from "./oracles";
 import { assertCondition } from "../../queries/types";

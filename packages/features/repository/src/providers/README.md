@@ -89,7 +89,7 @@ gateway callbacks are needed. Its presence alone grants no access. Manifest
 `credentialSlots` remain declarative; this slice does not implement slot
 binding or additional connection authentication schemes.
 
-See the [connection protocol and executable fixtures](../../../../platform/providers/fixtures/protocol-v1/connection/README.md)
+See the [connection protocol and executable fixtures](../../../../platform/sources/fixtures/execution/protocol-v1/connection/README.md)
 for wire shapes, intended sequencing, and remaining transport obligations.
 
 ## Implemented workflows and remaining runtime work

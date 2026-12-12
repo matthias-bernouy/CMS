@@ -1,5 +1,5 @@
 import type { CmsBindingInputValue } from "@bernouy/content/bindings";
-import { validateSchemaValue, type UlviaSchema } from "@bernouy/ulvia-contracts/schema";
+import { validateSchemaValue, type UlviaSchema } from "@bernouy/ulvia-sources/language/schema";
 import type { CollectionState } from "../../../../interfaces/CollectionState";
 import { invalid } from "../../../errors";
 

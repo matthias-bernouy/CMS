@@ -1,14 +1,14 @@
 import { verifySourceReleaseGraphJson } from "@bernouy/ulvia-sources";
-import { resourcePublisher } from "@bernouy/ulvia-contracts/protocol";
+import { resourcePublisher } from "@bernouy/ulvia-sources/language/protocol";
 import { verifyStoredWorkflowManifest } from "@bernouy/workflows/manifest";
 import { RepositoryDiscoveryError } from "../core/errors";
 import { CollectionValidationError } from "repository/collections/core/errors";
-import { ReleaseValidationError } from "@bernouy/ulvia-contracts";
-import { ProviderManifestValidationError } from "@bernouy/ulvia-providers";
+import { ReleaseValidationError } from "@bernouy/ulvia-sources/language";
+import { ProviderManifestValidationError } from "@bernouy/ulvia-sources/execution";
 import { verifyStoredCollectionRelease } from "repository/collections/core/admission/collectionArtifact";
-import { verifyStoredContractReleaseJson } from "@bernouy/ulvia-contracts";
-import { verifyStoredProviderManifestJson } from "@bernouy/ulvia-providers";
-import { parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
+import { verifyStoredContractReleaseJson } from "@bernouy/ulvia-sources/language";
+import { verifyStoredProviderManifestJson } from "@bernouy/ulvia-sources/execution";
+import { parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
 import type { RepositoryDiscoverySource, RepositoryResourceReference } from "repository/repository/search/interfaces";
 
 export async function readResourceContent(

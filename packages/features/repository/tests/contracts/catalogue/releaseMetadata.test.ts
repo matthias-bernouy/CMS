@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import { admitContractRelease } from "@bernouy/ulvia-contracts";
+import { admitContractRelease } from "@bernouy/ulvia-sources/language";
 import { InMemoryReleaseCatalogue } from "repository/contracts/default-implementation/memory/InMemoryReleaseCatalogue";
-import { contractDocument } from "../../../../../platform/contracts/tests/support/fixtures";
+import { contractDocument } from "../../../../../platform/sources/tests/language/support/fixtures";
 
 describe("catalogue release metadata", () => {
     test("publishing another version does not deprecate the previous release", async () => {

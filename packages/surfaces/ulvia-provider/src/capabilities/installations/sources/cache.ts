@@ -1,4 +1,4 @@
-import { deepFreeze } from "@bernouy/ulvia-contracts/protocol";
+import { deepFreeze } from "@bernouy/ulvia-sources/language/protocol";
 import { ProviderCapabilityDispatchError } from "../../../dispatch/registry";
 import type { AdmittedCollectionRelease } from "@bernouy/repository/collections";
 import type { verifiedCatalogueEntry } from "./catalogue";

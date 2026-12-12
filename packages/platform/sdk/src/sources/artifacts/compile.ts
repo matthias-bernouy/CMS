@@ -1,4 +1,4 @@
-import { deepFreeze } from "@bernouy/ulvia-contracts/protocol";
+import { deepFreeze } from "@bernouy/ulvia-sources/language/protocol";
 import type { AdmittedSourceRelease } from "@bernouy/ulvia-sources";
 import { sourceExecutionProjection } from "@bernouy/ulvia-sources/execution";
 import type { CompiledImplementations } from "ulvia-sdk/interfaces/providers";

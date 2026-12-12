@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import { admitProviderManifest } from "@bernouy/ulvia-providers";
-import { compareProviderManifests } from "@bernouy/ulvia-providers/compatibility";
-import { admitContractRelease } from "@bernouy/ulvia-contracts";
+import { admitProviderManifest } from "@bernouy/ulvia-sources/execution";
+import { compareProviderManifests } from "@bernouy/ulvia-sources/execution/compatibility";
+import { admitContractRelease } from "@bernouy/ulvia-sources/language";
 import { contractDocument, implementation, requirement } from "../../support/fixtures";
 import { manifestCatalogueFixture } from "../catalogue/fixtures";
 

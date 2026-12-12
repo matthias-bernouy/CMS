@@ -1,5 +1,5 @@
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
-import { previewProviderAuthority } from "@bernouy/ulvia-providers/validation";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
+import { previewProviderAuthority } from "@bernouy/ulvia-sources/execution/validation";
 import {
     memoryConnectionDrafts,
     type ProviderConnectionDraftStore,

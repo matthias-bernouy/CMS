@@ -1,7 +1,7 @@
-import { admitProviderManifest } from "@bernouy/ulvia-providers";
+import { admitProviderManifest } from "@bernouy/ulvia-sources/execution";
 import { InMemoryProviderManifestCatalogue } from "repository/providers/manifests/default-implementation/InMemoryProviderManifestCatalogue";
-import { parseProviderInstallation } from "@bernouy/ulvia-providers/installations";
-import type { ContractSelection, ContractSelectionContext } from "@bernouy/ulvia-providers/selections";
+import { parseProviderInstallation } from "@bernouy/ulvia-sources/execution/installations";
+import type { ContractSelection, ContractSelectionContext } from "@bernouy/ulvia-sources/execution/selections";
 import type { ReleaseCatalogue } from "repository/contracts/interfaces/ReleaseCatalogue";
 import { installationDocument } from "../installations/fixtures";
 import {

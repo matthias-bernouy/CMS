@@ -1,6 +1,6 @@
 import { z } from "@bernouy/ulvia-sdk";
-import { parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
-import type { UlviaSchema } from "@bernouy/ulvia-contracts/schema";
+import { parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
+import type { UlviaSchema } from "@bernouy/ulvia-sources/language/schema";
 import type { WorkflowExpression } from "workflows/interfaces/definition";
 import { requireExpression } from "./assignment";
 import { evaluateExpression } from "./evaluate";

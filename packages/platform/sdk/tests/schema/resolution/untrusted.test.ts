@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { CapabilityGateway } from "@bernouy/cms-gateway";
 import { compileProvider } from "@bernouy/ulvia-sdk/build";
-import { schemaDescriptorWire } from "@bernouy/ulvia-contracts/resolution";
+import { schemaDescriptorWire } from "@bernouy/ulvia-sources/language/resolution";
 import { dynamicFixture, value } from "./fixture";
 import { observedRoute } from "../../provider/support/route";
 import { SITE, INSTANCE } from "../../provider/support/network";

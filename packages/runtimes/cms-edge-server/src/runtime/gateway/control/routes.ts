@@ -1,6 +1,6 @@
 import { GatewayRouteCodec } from "@bernouy/cms-gateway/protocol";
 import type { GatewayRouteSource, GatewayRoutePacket } from "@bernouy/cms-gateway/protocol";
-import { satisfiesVersionRange } from "@bernouy/ulvia-contracts/compatibility";
+import { satisfiesVersionRange } from "@bernouy/ulvia-sources/language/compatibility";
 import type { InstallationsControlContract } from "./index";
 
 type Invoke = (

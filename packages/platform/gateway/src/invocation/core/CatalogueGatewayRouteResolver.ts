@@ -1,13 +1,13 @@
 import { GatewayPinnedArtifacts } from "./dispatch/GatewayPinnedArtifacts";
 import { resolveSelectedRelease } from "./dispatch/resolveSelectedRelease";
 import { GatewayAuthorityReads } from "./dispatch/GatewayAuthorityReads";
-import type { ContractReleaseReader } from "@bernouy/ulvia-contracts/catalogue";
-import type { ProviderManifestReader } from "@bernouy/ulvia-providers/catalogue";
-import type { ProviderInstallationReader } from "@bernouy/ulvia-providers/installations";
-import { capabilityGranted } from "@bernouy/ulvia-providers/selections";
-import type { ProviderExecutionStateReader } from "@bernouy/ulvia-providers/selections";
-import type { ContractSelectionReader } from "@bernouy/ulvia-providers/selections";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import type { ContractReleaseReader } from "@bernouy/ulvia-sources/language/catalogue";
+import type { ProviderManifestReader } from "@bernouy/ulvia-sources/execution/catalogue";
+import type { ProviderInstallationReader } from "@bernouy/ulvia-sources/execution/installations";
+import { capabilityGranted } from "@bernouy/ulvia-sources/execution/selections";
+import type { ProviderExecutionStateReader } from "@bernouy/ulvia-sources/execution/selections";
+import type { ContractSelectionReader } from "@bernouy/ulvia-sources/execution/selections";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import type { GatewayRoute, GatewayRouteResolver } from "cms-gateway/invocation/interfaces/Invocation";
 import { GatewayError } from "cms-gateway/invocation/core/GatewayError";
 

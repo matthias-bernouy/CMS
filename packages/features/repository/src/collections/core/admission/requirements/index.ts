@@ -2,7 +2,7 @@ import { parseMutation, parseQuery } from "@bernouy/content/bindings";
 import { validateDocumentBindings } from "@bernouy/content/page-document";
 import type { BindingQueryCapability } from "@bernouy/content/page-document";
 import type { ReleaseCatalogue } from "repository/exports/contracts/catalogue";
-import { satisfiesVersionRange } from "@bernouy/ulvia-contracts/compatibility";
+import { satisfiesVersionRange } from "@bernouy/ulvia-sources/language/compatibility";
 import type { CollectionBloc } from "../../../interfaces/CollectionBloc";
 import type {
     CollectionCapabilityRequirement,

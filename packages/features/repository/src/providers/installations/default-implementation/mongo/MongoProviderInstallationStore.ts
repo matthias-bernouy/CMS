@@ -2,12 +2,12 @@ import { RevisionedRecordReader } from "repository/providers/persistence/mongo/R
 import type { Db } from "mongodb";
 import { MongoServerError } from "mongodb";
 import type { ProviderManifestCatalogue } from "repository/providers/manifests/interfaces/ProviderManifestCatalogue";
-import { catalogueRevision } from "@bernouy/ulvia-contracts/protocol";
+import { catalogueRevision } from "@bernouy/ulvia-sources/language/protocol";
 import {
     approvedInstallation,
     candidateFromInstallation,
 } from "repository/providers/installations/core/lifecycle/candidates";
-import { ProviderInstallationWorkflowError } from "@bernouy/ulvia-providers/installations";
+import { ProviderInstallationWorkflowError } from "@bernouy/ulvia-sources/execution/installations";
 import {
     validateApprovalCommand,
     validateProposal,
@@ -20,17 +20,20 @@ import {
     assertRevision,
     installationScope,
 } from "repository/providers/installations/core/lifecycle/state";
-import { timestamp } from "@bernouy/ulvia-providers/validation";
-import { parseProviderInstallation } from "@bernouy/ulvia-providers/installations";
-import { parseOpaqueId } from "@bernouy/ulvia-providers/validation";
-import type { ProviderInstallationStatus } from "@bernouy/ulvia-providers/installations";
+import { timestamp } from "@bernouy/ulvia-sources/execution/validation";
+import { parseProviderInstallation } from "@bernouy/ulvia-sources/execution/installations";
+import { parseOpaqueId } from "@bernouy/ulvia-sources/execution/validation";
+import type { ProviderInstallationStatus } from "@bernouy/ulvia-sources/execution/installations";
 import type {
     ProviderInstallationApprovalCommand,
     ProviderInstallationClock,
     ProviderInstallationStore,
     ProviderInstallationWorkflowOptions,
 } from "repository/providers/installations/interfaces/ProviderInstallationStore";
-import type { ProviderInstallationScope, StoredProviderInstallation } from "@bernouy/ulvia-providers/installations";
+import type {
+    ProviderInstallationScope,
+    StoredProviderInstallation,
+} from "@bernouy/ulvia-sources/execution/installations";
 import {
     installationDocument,
     type InstallationDocument,

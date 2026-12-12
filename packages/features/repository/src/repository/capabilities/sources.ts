@@ -7,7 +7,7 @@ import type {
     ArtifactSourcePutInput,
 } from "repository/application/registry/interfaces/inputs";
 import type { RemoteCoordinate } from "../publication/types";
-import { isResourceId, resourcePublisher } from "@bernouy/ulvia-contracts/protocol";
+import { isResourceId, resourcePublisher } from "@bernouy/ulvia-sources/language/protocol";
 import { repositoryAccount } from "./account";
 
 export function repositorySources(ports: RepositoryCapabilityPorts) {

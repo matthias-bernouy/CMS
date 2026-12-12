@@ -1,8 +1,8 @@
 import type { GatewaySchemaVersions, GatewayRouteResolver, GatewayAccessProbe } from "@bernouy/cms-gateway";
 import { GatewayError } from "@bernouy/cms-gateway";
 import type { SchemaVersionStore } from "@bernouy/cms-gateway/provider/server";
-import { parseSchemaDescriptor } from "@bernouy/ulvia-contracts/resolution";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { parseSchemaDescriptor } from "@bernouy/ulvia-sources/language/resolution";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 export function createSchemaVersionAuthority(
     siteId: string,
     routes: GatewayRouteResolver,

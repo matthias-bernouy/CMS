@@ -1,5 +1,5 @@
 import { createHmac } from "node:crypto";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { EventsError } from "@bernouy/cms-events";
 import type { EventInitiators, EventDefinition } from "@bernouy/cms-events";
 import type { ProviderCapabilityInvocationContext } from "@bernouy/cms-gateway/provider/server";

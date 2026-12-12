@@ -6,8 +6,8 @@ import { dirname, join } from "node:path";
 import type { RepositoryArtifactKind } from "repository/repository/publication/types";
 import { durableRename, durableWriteFile, ensureDurableDirectory } from "repository/repository/filesystem/core/durable";
 import { sha256Digest } from "@bernouy/binary-media";
-import { isCanonicalSemVer } from "@bernouy/ulvia-contracts/compatibility";
-import { isResourceId, resourcePublisher, canonicalIJsonBytes } from "@bernouy/ulvia-contracts/protocol";
+import { isCanonicalSemVer } from "@bernouy/ulvia-sources/language/compatibility";
+import { isResourceId, resourcePublisher, canonicalIJsonBytes } from "@bernouy/ulvia-sources/language/protocol";
 
 export type { RepositoryArtifactKind } from "repository/repository/publication/types";
 export type RepositoryYank = Readonly<{ reason: string; yankedAt: string }>;

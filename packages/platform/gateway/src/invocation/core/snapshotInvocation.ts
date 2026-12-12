@@ -5,7 +5,7 @@ import {
     MAX_CAPABILITY_JSON_BYTES,
     MAX_CAPABILITY_JSON_DEPTH,
     parseStrictJson,
-} from "@bernouy/ulvia-contracts/protocol";
+} from "@bernouy/ulvia-sources/language/protocol";
 import type { GatewayActor, GatewayInvocation } from "cms-gateway/invocation/interfaces/Invocation";
 import { validDelegationTicket } from "cms-gateway/access/delegation/wire";
 import { GatewayError } from "cms-gateway/invocation/core/GatewayError";

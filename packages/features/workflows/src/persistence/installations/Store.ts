@@ -6,8 +6,8 @@ import type {
     WorkflowInstallationSummary,
 } from "workflows/interfaces/installations";
 import { WorkflowError } from "workflows/core/errors";
-import { isResourceId } from "@bernouy/ulvia-contracts/protocol";
-import { isCanonicalSemVer } from "@bernouy/ulvia-contracts/compatibility";
+import { isResourceId } from "@bernouy/ulvia-sources/language/protocol";
+import { isCanonicalSemVer } from "@bernouy/ulvia-sources/language/compatibility";
 type Stored = WorkflowInstallation & { _id: string };
 export class MongoWorkflowInstallations implements WorkflowInstallationStore {
     private readonly records: Collection<Stored>;

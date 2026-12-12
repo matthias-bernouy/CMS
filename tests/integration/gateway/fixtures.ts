@@ -1,7 +1,7 @@
-import { resourcePublisher } from "@bernouy/ulvia-contracts/protocol";
-import { admitContractRelease } from "@bernouy/ulvia-contracts";
+import { resourcePublisher } from "@bernouy/ulvia-sources/language/protocol";
+import { admitContractRelease } from "@bernouy/ulvia-sources/language";
 import { InMemoryReleaseCatalogue } from "@bernouy/repository/contracts/catalogue";
-import { admitProviderManifest } from "@bernouy/ulvia-providers";
+import { admitProviderManifest } from "@bernouy/ulvia-sources/execution";
 import type { GatewayRoute } from "@bernouy/cms-gateway";
 
 export const NOW = "2026-09-29T08:00:00.000Z";

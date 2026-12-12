@@ -1,7 +1,7 @@
-import { admitProviderManifestJson } from "@bernouy/ulvia-providers";
+import { admitProviderManifestJson } from "@bernouy/ulvia-sources/execution";
 import { encodePublicationUpload } from "@bernouy/repository/repository/publication";
 import { authoredFixture } from "../../../fixtures/authored";
-import type { ContractParentReference } from "@bernouy/ulvia-contracts";
+import type { ContractParentReference } from "@bernouy/ulvia-sources/language";
 
 /** A discovery fixture admits a real manifest; its inert endpoint is never invoked as a business provider. */
 export async function publicationProvider(

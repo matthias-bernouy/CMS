@@ -1,6 +1,6 @@
 import type { Runner } from "@bernouy/http-runner";
 import { readBoundedRequestBody } from "@bernouy/http-runner";
-import { parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
+import { parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
 import type { ProviderInstanceLifecycle } from "@bernouy/hosting/instances";
 import type { SystemUpgradeInput } from "@bernouy/hosting/instances";
 

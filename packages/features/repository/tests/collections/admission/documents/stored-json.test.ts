@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { readFile } from "node:fs/promises";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { DEFAULT_COLLECTION_LIMITS } from "repository/collections/core/limits";
 import {
     verifyStoredCollectionRelease,

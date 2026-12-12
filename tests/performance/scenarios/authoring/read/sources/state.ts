@@ -4,7 +4,7 @@ import { assertSourcePublication } from "./oracle";
 import type { PublishedSource } from "./oracle";
 import type { AuthoredSource } from "./source";
 import type { AuthoredKind } from "../../../../fixtures/authored";
-import type { ContractParentReference } from "@bernouy/ulvia-contracts";
+import type { ContractParentReference } from "@bernouy/ulvia-sources/language";
 import type { authoringCalls } from "../../client";
 
 export type SourcePreparation = Readonly<{

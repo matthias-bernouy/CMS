@@ -1,4 +1,4 @@
-import type { UlviaSchema } from "@bernouy/ulvia-contracts/schema";
+import type { UlviaSchema } from "@bernouy/ulvia-sources/language/schema";
 import { workflowIssue } from "./errors";
 function pointerParts(pointer: string): readonly string[] {
     if (!pointer) {

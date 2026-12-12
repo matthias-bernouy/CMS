@@ -1,4 +1,4 @@
-import { canonicalizeIJson, parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson, parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
 import { verifyStoredSourceReleaseJson } from "@bernouy/ulvia-sources";
 import type { AdmittedSourceRelease } from "@bernouy/ulvia-sources";
 import { sourceExecutionProjection } from "@bernouy/ulvia-sources/execution";

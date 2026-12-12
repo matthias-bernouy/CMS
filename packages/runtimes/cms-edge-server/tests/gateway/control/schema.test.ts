@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { ControlProviderClient } from "../../../src/runtime/gateway/ControlProviderClient";
 import { InstallationsProviderTransport } from "../../../src/runtime/gateway/InstallationsProviderTransport";
-import { parseSchemaDescriptor, schemaDescriptorWire } from "@bernouy/ulvia-contracts/resolution";
+import { parseSchemaDescriptor, schemaDescriptorWire } from "@bernouy/ulvia-sources/language/resolution";
 const descriptor = parseSchemaDescriptor(
     schemaDescriptorWire({ resourceId: "contact", version: "1", fields: [], schema: { type: "boolean" } }),
 );

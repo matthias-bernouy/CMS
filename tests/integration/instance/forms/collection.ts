@@ -2,7 +2,7 @@ import { officialContract } from "../../../../packages/surfaces/ulvia-provider/t
 import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { admitContractReleaseJson } from "@bernouy/ulvia-contracts";
+import { admitContractReleaseJson } from "@bernouy/ulvia-sources/language";
 import { InMemoryReleaseCatalogue } from "@bernouy/repository/contracts/catalogue";
 import { prepareCollectionRelease } from "@bernouy/repository/collections/build";
 import { captureCollectionSources } from "@bernouy/repository/repository/authoring/build";

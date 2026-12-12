@@ -42,8 +42,8 @@ already been published to a registry.
 | Directory | Package | Responsibility |
 | --- | --- | --- |
 | `platform/sources` | `@bernouy/ulvia-sources` | Unified Source admission, identity, exact parent pins, hostnames and comparison. |
-| `platform/contracts` | `@bernouy/ulvia-contracts` | Contract schemas, parsing, validation, admission, bindings, compatibility and release read ports. |
-| `platform/providers` | `@bernouy/ulvia-providers` | Manifest admission, Provider execution models, selection validation, readiness and read ports. |
+| `platform/sources` language subpaths | `@bernouy/ulvia-sources/language` | Contract schemas, parsing, validation, admission, bindings, compatibility and release read ports. |
+| `platform/sources` execution subpaths | `@bernouy/ulvia-sources/execution` | Manifest admission, Provider execution models, selection validation, readiness and read ports. |
 | `platform/gateway` | `@bernouy/cms-gateway` | Authorized generic capability invocation, HTTP transport, Provider SDK, authority, identities and audit. |
 | `platform/client` | `@bernouy/ulvia-client` | Browser-safe HTTP discovery/invocation client with injected credentials; distributed as part of `@cyaxis/ulvia-sdk`. |
 | `platform/workflow-language` | `@bernouy/ulvia-workflows` | Shared declarative Workflow language, validation and manifest admission. |

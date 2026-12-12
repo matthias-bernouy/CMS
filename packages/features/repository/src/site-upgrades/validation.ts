@@ -1,4 +1,4 @@
-import { canonicalIJsonBytes, canonicalizeIJson, catalogueRevision } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalIJsonBytes, canonicalizeIJson, catalogueRevision } from "@bernouy/ulvia-sources/language/protocol";
 import type { UninstallationIssue, SiteUpgradeIntent, SiteUpgradeStorage } from "./interfaces";
 
 export function validateUpgradeIntent(intent: SiteUpgradeIntent<unknown>): void {

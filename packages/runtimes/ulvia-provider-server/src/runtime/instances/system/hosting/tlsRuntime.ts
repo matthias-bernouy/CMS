@@ -2,7 +2,7 @@ import { DefaultProviderCapabilityDispatcher } from "@bernouy/ulvia-provider";
 import { registerOfficialFeatures } from "@bernouy/ulvia-provider/capabilities";
 import { TLS_CONTRACT_ID, TLS_INSTANCE_ID, TLS_SITE_ID } from "@bernouy/hosting/tls";
 import type { DomainTlsAuthority } from "@bernouy/hosting/tls";
-import type { ProviderManifestDigest } from "@bernouy/ulvia-providers";
+import type { ProviderManifestDigest } from "@bernouy/ulvia-sources/execution";
 import type { UlviaProviderInstanceRuntime } from "@bernouy/ulvia-provider";
 import type { SystemBootstrap } from "../execution/SystemBootstrap";
 

@@ -1,12 +1,12 @@
-import type { AdmittedContractRelease } from "@bernouy/ulvia-contracts";
-import { verifyAdmission } from "@bernouy/ulvia-contracts/validation";
-import { compareSemVer } from "@bernouy/ulvia-contracts/compatibility";
-import { ReleaseValidationError } from "@bernouy/ulvia-contracts";
-import { DEFAULT_RELEASE_LIMITS, type ReleaseLimits } from "@bernouy/ulvia-contracts";
-import type { CatalogueContractRelease } from "@bernouy/ulvia-contracts/catalogue";
+import type { AdmittedContractRelease } from "@bernouy/ulvia-sources/language";
+import { verifyAdmission } from "@bernouy/ulvia-sources/language/validation";
+import { compareSemVer } from "@bernouy/ulvia-sources/language/compatibility";
+import { ReleaseValidationError } from "@bernouy/ulvia-sources/language";
+import { DEFAULT_RELEASE_LIMITS, type ReleaseLimits } from "@bernouy/ulvia-sources/language";
+import type { CatalogueContractRelease } from "@bernouy/ulvia-sources/language/catalogue";
 import type { ReleaseCatalogue } from "repository/contracts/interfaces/ReleaseCatalogue";
-import { verifyEvolution } from "@bernouy/ulvia-contracts/validation";
-import { verifySpecialization } from "@bernouy/ulvia-contracts/catalogue";
+import { verifyEvolution } from "@bernouy/ulvia-sources/language/validation";
+import { verifySpecialization } from "@bernouy/ulvia-sources/language/catalogue";
 
 const PLANNED_AT = "1970-01-01T00:00:00.000Z";
 

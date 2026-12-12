@@ -17,7 +17,7 @@
             "path": "../../platform/sdk"
         },
         {
-            "path": "../../platform/contracts"
+            "path": "../../platform/sources"
         },
         {
             "path": "../../platform/gateway"

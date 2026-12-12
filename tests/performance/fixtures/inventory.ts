@@ -1,8 +1,8 @@
-import { admitContractRelease, resolveContract } from "@bernouy/ulvia-contracts";
+import { admitContractRelease, resolveContract } from "@bernouy/ulvia-sources/language";
 import { InMemoryReleaseCatalogue } from "@bernouy/repository/contracts/catalogue";
 import { inventoryFromBuilds } from "../capabilities/inventory";
 import { budgetFor } from "../capabilities/policies";
-import type { CapabilityDefinition, ContractRelease } from "@bernouy/ulvia-contracts";
+import type { CapabilityDefinition, ContractRelease } from "@bernouy/ulvia-sources/language";
 import type { Measurement, ScenarioDefinition } from "../capabilities/types";
 
 export function capability(id = "read"): CapabilityDefinition {

@@ -1,6 +1,6 @@
-import type { ProviderExecutionStateReader } from "@bernouy/ulvia-providers/selections";
-import type { ContractSelectionReader } from "@bernouy/ulvia-providers/selections";
-import type { ProviderInstallationReader } from "@bernouy/ulvia-providers/installations";
+import type { ProviderExecutionStateReader } from "@bernouy/ulvia-sources/execution/selections";
+import type { ContractSelectionReader } from "@bernouy/ulvia-sources/execution/selections";
+import type { ProviderInstallationReader } from "@bernouy/ulvia-sources/execution/installations";
 import type { GatewayRoute, GatewayRouteResolver } from "cms-gateway/invocation/interfaces/Invocation";
 
 /** Initial metadata reads for one operation. Never pass this context to a final authority fence. */

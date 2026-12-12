@@ -1,5 +1,5 @@
-import type { ContractReleaseReader, CatalogueContractRelease } from "@bernouy/ulvia-contracts/catalogue";
-import type { ProviderManifestReader, CatalogueProviderManifest } from "@bernouy/ulvia-providers/catalogue";
+import type { ContractReleaseReader, CatalogueContractRelease } from "@bernouy/ulvia-sources/language/catalogue";
+import type { ProviderManifestReader, CatalogueProviderManifest } from "@bernouy/ulvia-sources/execution/catalogue";
 
 type Records = Readonly<{
     releases: readonly CatalogueContractRelease[];

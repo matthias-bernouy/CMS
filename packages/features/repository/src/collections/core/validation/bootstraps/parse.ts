@@ -1,6 +1,6 @@
 import { isValidRegisteredPagePath } from "@bernouy/content/page-path";
-import { resourcePublisher } from "@bernouy/ulvia-contracts/protocol";
-import { isCanonicalSemVer } from "@bernouy/ulvia-contracts/compatibility";
+import { resourcePublisher } from "@bernouy/ulvia-sources/language/protocol";
+import { isCanonicalSemVer } from "@bernouy/ulvia-sources/language/compatibility";
 import type {
     CollectionBootstrap,
     CollectionBootstrapPage,

@@ -1,6 +1,6 @@
 import type { CapabilitySource } from "ulvia-sdk/interfaces/capabilities";
-import type { ResolvedContract } from "@bernouy/ulvia-contracts";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import type { ResolvedContract } from "@bernouy/ulvia-sources/language";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import type { FeatureDefinition } from "ulvia-sdk/interfaces/features";
 import { ownCapabilities } from "ulvia-sdk/compiler/contracts/capabilitySources";
 import { SdkDefinitionError } from "ulvia-sdk/schema/errors";

@@ -1,4 +1,4 @@
-import { contractAssetDefinitions } from "@bernouy/ulvia-contracts/documentation";
+import { contractAssetDefinitions } from "@bernouy/ulvia-sources/language/documentation";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
@@ -8,11 +8,11 @@ import {
     parseContractReleaseJson,
     type AdmittedContractRelease,
     verifyStoredContractReleaseJson,
-} from "@bernouy/ulvia-contracts";
-import { verifyFixtureAssets } from "@bernouy/ulvia-contracts/validation";
-import type { ReleaseDigest } from "@bernouy/ulvia-contracts";
+} from "@bernouy/ulvia-sources/language";
+import { verifyFixtureAssets } from "@bernouy/ulvia-sources/language/validation";
+import type { ReleaseDigest } from "@bernouy/ulvia-sources/language";
 import { InMemoryReleaseCatalogue } from "repository/contracts/default-implementation/memory/InMemoryReleaseCatalogue";
-import { compareSemVer } from "@bernouy/ulvia-contracts/compatibility";
+import { compareSemVer } from "@bernouy/ulvia-sources/language/compatibility";
 import { LocalArtifactFiles, type LocalFixtureAsset } from "./artifacts/files";
 import { LocalRepositoryYanks } from "./yanks";
 

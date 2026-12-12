@@ -1,5 +1,5 @@
 import { applicationHeaderName, selectRequestHeaders, snapshotHeaders } from "./headers";
-import { parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
+import { parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
 
 export const REQUEST_CONTEXT_HEADER = "x-ulvia-request-context";
 export interface GatewayRequestContext {

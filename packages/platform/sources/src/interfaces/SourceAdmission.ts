@@ -1,5 +1,5 @@
-import type { ProviderManifest } from "@bernouy/ulvia-providers";
-import type { ReleaseDigest, VerifiedFixtureAsset, AdmittedContractRelease } from "@bernouy/ulvia-contracts";
+import type { ProviderManifest } from "@bernouy/ulvia-sources/execution";
+import type { ReleaseDigest, VerifiedFixtureAsset, AdmittedContractRelease } from "@bernouy/ulvia-sources/language";
 import type { SourceRelease } from "./SourceRelease";
 
 export interface AdmittedSourceRelease {

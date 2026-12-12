@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { readHistoricalContracts } from "@bernouy/ulvia-provider/build";
-import { compareContractReleases } from "@bernouy/ulvia-contracts/compatibility";
+import { compareContractReleases } from "@bernouy/ulvia-sources/language/compatibility";
 
 const previous = [
     ["ulvia/cms.authoring", "1.7.0", "sha256:a29d2198f2b07914107bba2a5a54fa5970059dca5af6adabc01d2a665a0ccc00"],

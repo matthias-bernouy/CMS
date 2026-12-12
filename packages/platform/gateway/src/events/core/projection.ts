@@ -1,5 +1,5 @@
-import { validateSchemaValue } from "@bernouy/ulvia-contracts/schema";
-import type { UlviaSchema } from "@bernouy/ulvia-contracts/schema";
+import { validateSchemaValue } from "@bernouy/ulvia-sources/language/schema";
+import type { UlviaSchema } from "@bernouy/ulvia-sources/language/schema";
 
 /** A separate schema describes the projected payload; removed leaves are never fake replacement values. */
 export function eventProjectionSchema(schema: UlviaSchema): UlviaSchema | undefined {

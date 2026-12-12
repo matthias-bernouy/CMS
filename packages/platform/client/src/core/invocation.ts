@@ -1,8 +1,12 @@
-import { compileHttpBinding, encodeHttpFieldParameter, encodeHttpParameter } from "@bernouy/ulvia-contracts/bindings";
-import { canonicalizeIJson, parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
-import type { CapabilityDefinition } from "@bernouy/ulvia-contracts";
-import type { CompiledHttpParameter } from "@bernouy/ulvia-contracts/bindings";
-import type { UlviaScalarSchema } from "@bernouy/ulvia-contracts/schema";
+import {
+    compileHttpBinding,
+    encodeHttpFieldParameter,
+    encodeHttpParameter,
+} from "@bernouy/ulvia-sources/language/bindings";
+import { canonicalizeIJson, parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
+import type { CapabilityDefinition } from "@bernouy/ulvia-sources/language";
+import type { CompiledHttpParameter } from "@bernouy/ulvia-sources/language/bindings";
+import type { UlviaScalarSchema } from "@bernouy/ulvia-sources/language/schema";
 import type { CallOptions, CapabilitySummary } from "../interfaces/client";
 
 /** Definitions shape requests only; the server revalidates input and authority. */

@@ -14,10 +14,7 @@
     ],
     "references": [
         {
-            "path": "../contracts"
-        },
-        {
-            "path": "../providers"
+            "path": "../../foundation/binary-media"
         },
         {
             "path": "../../foundation/resource-identity"

@@ -19,7 +19,7 @@ runtimes -> surfaces -> features -> platform -> foundation
 ```
 
 - `foundation/` contains generic utilities with no CMS-domain knowledge.
-- `platform/` contains the Ulvia contract language, Provider models and generic
+- `platform/` contains the Ulvia Source language, execution models and generic
   capability execution. It depends only on Platform and Foundation packages.
 - `features/` contains CMS domain modules, validation, default
   implementations, and optional HTTP handlers or registrars.
@@ -49,9 +49,9 @@ expand that baseline to bypass dependency injection.
 
 `content` owns the content persistence facade named `ContentRepository`,
 metadata, structured data, dynamic indexing and sitemap snapshots.
-`ulvia-contracts` owns contract definitions, validation, bindings, admission and
-compatibility. `ulvia-providers` owns immutable Provider models, common selection
-rules and read ports. `repository` owns persistent contract/provider catalogues,
+`ulvia-sources` owns Source definitions, validation, bindings, admission,
+compatibility, execution models, common selection rules and read ports.
+`repository` owns persistent Source catalogues,
 installation/selection mutation workflows, collection admission and build tooling.
 `cms-gateway` owns provider-neutral live invocation and provider-wide identities.
 `files` owns namespaces, file credentials, uploads, immutable generations,

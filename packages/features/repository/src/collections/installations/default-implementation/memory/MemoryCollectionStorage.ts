@@ -1,5 +1,5 @@
 import type { CollectionVerifier } from "../../../sources/verification";
-import { deepFreeze } from "@bernouy/ulvia-contracts/protocol";
+import { deepFreeze } from "@bernouy/ulvia-sources/language/protocol";
 import { collectionReleaseSummary } from "../../core/releaseSummary";
 import { verifyStoredCollectionArtifact } from "../../../core/admission/collectionArtifact";
 import { assertBlobRange, type BlobRange } from "@bernouy/blob-store";

@@ -1,4 +1,8 @@
-import { admitContractBundleJson, admitContractReleaseJson, parseContractReleaseJson } from "@bernouy/ulvia-contracts";
+import {
+    admitContractBundleJson,
+    admitContractReleaseJson,
+    parseContractReleaseJson,
+} from "@bernouy/ulvia-sources/language";
 import type { ProviderRepositorySource, RepositoryArtifactReference } from "repository/providers/sources/interfaces";
 
 /** Fetch bounded immutable documentation only during import, never during live invocation. */

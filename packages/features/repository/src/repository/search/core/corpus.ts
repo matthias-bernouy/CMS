@@ -1,4 +1,4 @@
-import { compareSemVer, releaseChannel } from "@bernouy/ulvia-contracts/compatibility";
+import { compareSemVer, releaseChannel } from "@bernouy/ulvia-sources/language/compatibility";
 import type {
     RepositoryResourceReference,
     RepositorySearchSnapshot,

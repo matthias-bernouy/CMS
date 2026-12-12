@@ -2,7 +2,7 @@ import { InMemoryReleaseCatalogue } from "@bernouy/repository/contracts/catalogu
 import { expect, test } from "bun:test";
 import { schemaResolversFor, defineFeature, contractString, schemaDescriptorWire, z } from "@bernouy/ulvia-sdk";
 import { compileContract } from "@bernouy/ulvia-sdk/build";
-import { resolveContract } from "@bernouy/ulvia-contracts";
+import { resolveContract } from "@bernouy/ulvia-sources/language";
 import { compileProviderRoutes } from "@bernouy/cms-gateway/provider/server";
 import { NOOP_LOGGER } from "@bernouy/logging";
 import { DefaultProviderCapabilityDispatcher } from "../../../../src/dispatch/registry";

@@ -1,6 +1,6 @@
 import { WorkflowError } from "@bernouy/workflows";
 import { createHash } from "node:crypto";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import type {
     WorkflowStore,
     WorkflowValues,

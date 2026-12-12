@@ -1,8 +1,8 @@
-import { validateSchemaValue } from "@bernouy/ulvia-contracts/schema";
+import { validateSchemaValue } from "@bernouy/ulvia-sources/language/schema";
 import { responseBytes } from "../transport/http";
 import type { ClientCall, Observation } from "./types";
 import { ClientFailure } from "./failure";
-import { parseCapabilityOperationHandle } from "@bernouy/ulvia-contracts/protocol";
+import { parseCapabilityOperationHandle } from "@bernouy/ulvia-sources/language/protocol";
 import { abortable } from "./operation";
 
 export async function observe(

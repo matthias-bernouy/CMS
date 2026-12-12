@@ -1,15 +1,15 @@
-import { compileContractBindings, matchPathTemplate } from "@bernouy/ulvia-contracts/bindings";
-import { effectiveLineageCapabilities, resolveContractLineage } from "@bernouy/ulvia-contracts";
-import type { ContractReleaseReader } from "@bernouy/ulvia-contracts/catalogue";
-import { compareContractReleases, satisfiesVersionRange } from "@bernouy/ulvia-contracts/compatibility";
-import type { ContractSelection } from "@bernouy/ulvia-providers/selections";
+import { compileContractBindings, matchPathTemplate } from "@bernouy/ulvia-sources/language/bindings";
+import { effectiveLineageCapabilities, resolveContractLineage } from "@bernouy/ulvia-sources/language";
+import type { ContractReleaseReader } from "@bernouy/ulvia-sources/language/catalogue";
+import { compareContractReleases, satisfiesVersionRange } from "@bernouy/ulvia-sources/language/compatibility";
+import type { ContractSelection } from "@bernouy/ulvia-sources/execution/selections";
 import type {
     CapabilityUsageEvidence,
     ContractUpgradeIssue,
 } from "repository/providers/selections/interfaces/ContractUpgrade";
-import type { CapabilityGrantPolicy } from "@bernouy/ulvia-providers/selections";
-import { capabilityGranted } from "@bernouy/ulvia-providers/selections";
-import type { ContractSelectionDependency } from "@bernouy/ulvia-providers/selections";
+import type { CapabilityGrantPolicy } from "@bernouy/ulvia-sources/execution/selections";
+import { capabilityGranted } from "@bernouy/ulvia-sources/execution/selections";
+import type { ContractSelectionDependency } from "@bernouy/ulvia-sources/execution/selections";
 
 async function selectedContractNodes(selections: readonly ContractSelection[], releases: ContractReleaseReader) {
     return Promise.all(

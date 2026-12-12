@@ -1,6 +1,6 @@
 import type { CapabilityInventory, Finding, ScenarioDefinition, ScenarioResult } from "../capabilities/types";
 import type { CoverageRow } from "../capabilities/coverage";
-import type { ContractParentReference } from "@bernouy/ulvia-contracts";
+import type { ContractParentReference } from "@bernouy/ulvia-sources/language";
 
 export type EnvironmentProfile = Readonly<{
     id: string;

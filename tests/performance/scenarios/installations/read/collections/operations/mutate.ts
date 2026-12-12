@@ -1,5 +1,5 @@
 import { operationCompletion } from "../../../../../harness/clients/operation";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 
 import { contractReview, completedUpgrade } from "../../../upgrades/oracles";
 import { assertCondition, requireRecord } from "../../../../queries/types";

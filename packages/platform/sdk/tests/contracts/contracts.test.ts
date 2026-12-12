@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { admitContractBundleJson } from "@bernouy/ulvia-contracts";
+import { admitContractBundleJson } from "@bernouy/ulvia-sources/language";
 import { compileContract, compileContracts } from "@bernouy/ulvia-sdk/build";
 import { defineFeature, defineCapability, z } from "@bernouy/ulvia-sdk";
 import type { FeatureDefinition } from "@bernouy/ulvia-sdk";

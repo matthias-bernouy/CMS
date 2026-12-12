@@ -1,4 +1,4 @@
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { SharpImageTransformer } from "@bernouy/image-processing/sharp";
 import { assertCondition, requireRecord } from "../../queries/types";
 import type { StoredRaster } from "./state/upload";

@@ -1,5 +1,5 @@
 import { sha256Digest } from "@bernouy/binary-media";
-import { admitContractBundleJson } from "@bernouy/ulvia-contracts";
+import { admitContractBundleJson } from "@bernouy/ulvia-sources/language";
 import { encodePublicationUpload } from "@bernouy/repository/repository/publication";
 import { capability } from "../../../fixtures/inventory";
 

@@ -1,5 +1,5 @@
 import type { GatewayActor } from "./Invocation";
-import type { SchemaDescriptor } from "@bernouy/ulvia-contracts/schema";
+import type { SchemaDescriptor } from "@bernouy/ulvia-sources/language/schema";
 export interface GatewaySchemaSeal {
     readonly actor: GatewayActor;
     readonly target: {

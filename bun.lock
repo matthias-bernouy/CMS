@@ -28,9 +28,7 @@
         "@bernouy/secrets": "workspace:*",
         "@bernouy/ulvia-cli": "workspace:*",
         "@bernouy/ulvia-client": "workspace:*",
-        "@bernouy/ulvia-contracts": "workspace:*",
         "@bernouy/ulvia-provider": "workspace:*",
-        "@bernouy/ulvia-providers": "workspace:*",
         "@bernouy/ulvia-sdk": "workspace:*",
         "@bernouy/ulvia-sources": "workspace:*",
         "@bernouy/workflows": "workspace:*",
@@ -55,8 +53,8 @@
         "@bernouy/email-templates": "workspace:*",
         "@bernouy/envelope-crypto": "workspace:*",
         "@bernouy/rate-limiter": "workspace:*",
-        "@bernouy/ulvia-contracts": "workspace:*",
         "@bernouy/ulvia-sdk": "workspace:*",
+        "@bernouy/ulvia-sources": "workspace:*",
         "zod": "4.6.7",
       },
       "peerDependencies": {
@@ -93,7 +91,7 @@
       "dependencies": {
         "@bernouy/binary-media": "workspace:*",
         "@bernouy/text-search": "workspace:*",
-        "@bernouy/ulvia-contracts": "workspace:*",
+        "@bernouy/ulvia-sources": "workspace:*",
       },
       "devDependencies": {
         "@bernouy/text-embeddings": "workspace:*",
@@ -145,8 +143,8 @@
       "version": "1.0.0",
       "dependencies": {
         "@bernouy/cms-gateway": "workspace:*",
-        "@bernouy/ulvia-contracts": "workspace:*",
         "@bernouy/ulvia-sdk": "workspace:*",
+        "@bernouy/ulvia-sources": "workspace:*",
       },
       "peerDependencies": {
         "mongodb": "^7.8.0",
@@ -174,8 +172,8 @@
       "version": "1.0.0",
       "dependencies": {
         "@bernouy/cms-gateway": "workspace:*",
-        "@bernouy/ulvia-contracts": "workspace:*",
         "@bernouy/ulvia-sdk": "workspace:*",
+        "@bernouy/ulvia-sources": "workspace:*",
       },
       "peerDependencies": {
         "mongodb": "^7.8.0",
@@ -186,8 +184,8 @@
       "name": "@bernouy/hosting",
       "version": "1.0.0",
       "dependencies": {
-        "@bernouy/ulvia-contracts": "workspace:*",
         "@bernouy/ulvia-sdk": "workspace:*",
+        "@bernouy/ulvia-sources": "workspace:*",
         "zod": "4.6.7",
       },
       "devDependencies": {
@@ -235,8 +233,6 @@
         "@bernouy/http-runner": "workspace:*",
         "@bernouy/secret-store": "workspace:*",
         "@bernouy/text-search": "workspace:*",
-        "@bernouy/ulvia-contracts": "workspace:*",
-        "@bernouy/ulvia-providers": "workspace:*",
         "@bernouy/ulvia-sdk": "workspace:*",
         "@bernouy/ulvia-sources": "workspace:*",
         "@bernouy/workflows": "workspace:*",
@@ -281,8 +277,8 @@
         "@bernouy/cms-events": "workspace:*",
         "@bernouy/cms-gateway": "workspace:*",
         "@bernouy/envelope-crypto": "workspace:*",
-        "@bernouy/ulvia-contracts": "workspace:*",
         "@bernouy/ulvia-sdk": "workspace:*",
+        "@bernouy/ulvia-sources": "workspace:*",
         "@bernouy/ulvia-workflows": "workspace:*",
       },
       "peerDependencies": {
@@ -412,18 +408,7 @@
       "name": "@bernouy/ulvia-client",
       "version": "1.0.0",
       "dependencies": {
-        "@bernouy/ulvia-contracts": "workspace:*",
-      },
-    },
-    "packages/platform/contracts": {
-      "name": "@bernouy/ulvia-contracts",
-      "version": "1.0.0",
-      "dependencies": {
-        "@bernouy/binary-media": "workspace:*",
-        "@bernouy/resource-identity": "workspace:*",
-        "canonicalize": "^5.1.0",
-        "jsonc-parser": "^3.3.1",
-        "marked": "^18.1.3",
+        "@bernouy/ulvia-sources": "workspace:*",
       },
     },
     "packages/platform/gateway": {
@@ -433,20 +418,11 @@
         "@bernouy/http-runner": "workspace:*",
         "@bernouy/logging": "workspace:*",
         "@bernouy/resource-identity": "workspace:*",
-        "@bernouy/ulvia-contracts": "workspace:*",
-        "@bernouy/ulvia-providers": "workspace:*",
+        "@bernouy/ulvia-sources": "workspace:*",
       },
       "peerDependencies": {
         "mongodb": "^7.2.0",
         "typescript": "^7.0.2",
-      },
-    },
-    "packages/platform/providers": {
-      "name": "@bernouy/ulvia-providers",
-      "version": "1.0.0",
-      "dependencies": {
-        "@bernouy/binary-media": "workspace:*",
-        "@bernouy/ulvia-contracts": "workspace:*",
       },
     },
     "packages/platform/sdk": {
@@ -455,8 +431,6 @@
       "dependencies": {
         "@bernouy/binary-media": "workspace:*",
         "@bernouy/cms-gateway": "workspace:*",
-        "@bernouy/ulvia-contracts": "workspace:*",
-        "@bernouy/ulvia-providers": "workspace:*",
         "@bernouy/ulvia-sources": "workspace:*",
         "@bernouy/ulvia-workflows": "workspace:*",
         "zod": "4.6.7",
@@ -466,16 +440,18 @@
       "name": "@bernouy/ulvia-sources",
       "version": "1.0.0",
       "dependencies": {
+        "@bernouy/binary-media": "workspace:*",
         "@bernouy/resource-identity": "workspace:*",
-        "@bernouy/ulvia-contracts": "workspace:*",
-        "@bernouy/ulvia-providers": "workspace:*",
+        "canonicalize": "^5.1.0",
+        "jsonc-parser": "^3.3.1",
+        "marked": "^18.1.3",
       },
     },
     "packages/platform/workflow-language": {
       "name": "@bernouy/ulvia-workflows",
       "version": "1.0.0",
       "dependencies": {
-        "@bernouy/ulvia-contracts": "workspace:*",
+        "@bernouy/ulvia-sources": "workspace:*",
         "zod": "4.6.7",
       },
     },
@@ -490,8 +466,7 @@
         "@bernouy/logging": "workspace:*",
         "@bernouy/monitoring": "workspace:*",
         "@bernouy/observability": "workspace:*",
-        "@bernouy/ulvia-contracts": "workspace:*",
-        "@bernouy/ulvia-providers": "workspace:*",
+        "@bernouy/ulvia-sources": "workspace:*",
       },
       "peerDependencies": {
         "typescript": "^7.0.2",
@@ -507,9 +482,7 @@
         "@bernouy/http-runner": "workspace:*",
         "@bernouy/official-workflows": "workspace:*",
         "@bernouy/repository": "workspace:*",
-        "@bernouy/ulvia-contracts": "workspace:*",
         "@bernouy/ulvia-provider": "workspace:*",
-        "@bernouy/ulvia-providers": "workspace:*",
         "@bernouy/ulvia-sdk": "workspace:*",
         "@bernouy/ulvia-sources": "workspace:*",
         "@bernouy/workflows": "workspace:*",
@@ -558,9 +531,7 @@
         "@bernouy/secrets": "workspace:*",
         "@bernouy/text-embeddings": "workspace:*",
         "@bernouy/text-search": "workspace:*",
-        "@bernouy/ulvia-contracts": "workspace:*",
         "@bernouy/ulvia-provider": "workspace:*",
-        "@bernouy/ulvia-providers": "workspace:*",
         "@bernouy/ulvia-sdk": "workspace:*",
         "@bernouy/ulvia-sources": "workspace:*",
         "@bernouy/workflows": "workspace:*",
@@ -607,8 +578,6 @@
         "@bernouy/observability": "workspace:*",
         "@bernouy/repository": "workspace:*",
         "@bernouy/secrets": "workspace:*",
-        "@bernouy/ulvia-contracts": "workspace:*",
-        "@bernouy/ulvia-providers": "workspace:*",
         "@bernouy/ulvia-sdk": "workspace:*",
         "@bernouy/ulvia-sources": "workspace:*",
         "@bernouy/workflows": "workspace:*",
@@ -689,13 +658,9 @@
 
     "@bernouy/ulvia-client-cli": ["@bernouy/ulvia-client-cli@workspace:packages/runtimes/ulvia-client"],
 
-    "@bernouy/ulvia-contracts": ["@bernouy/ulvia-contracts@workspace:packages/platform/contracts"],
-
     "@bernouy/ulvia-provider": ["@bernouy/ulvia-provider@workspace:packages/surfaces/ulvia-provider"],
 
     "@bernouy/ulvia-provider-server": ["@bernouy/ulvia-provider-server@workspace:packages/runtimes/ulvia-provider-server"],
-
-    "@bernouy/ulvia-providers": ["@bernouy/ulvia-providers@workspace:packages/platform/providers"],
 
     "@bernouy/ulvia-sdk": ["@bernouy/ulvia-sdk@workspace:packages/platform/sdk"],
 

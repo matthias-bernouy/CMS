@@ -7,7 +7,7 @@ import { createDispatchPreparer } from "./providers/authority/prepareDispatch";
 import { gatewayObservability } from "@bernouy/cms-gateway/observability/node";
 import { createNativeContractUpgrades } from "./native/contractUpgrades";
 import { workflowUsage } from "../recovery/workflows/usage";
-import { capabilityGranted } from "@bernouy/ulvia-providers/selections";
+import { capabilityGranted } from "@bernouy/ulvia-sources/execution/selections";
 import { ProviderIdentityAliases } from "@bernouy/cms-gateway/identity";
 import {
     GatewayAuthorityReads,

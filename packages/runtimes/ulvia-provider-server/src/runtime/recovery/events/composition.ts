@@ -7,7 +7,7 @@ import { MongoEventsStore } from "@bernouy/cms-events/mongo";
 import { DurableDeliveryWorker, validateEventReceipt } from "@bernouy/cms-gateway/events";
 import type { EventMessageContent, EventMessage } from "@bernouy/cms-gateway/events";
 import { MongoEventOutbox } from "@bernouy/cms-gateway/events/mongo";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { withSiteWriteFence } from "@bernouy/repository/upgrades";
 import type { ProviderCapabilityInvocationContext } from "@bernouy/cms-gateway/provider/server";
 import type { createProviderGateway } from "../../gateway/createProviderGateway";

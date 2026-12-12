@@ -1,7 +1,7 @@
-import type { HttpBindingDefinition } from "@bernouy/ulvia-contracts/bindings";
-import { capabilityBindings, pathTemplatesOverlap } from "@bernouy/ulvia-contracts/bindings";
-import { effectiveLineageCapabilities } from "@bernouy/ulvia-contracts";
-import type { CapabilityDefinition, ResolvedContract } from "@bernouy/ulvia-contracts";
+import type { HttpBindingDefinition } from "@bernouy/ulvia-sources/language/bindings";
+import { capabilityBindings, pathTemplatesOverlap } from "@bernouy/ulvia-sources/language/bindings";
+import { effectiveLineageCapabilities } from "@bernouy/ulvia-sources/language";
+import type { CapabilityDefinition, ResolvedContract } from "@bernouy/ulvia-sources/language";
 
 export type HttpBoundCapability = CapabilityDefinition & {
     readonly binding: HttpBindingDefinition & { readonly id: string };

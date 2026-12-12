@@ -1,7 +1,7 @@
 import { withRepositoryWriteLock } from "../../core/lock";
 import type { VerifiedCollectionReleaseMetadata } from "repository/collections/interfaces/CollectionAdmission";
 import { createHash } from "node:crypto";
-import { deepFreeze } from "@bernouy/ulvia-contracts/protocol";
+import { deepFreeze } from "@bernouy/ulvia-sources/language/protocol";
 import { RepositoryRequestError } from "repository/repository/core/errors";
 import type { RecipeCatalogueInput } from "repository/application/registry/interfaces/inputs";
 import type { RecipeCatalogueOutput } from "repository/application/registry/interfaces/outputs";

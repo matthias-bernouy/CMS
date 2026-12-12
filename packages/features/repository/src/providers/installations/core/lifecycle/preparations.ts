@@ -1,8 +1,8 @@
 import type { ProviderManifestCatalogue } from "repository/providers/manifests/interfaces/ProviderManifestCatalogue";
-import { verifyProviderManifestAdmission } from "@bernouy/ulvia-providers/validation";
-import { DEFAULT_PROVIDER_MANIFEST_LIMITS, type ProviderManifestLimits } from "@bernouy/ulvia-providers";
-import { normalizeProviderManifestLimits } from "@bernouy/ulvia-providers/validation";
-import { expectString, rejectUnknownKeys } from "@bernouy/ulvia-providers/validation";
+import { verifyProviderManifestAdmission } from "@bernouy/ulvia-sources/execution/validation";
+import { DEFAULT_PROVIDER_MANIFEST_LIMITS, type ProviderManifestLimits } from "@bernouy/ulvia-sources/execution";
+import { normalizeProviderManifestLimits } from "@bernouy/ulvia-sources/execution/validation";
+import { expectString, rejectUnknownKeys } from "@bernouy/ulvia-sources/execution/validation";
 import type {
     ProviderInstallationApprovalCommand,
     ProviderInstallationClock,
@@ -11,14 +11,14 @@ import type {
 import {
     DEFAULT_PROVIDER_INSTALLATION_LIMITS,
     type ProviderInstallationLimits,
-} from "@bernouy/ulvia-providers/installations";
-import { parseInstallationDocument } from "@bernouy/ulvia-providers/validation";
-import { validateProviderRuntimeReport } from "@bernouy/ulvia-providers/installations";
-import { parseProviderRuntimeReport } from "@bernouy/ulvia-providers/installations";
+} from "@bernouy/ulvia-sources/execution/installations";
+import { parseInstallationDocument } from "@bernouy/ulvia-sources/execution/validation";
+import { validateProviderRuntimeReport } from "@bernouy/ulvia-sources/execution/installations";
+import { parseProviderRuntimeReport } from "@bernouy/ulvia-sources/execution/installations";
 import { validateCandidate } from "./candidates";
-import { ProviderInstallationWorkflowError } from "@bernouy/ulvia-providers/installations";
+import { ProviderInstallationWorkflowError } from "@bernouy/ulvia-sources/execution/installations";
 import { assertFreshPreparation } from "repository/providers/installations/core/lifecycle/state";
-import { assertMaxAge, timestamp } from "@bernouy/ulvia-providers/validation";
+import { assertMaxAge, timestamp } from "@bernouy/ulvia-sources/execution/validation";
 
 export function workflowOptions(options: ProviderInstallationWorkflowOptions) {
     const maxPreparationAgeMs = options.maxPreparationAgeMs ?? 5 * 60 * 1000;

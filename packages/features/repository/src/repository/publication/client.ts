@@ -1,13 +1,13 @@
 import { verifySourceReleaseGraphJson } from "@bernouy/ulvia-sources";
 import type { AdmittedSourceRelease } from "@bernouy/ulvia-sources";
-import { resourcePublisher } from "@bernouy/ulvia-contracts/protocol";
+import { resourcePublisher } from "@bernouy/ulvia-sources/language/protocol";
 import { parseWorkflowManifest } from "@bernouy/workflows/manifest";
 import type { RepositoryFetch } from "repository/repository-http/getBytes";
-import { contractAssetDefinitions } from "@bernouy/ulvia-contracts/documentation";
+import { contractAssetDefinitions } from "@bernouy/ulvia-sources/language/documentation";
 import { isSha256Digest } from "@bernouy/binary-media";
 import { parseCollectionReleaseJson } from "repository/collections/core/parsing/parseCollectionRelease";
-import { verifyStoredContractReleaseJson, parseContractReleaseJson } from "@bernouy/ulvia-contracts";
-import { parseProviderManifestJson } from "@bernouy/ulvia-providers";
+import { verifyStoredContractReleaseJson, parseContractReleaseJson } from "@bernouy/ulvia-sources/language";
+import { parseProviderManifestJson } from "@bernouy/ulvia-sources/execution";
 import { MAX_REPOSITORY_RESPONSE_BYTES } from "repository/repository-http/getBytes";
 import { boundedResponseBytes, repositoryUrl } from "repository/repository/publication/transport/index";
 import type {

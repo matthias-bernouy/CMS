@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { deepFreeze } from "@bernouy/ulvia-contracts/protocol";
+import { deepFreeze } from "@bernouy/ulvia-sources/language/protocol";
 import type { LocalRepositoryYanks } from "../../yanks";
 import type { CollectionReference } from "./collectionReferences";
 import { listDirectories } from "../../core/immutableFiles";

@@ -9,7 +9,7 @@ export async function exerciseExecutionState(providerName: string, stackId: stri
         import { MongoClient } from "mongodb";
         import { MongoProviderExecutionStateReader } from "@bernouy/repository/providers/mongo";
         import { planContractSelections } from "@bernouy/repository/providers/selections";
-        import { deepFreeze } from "@bernouy/ulvia-contracts/protocol";
+        import { deepFreeze } from "@bernouy/ulvia-sources/language/protocol";
         import { graphFixture, siteId } from "/app/packages/features/repository/tests/providers/selections/fixtures";
         import { readProviderRuntimeEnv } from "/app/packages/runtimes/ulvia-provider-server/src/runtimeEnv";
         const name = ${JSON.stringify(database)};

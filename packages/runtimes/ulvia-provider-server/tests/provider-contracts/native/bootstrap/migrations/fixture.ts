@@ -1,10 +1,10 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { admitContractBundleJson } from "@bernouy/ulvia-contracts";
+import { admitContractBundleJson } from "@bernouy/ulvia-sources/language";
 import { readHistoricalContracts } from "@bernouy/ulvia-provider/build";
 import { formsMigrationContracts } from "@bernouy/forms/migration/mongo";
 import { publishContractSet } from "@bernouy/repository/contracts/catalogue";
-import { admitProviderManifest } from "@bernouy/ulvia-providers";
+import { admitProviderManifest } from "@bernouy/ulvia-sources/execution";
 import type { MongoClient } from "mongodb";
 import { migrationStores } from "../../../../../src/maintenance/forms/stores";
 import { MongoProviderInstanceRegistry } from "../../../../../src/runtime/instances/MongoProviderInstanceRegistry";

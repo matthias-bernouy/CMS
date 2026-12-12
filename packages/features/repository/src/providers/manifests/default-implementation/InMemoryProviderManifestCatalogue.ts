@@ -1,16 +1,16 @@
 import type { ReleaseCatalogue } from "repository/exports/contracts/catalogue";
-import { compareSemVer, semVerReleaseTarget } from "@bernouy/ulvia-contracts/compatibility";
-import { deepFreeze } from "@bernouy/ulvia-contracts/protocol";
-import type { AdmittedProviderManifest, ProviderManifestDigest } from "@bernouy/ulvia-providers";
-import { verifyStoredProviderManifestJson } from "@bernouy/ulvia-providers";
-import { validateProviderManifestReferences } from "@bernouy/ulvia-providers/validation";
-import { verifyProviderManifestAdmission } from "@bernouy/ulvia-providers/validation";
-import { ProviderManifestValidationError } from "@bernouy/ulvia-providers";
-import { normalizeManifestYank } from "@bernouy/ulvia-providers/validation";
-import { DEFAULT_PROVIDER_MANIFEST_LIMITS, type ProviderManifestLimits } from "@bernouy/ulvia-providers";
-import { normalizeProviderManifestLimits } from "@bernouy/ulvia-providers/validation";
-import { compareOrdinal } from "@bernouy/ulvia-providers/validation";
-import type { CatalogueProviderManifest, ProviderManifestYank } from "@bernouy/ulvia-providers/catalogue";
+import { compareSemVer, semVerReleaseTarget } from "@bernouy/ulvia-sources/language/compatibility";
+import { deepFreeze } from "@bernouy/ulvia-sources/language/protocol";
+import type { AdmittedProviderManifest, ProviderManifestDigest } from "@bernouy/ulvia-sources/execution";
+import { verifyStoredProviderManifestJson } from "@bernouy/ulvia-sources/execution";
+import { validateProviderManifestReferences } from "@bernouy/ulvia-sources/execution/validation";
+import { verifyProviderManifestAdmission } from "@bernouy/ulvia-sources/execution/validation";
+import { ProviderManifestValidationError } from "@bernouy/ulvia-sources/execution";
+import { normalizeManifestYank } from "@bernouy/ulvia-sources/execution/validation";
+import { DEFAULT_PROVIDER_MANIFEST_LIMITS, type ProviderManifestLimits } from "@bernouy/ulvia-sources/execution";
+import { normalizeProviderManifestLimits } from "@bernouy/ulvia-sources/execution/validation";
+import { compareOrdinal } from "@bernouy/ulvia-sources/execution/validation";
+import type { CatalogueProviderManifest, ProviderManifestYank } from "@bernouy/ulvia-sources/execution/catalogue";
 import type { ProviderManifestCatalogue } from "repository/providers/manifests/interfaces/ProviderManifestCatalogue";
 
 export class InMemoryProviderManifestCatalogue implements ProviderManifestCatalogue {

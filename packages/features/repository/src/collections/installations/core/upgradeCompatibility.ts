@@ -1,5 +1,5 @@
-import { firstSchemaSubsetViolation } from "@bernouy/ulvia-contracts/compatibility";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { firstSchemaSubsetViolation } from "@bernouy/ulvia-sources/language/compatibility";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { settingsSchema } from "../../core/parsing/blocs/settingSchema";
 import type {
     CollectionComponentSettings,

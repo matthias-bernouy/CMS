@@ -3,7 +3,7 @@ import {
     DEFAULT_CONTRACT_SELECTION_LIMITS,
     parseContractSelections,
     parseContractSelectionsJson,
-} from "@bernouy/ulvia-providers/selections";
+} from "@bernouy/ulvia-sources/execution/selections";
 
 const selection = {
     siteId: "site:one",

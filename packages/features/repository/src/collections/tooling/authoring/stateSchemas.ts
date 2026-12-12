@@ -1,6 +1,6 @@
 import { CollectionSourceValidationError } from "repository/collections/tooling/diagnostics/source";
 import type { ReleaseCatalogue } from "repository/exports/contracts/catalogue";
-import { DEFAULT_RELEASE_LIMITS } from "@bernouy/ulvia-contracts";
+import { DEFAULT_RELEASE_LIMITS } from "@bernouy/ulvia-sources/language";
 
 /** Authoring-only references are materialized from exact admitted outputs, never published. */
 export async function materializeStateSchemas(states: unknown, contracts?: ReleaseCatalogue): Promise<unknown> {

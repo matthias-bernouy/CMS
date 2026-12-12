@@ -1,7 +1,7 @@
 import type { ExecutionPlan } from "../../instances/system/execution/validation/support";
-import { resolveContract } from "@bernouy/ulvia-contracts";
-import { compareContractReleases, semVerMajor } from "@bernouy/ulvia-contracts/compatibility";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { resolveContract } from "@bernouy/ulvia-sources/language";
+import { compareContractReleases, semVerMajor } from "@bernouy/ulvia-sources/language/compatibility";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import type { ProviderReleaseRetention } from "@bernouy/repository/providers/installations";
 import type { ProviderManagementGateway } from "@bernouy/repository/providers/management";
 import type { ProviderInstanceTransitionExecution } from "@bernouy/ulvia-provider";

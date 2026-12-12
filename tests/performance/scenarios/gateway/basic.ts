@@ -1,5 +1,5 @@
 import { docker } from "../../../integration/instance/docker";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { assertCondition, requireRecord } from "../queries/types";
 import { gatewayRoute, assertGatewayScope } from "./context";
 import { TEST_SITE_ID } from "../../fixtures/scope";

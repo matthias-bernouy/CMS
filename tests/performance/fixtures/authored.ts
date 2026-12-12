@@ -1,7 +1,7 @@
 import { collectionSnapshot } from "../../integration/instance/collections";
 import { capability } from "./inventory";
-import type { ContractParentReference } from "@bernouy/ulvia-contracts";
-import { resourceRuntimeNamespace } from "@bernouy/ulvia-contracts/protocol";
+import type { ContractParentReference } from "@bernouy/ulvia-sources/language";
+import { resourceRuntimeNamespace } from "@bernouy/ulvia-sources/language/protocol";
 
 export type AuthoredKind = "collection" | "contract" | "provider-manifest" | "workflow";
 

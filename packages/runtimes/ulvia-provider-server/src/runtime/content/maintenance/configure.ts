@@ -1,7 +1,7 @@
 import { InMemoryCache } from "@bernouy/http-runner";
 import { prepareMaintenancePage, PageCapabilityAnalyzer } from "@bernouy/content/public-delivery";
 import { createContentReader } from "@bernouy/content/rendering";
-import { satisfiesVersionRange } from "@bernouy/ulvia-contracts/compatibility";
+import { satisfiesVersionRange } from "@bernouy/ulvia-sources/language/compatibility";
 import { resolveInstalledCollectionAssets } from "@bernouy/repository/collections/assets";
 import { serveInstalledCollectionAsset } from "@bernouy/repository/collections/http";
 import type { ProviderStores } from "../../stores/providerStores";

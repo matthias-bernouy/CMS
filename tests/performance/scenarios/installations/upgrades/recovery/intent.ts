@@ -1,5 +1,5 @@
-import { catalogueRevision } from "@bernouy/ulvia-contracts/protocol";
-import { parseCapabilityGrants, parseContractSelections } from "@bernouy/ulvia-providers/selections";
+import { catalogueRevision } from "@bernouy/ulvia-sources/language/protocol";
+import { parseCapabilityGrants, parseContractSelections } from "@bernouy/ulvia-sources/execution/selections";
 import { TEST_SITE_ID } from "../../../../fixtures/scope";
 import { assertCondition, requireRecord } from "../../../queries/types";
 import type { SiteUpgradeIntent } from "@bernouy/repository/upgrades";

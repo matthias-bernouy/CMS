@@ -1,7 +1,7 @@
 import { ContractUpgradeService } from "@bernouy/repository/providers/selections";
 import type { ContractUpgradeAnalysis, ContractSelectionStore } from "@bernouy/repository/providers/selections";
-import { parseContractSelections } from "@bernouy/ulvia-providers/selections";
-import type { ContractSelectionDependencySource } from "@bernouy/ulvia-providers/selections";
+import { parseContractSelections } from "@bernouy/ulvia-sources/execution/selections";
+import type { ContractSelectionDependencySource } from "@bernouy/ulvia-sources/execution/selections";
 import type { SiteUpgradeStorage } from "@bernouy/repository/upgrades";
 
 export function createNativeContractUpgrades(

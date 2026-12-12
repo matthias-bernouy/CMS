@@ -1,6 +1,6 @@
 import { parseHttpUrl, parsePort, requiredEnv, type RuntimeEnvSource } from "./runtimeEnvParsing";
 import { parseRuntimeKekConfig, type RuntimeKekConfig } from "./runtimeEnvKek";
-import { assertProviderConnectionToken } from "@bernouy/ulvia-providers/installations";
+import { assertProviderConnectionToken } from "@bernouy/ulvia-sources/execution/installations";
 import { isAbsolute } from "node:path";
 
 export type ProviderRuntimeEnv = Readonly<{

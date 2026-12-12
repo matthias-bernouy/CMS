@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { fileURLToPath } from "node:url";
-import { resourceRuntimeNamespace } from "@bernouy/ulvia-contracts/protocol";
+import { resourceRuntimeNamespace } from "@bernouy/ulvia-sources/language/protocol";
 import { ValidatingContentRepository, createCmsSiteBloc, publishCmsSiteBloc } from "@bernouy/content";
 import { MongoContentRepository } from "@bernouy/content/mongo";
 import { prepareCollectionRelease } from "@bernouy/repository/collections/build";

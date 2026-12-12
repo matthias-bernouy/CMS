@@ -3,7 +3,7 @@ import type { UlviaProviderInstanceRuntime } from "@bernouy/ulvia-provider";
 import { verifyProviderInvocationToken } from "@bernouy/cms-gateway/protocol";
 import { BunRunner } from "@bernouy/http-runner";
 import { NOOP_LOGGER } from "@bernouy/logging";
-import type { AdmittedProviderManifest } from "@bernouy/ulvia-providers";
+import type { AdmittedProviderManifest } from "@bernouy/ulvia-sources/execution";
 import { scope } from "../fixture";
 import { TOKEN } from "./requests";
 

@@ -1,4 +1,4 @@
-import type { UlviaObjectSchema, UlviaSchema } from "@bernouy/ulvia-contracts/schema";
+import type { UlviaObjectSchema, UlviaSchema } from "@bernouy/ulvia-sources/language/schema";
 export type WorkflowExpression =
     | { readonly kind: "literal"; readonly value: unknown }
     | { readonly kind: "input" | "trigger" | "parameter"; readonly path: string }

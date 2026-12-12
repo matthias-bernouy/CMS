@@ -1,4 +1,4 @@
-import { resourceRuntimeNamespace } from "@bernouy/ulvia-contracts/protocol";
+import { resourceRuntimeNamespace } from "@bernouy/ulvia-sources/language/protocol";
 import { assertCondition } from "../../../queries/types";
 
 /** Plain authored documents keep their expected HTML independent of the reader implementation. */

@@ -1,4 +1,4 @@
-import type { ReleaseDigest } from "@bernouy/ulvia-contracts";
+import type { ReleaseDigest } from "@bernouy/ulvia-sources/language";
 
 export async function sourceDigest(canonicalJson: string): Promise<ReleaseDigest> {
     const bytes = new TextEncoder().encode(canonicalJson);

@@ -10,7 +10,7 @@ import type {
     ProviderCapabilityInvocationContext,
     ProviderRoute,
 } from "@bernouy/cms-gateway/provider/server";
-import { validateSchemaValue } from "@bernouy/ulvia-contracts/schema";
+import { validateSchemaValue } from "@bernouy/ulvia-sources/language/schema";
 import type { ProviderRegistrationOptions } from "ulvia-sdk/interfaces/runtime";
 import type { ProviderInvocationClaims } from "@bernouy/cms-gateway/protocol";
 import type { RuntimeCapabilityPlan } from "ulvia-sdk/compiler/plan";

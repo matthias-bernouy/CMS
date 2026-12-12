@@ -1,8 +1,8 @@
 import { loadDocumentedContract } from "../documentation/load";
-import type { AdmittedContractRelease } from "@bernouy/ulvia-contracts";
+import type { AdmittedContractRelease } from "@bernouy/ulvia-sources/language";
 import type { ReleaseCatalogue } from "repository/exports/contracts/catalogue";
-import { ProviderManifestValidationError } from "@bernouy/ulvia-providers";
-import type { ProviderManifest } from "@bernouy/ulvia-providers";
+import { ProviderManifestValidationError } from "@bernouy/ulvia-sources/execution";
+import type { ProviderManifest } from "@bernouy/ulvia-sources/execution";
 import type {
     ProviderRepositorySource,
     RepositoryArtifactEntry,

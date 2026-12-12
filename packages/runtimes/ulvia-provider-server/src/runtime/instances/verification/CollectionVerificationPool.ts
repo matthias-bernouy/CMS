@@ -1,5 +1,5 @@
 import { transferableTask, verificationValue } from "./transport";
-import { deepFreeze } from "@bernouy/ulvia-contracts/protocol";
+import { deepFreeze } from "@bernouy/ulvia-sources/language/protocol";
 import { Worker } from "node:worker_threads";
 import type { CollectionVerifier } from "@bernouy/repository/collections/sources";
 import type { VerificationTask, VerificationReply } from "./protocol";

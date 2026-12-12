@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { verifyStoredCollectionArtifact } from "@bernouy/repository/collections";
 import { administrationBundle, administrationDataset, MOSSA_DIGEST } from "./bundle";
 import { administrationControls, canonicalDigest } from "./model";

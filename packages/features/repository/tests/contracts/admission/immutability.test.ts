@@ -1,13 +1,13 @@
 import { describe, expect, test } from "bun:test";
-import { admitContractRelease, computeReleaseDigest } from "@bernouy/ulvia-contracts";
+import { admitContractRelease, computeReleaseDigest } from "@bernouy/ulvia-sources/language";
 import { InMemoryReleaseCatalogue } from "repository/contracts/default-implementation/memory/InMemoryReleaseCatalogue";
-import { deepFreeze } from "@bernouy/ulvia-contracts/protocol";
+import { deepFreeze } from "@bernouy/ulvia-sources/language/protocol";
 import {
     capabilityDocument,
     contractDocument,
     objectSchema,
     stringSchema,
-} from "../../../../../platform/contracts/tests/support/fixtures";
+} from "../../../../../platform/sources/tests/language/support/fixtures";
 
 describe("release snapshot ownership", () => {
     test("admission and publication own frozen copies without freezing caller mock data", async () => {

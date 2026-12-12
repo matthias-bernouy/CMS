@@ -1,5 +1,5 @@
-import { validateSchemaValue } from "@bernouy/ulvia-contracts/schema";
-import type { UlviaSchema } from "@bernouy/ulvia-contracts/schema";
+import { validateSchemaValue } from "@bernouy/ulvia-sources/language/schema";
+import type { UlviaSchema } from "@bernouy/ulvia-sources/language/schema";
 import type { WorkflowExpression } from "workflows/interfaces/definition";
 import { expressionSchema, requireAssignable } from "./schemas";
 import type { ExpressionSchemas } from "./schemas";

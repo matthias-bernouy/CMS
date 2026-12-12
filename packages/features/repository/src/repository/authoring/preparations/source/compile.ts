@@ -3,7 +3,7 @@ import { retainedSourceSnapshot } from "./retained";
 import { collectionBuildInput } from "./input";
 import { sourceCompilationFailure } from "./diagnostics";
 import { join } from "node:path";
-import { resourceName } from "@bernouy/ulvia-contracts/protocol";
+import { resourceName } from "@bernouy/ulvia-sources/language/protocol";
 import type { ReleaseCatalogue } from "repository/contracts/interfaces/ReleaseCatalogue";
 import type { PublicationAsset } from "repository/repository/publication/types";
 import { prepareCollectionRelease } from "repository/collections/tooling/authoring/source";

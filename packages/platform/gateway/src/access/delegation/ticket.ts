@@ -1,6 +1,6 @@
-import type { StoredContractSelections } from "@bernouy/ulvia-providers/selections";
+import type { StoredContractSelections } from "@bernouy/ulvia-sources/execution/selections";
 import { createHash } from "node:crypto";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 
 export function ticketHash(ticket: string) {
     return createHash("sha256").update(`ulvia-delegation-v1\0${ticket}`).digest("hex");

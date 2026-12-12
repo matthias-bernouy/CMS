@@ -1,6 +1,6 @@
-import { resourcePublisher } from "@bernouy/ulvia-contracts/protocol";
+import { resourcePublisher } from "@bernouy/ulvia-sources/language/protocol";
 import { sha256Digest } from "@bernouy/binary-media";
-import { admitContractBundle } from "@bernouy/ulvia-contracts";
+import { admitContractBundle } from "@bernouy/ulvia-sources/language";
 import type { DocumentationEmbeddings, DocumentationSource } from "@bernouy/documentation";
 
 export async function fixture(

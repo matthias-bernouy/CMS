@@ -1,6 +1,6 @@
 import type { SchemaVersionStore } from "cms-gateway/provider/resolution/interfaces";
 import { NOOP_LOGGER, type Logger } from "@bernouy/logging";
-import type { ResolvedContract } from "@bernouy/ulvia-contracts";
+import type { ResolvedContract } from "@bernouy/ulvia-sources/language";
 import type { ProviderInvocationClaims } from "cms-gateway/protocol/ProviderInvocationToken";
 import type { ProviderCapabilityRegistry } from "./dispatch/registry";
 import { compileProviderRoutes } from "./transport/routes";

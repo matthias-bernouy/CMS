@@ -3,7 +3,7 @@ import { ClientCatalogueError } from "./error";
 export { ClientCatalogueError } from "./error";
 import { searchCatalogue } from "./search";
 import { pageItems } from "./pagination";
-import type { CapabilityDefinition } from "@bernouy/ulvia-contracts";
+import type { CapabilityDefinition } from "@bernouy/ulvia-sources/language";
 import type { ClientCatalogueOptions, ClientCatalogueRequest, ClientContext } from "./interfaces";
 
 /** A bounded metadata projection. Actual calls retain ordinary HTTP authorization. */

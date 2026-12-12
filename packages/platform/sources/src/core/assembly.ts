@@ -1,9 +1,9 @@
-import type { AdmittedContractRelease } from "@bernouy/ulvia-contracts";
+import type { AdmittedContractRelease } from "@bernouy/ulvia-sources/language";
 import type {
     ProviderManifest,
     ProviderContractImplementation,
     ProviderCapabilityRequirement,
-} from "@bernouy/ulvia-providers";
+} from "@bernouy/ulvia-sources/execution";
 import type { AdmittedSourceRelease } from "ulvia-sources/interfaces/SourceAdmission";
 import { sourceHostname } from "./hostname";
 import { admitSourceRelease } from "./admission/index";

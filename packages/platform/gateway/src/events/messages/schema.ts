@@ -1,4 +1,4 @@
-import type { UlviaObjectSchema } from "@bernouy/ulvia-contracts/schema";
+import type { UlviaObjectSchema } from "@bernouy/ulvia-sources/language/schema";
 const id = { type: "string", minLength: 1, maxLength: 128 } as const;
 const resource = { type: "string", minLength: 3, maxLength: 225 } as const;
 export const eventMessageSchema = {

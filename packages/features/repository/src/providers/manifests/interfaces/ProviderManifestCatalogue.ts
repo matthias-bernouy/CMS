@@ -1,9 +1,9 @@
-import type { AdmittedProviderManifest } from "@bernouy/ulvia-providers";
+import type { AdmittedProviderManifest } from "@bernouy/ulvia-sources/execution";
 import type {
     ProviderManifestReader,
     CatalogueProviderManifest,
     ProviderManifestYank,
-} from "@bernouy/ulvia-providers/catalogue";
+} from "@bernouy/ulvia-sources/execution/catalogue";
 
 export interface ProviderManifestCatalogue extends ProviderManifestReader {
     /** Reverify artifact integrity and current contract references before publication. */

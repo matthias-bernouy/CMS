@@ -1,10 +1,10 @@
 import { resolveWorkflowEventSchema } from "../events/schema";
 import { materializeWorkflowCapability, knownExpressionValue } from "./schemaResolution";
 import { resolveWorkflowEvent, domainTriggerSchema } from "../events/definition";
-import { validateSchemaValue } from "@bernouy/ulvia-contracts/schema";
+import { validateSchemaValue } from "@bernouy/ulvia-sources/language/schema";
 import { createHash } from "node:crypto";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
-import type { UlviaSchema } from "@bernouy/ulvia-contracts/schema";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
+import type { UlviaSchema } from "@bernouy/ulvia-sources/language/schema";
 import type { WorkflowPlan, WorkflowContracts, WorkflowCapability } from "workflows/interfaces/definition";
 import { parseWorkflow } from "../parse";
 import { workflowOrder } from "../graph";

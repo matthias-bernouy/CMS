@@ -1,4 +1,4 @@
-import { resourceRuntimeNamespace } from "@bernouy/ulvia-contracts/protocol";
+import { resourceRuntimeNamespace } from "@bernouy/ulvia-sources/language/protocol";
 import { collectionThemeSourceId, collectionThemeTokenId } from "repository/collections/core/namespace";
 import { resolveCollectionTranslation } from "repository/collections/core/texts/translationCatalogue";
 import { type CollectionRelease } from "repository/collections/interfaces/CollectionRelease";

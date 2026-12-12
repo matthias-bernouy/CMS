@@ -1,4 +1,4 @@
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { readProviderCredential } from "../../../../../integration/instance/providers/credentials";
 import { scenarioClient } from "../../../../harness/clients/session";
 import { gatewayContext, gatewayRoute } from "../../../gateway/context";

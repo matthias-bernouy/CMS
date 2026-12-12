@@ -1,12 +1,15 @@
-import { parseContractSelections } from "@bernouy/ulvia-providers/selections";
+import { parseContractSelections } from "@bernouy/ulvia-sources/execution/selections";
 import type { ContractSelectionStore } from "repository/providers/selections/interfaces/ContractSelectionStore";
-import type { ContractSelectionDependencySource, CapabilityGrantPolicy } from "@bernouy/ulvia-providers/selections";
+import type {
+    ContractSelectionDependencySource,
+    CapabilityGrantPolicy,
+} from "@bernouy/ulvia-sources/execution/selections";
 import { refuseUninstallation, uninstallationAttempt } from "repository/site-upgrades/validation";
 import type { ContractUpgradePlan } from "../../interfaces/ContractUpgrade";
 import type { ContractUpgradeAnalysis } from "../../interfaces/ContractUpgrade";
-import type { ContractSelection } from "@bernouy/ulvia-providers/selections";
+import type { ContractSelection } from "@bernouy/ulvia-sources/execution/selections";
 import type { SiteUpgradeStorage, SiteUpgradeIntent } from "repository/site-upgrades/interfaces";
-import { catalogueRevision } from "@bernouy/ulvia-contracts/protocol";
+import { catalogueRevision } from "@bernouy/ulvia-sources/language/protocol";
 import { runSiteUpgrade } from "repository/site-upgrades/run";
 import { prepareContractUpgrade } from "./plan";
 

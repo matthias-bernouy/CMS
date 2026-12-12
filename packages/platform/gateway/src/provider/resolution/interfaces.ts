@@ -1,5 +1,5 @@
-import type { SchemaDescriptor, UlviaSchema } from "@bernouy/ulvia-contracts/schema";
-import type { CapabilityDefinition } from "@bernouy/ulvia-contracts";
+import type { SchemaDescriptor, UlviaSchema } from "@bernouy/ulvia-sources/language/schema";
+import type { CapabilityDefinition } from "@bernouy/ulvia-sources/language";
 import type { ProviderCapabilityInvocationContext } from "cms-gateway/provider/server/dispatch/registry";
 
 /** Host-owned durable scope. Release versions intentionally do not reset a resource seal. */

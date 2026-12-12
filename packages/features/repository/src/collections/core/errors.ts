@@ -1,4 +1,4 @@
-import { ReleaseValidationError } from "@bernouy/ulvia-contracts";
+import { ReleaseValidationError } from "@bernouy/ulvia-sources/language";
 
 export type CollectionValidationCode =
     | "invalid_collection"

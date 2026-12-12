@@ -1,4 +1,4 @@
-import { catalogueRevision, canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { catalogueRevision, canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { assertCondition, requireRecord } from "../../../queries/types";
 import { completedCollectionUpgrade, assertCollectionReplayConflict } from "../oracles";
 import { seedCollectionRecovery } from "./seed";

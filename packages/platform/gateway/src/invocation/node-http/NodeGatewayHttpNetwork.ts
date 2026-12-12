@@ -1,4 +1,4 @@
-import { parseProviderReportPath } from "@bernouy/ulvia-providers/installations";
+import { parseProviderReportPath } from "@bernouy/ulvia-sources/execution/installations";
 import { TRACE_CONTEXT_HEADER } from "@bernouy/logging";
 import {
     DELEGATION_HEADER,

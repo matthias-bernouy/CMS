@@ -5,8 +5,8 @@ import {
     documentationPath,
     DOCUMENTATION_LIMITS,
     parseDocumentationMarkdown,
-} from "@bernouy/ulvia-contracts/documentation";
-import type { ContractDocumentationDefinition } from "@bernouy/ulvia-contracts";
+} from "@bernouy/ulvia-sources/language/documentation";
+import type { ContractDocumentationDefinition } from "@bernouy/ulvia-sources/language";
 
 export async function readDocumentationSource(directory: string) {
     const documents: ContractDocumentationDefinition[] = [];

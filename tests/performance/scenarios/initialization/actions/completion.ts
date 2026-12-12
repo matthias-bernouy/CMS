@@ -1,4 +1,4 @@
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { ClientFailure } from "../../../harness/clients/failure";
 import { requireRecord } from "../../queries/types";
 import type { ClientCall } from "../../../harness/clients/types";

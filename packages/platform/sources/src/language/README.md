@@ -1,0 +1,151 @@
+# Contract releases
+
+`@bernouy/ulvia-sources/language` defines immutable, provider-neutral capabilities,
+their schemas and compiled HTTP bindings. It also admits mocks and binary
+assets and compares evolutions. Persistent publication catalogues belong to
+`@bernouy/repository`; this Platform package exposes admission rules and read ports.
+
+No provider is contacted by this package. Admission proves that a document is
+internally valid, not that an implementation passes its contract.
+
+## Discovery metadata
+
+A release may include a bounded `catalogue` object with an `icon` token and up
+to six category tokens. Repositories expose those values for discovery UIs;
+the consuming CMS maps icon tokens to trusted local artwork and never renders
+publisher-supplied SVG. The repository catalogue owns `publishedAt`, so release
+authors cannot choose the “last updated” date displayed by the administration UI.
+
+Changing discovery metadata changes the immutable release digest and therefore
+needs a new release coordinate once that artifact has been published.
+
+## Contract specialization
+
+A release may `extend` one exact parent release by contract ID, version and
+digest. The child is substitutable for that parent: selecting the child satisfies
+consumers of either contract. Inheritance is single-parent and may form a chain.
+The catalogue derives roots, ancestors and depth; source folders do not encode
+levels such as L0, L1 or L2.
+
+Specialized artifacts declare only their own capabilities. Inherited
+capabilities resolve from the exact parent chain and cannot be redeclared or
+overridden. Gateway routing still invokes the selected concrete implementation,
+but validates inputs, outputs and bindings against the ancestor that owns the
+requested capability. A provider manifest claims only the concrete contract;
+claiming both a child and one of its ancestors is rejected. A site likewise
+selects one concrete release per lineage, while calls and requirements may
+target any pinned ancestor.
+
+Changing, adding or removing the exact parent is conservatively a major change.
+The parent must already be published, so publication planning orders parents
+before children and cannot admit an unresolved or cyclic lineage.
+
+## Published and resolved contracts
+
+`ContractRelease` is only the authored immutable artifact. Its capability list
+contains declarations owned by that release. `resolveContract(catalogue,
+admission)` returns a separate `ResolvedContract` with the original release and
+digest, its exact lineage and effective capability entries. Each entry keeps
+its `definition` and declaring contract's `owner` coordinate. The execution
+view is never re-admitted or hashed as a new release; Provider and Gateway use
+it without changing the original artifact's capability list.
+
+## Release and dependency evolution
+
+Contracts define consumer-facing capabilities, not their implementations' outbound
+rights. Capability `requires` is rejected. Provider manifests own global and
+per-implementation `requires`, including target contract, capability and accepted
+version range. For example, an SMTP implementation can require Secrets while the
+generic Emailer contract remains independent of that service.
+
+Only contract releases have versions; capabilities have stable IDs without
+independent versions. The shared version-range grammar accepts bounded exact,
+caret, tilde, comparator intersections and OR unions: at most four branches and
+256 characters. Prereleases require explicit opt-in for their release tuple.
+Provider admission resolves declared requirements against admitted releases;
+site selection checks the approved implementations' complete dependency graph.
+See [Provider requirements](../../../../docs/providers/connections.md).
+
+The catalogue keeps publisher ownership across all majors. It compares a
+candidate against the latest stable release in its own major and enforces
+ordering within each prerelease target. Thus `1.1.0-alpha.1` does not prevent
+publishing `1.0.1`; `2.0.0-alpha.2` may revise `2.0.0-alpha.1` before
+stabilization. This does not permit a breaking `1.1.0-alpha.2` over stable
+`1.0.0`. Stable minor lines within one major are not independent maintenance
+branches, and `0.x` uses the same conservative compatibility policy.
+
+## Schema compatibility
+
+`@bernouy/ulvia-sources/language/compatibility` exposes:
+
+- `validEvolution`: identity, ownership and versioning policy permit this
+  evolution. A correctly numbered breaking major can have this flag set.
+- `consumerCompatible`: no breaking consumer change was detected, assuming
+  output projection to the selected release. A minor change incorrectly
+  numbered as a patch can have this flag set while `validEvolution` is false.
+- `requiredBump`, `declaredBump` and located `issues`: explain the decision.
+
+Old inputs must remain accepted. New outputs must remain valid after projection
+through the old output schema, recursively. New object fields can be removed
+by projection, but old fields, required properties and projected property
+counts must remain supported. Removing an old output field is conservative:
+even an optional field removal requires a major.
+
+Projection never truncates strings, arrays or maps to meet older bounds.
+Expanding a possible output string from 100 to 150 characters therefore still
+requires a major. An old selected release retains its own validation rules.
+These flags describe schema evolution; runtime exchanges still require validation.
+Equivalent object constraints can remain patches: adding a field to `required`
+does not narrow values when a closed object's `minProperties` already forces it present.
+
+## Schema and transport profiles
+
+Every capability declares `public`, `authenticated` or `admin` access and a
+behavior effect (`query` or `command`). Queries are read-only at the contract
+boundary; commands additionally declare synchronous or durable-operation
+execution and their idempotency model. Provider-declared errors have stable codes and retry
+semantics distinct from transport failures.
+
+An optional `responseEffects` list declares trusted browser-side effects outside
+the ordinary output schema. The V1 vocabulary contains only `session`, reserved
+to public synchronous structured commands of `ulvia/cms.access`. Changing an
+existing capability's effect list is a breaking contract change. Providers
+return semantic effect metadata; they never control the browser cookie policy.
+
+String and map-key lengths use UTF-16 code units, not grapheme counts. Formats
+follow this dialect's concrete validators: calendar `YYYY-MM-DD`; uppercase
+date-time separators, seconds 00–59 and a required UTC/offset suffix; a simple
+whitespace-free email pattern; `URL.canParse` for URI; and case-insensitive
+UUID versions 1–8 with the standard variant. These are not full validation of
+every email or URI standard. Admission rejects known impossible format lengths
+and map key/count combinations, not every theoretically uninhabited schema.
+
+Path and query scalars use `json-percent`; headers explicitly select that
+encoding or plain `http-field` strings. GET/HEAD are queries, and HEAD error identity
+uses reserved headers. See the normative
+[HTTP parameter profile](../fixtures/protocol-v1/http-parameters.md).
+
+## Remaining boundaries
+
+Provider manifests may claim several exact releases. Each invocation validates
+the selected release’s inputs, outputs, declared errors, bindings and access rules.
+Provider unit and integration tests remain owned by the implementation.
+Installation and site-selection models belong to
+the [providers domain](../../providers/README.md), which consumes the contracts
+facade; contracts do not depend on provider or installation state.
+Whole-installation dependency planning, migrations, rollback, HTTP execution,
+durable operation persistence and idempotent replay context remain outside this
+contract-admission domain. A provider deployment does not implicitly upgrade a
+site's selected release. See the [package overview](../README.md) for public
+entry points.
+
+## Capability exposures
+
+New SDK capabilities declare `bindings` with stable per-capability IDs and explicit
+`http` transports. Input mappings and response rules remain in each binding;
+a capability can expose multiple HTTP routes. Archived v1 descriptors remain
+readable for exact immutable-release verification. They provide no protocol
+adapter or executable authoring support.
+
+See the [community Repository architecture](../../../../docs/architecture/community-repository.md#explicit-capability-bindings)
+for validation, routing and Gateway boundaries.

@@ -1,7 +1,7 @@
 import { accountCreatedPayload, emailVerifiedPayload } from "./schemas";
 import { accountEventCausation } from "./context";
 import { z } from "zod";
-import { canonicalizeIJson, parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson, parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
 import type { AccountEventIntent, AccountEventType, EmailVerificationEvidence } from "./interfaces";
 
 const timestamp = z.string().datetime({ precision: 3 });

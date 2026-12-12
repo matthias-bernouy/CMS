@@ -4,7 +4,7 @@ import { requireRecord, assertCondition } from "../queries/types";
 import { authoringCalls } from "./client";
 import { operationCompletion } from "../../harness/clients/operation";
 import type { ScenarioClient } from "../../harness/clients/session";
-import type { ContractParentReference } from "@bernouy/ulvia-contracts";
+import type { ContractParentReference } from "@bernouy/ulvia-sources/language";
 import type { AuthoredKind } from "../../fixtures/authored";
 
 export const AUTHORING_ARTIFACTS = [

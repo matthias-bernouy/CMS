@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { admitProviderManifest } from "@bernouy/ulvia-providers";
-import { admitContractRelease } from "@bernouy/ulvia-contracts";
+import { admitProviderManifest } from "@bernouy/ulvia-sources/execution";
+import { admitContractRelease } from "@bernouy/ulvia-sources/language";
 import { InMemoryReleaseCatalogue } from "repository/contracts/default-implementation/memory/InMemoryReleaseCatalogue";
 import {
     capabilityTransition,

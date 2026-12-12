@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import type { WorkflowServices } from "workflows/interfaces/services";
 import type { WorkflowArtifactReference, WorkflowInstallation } from "workflows/interfaces/installations";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { WorkflowError } from "workflows/core/errors";
 import { WorkflowTriggers } from "../Triggers";
 import { checkedArtifact, checkedParameters, installationArtifact, compileInstallation } from "./artifact";

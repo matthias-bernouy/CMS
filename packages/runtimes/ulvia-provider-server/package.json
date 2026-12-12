@@ -30,8 +30,6 @@
         "@bernouy/documentation": "workspace:*",
         "@bernouy/text-embeddings": "workspace:*",
         "@bernouy/text-search": "workspace:*",
-        "@bernouy/ulvia-contracts": "workspace:*",
-        "@bernouy/ulvia-providers": "workspace:*",
         "@bernouy/ulvia-sdk": "workspace:*",
         "@bernouy/hosting": "workspace:*",
         "@bernouy/browser-capture": "workspace:*",

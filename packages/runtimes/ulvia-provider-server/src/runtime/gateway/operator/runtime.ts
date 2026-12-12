@@ -7,7 +7,7 @@ import {
     CLUSTER_OPERATOR_SERVICE,
 } from "@bernouy/observability/cluster/feature";
 import type { ClusterLogsServices } from "@bernouy/observability/cluster/feature";
-import type { ProviderManifestDigest } from "@bernouy/ulvia-providers";
+import type { ProviderManifestDigest } from "@bernouy/ulvia-sources/execution";
 import type { UlviaProviderInstanceRuntime } from "@bernouy/ulvia-provider";
 import type { SystemBootstrap } from "../../instances/system/execution/SystemBootstrap";
 

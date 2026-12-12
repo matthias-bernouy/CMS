@@ -1,5 +1,5 @@
-import { admitContractBundle } from "@bernouy/ulvia-contracts";
-import type { ContractRelease } from "@bernouy/ulvia-contracts";
+import { admitContractBundle } from "@bernouy/ulvia-sources/language";
+import type { ContractRelease } from "@bernouy/ulvia-sources/language";
 import { formsMigrationContracts } from "./contracts";
 /** Catalogue-only retirement evidence. It never grants executable Forms 1.x support. */
 export async function formsMigrationRetirement(target: ContractRelease) {

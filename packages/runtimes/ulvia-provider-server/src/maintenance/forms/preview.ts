@@ -1,19 +1,19 @@
 import { migrationGrants } from "./grants";
 import { closeMigrationDependencies } from "./dependencies";
 import { formsMigrationRetirement } from "@bernouy/forms/migration/mongo";
-import { verifyEvolution } from "@bernouy/ulvia-contracts/validation";
-import { DEFAULT_RELEASE_LIMITS } from "@bernouy/ulvia-contracts";
-import { admitProviderManifest } from "@bernouy/ulvia-providers";
+import { verifyEvolution } from "@bernouy/ulvia-sources/language/validation";
+import { DEFAULT_RELEASE_LIMITS } from "@bernouy/ulvia-sources/language";
+import { admitProviderManifest } from "@bernouy/ulvia-sources/execution";
 import { sourceExecutionProjection } from "@bernouy/ulvia-sources/execution";
 import { InMemoryReleaseCatalogue } from "@bernouy/repository/contracts/catalogue";
 import { InMemoryProviderManifestCatalogue } from "@bernouy/repository/providers/catalogue";
-import { planContractSelections } from "@bernouy/ulvia-providers/selections";
-import type { ProviderInstallation } from "@bernouy/ulvia-providers/installations";
+import { planContractSelections } from "@bernouy/ulvia-sources/execution/selections";
+import type { ProviderInstallation } from "@bernouy/ulvia-sources/execution/installations";
 import type { SystemInstallationPlan } from "@bernouy/ulvia-provider";
 import type { migrationStores } from "./stores";
 import type { LoadedSystemArtifacts } from "../../runtime/instances/system/artifacts";
-import type { StoredContractSelections } from "@bernouy/ulvia-providers/selections";
-import type { AdmittedContractRelease } from "@bernouy/ulvia-contracts";
+import type { StoredContractSelections } from "@bernouy/ulvia-sources/execution/selections";
+import type { AdmittedContractRelease } from "@bernouy/ulvia-sources/language";
 
 export async function previewSelection(
     stores: ReturnType<typeof migrationStores>,

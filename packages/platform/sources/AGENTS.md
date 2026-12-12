@@ -5,8 +5,10 @@ policy and outbound requirements. They contain no executable code or credentials
 
 - Depend only on Platform and Foundation packages.
 - Keep source identity, API identity, installation authority and runtime readiness distinct.
-- Reuse the contract schema/binding engine and provider admission engine through
-  declared exports. Their projections are execution data, never separate source publications.
+- Own schema/binding engines in `src/language/` and installation, selection and
+  connection engines in `src/execution/`. Keep their declared subpaths adapter-light.
+- Historical execution descriptors are transitional internal models, not an
+  alternative Source publication. Their removal is tracked in the Source refactor plan.
 - Preserve exact parent pins, canonical bytes, assets, immutable digests and limits.
 - Cluster hostnames derive from the complete source identity. Never normalize dots
   and hyphens into an ambiguous ownership name or accept another source's cluster name.

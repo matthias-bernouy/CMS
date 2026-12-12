@@ -1,4 +1,4 @@
-import { admitProviderManifest } from "@bernouy/ulvia-providers";
+import { admitProviderManifest } from "@bernouy/ulvia-sources/execution";
 import { contractDocument, implementation, manifestDocument, releaseCatalogue } from "../../support/fixtures";
 
 export const endpoint = "https://provider.example.com";

@@ -4,7 +4,7 @@ import {
     parseProviderInstallation,
     parseProviderInstallationJson,
     ProviderInstallationValidationError,
-} from "@bernouy/ulvia-providers/installations";
+} from "@bernouy/ulvia-sources/execution/installations";
 import { installationDocument } from "./fixtures";
 
 describe("provider installation parsing", () => {

@@ -1,6 +1,6 @@
-import { projectSchemaValue } from "@bernouy/ulvia-contracts/schema";
+import { projectSchemaValue } from "@bernouy/ulvia-sources/language/schema";
 import { selectResponseHeaders } from "cms-gateway/protocol/http/headers";
-import { parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
+import { parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
 import { withAbort } from "cms-gateway/invocation/http/transport/withAbort";
 import { ProviderClientError } from "./interfaces";
 

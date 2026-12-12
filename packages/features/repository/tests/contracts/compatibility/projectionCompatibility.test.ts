@@ -1,13 +1,13 @@
 import { describe, expect, test } from "bun:test";
-import { parseContractRelease } from "@bernouy/ulvia-contracts";
-import { compareContractReleases } from "@bernouy/ulvia-contracts/compatibility";
-import { projectSchemaValue } from "@bernouy/ulvia-contracts/schema";
+import { parseContractRelease } from "@bernouy/ulvia-sources/language";
+import { compareContractReleases } from "@bernouy/ulvia-sources/language/compatibility";
+import { projectSchemaValue } from "@bernouy/ulvia-sources/language/schema";
 import {
     capabilityDocument,
     contractDocument,
     objectSchema,
     stringSchema,
-} from "../../../../../platform/contracts/tests/support/fixtures";
+} from "../../../../../platform/sources/tests/language/support/fixtures";
 
 function release(output: unknown, version: string) {
     return parseContractRelease(contractDocument({ version, capabilities: [capabilityDocument({ output })] }));

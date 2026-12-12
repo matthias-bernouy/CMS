@@ -1,8 +1,8 @@
 import { operatorAuthorized } from "./operator/authentication";
 import type { Runner } from "@bernouy/http-runner";
 import { readBoundedRequestBody, RequestBodyTooLargeError } from "@bernouy/http-runner";
-import { parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
-import { assertProviderConnectionToken } from "@bernouy/ulvia-providers/installations";
+import { parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
+import { assertProviderConnectionToken } from "@bernouy/ulvia-sources/execution/installations";
 import type { CreateProviderInstance, ProviderInstanceLifecycle } from "@bernouy/hosting/instances";
 import { mountSystemUpgradeRoutes } from "./systemUpgradeRoutes";
 

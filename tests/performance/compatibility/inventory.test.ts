@@ -1,4 +1,4 @@
-import { admitContractRelease } from "@bernouy/ulvia-contracts";
+import { admitContractRelease } from "@bernouy/ulvia-sources/language";
 import { loadCompatibleImplementation } from "@bernouy/ulvia-sdk/provider";
 import { expect, test } from "bun:test";
 import { compileOfficialFeatures, compileRetainedFeatures } from "@bernouy/ulvia-provider/build";

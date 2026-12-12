@@ -1,4 +1,4 @@
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { responseBytes } from "../../../harness/transport/http";
 import { assertCondition } from "../../queries/types";
 import { collectionReview, completedCollectionUpgrade } from "./oracles";

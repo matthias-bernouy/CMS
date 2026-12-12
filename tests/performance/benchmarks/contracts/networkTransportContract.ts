@@ -1,7 +1,7 @@
 import type { GatewayRoute } from "@bernouy/cms-gateway";
-import { admitContractReleaseJson, type AdmittedContractRelease } from "@bernouy/ulvia-contracts";
+import { admitContractReleaseJson, type AdmittedContractRelease } from "@bernouy/ulvia-sources/language";
 import { InMemoryReleaseCatalogue } from "@bernouy/repository/contracts/catalogue";
-import { admitProviderManifest } from "@bernouy/ulvia-providers";
+import { admitProviderManifest } from "@bernouy/ulvia-sources/execution";
 
 export const NETWORK_TOKEN = "performance-provider-token-that-is-long-enough";
 export const NETWORK_INSTANCE_ID = "instance:performance";

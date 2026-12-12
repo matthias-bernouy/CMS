@@ -1,4 +1,7 @@
-import { parseProviderRuntimeReportJson, type ProviderRuntimeReport } from "@bernouy/ulvia-providers/installations";
+import {
+    parseProviderRuntimeReportJson,
+    type ProviderRuntimeReport,
+} from "@bernouy/ulvia-sources/execution/installations";
 import type { InstallationsProviderTransport } from "../InstallationsProviderTransport";
 
 import supported from "../../../../dist/generated/supported.json";

@@ -1,14 +1,14 @@
 import type { ReleaseCatalogue } from "repository/exports/contracts/catalogue";
-import { catalogueRevision } from "@bernouy/ulvia-contracts/protocol";
+import { catalogueRevision } from "@bernouy/ulvia-sources/language/protocol";
 import type { ProviderInstallationStore } from "repository/providers/installations/interfaces/ProviderInstallationStore";
 import { installationSelectionRevision } from "repository/providers/installations/core/selectionRevision";
 import type { ProviderManifestCatalogue } from "repository/providers/manifests/interfaces/ProviderManifestCatalogue";
-import { ContractSelectionValidationError } from "@bernouy/ulvia-providers/selections";
-import { parseSelectionSiteId } from "@bernouy/ulvia-providers/selections";
+import { ContractSelectionValidationError } from "@bernouy/ulvia-sources/execution/selections";
+import { parseSelectionSiteId } from "@bernouy/ulvia-sources/execution/selections";
 import type {
     ContractSelectionDependencySnapshot,
     ContractSelectionDependencySource,
-} from "@bernouy/ulvia-providers/selections";
+} from "@bernouy/ulvia-sources/execution/selections";
 
 import { dependencySnapshotReaders } from "./dependencySnapshotReaders";
 

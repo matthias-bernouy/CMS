@@ -6,7 +6,7 @@ import {
 import { basename, join } from "node:path";
 import { open } from "node:fs/promises";
 import { constants } from "node:fs";
-import { parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
+import { parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
 import { DEFAULT_COLLECTION_LIMITS } from "../../core/limits";
 import { readSourceEntries, scanJsonSourceTree } from "repository/repository/authoring/sourceTree";
 

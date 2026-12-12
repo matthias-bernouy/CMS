@@ -4,9 +4,13 @@ import { admitSourceReleaseJson } from "@bernouy/ulvia-sources";
 import { admitWorkflowManifest } from "@bernouy/workflows/manifest";
 import { collectionSourceAssets } from "@bernouy/repository/repository/publication";
 import { FilesystemRepositorySourceStore } from "@bernouy/repository/repository/sources";
-import { contractAssetDefinitions } from "@bernouy/ulvia-contracts/documentation";
-import { admitContractBundleJson, admitContractReleaseJson, parseContractReleaseJson } from "@bernouy/ulvia-contracts";
-import { admitProviderManifestJson } from "@bernouy/ulvia-providers";
+import { contractAssetDefinitions } from "@bernouy/ulvia-sources/language/documentation";
+import {
+    admitContractBundleJson,
+    admitContractReleaseJson,
+    parseContractReleaseJson,
+} from "@bernouy/ulvia-sources/language";
+import { admitProviderManifestJson } from "@bernouy/ulvia-sources/execution";
 import type { ReleaseCatalogue } from "@bernouy/repository/contracts/catalogue";
 import { admitCollectionReleaseJson } from "@bernouy/repository/collections";
 import {

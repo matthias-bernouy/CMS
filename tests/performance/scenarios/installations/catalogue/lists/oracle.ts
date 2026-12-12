@@ -1,6 +1,6 @@
 import { assertMetadataProviderObservation } from "./observation";
 import { assertProviderRoutes } from "./routes";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { assertCondition, requireRecord } from "../../../queries/types";
 import type { MetadataContext } from "../state/context";
 

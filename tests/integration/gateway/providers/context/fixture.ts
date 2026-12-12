@@ -3,7 +3,7 @@ import { HttpGatewayTransport } from "@bernouy/cms-gateway/http";
 import { NodeGatewayHttpNetwork } from "@bernouy/cms-gateway/http/node";
 import { createProviderHandler, DefaultProviderCapabilityDispatcher } from "@bernouy/cms-gateway/provider/server";
 import { verifyProviderInvocationToken } from "@bernouy/cms-gateway/protocol";
-import { resolveContract } from "@bernouy/ulvia-contracts";
+import { resolveContract } from "@bernouy/ulvia-sources/language";
 import { InMemoryReleaseCatalogue } from "@bernouy/repository/contracts/catalogue";
 import { gatewayRoute, NOW } from "../../fixtures";
 

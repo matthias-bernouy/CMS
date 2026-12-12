@@ -1,10 +1,10 @@
-import type { AdmittedContractRelease } from "@bernouy/ulvia-contracts";
+import type { AdmittedContractRelease } from "@bernouy/ulvia-sources/language";
 import type {
     ContractReleaseReader,
     CatalogueContractRelease,
     ContractReleaseDeprecation,
     ContractReleaseYank,
-} from "@bernouy/ulvia-contracts/catalogue";
+} from "@bernouy/ulvia-sources/language/catalogue";
 
 export interface ReleaseCatalogue extends ContractReleaseReader {
     /** Reverify admission and resolve mandatory capability requirements before accepting a release. */

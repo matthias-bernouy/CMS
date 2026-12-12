@@ -1,10 +1,10 @@
 import { describe, expect, test } from "bun:test";
 import { InMemoryProviderManifestCatalogue } from "repository/providers/manifests/default-implementation/InMemoryProviderManifestCatalogue";
-import { admitContractRelease } from "@bernouy/ulvia-contracts";
+import { admitContractRelease } from "@bernouy/ulvia-sources/language";
 import { InMemoryReleaseCatalogue } from "repository/contracts/default-implementation/memory/InMemoryReleaseCatalogue";
 import type { ProviderInstallationStore } from "repository/providers/installations/interfaces/ProviderInstallationStore";
 import { CatalogueSelectionDependencies } from "repository/providers/selections/default-implementation/CatalogueSelectionDependencies";
-import { planContractSelections, type ContractSelection } from "@bernouy/ulvia-providers/selections";
+import { planContractSelections, type ContractSelection } from "@bernouy/ulvia-sources/execution/selections";
 import { contractDocument, implementation, releaseCatalogue, requirement } from "../../support/fixtures";
 import { graphFixture, installationFor, siteId } from "../fixtures";
 

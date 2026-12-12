@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
+import { parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
 import { domainHostname } from "hosting/core/origin";
 import type { HostedRoute, EdgeRoute } from "hosting/interfaces/routing";
 import { EDGE_LEASE_PREFIX } from "./protocol";

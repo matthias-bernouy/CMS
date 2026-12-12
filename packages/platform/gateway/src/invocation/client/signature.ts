@@ -1,4 +1,4 @@
-import type { CapabilityDefinition } from "@bernouy/ulvia-contracts";
+import type { CapabilityDefinition } from "@bernouy/ulvia-sources/language";
 /** Preview only: preserve result field names/enums, with explicit truncation and bounded expansion. */
 export function compactSignature(capability: CapabilityDefinition, includeInput: boolean) {
     let nodes = 0;

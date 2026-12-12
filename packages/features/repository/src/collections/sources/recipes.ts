@@ -1,5 +1,5 @@
-import { parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
-import { releaseChannel } from "@bernouy/ulvia-contracts/compatibility";
+import { parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
+import { releaseChannel } from "@bernouy/ulvia-sources/language/compatibility";
 import { recipeCatalogueOutputSchema } from "./recipeSchema";
 import type { RecipeCatalogueInput } from "./recipeSchema";
 import { getRepositoryBytes } from "repository/repository-http/getBytes";

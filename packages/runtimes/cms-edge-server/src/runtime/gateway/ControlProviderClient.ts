@@ -1,5 +1,5 @@
 import type { GatewaySchemaSeal } from "@bernouy/cms-gateway";
-import { schemaDescriptorWire, SchemaResolutionError } from "@bernouy/ulvia-contracts/resolution";
+import { schemaDescriptorWire, SchemaResolutionError } from "@bernouy/ulvia-sources/language/resolution";
 import { decodeCommandPreparation, rejectUnstartedCommand } from "./control/commandPreparation";
 import { ControlProviderError } from "./control/errors";
 import type { ProviderCommandStart } from "@bernouy/cms-gateway/protocol";

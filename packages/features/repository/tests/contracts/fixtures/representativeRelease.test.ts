@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import { admitContractReleaseJson } from "@bernouy/ulvia-contracts";
+import { admitContractReleaseJson } from "@bernouy/ulvia-sources/language";
 
 const fixturePath = new URL(
-    "../../../../../platform/contracts/fixtures/protocol-v1/representative.contract.json",
+    "../../../../../platform/sources/fixtures/language/protocol-v1/representative.contract.json",
     import.meta.url,
 );
 

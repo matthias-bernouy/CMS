@@ -1,9 +1,9 @@
-import type { AdmittedContractRelease } from "@bernouy/ulvia-contracts";
+import type { AdmittedContractRelease } from "@bernouy/ulvia-sources/language";
 import type {
     CatalogueContractRelease,
     ContractReleaseDeprecation,
     ContractReleaseYank,
-} from "@bernouy/ulvia-contracts/catalogue";
+} from "@bernouy/ulvia-sources/language/catalogue";
 import type { ReleaseCatalogue } from "repository/exports/contracts/catalogue";
 
 const STAGED_AT = "1970-01-01T00:00:00.000Z";

@@ -1,11 +1,11 @@
-import { decodeHttpFieldParameter, decodeHttpParameter } from "@bernouy/ulvia-contracts/bindings";
-import type { HttpHeaderParameterBinding } from "@bernouy/ulvia-contracts/bindings";
+import { decodeHttpFieldParameter, decodeHttpParameter } from "@bernouy/ulvia-sources/language/bindings";
+import type { HttpHeaderParameterBinding } from "@bernouy/ulvia-sources/language/bindings";
 import {
     MAX_CAPABILITY_JSON_BYTES,
     MAX_CAPABILITY_JSON_DEPTH,
     parseStrictJson,
-} from "@bernouy/ulvia-contracts/protocol";
-import type { UlviaScalarSchema } from "@bernouy/ulvia-contracts/schema";
+} from "@bernouy/ulvia-sources/language/protocol";
+import type { UlviaScalarSchema } from "@bernouy/ulvia-sources/language/schema";
 import type { HttpBoundCapability as CapabilityDefinition } from "./routes";
 import { readBoundedRequestBody } from "@bernouy/http-runner";
 import type { ProviderCapabilityInvocationContext } from "../dispatch/registry";

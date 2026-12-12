@@ -5,14 +5,14 @@ import {
     validateSchemaValue,
     validatedMapEntries,
     SchemaValueError,
-} from "@bernouy/ulvia-contracts/schema";
+} from "@bernouy/ulvia-sources/language/schema";
 import type {
     UlviaSchema,
     UlviaStringSchema,
     UlviaBinarySchema,
     UlviaMapSchema,
     UlviaResolvedSchema,
-} from "@bernouy/ulvia-contracts/schema";
+} from "@bernouy/ulvia-sources/language/schema";
 
 type RegisteredSchema =
     | { readonly kind: "wire"; readonly schema: UlviaSchema }

@@ -1,4 +1,4 @@
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { observeNative } from "../../../harness/clients/http";
 import { assertCondition, requireRecord } from "../../queries/types";
 import { peekHosting } from "../pages";

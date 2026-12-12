@@ -1,7 +1,7 @@
 import { CatalogueGatewayRouteResolver } from "@bernouy/cms-gateway";
-import { admitContractRelease } from "@bernouy/ulvia-contracts";
+import { admitContractRelease } from "@bernouy/ulvia-sources/language";
 import { InMemoryReleaseCatalogue } from "@bernouy/repository/contracts/catalogue";
-import { admitProviderManifest } from "@bernouy/ulvia-providers";
+import { admitProviderManifest } from "@bernouy/ulvia-sources/execution";
 import { gatewayRoute, NOW } from "../../fixtures";
 
 export async function specializedRoute(now = new Date().toISOString()) {

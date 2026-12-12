@@ -1,4 +1,4 @@
-import type { SchemaDescriptor } from "@bernouy/ulvia-contracts/schema";
+import type { SchemaDescriptor } from "@bernouy/ulvia-sources/language/schema";
 import { resolverRoutes } from "./resolverRoutes";
 import type { SchemaResolverRoutes } from "./resolverRoutes";
 import {
@@ -6,10 +6,10 @@ import {
     parseSchemaDescriptor,
     containsResolvedSchema,
     SchemaResolutionError,
-} from "@bernouy/ulvia-contracts/resolution";
-import { validateSchemaValue } from "@bernouy/ulvia-contracts/schema";
-import type { CapabilityDefinition, ContractRelease } from "@bernouy/ulvia-contracts";
-import type { UlviaSchema } from "@bernouy/ulvia-contracts/schema";
+} from "@bernouy/ulvia-sources/language/resolution";
+import { validateSchemaValue } from "@bernouy/ulvia-sources/language/schema";
+import type { CapabilityDefinition, ContractRelease } from "@bernouy/ulvia-sources/language";
+import type { UlviaSchema } from "@bernouy/ulvia-sources/language/schema";
 import type { GatewayInvocation, GatewayResult } from "../../interfaces/Invocation";
 import { GatewayError } from "../GatewayError";
 

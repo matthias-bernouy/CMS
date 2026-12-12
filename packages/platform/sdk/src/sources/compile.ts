@@ -1,8 +1,8 @@
-import { admitProviderManifest } from "@bernouy/ulvia-providers";
+import { admitProviderManifest } from "@bernouy/ulvia-sources/execution";
 import { buildCatalogue } from "ulvia-sdk/compiler/catalogue";
 import { providerPlan, storeProviderPlan } from "ulvia-sdk/compiler/plan";
 import { sourceExecutionProjection } from "@bernouy/ulvia-sources/execution";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { retainSourceBuild } from "./plan";
 import { admitSourceRelease, sourceHostname } from "@bernouy/ulvia-sources";
 import type { AdmittedSourceRelease } from "@bernouy/ulvia-sources";

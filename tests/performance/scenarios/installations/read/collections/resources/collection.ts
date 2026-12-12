@@ -1,8 +1,8 @@
 import { publicationCollection } from "../../../../repository/resources/collection";
 import { buildReadSources } from "../../../../repository/catalogue-read/system/workload";
-import { resourceRuntimeNamespace } from "@bernouy/ulvia-contracts/protocol";
+import { resourceRuntimeNamespace } from "@bernouy/ulvia-sources/language/protocol";
 import { assertCondition } from "../../../../queries/types";
-import type { ContractParentReference } from "@bernouy/ulvia-contracts";
+import type { ContractParentReference } from "@bernouy/ulvia-sources/language";
 
 export async function collectionReadResource(
     namespace: string,

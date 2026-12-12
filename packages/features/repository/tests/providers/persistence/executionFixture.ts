@@ -1,7 +1,7 @@
 import type { Db } from "mongodb";
-import { deepFreeze } from "@bernouy/ulvia-contracts/protocol";
-import { planContractSelections, type StoredContractSelections } from "@bernouy/ulvia-providers/selections";
-import type { StoredProviderInstallation } from "@bernouy/ulvia-providers/installations";
+import { deepFreeze } from "@bernouy/ulvia-sources/language/protocol";
+import { planContractSelections, type StoredContractSelections } from "@bernouy/ulvia-sources/execution/selections";
+import type { StoredProviderInstallation } from "@bernouy/ulvia-sources/execution/installations";
 import { MongoProviderExecutionStateReader } from "repository/providers/persistence/mongo/MongoProviderExecutionStateReader";
 import { graphFixture, siteId } from "../selections/fixtures";
 

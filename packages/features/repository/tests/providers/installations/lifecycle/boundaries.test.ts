@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { admitProviderManifest } from "@bernouy/ulvia-providers";
-import { DEFAULT_PROVIDER_MANIFEST_LIMITS } from "@bernouy/ulvia-providers";
+import { admitProviderManifest } from "@bernouy/ulvia-sources/execution";
+import { DEFAULT_PROVIDER_MANIFEST_LIMITS } from "@bernouy/ulvia-sources/execution";
 import { InMemoryProviderManifestCatalogue } from "repository/providers/manifests/default-implementation/InMemoryProviderManifestCatalogue";
 import { ProviderInstallationLifecycle } from "repository/providers/installations/core/lifecycle/ProviderInstallationLifecycle";
 import { InMemoryProviderInstallationStore } from "repository/providers/installations/default-implementation/memory/InMemoryProviderInstallationStore";

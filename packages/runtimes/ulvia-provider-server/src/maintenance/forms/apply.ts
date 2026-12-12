@@ -15,7 +15,7 @@ import { initializeAccountTemplates } from "../../runtime/authentication/templat
 import { ProviderExecutionSupport } from "../../runtime/instances/system/execution/validation/support";
 import { formsMigrationInstances, formsMigrationPlan } from "./plan";
 import { MongoProviderInstanceRegistry } from "../../runtime/instances/MongoProviderInstanceRegistry";
-import type { ProviderManifestDigest } from "@bernouy/ulvia-providers";
+import type { ProviderManifestDigest } from "@bernouy/ulvia-sources/execution";
 export async function applyFormsMigration(
     mongo: MongoClient,
     artifacts: LoadedSystemArtifacts,

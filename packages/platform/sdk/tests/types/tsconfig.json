@@ -9,17 +9,11 @@
             "ulvia-sdk/*": [
                 "../../src/*"
             ],
-            "ulvia-contracts/*": [
-                "../../../contracts/src/*"
-            ],
             "binary-media/*": [
                 "../../../../foundation/binary-media/src/*"
             ],
             "resource-identity/*": [
                 "../../../../foundation/resource-identity/src/*"
-            ],
-            "ulvia-providers/*": [
-                "../../../providers/src/*"
             ],
             "cms-gateway/*": [
                 "../../../gateway/src/*"

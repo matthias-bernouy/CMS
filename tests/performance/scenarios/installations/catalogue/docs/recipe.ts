@@ -1,4 +1,4 @@
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { assertCondition, requireRecord } from "../../../queries/types";
 import { assertTextChunk, consumeText } from "../../../readers/continuation";
 import { expectBodyRefusal } from "../../../../harness/clients/refusal";

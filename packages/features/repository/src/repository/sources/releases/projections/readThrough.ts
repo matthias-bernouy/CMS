@@ -1,4 +1,4 @@
-import type { ContractReleaseReader, CatalogueContractRelease } from "@bernouy/ulvia-contracts/catalogue";
+import type { ContractReleaseReader, CatalogueContractRelease } from "@bernouy/ulvia-sources/language/catalogue";
 import type { ReleaseCatalogue } from "repository/contracts/interfaces/ReleaseCatalogue";
 
 /** Combine published and installed Source views without consulting a legacy contract store. */

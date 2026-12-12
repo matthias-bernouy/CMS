@@ -1,5 +1,5 @@
 import { randomUUID, createHash } from "node:crypto";
-import { validateSchemaValue } from "@bernouy/ulvia-contracts/schema";
+import { validateSchemaValue } from "@bernouy/ulvia-sources/language/schema";
 import { assertCondition } from "../../../../queries/types";
 import type { CapabilityInventory } from "../../../../../capabilities/types";
 import type { RegistryReadPorts, PublicResource } from "../../metadata/types";

@@ -1,6 +1,6 @@
-import type { UlviaObjectSchema, UlviaSchema } from "@bernouy/ulvia-contracts/schema";
-import { satisfiesVersionRange } from "@bernouy/ulvia-contracts/compatibility";
-import type { ContractSelectionReader } from "@bernouy/ulvia-providers/selections";
+import type { UlviaObjectSchema, UlviaSchema } from "@bernouy/ulvia-sources/language/schema";
+import { satisfiesVersionRange } from "@bernouy/ulvia-sources/language/compatibility";
+import type { ContractSelectionReader } from "@bernouy/ulvia-sources/execution/selections";
 import type { GatewayRoute, GatewayRouteResolver } from "cms-gateway/invocation/interfaces/Invocation";
 import { GatewayError } from "cms-gateway/invocation/core/GatewayError";
 import { resolveRoute } from "cms-gateway/invocation/core/resolveRoute";

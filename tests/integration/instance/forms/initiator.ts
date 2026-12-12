@@ -1,6 +1,6 @@
 import { expect } from "bun:test";
 import { eventMessageSchema, eventProjectionSchema } from "@bernouy/cms-gateway/events";
-import type { UlviaObjectSchema } from "@bernouy/ulvia-contracts/schema";
+import type { UlviaObjectSchema } from "@bernouy/ulvia-sources/language/schema";
 type Call = (path: string, input: unknown, method: "POST" | "QUERY", contractId: string) => Promise<any>;
 /** Return the received envelope as a retained run result through the ordinary Workflow API. */
 export async function initiatorWorkflow(call: Call, formId: string) {

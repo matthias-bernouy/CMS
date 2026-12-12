@@ -1,5 +1,5 @@
 import { officialContract } from "../../../../packages/surfaces/ulvia-provider/tests/officialSourcesFixture";
-import { parseContractReleaseJson } from "@bernouy/ulvia-contracts";
+import { parseContractReleaseJson } from "@bernouy/ulvia-sources/language";
 import { resolve } from "node:path";
 import { prepareCollectionRelease } from "@bernouy/repository/collections/build";
 import { captureCollectionSources } from "@bernouy/repository/repository/authoring/build";

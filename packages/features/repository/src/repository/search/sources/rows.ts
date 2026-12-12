@@ -1,8 +1,8 @@
 import type { WorkflowManifest } from "@bernouy/workflows/manifest";
 import type { CollectionRelease } from "repository/collections/interfaces/CollectionRelease";
 import { resolveCollectionTranslation } from "repository/collections/core/texts/translationCatalogue";
-import type { ContractRelease } from "@bernouy/ulvia-contracts";
-import type { ProviderManifest } from "@bernouy/ulvia-providers";
+import type { ContractRelease } from "@bernouy/ulvia-sources/language";
+import type { ProviderManifest } from "@bernouy/ulvia-sources/execution";
 import type { RepositorySearchRow, RepositoryResourceReference } from "../interfaces";
 
 export function searchRow(

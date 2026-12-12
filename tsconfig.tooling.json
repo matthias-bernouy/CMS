@@ -74,12 +74,6 @@
             "documentation/*": [
                 "./packages/features/documentation/src/*"
             ],
-            "ulvia-contracts/*": [
-                "./packages/platform/contracts/src/*"
-            ],
-            "ulvia-providers/*": [
-                "./packages/platform/providers/src/*"
-            ],
             "ulvia-sdk/*": [
                 "./packages/platform/sdk/src/*"
             ],

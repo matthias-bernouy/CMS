@@ -3,7 +3,7 @@ import { expect, test } from "bun:test";
 import { MemoryBlobStore } from "@bernouy/blob-store/memory";
 import { CmsFilesService } from "@bernouy/files";
 import { InMemoryCmsFilesStore } from "@bernouy/files/memory";
-import { validateSchemaValue } from "@bernouy/ulvia-contracts/schema";
+import { validateSchemaValue } from "@bernouy/ulvia-sources/language/schema";
 import { InMemorySecretStore } from "@bernouy/secret-store";
 import { CmsFileWorkspace } from "../../src/runtime/stores/CmsFileWorkspace";
 

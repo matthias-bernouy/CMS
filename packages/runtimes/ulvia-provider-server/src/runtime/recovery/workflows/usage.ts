@@ -1,6 +1,6 @@
 import type { Db } from "mongodb";
 import { z } from "@bernouy/ulvia-sdk";
-import { catalogueRevision, isResourceId } from "@bernouy/ulvia-contracts/protocol";
+import { catalogueRevision, isResourceId } from "@bernouy/ulvia-sources/language/protocol";
 import type { CapabilityUsageEvidence } from "@bernouy/repository/providers/selections";
 
 const identifier = z.string().min(1).max(193).refine(isResourceId);

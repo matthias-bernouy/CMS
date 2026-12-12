@@ -1,8 +1,8 @@
-import { VerifiedArtifactCache } from "@bernouy/ulvia-contracts/catalogue";
+import { VerifiedArtifactCache } from "@bernouy/ulvia-sources/language/catalogue";
 import { sha256Digest } from "@bernouy/binary-media";
 import { verifySourceReleaseGraphJson } from "@bernouy/ulvia-sources";
 import type { AdmittedSourceRelease } from "@bernouy/ulvia-sources";
-import { resourcePublisher, parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
+import { resourcePublisher, parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
 import { catalogueListOutputSchema } from "repository/application/registry/schemas/catalogue/listing";
 import { readCataloguePages } from "repository/repository-http/cataloguePages";
 import { getRepositoryBytes } from "repository/repository-http/getBytes";

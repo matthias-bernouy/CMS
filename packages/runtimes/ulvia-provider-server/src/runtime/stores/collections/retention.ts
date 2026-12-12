@@ -3,8 +3,8 @@ import type { ProviderReleaseRetention } from "@bernouy/repository/providers/ins
 import type { ProviderManagementGateway } from "@bernouy/repository/providers/management";
 import type { SiteUpgradeStorage } from "@bernouy/repository/upgrades";
 
-import { catalogueRevision } from "@bernouy/ulvia-contracts/protocol";
-import type { ContractSelection } from "@bernouy/ulvia-providers/selections";
+import { catalogueRevision } from "@bernouy/ulvia-sources/language/protocol";
+import type { ContractSelection } from "@bernouy/ulvia-sources/execution/selections";
 
 export function createProviderRetention(
     gateway: ProviderManagementGateway,

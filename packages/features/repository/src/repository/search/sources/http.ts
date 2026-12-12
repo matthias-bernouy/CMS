@@ -3,7 +3,7 @@ import { RepositoryDiscoveryError } from "../core/errors";
 import { repositoryBaseUrl } from "repository/repository-http/baseUrl";
 import { getRepositoryBytes } from "repository/repository-http/getBytes";
 import type { RepositoryFetch } from "repository/repository-http/getBytes";
-import { parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
+import { parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
 import { searchPage } from "../core/page";
 import { resourceReference, searchQuery, text } from "../core/input";
 import type {

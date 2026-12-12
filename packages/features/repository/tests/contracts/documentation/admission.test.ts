@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
-import { admitContractBundle, admitContractRelease, parseContractRelease } from "@bernouy/ulvia-contracts";
-import { compareContractReleases } from "@bernouy/ulvia-contracts/compatibility";
-import { parseDocumentationMarkdown } from "@bernouy/ulvia-contracts/documentation";
+import { admitContractBundle, admitContractRelease, parseContractRelease } from "@bernouy/ulvia-sources/language";
+import { compareContractReleases } from "@bernouy/ulvia-sources/language/compatibility";
+import { parseDocumentationMarkdown } from "@bernouy/ulvia-sources/language/documentation";
 import { InMemoryReleaseCatalogue } from "repository/contracts/default-implementation/memory/InMemoryReleaseCatalogue";
 import { MongoReleaseCatalogue } from "repository/contracts/default-implementation/mongo/MongoReleaseCatalogue";
 import { fakeCatalogueDb } from "../../support/fakeCatalogueDb";

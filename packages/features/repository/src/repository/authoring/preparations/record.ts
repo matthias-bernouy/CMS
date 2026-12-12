@@ -5,7 +5,7 @@ import { parseSourceSnapshot } from "../snapshot";
 import { createHash, randomUUID } from "node:crypto";
 import { readFile, open, rm, stat } from "node:fs/promises";
 import { join } from "node:path";
-import { parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
+import { parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
 import { RepositoryRequestError } from "../../core/errors";
 
 export const MAX_PREPARATION_RECORD_BYTES = 40 * 1024 * 1024;

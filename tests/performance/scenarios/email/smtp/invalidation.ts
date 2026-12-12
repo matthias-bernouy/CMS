@@ -1,4 +1,4 @@
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { assertCondition } from "../../queries/types";
 import { assertSmtpConfiguration } from "./configuration";
 import type { settingsTenants } from "../../content/settings/tenant";

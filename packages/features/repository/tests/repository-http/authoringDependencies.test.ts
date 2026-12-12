@@ -1,6 +1,6 @@
-import { admitContractBundle } from "@bernouy/ulvia-contracts";
+import { admitContractBundle } from "@bernouy/ulvia-sources/language";
 import { RemoteRepositoryClient } from "repository/repository/publication/client";
-import { capabilityDocument, contractDocument } from "../../../../platform/contracts/tests/support/fixtures";
+import { capabilityDocument, contractDocument } from "../../../../platform/sources/tests/language/support/fixtures";
 import { expect, test } from "bun:test";
 import { dependencyReader } from "repository/repository/authoring/resources/dependencies/transport";
 import type { CollectionPublisher } from "repository/repository/authoring/CollectionAuthoring";

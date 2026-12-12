@@ -1,7 +1,7 @@
-import { resolveContract, type ResolvedContract } from "@bernouy/ulvia-contracts";
+import { resolveContract, type ResolvedContract } from "@bernouy/ulvia-sources/language";
 import { type ReleaseCatalogue } from "@bernouy/repository/contracts/catalogue";
-import type { ContractSelection } from "@bernouy/ulvia-providers/selections";
-import type { ProviderRuntimeReport } from "@bernouy/ulvia-providers/installations";
+import type { ContractSelection } from "@bernouy/ulvia-sources/execution/selections";
+import type { ProviderRuntimeReport } from "@bernouy/ulvia-sources/execution/installations";
 import type { ProviderInvocationClaims } from "@bernouy/cms-gateway/protocol";
 
 /** These exact admitted artifacts describe executable code, never current site authority. */

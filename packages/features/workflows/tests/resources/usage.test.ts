@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
 import { resourceUseViolation } from "@bernouy/workflows";
 import type { WorkflowResourceUse } from "@bernouy/workflows";
-import { schemaDescriptorProjection } from "@bernouy/ulvia-contracts/resolution";
-import type { UlviaObjectSchema } from "@bernouy/ulvia-contracts/schema";
+import { schemaDescriptorProjection } from "@bernouy/ulvia-sources/language/resolution";
+import type { UlviaObjectSchema } from "@bernouy/ulvia-sources/language/schema";
 const schema: UlviaObjectSchema = {
     type: "object",
     properties: {

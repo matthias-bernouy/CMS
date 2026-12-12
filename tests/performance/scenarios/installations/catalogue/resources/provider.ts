@@ -1,4 +1,4 @@
-import { admitProviderManifestJson } from "@bernouy/ulvia-providers";
+import { admitProviderManifestJson } from "@bernouy/ulvia-sources/execution";
 import { encodePublicationUpload } from "@bernouy/repository/repository/publication";
 import { assertCondition } from "../../../queries/types";
 import type { CatalogueContract } from "./contract";

@@ -1,12 +1,12 @@
-import { parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
+import { parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
 import { expect, test } from "bun:test";
 import {
     createProviderContractRelay,
     compileProviderRoutes,
     DefaultProviderCapabilityDispatcher,
 } from "@bernouy/cms-gateway/provider/server";
-import { admitContractRelease, resolveContract } from "@bernouy/ulvia-contracts";
-import { SchemaValueError } from "@bernouy/ulvia-contracts/schema";
+import { admitContractRelease, resolveContract } from "@bernouy/ulvia-sources/language";
+import { SchemaValueError } from "@bernouy/ulvia-sources/language/schema";
 import { InMemoryReleaseCatalogue } from "@bernouy/repository/contracts/catalogue";
 import { inputFailureResponse, encodeRequestContext, REQUEST_CONTEXT_HEADER } from "@bernouy/cms-gateway/protocol";
 import { NOOP_LOGGER } from "@bernouy/logging";

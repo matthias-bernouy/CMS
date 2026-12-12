@@ -1,11 +1,11 @@
 import { opendir, readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
-import { canonicalIJsonBytes, parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalIJsonBytes, parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
 import { sha256Digest } from "@bernouy/binary-media";
 import type { CollectionRelease } from "repository/collections/interfaces/CollectionRelease";
 import { verifyStoredCollectionReleaseJson } from "repository/collections/core/admission/collectionArtifact";
 import { DEFAULT_COLLECTION_LIMITS } from "repository/collections/core/limits";
-import { resourceName } from "@bernouy/ulvia-contracts/protocol";
+import { resourceName } from "@bernouy/ulvia-sources/language/protocol";
 import { assertCoordinate } from "../state";
 import { CollectionLifecycleStorage } from "../storage";
 import type { CollectionCoordinate } from "../state";

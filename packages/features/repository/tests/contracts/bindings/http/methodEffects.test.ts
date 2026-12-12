@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { compileHttpBinding } from "@bernouy/ulvia-contracts/bindings";
-import { capability, objectSchema } from "../../../../../../platform/contracts/tests/support/fixtures";
+import { compileHttpBinding } from "@bernouy/ulvia-sources/language/bindings";
+import { capability, objectSchema } from "../../../../../../platform/sources/tests/language/support/fixtures";
 
 describe("HTTP method and capability effect", () => {
     test("requires queries for GET and QUERY independently of idempotency", () => {

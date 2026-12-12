@@ -8,7 +8,7 @@ import { importProviderManifest } from "@bernouy/repository/providers/sources";
 import { InMemoryProviderManifestCatalogue } from "@bernouy/repository/providers/catalogue";
 import { InMemorySourceCatalogue } from "@bernouy/repository/sources";
 import { SourceApiCatalogue } from "@bernouy/repository/sources/execution";
-import { parseProviderManifestJson } from "@bernouy/ulvia-providers";
+import { parseProviderManifestJson } from "@bernouy/ulvia-sources/execution";
 import { ownerFixture } from "../../../repository-http/publicationFixtures";
 import { sourceFixture } from "./fixture";
 

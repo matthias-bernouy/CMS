@@ -1,5 +1,5 @@
 import { readRecipePage } from "./recipes";
-import { parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
+import { parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
 import type { RecipeCatalogueInput } from "./recipeSchema";
 import { DEFAULT_COLLECTION_LIMITS } from "repository/collections/core/limits";
 import { inlineCollectionVerifier } from "./verification";

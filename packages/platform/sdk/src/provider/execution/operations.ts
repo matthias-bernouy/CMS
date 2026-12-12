@@ -1,10 +1,10 @@
-import { containsResolvedSchema } from "@bernouy/ulvia-contracts/resolution";
+import { containsResolvedSchema } from "@bernouy/ulvia-sources/language/resolution";
 import { projectRetainedOutput } from "./projection";
-import type { UlviaSchema } from "@bernouy/ulvia-contracts/schema";
+import type { UlviaSchema } from "@bernouy/ulvia-sources/language/schema";
 import type { ProviderCapabilityInvocationContext, ProviderRoute } from "@bernouy/cms-gateway/provider/server";
 import type { RuntimeCapabilityPlan } from "ulvia-sdk/compiler/plan";
 import type { ProviderRegistrationOptions } from "ulvia-sdk/interfaces/runtime";
-import { validateSchemaValue } from "@bernouy/ulvia-contracts/schema";
+import { validateSchemaValue } from "@bernouy/ulvia-sources/language/schema";
 import { presentedHandler } from "ulvia-sdk/provider/execution/presentation";
 import type { CapturedHandler, RoutingClaims } from "ulvia-sdk/provider/execution/presentation";
 import { selectedRoute } from "ulvia-sdk/provider/execution/routes";

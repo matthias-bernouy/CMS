@@ -1,6 +1,6 @@
-import { deepFreeze } from "@bernouy/ulvia-contracts/protocol";
-import type { AdmittedContractRelease } from "@bernouy/ulvia-contracts";
-import type { AdmittedProviderManifest } from "@bernouy/ulvia-providers";
+import { deepFreeze } from "@bernouy/ulvia-sources/language/protocol";
+import type { AdmittedContractRelease } from "@bernouy/ulvia-sources/language";
+import type { AdmittedProviderManifest } from "@bernouy/ulvia-sources/execution";
 import type { GatewayRoute } from "cms-gateway/invocation/interfaces/Invocation";
 import { GatewayDefinitionCache } from "./DefinitionCache";
 import { definitionHash, definitionKind } from "./values";

@@ -1,5 +1,5 @@
 import { parseHTML } from "linkedom";
-import { parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
+import { parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
 import { validatePageDocument } from "@bernouy/content/page-document";
 import type { PageDocument } from "@bernouy/content/page-document";
 import type { CollectionRelease } from "../../interfaces/CollectionRelease";

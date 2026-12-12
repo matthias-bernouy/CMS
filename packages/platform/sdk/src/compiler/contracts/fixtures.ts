@@ -1,6 +1,6 @@
 import { sha256Digest, snapshotBinary } from "@bernouy/binary-media";
-import type { ContractBundleAsset, ContractFixtureAssetDefinition } from "@bernouy/ulvia-contracts";
-import { DEFAULT_RELEASE_LIMITS } from "@bernouy/ulvia-contracts";
+import type { ContractBundleAsset, ContractFixtureAssetDefinition } from "@bernouy/ulvia-sources/language";
+import { DEFAULT_RELEASE_LIMITS } from "@bernouy/ulvia-sources/language";
 import type { FeatureFixtureSource } from "ulvia-sdk/interfaces/features";
 import { SDK_BUILD_LIMITS } from "ulvia-sdk/compiler/limits";
 import { SdkDefinitionError } from "ulvia-sdk/schema/errors";

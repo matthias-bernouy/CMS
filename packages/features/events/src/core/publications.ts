@@ -1,12 +1,12 @@
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
-import { validateSchemaValue } from "@bernouy/ulvia-contracts/schema";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
+import { validateSchemaValue } from "@bernouy/ulvia-sources/language/schema";
 import { projectEventValue, DURABLE_EVENT_RECORD_LIMIT } from "@bernouy/cms-gateway/events";
 import type { EventMessageContent } from "@bernouy/cms-gateway/events";
 import type { EventOwner } from "cms-events/interfaces/definition";
 import type { EventServices } from "cms-events/interfaces/services";
 import type { EventPublication } from "cms-events/interfaces/store";
 import { resolveEventSchema } from "./schema";
-import { applySchemaBindings } from "@bernouy/ulvia-contracts/resolution";
+import { applySchemaBindings } from "@bernouy/ulvia-sources/language/resolution";
 import { eventRoutingKeys } from "./filters";
 import { EventDefinitions } from "./definitions";
 import { handoffEventPublication, preparePublicationBatch } from "./fanout";

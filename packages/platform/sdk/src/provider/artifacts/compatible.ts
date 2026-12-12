@@ -3,16 +3,16 @@ import {
     firstSchemaSubsetViolation,
     firstProjectedOutputViolation,
     parseVersionRange,
-} from "@bernouy/ulvia-contracts/compatibility";
-import { verifyStoredContractReleaseJson, resolveContract } from "@bernouy/ulvia-contracts";
-import type { CapabilityDefinition } from "@bernouy/ulvia-contracts";
+} from "@bernouy/ulvia-sources/language/compatibility";
+import { verifyStoredContractReleaseJson, resolveContract } from "@bernouy/ulvia-sources/language";
+import type { CapabilityDefinition } from "@bernouy/ulvia-sources/language";
 import type { ProviderRequirement, CompiledImplementations } from "ulvia-sdk/interfaces/providers";
 import type { ImplementationRelease } from "ulvia-sdk/interfaces/runtime";
 import { storeProviderPlan } from "ulvia-sdk/compiler/plan";
 import { buildCatalogue } from "ulvia-sdk/compiler/catalogue";
 import { selectImplementations } from "ulvia-sdk/provider/selection";
 import { parseImplementationArtifact } from "./parse";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { SdkDefinitionError } from "ulvia-sdk/schema/errors";
 
 /** Retained releases are explicit code-owned metadata, never installed catalogue claims. */

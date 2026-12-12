@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { authoringFixture } from "../../fixture";
 import { assertCondition, requireRecord } from "../../../queries/types";
-import type { ContractParentReference } from "@bernouy/ulvia-contracts";
+import type { ContractParentReference } from "@bernouy/ulvia-sources/language";
 import type { ScenarioClient } from "../../../../harness/clients/session";
 import type { PreparedSample } from "../../../../harness/execution/samples";
 import type { Variant } from "../../../../capabilities/types";

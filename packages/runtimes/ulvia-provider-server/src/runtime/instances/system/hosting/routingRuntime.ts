@@ -9,7 +9,7 @@ import {
 } from "@bernouy/hosting/routing";
 import type { RoutingAuthority } from "@bernouy/hosting/routing";
 import type { SystemBootstrap } from "../execution/SystemBootstrap";
-import type { ProviderManifestDigest } from "@bernouy/ulvia-providers";
+import type { ProviderManifestDigest } from "@bernouy/ulvia-sources/execution";
 import type { UlviaProviderInstanceRuntime, UlviaProviderOptions } from "@bernouy/ulvia-provider";
 
 /** A technical account mounts only the admitted machine contract; it is not a CMS instance. */

@@ -1,9 +1,9 @@
-import { resourceRuntimeNamespace } from "@bernouy/ulvia-contracts/protocol";
+import { resourceRuntimeNamespace } from "@bernouy/ulvia-sources/language/protocol";
 import { parseSyncTarget } from "@bernouy/content/bindings";
 import { resolveSyncProducerSchemas } from "@bernouy/content/page-document";
 import type { BindingQueryCapability, BindingValueSchema } from "@bernouy/content/page-document";
-import { firstSchemaSubsetViolation } from "@bernouy/ulvia-contracts/compatibility";
-import type { UlviaSchema } from "@bernouy/ulvia-contracts/schema";
+import { firstSchemaSubsetViolation } from "@bernouy/ulvia-sources/language/compatibility";
+import type { UlviaSchema } from "@bernouy/ulvia-sources/language/schema";
 import type { CollectionRelease } from "../../../interfaces/CollectionRelease";
 import { CollectionValidationError } from "../../errors";
 

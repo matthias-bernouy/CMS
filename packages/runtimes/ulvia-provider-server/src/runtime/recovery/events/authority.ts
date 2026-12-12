@@ -1,14 +1,14 @@
 import { originParent } from "./origins/parent";
-import { SchemaResolutionError } from "@bernouy/ulvia-contracts/resolution";
+import { SchemaResolutionError } from "@bernouy/ulvia-sources/language/resolution";
 import { eventSourceReader } from "./reader";
-import { resolveContract } from "@bernouy/ulvia-contracts";
+import { resolveContract } from "@bernouy/ulvia-sources/language";
 import { EventsError, eventDefinitionDigest } from "@bernouy/cms-events";
 import type { EventServices, EventsAuthority } from "@bernouy/cms-events";
 import { assertEventMessageReceiver } from "@bernouy/cms-gateway/events";
 import type { ProviderCapabilityInvocationContext } from "@bernouy/cms-gateway/provider/server";
 import type { createProviderGateway } from "../../gateway/createProviderGateway";
 import type { ProviderStores } from "../../stores/providerStores";
-import { capabilityGranted } from "@bernouy/ulvia-providers/selections";
+import { capabilityGranted } from "@bernouy/ulvia-sources/execution/selections";
 export function eventsAuthority(options: {
     gateway: Awaited<ReturnType<typeof createProviderGateway>>;
     stores: ProviderStores;

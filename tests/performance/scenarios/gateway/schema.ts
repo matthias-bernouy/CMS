@@ -1,5 +1,5 @@
 import type { FreshTenant } from "../installations/fresh";
-import { schemaDescriptorWire, parseSchemaDescriptor } from "@bernouy/ulvia-contracts/resolution";
+import { schemaDescriptorWire, parseSchemaDescriptor } from "@bernouy/ulvia-sources/language/resolution";
 import { workflowContext } from "../workflows/context";
 import { domainSource } from "../workflows/fixture";
 import { gatewayRoute } from "./context";

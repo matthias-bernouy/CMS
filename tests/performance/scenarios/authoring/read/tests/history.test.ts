@@ -2,7 +2,7 @@ import { beforeAll, expect, test } from "bun:test";
 import { inventoryFixture } from "../../../../fixtures/inventory";
 import { preparePublicationHistory } from "../operations/history";
 import { sourceModel } from "./model";
-import type { ContractParentReference } from "@bernouy/ulvia-contracts";
+import type { ContractParentReference } from "@bernouy/ulvia-sources/language";
 import type { ScenarioClient } from "../../../../harness/clients/session";
 let implementation: ContractParentReference;
 beforeAll(async () => {

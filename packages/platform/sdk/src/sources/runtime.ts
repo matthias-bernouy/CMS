@@ -1,4 +1,4 @@
-import type { AdmittedProviderManifest } from "@bernouy/ulvia-providers";
+import type { AdmittedProviderManifest } from "@bernouy/ulvia-sources/execution";
 import { sourceBuild } from "./plan";
 import { createProvider } from "ulvia-sdk/provider/createProvider";
 import type { CompiledSource, SourceRuntime, SourceRuntimeOptions } from "./interfaces";

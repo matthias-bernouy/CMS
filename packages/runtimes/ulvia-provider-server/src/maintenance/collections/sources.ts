@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { join } from "node:path";
 import type { MongoClient } from "mongodb";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { convertedRepositorySourceSnapshots } from "@bernouy/repository/repository/sources";
 import { MongoProviderInstanceRegistry } from "../../runtime/instances/MongoProviderInstanceRegistry";
 import { instanceDatabaseName } from "../../runtime/stores/storageRoots";

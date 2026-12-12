@@ -1,9 +1,9 @@
 import { expect, test } from "bun:test";
-import { admitContractRelease } from "@bernouy/ulvia-contracts";
+import { admitContractRelease } from "@bernouy/ulvia-sources/language";
 import { InMemoryReleaseCatalogue } from "repository/contracts/default-implementation/memory/InMemoryReleaseCatalogue";
 import { planContractPublications } from "repository/contracts/core/catalogue/planPublications";
 import { publishContractSet } from "repository/contracts/core/catalogue/publishContractSet";
-import { capabilityDocument, contractDocument } from "../../../../../platform/contracts/tests/support/fixtures";
+import { capabilityDocument, contractDocument } from "../../../../../platform/sources/tests/language/support/fixtures";
 
 test("plans exact inheritance and semantic version ordering without provider dependency metadata", async () => {
     const parent = await admitContractRelease(contractDocument({ contractId: "ulvia/example.parent" }));

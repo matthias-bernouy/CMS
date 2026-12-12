@@ -1,7 +1,7 @@
-import { satisfiesVersionRange } from "@bernouy/ulvia-providers";
-import type { ProviderCapabilityRequirement } from "@bernouy/ulvia-providers";
+import { satisfiesVersionRange } from "@bernouy/ulvia-sources/execution";
+import type { ProviderCapabilityRequirement } from "@bernouy/ulvia-sources/execution";
 import type { SystemInstallationPlan } from "@bernouy/ulvia-provider";
-import type { ResolvedContract } from "@bernouy/ulvia-contracts";
+import type { ResolvedContract } from "@bernouy/ulvia-sources/language";
 import type { LoadedSystemArtifacts } from "../artifacts";
 
 /** Retain enabled families and close mandatory dependencies over exact shipped implementations. */

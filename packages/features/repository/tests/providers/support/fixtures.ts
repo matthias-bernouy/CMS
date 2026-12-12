@@ -1,5 +1,5 @@
 import { resourceName } from "@bernouy/resource-identity";
-import { admitContractRelease } from "@bernouy/ulvia-contracts";
+import { admitContractRelease } from "@bernouy/ulvia-sources/language";
 import { InMemoryReleaseCatalogue } from "repository/contracts/default-implementation/memory/InMemoryReleaseCatalogue";
 
 export function contractDocument(contractId: string, capabilityId: string, version = "1.0.0"): Record<string, unknown> {

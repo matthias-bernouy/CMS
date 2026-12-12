@@ -8,7 +8,7 @@ import {
     initializationAdministrator,
     initializationService,
 } from "repository/application/installations/core/initialization";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 export const initializationPlan = defineCapability({
     "id": "initialization.plan",
     "access": "admin",

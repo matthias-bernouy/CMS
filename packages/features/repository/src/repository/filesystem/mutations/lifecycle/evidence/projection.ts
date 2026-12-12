@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { join } from "node:path";
-import { resourceName, canonicalIJsonBytes } from "@bernouy/ulvia-contracts/protocol";
+import { resourceName, canonicalIJsonBytes } from "@bernouy/ulvia-sources/language/protocol";
 import { sha256Digest } from "@bernouy/binary-media";
 import type { CollectionRelease } from "repository/collections/interfaces/CollectionRelease";
 import { ensureDurableDirectory } from "../../../core/durable";

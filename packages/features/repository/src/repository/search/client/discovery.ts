@@ -1,6 +1,6 @@
 import { RepositoryDiscoveryError, discoveryFailure } from "../core/errors";
 import { sha256Digest } from "@bernouy/binary-media";
-import { compareSemVer, releaseChannel } from "@bernouy/ulvia-contracts/compatibility";
+import { compareSemVer, releaseChannel } from "@bernouy/ulvia-sources/language/compatibility";
 import { object, searchQuery, text } from "../core/input";
 import { RepositoryInspection } from "./inspection";
 import type {

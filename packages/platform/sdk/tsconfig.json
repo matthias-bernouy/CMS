@@ -14,22 +14,16 @@
     ],
     "references": [
         {
-            "path": "../contracts"
+            "path": "../sources"
         },
         {
             "path": "../../foundation/binary-media"
-        },
-        {
-            "path": "../providers"
         },
         {
             "path": "../gateway"
         },
         {
             "path": "../workflow-language"
-        },
-        {
-            "path": "../sources"
         }
     ]
 }

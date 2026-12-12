@@ -1,5 +1,5 @@
 import { assertEventMessageReceiver } from "@bernouy/cms-gateway/events";
-import type { CapabilityDefinition } from "@bernouy/ulvia-contracts";
+import type { CapabilityDefinition } from "@bernouy/ulvia-sources/language";
 /** Internal schema services can only invoke admitted standard resolver roles. */
 export function eventServiceAuthorized(serviceId: string, capability: CapabilityDefinition) {
     if (serviceId === "cms-events-delivery") {

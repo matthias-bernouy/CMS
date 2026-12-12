@@ -1,7 +1,7 @@
 import { ProviderCapabilityResponse } from "@bernouy/cms-gateway/provider/responses";
-import { validateSchemaValue, projectSchemaValue } from "@bernouy/ulvia-contracts/schema";
-import { containsResolvedSchema } from "@bernouy/ulvia-contracts/resolution";
-import type { UlviaSchema } from "@bernouy/ulvia-contracts/schema";
+import { validateSchemaValue, projectSchemaValue } from "@bernouy/ulvia-sources/language/schema";
+import { containsResolvedSchema } from "@bernouy/ulvia-sources/language/resolution";
+import type { UlviaSchema } from "@bernouy/ulvia-sources/language/schema";
 import type { RuntimeCapabilityPlan } from "ulvia-sdk/compiler/plan";
 
 /** Retained builds project only after both concrete schema views have been validated. */

@@ -1,6 +1,6 @@
-import { admitContractRelease, type AdmittedContractRelease } from "@bernouy/ulvia-contracts";
+import { admitContractRelease, type AdmittedContractRelease } from "@bernouy/ulvia-sources/language";
 import { InMemoryReleaseCatalogue } from "repository/contracts/default-implementation/memory/InMemoryReleaseCatalogue";
-import { admitProviderManifest, type AdmittedProviderManifest } from "@bernouy/ulvia-providers";
+import { admitProviderManifest, type AdmittedProviderManifest } from "@bernouy/ulvia-sources/execution";
 import { InMemoryProviderManifestCatalogue } from "repository/providers/manifests/default-implementation/InMemoryProviderManifestCatalogue";
 import { InMemoryProviderInstallationStore } from "repository/providers/installations/default-implementation/memory/InMemoryProviderInstallationStore";
 import { ProviderInstallationLifecycle } from "repository/providers/installations/core/lifecycle/ProviderInstallationLifecycle";

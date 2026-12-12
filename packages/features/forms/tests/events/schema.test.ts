@@ -4,8 +4,8 @@ import { compileContract } from "@bernouy/ulvia-sdk/build";
 import { formsFeature } from "@bernouy/forms/feature";
 import { describeSubmissionFields, submissionValues, answerProperty } from "@bernouy/forms";
 import type { FormField } from "forms/application/schemas/fields";
-import { parseSchemaDescriptor } from "@bernouy/ulvia-contracts/resolution";
-import { validateSchemaValue } from "@bernouy/ulvia-contracts/schema";
+import { parseSchemaDescriptor } from "@bernouy/ulvia-sources/language/resolution";
+import { validateSchemaValue } from "@bernouy/ulvia-sources/language/schema";
 
 const fields: readonly FormField[] = [
     { id: "email", kind: "email", label: "Email", required: true },

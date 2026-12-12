@@ -1,18 +1,21 @@
-import { deepFreeze } from "@bernouy/ulvia-contracts/protocol";
+import { deepFreeze } from "@bernouy/ulvia-sources/language/protocol";
 import type { ProviderManifestCatalogue } from "repository/providers/manifests/interfaces/ProviderManifestCatalogue";
-import type { ProviderInstallationStatus } from "@bernouy/ulvia-providers/installations";
+import type { ProviderInstallationStatus } from "@bernouy/ulvia-sources/execution/installations";
 import type {
     ProviderInstallationApprovalCommand,
     ProviderInstallationClock,
     ProviderInstallationStore,
     ProviderInstallationWorkflowOptions,
 } from "repository/providers/installations/interfaces/ProviderInstallationStore";
-import type { ProviderInstallationScope, StoredProviderInstallation } from "@bernouy/ulvia-providers/installations";
+import type {
+    ProviderInstallationScope,
+    StoredProviderInstallation,
+} from "@bernouy/ulvia-sources/execution/installations";
 import {
     approvedInstallation,
     candidateFromInstallation,
 } from "repository/providers/installations/core/lifecycle/candidates";
-import { ProviderInstallationWorkflowError } from "@bernouy/ulvia-providers/installations";
+import { ProviderInstallationWorkflowError } from "@bernouy/ulvia-sources/execution/installations";
 import {
     validateApprovalCommand,
     validateProposal,
@@ -25,9 +28,9 @@ import {
     assertRevision,
     installationScope,
 } from "repository/providers/installations/core/lifecycle/state";
-import { timestamp } from "@bernouy/ulvia-providers/validation";
-import { parseProviderInstallation } from "@bernouy/ulvia-providers/installations";
-import { parseOpaqueId } from "@bernouy/ulvia-providers/validation";
+import { timestamp } from "@bernouy/ulvia-sources/execution/validation";
+import { parseProviderInstallation } from "@bernouy/ulvia-sources/execution/installations";
+import { parseOpaqueId } from "@bernouy/ulvia-sources/execution/validation";
 import { installationSelectionRevision } from "../../core/selectionRevision";
 
 /** Deterministic command adapter. Authorization belongs to the calling CMS host. */

@@ -1,12 +1,12 @@
 import { CollectionPublicationError } from "../errors";
-import { resourceRuntimeNamespace } from "@bernouy/ulvia-contracts/protocol";
+import { resourceRuntimeNamespace } from "@bernouy/ulvia-sources/language/protocol";
 import {
     isVersionRangeSubset,
     versionBump,
     isSemVerPrerelease,
     semVerReleaseTarget,
-} from "@bernouy/ulvia-contracts/compatibility";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+} from "@bernouy/ulvia-sources/language/compatibility";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { collectionUpgradeBreakingResources } from "../../installations/core/upgradeCompatibility";
 import type {
     CollectionCapabilityRequirement,

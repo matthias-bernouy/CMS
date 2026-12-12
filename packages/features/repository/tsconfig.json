@@ -35,10 +35,7 @@
             "path": "../../foundation/text-search"
         },
         {
-            "path": "../../platform/contracts"
-        },
-        {
-            "path": "../../platform/providers"
+            "path": "../../platform/sources"
         },
         {
             "path": "../../platform/sdk"
@@ -54,9 +51,6 @@
         },
         {
             "path": "../workflows"
-        },
-        {
-            "path": "../../platform/sources"
         }
     ]
 }

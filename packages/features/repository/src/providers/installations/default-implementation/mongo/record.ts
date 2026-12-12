@@ -1,11 +1,11 @@
 import { isSha256Digest } from "@bernouy/binary-media";
-import { deepFreeze } from "@bernouy/ulvia-contracts/protocol";
-import { parseDateTime } from "@bernouy/ulvia-providers/validation";
-import { parseProviderInstallation } from "@bernouy/ulvia-providers/installations";
-import { parseProviderRuntimeReport } from "@bernouy/ulvia-providers/installations";
+import { deepFreeze } from "@bernouy/ulvia-sources/language/protocol";
+import { parseDateTime } from "@bernouy/ulvia-sources/execution/validation";
+import { parseProviderInstallation } from "@bernouy/ulvia-sources/execution/installations";
+import { parseProviderRuntimeReport } from "@bernouy/ulvia-sources/execution/installations";
 import { installationSelectionDigest } from "../../core/selectionRevision";
-import type { ProviderInstallationLimits } from "@bernouy/ulvia-providers/installations";
-import type { StoredProviderInstallation } from "@bernouy/ulvia-providers/installations";
+import type { ProviderInstallationLimits } from "@bernouy/ulvia-sources/execution/installations";
+import type { StoredProviderInstallation } from "@bernouy/ulvia-sources/execution/installations";
 
 export interface InstallationDocument extends StoredProviderInstallation {
     readonly _id: string;

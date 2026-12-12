@@ -26,8 +26,6 @@
         "@bernouy/logging": "workspace:*",
         "@bernouy/observability": "workspace:*",
         "@bernouy/documentation": "workspace:*",
-        "@bernouy/ulvia-contracts": "workspace:*",
-        "@bernouy/ulvia-providers": "workspace:*",
         "@bernouy/ulvia-sdk": "workspace:*",
         "@bernouy/hosting": "workspace:*",
         "@bernouy/email-templates": "workspace:*",

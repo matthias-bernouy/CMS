@@ -1,5 +1,5 @@
-import { documentationPath } from "@bernouy/ulvia-contracts/documentation";
-import { isReleaseDigest } from "@bernouy/ulvia-contracts";
+import { documentationPath } from "@bernouy/ulvia-sources/language/documentation";
+import { isReleaseDigest } from "@bernouy/ulvia-sources/language";
 import type { DocumentationReference } from "../interfaces/Documentation";
 
 export class DocumentationError extends Error {

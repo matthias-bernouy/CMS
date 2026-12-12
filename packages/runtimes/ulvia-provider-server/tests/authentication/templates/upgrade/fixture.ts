@@ -1,4 +1,4 @@
-import { admitProviderManifest } from "@bernouy/ulvia-providers";
+import { admitProviderManifest } from "@bernouy/ulvia-sources/execution";
 import { readHistoricalContracts } from "@bernouy/ulvia-provider/build";
 import type { ProviderInstanceRecord } from "@bernouy/ulvia-provider";
 import { repositoryFixture } from "../../../provider-contracts/official/fixture";

@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { validateSchemaValue } from "@bernouy/ulvia-contracts/schema";
+import { validateSchemaValue } from "@bernouy/ulvia-sources/language/schema";
 import { collectionReadResource } from "../resources/collection";
 import { collectionReadState } from "../context/state";
 import { installedCollectionRow, installedCollectionDetail } from "../resources/expected";

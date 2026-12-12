@@ -1,12 +1,12 @@
 import { describe, expect, test } from "bun:test";
-import { parseContractRelease } from "@bernouy/ulvia-contracts";
-import { compareContractReleases } from "@bernouy/ulvia-contracts/compatibility";
+import { parseContractRelease } from "@bernouy/ulvia-sources/language";
+import { compareContractReleases } from "@bernouy/ulvia-sources/language/compatibility";
 import {
     capabilityDocument,
     contractDocument,
     objectSchema,
     stringSchema,
-} from "../../../../../platform/contracts/tests/support/fixtures";
+} from "../../../../../platform/sources/tests/language/support/fixtures";
 
 function compare(previousCapability: Record<string, unknown>, nextCapability: Record<string, unknown>) {
     const previous = parseContractRelease(

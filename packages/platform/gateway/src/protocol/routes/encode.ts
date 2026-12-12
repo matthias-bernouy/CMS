@@ -1,5 +1,5 @@
 import type { GatewayRoute } from "cms-gateway/invocation/interfaces/Invocation";
-import type { AdmittedContractRelease } from "@bernouy/ulvia-contracts";
+import type { AdmittedContractRelease } from "@bernouy/ulvia-sources/language";
 import { definitionHash } from "./values";
 import type { GatewayDefinition, GatewayDefinitionValue, GatewayRoutePacket } from "./types";
 

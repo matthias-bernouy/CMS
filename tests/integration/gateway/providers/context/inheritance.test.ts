@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { admitContractRelease, resolveContract } from "@bernouy/ulvia-contracts";
+import { admitContractRelease, resolveContract } from "@bernouy/ulvia-sources/language";
 import { InMemoryReleaseCatalogue } from "@bernouy/repository/contracts/catalogue";
 import {
     createProviderHandler,

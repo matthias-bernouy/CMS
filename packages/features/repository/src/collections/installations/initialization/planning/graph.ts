@@ -1,6 +1,6 @@
 import { initializationRoot } from "./root";
 import { createHash } from "node:crypto";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import type { VerifiedCollectionReleaseMetadata } from "../../../interfaces/CollectionAdmission";
 import type {
     CollectionBootstrapReference,

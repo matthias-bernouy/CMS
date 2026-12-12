@@ -1,7 +1,11 @@
 import { randomUUID } from "node:crypto";
-import { compileHttpBinding, encodeHttpFieldParameter, encodeHttpParameter } from "@bernouy/ulvia-contracts/bindings";
-import { validateSchemaValue } from "@bernouy/ulvia-contracts/schema";
-import type { UlviaScalarSchema } from "@bernouy/ulvia-contracts/schema";
+import {
+    compileHttpBinding,
+    encodeHttpFieldParameter,
+    encodeHttpParameter,
+} from "@bernouy/ulvia-sources/language/bindings";
+import { validateSchemaValue } from "@bernouy/ulvia-sources/language/schema";
+import type { UlviaScalarSchema } from "@bernouy/ulvia-sources/language/schema";
 import type { CapabilityTarget } from "../../capabilities/types";
 import { requestKey } from "./key";
 

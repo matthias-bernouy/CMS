@@ -1,9 +1,9 @@
 import { expect, test } from "bun:test";
 import { admitCollectionRelease } from "@bernouy/repository/collections";
 import { planCollectionInitialization } from "@bernouy/repository/collections/installations";
-import { admitContractRelease } from "@bernouy/ulvia-contracts";
+import { admitContractRelease } from "@bernouy/ulvia-sources/language";
 import { InMemoryReleaseCatalogue } from "@bernouy/repository/contracts/catalogue";
-import { resolveContract } from "@bernouy/ulvia-contracts";
+import { resolveContract } from "@bernouy/ulvia-sources/language";
 import { bootstrapCollection } from "./fixture";
 import { DEFAULT_INITIALIZATION_LIMITS } from "../../../../../src/collections/installations/initialization/limits";
 

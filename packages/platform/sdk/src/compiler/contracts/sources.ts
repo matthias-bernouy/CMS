@@ -1,7 +1,7 @@
 import { compileEvents } from "ulvia-sdk/compiler/contracts/events";
 import { ownCapabilities } from "ulvia-sdk/compiler/contracts/capabilitySources";
-import { DEFAULT_RELEASE_LIMITS } from "@bernouy/ulvia-contracts";
-import type { ContractRelease } from "@bernouy/ulvia-contracts";
+import { DEFAULT_RELEASE_LIMITS } from "@bernouy/ulvia-sources/language";
+import type { ContractRelease } from "@bernouy/ulvia-sources/language";
 import type { FeatureDefinition } from "ulvia-sdk/interfaces/features";
 import { compileCapability } from "ulvia-sdk/compiler/contracts/capabilities";
 import { snapshotFixtures } from "ulvia-sdk/compiler/contracts/fixtures";

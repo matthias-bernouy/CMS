@@ -1,4 +1,4 @@
-import { canonicalizeIJson, MAX_CAPABILITY_JSON_BYTES } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson, MAX_CAPABILITY_JSON_BYTES } from "@bernouy/ulvia-sources/language/protocol";
 import type { WorkflowExpression } from "workflows/interfaces/definition";
 import { valueAt } from "../paths";
 import { workflowIssue, WorkflowError } from "../errors";

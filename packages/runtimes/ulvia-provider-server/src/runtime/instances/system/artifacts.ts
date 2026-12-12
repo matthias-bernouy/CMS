@@ -1,13 +1,13 @@
 import type { AdmittedSourceRelease } from "@bernouy/ulvia-sources";
 import { sourceExecutionProjection } from "@bernouy/ulvia-sources/execution";
-import { resourcePublisher } from "@bernouy/ulvia-contracts/protocol";
+import { resourcePublisher } from "@bernouy/ulvia-sources/language/protocol";
 import { loadDocumentedContract } from "@bernouy/repository/providers/sources";
-import type { AdmittedContractRelease, ResolvedContract } from "@bernouy/ulvia-contracts";
-import { resolveContract } from "@bernouy/ulvia-contracts";
+import type { AdmittedContractRelease, ResolvedContract } from "@bernouy/ulvia-sources/language";
+import { resolveContract } from "@bernouy/ulvia-sources/language";
 import { InMemoryReleaseCatalogue, publishContractSet } from "@bernouy/repository/contracts/catalogue";
-import { admitProviderManifestJson, verifyStoredProviderManifestJson } from "@bernouy/ulvia-providers";
+import { admitProviderManifestJson, verifyStoredProviderManifestJson } from "@bernouy/ulvia-sources/execution";
 import type { ProviderRepositorySource, RepositoryArtifactEntry } from "@bernouy/repository/providers/sources";
-import type { ProviderManifest } from "@bernouy/ulvia-providers";
+import type { ProviderManifest } from "@bernouy/ulvia-sources/execution";
 import type { SystemInstallationPlan } from "@bernouy/ulvia-provider";
 import { systemManifest } from "@bernouy/ulvia-provider";
 

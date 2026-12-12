@@ -1,4 +1,4 @@
-import type { AdmittedContractRelease } from "@bernouy/ulvia-contracts";
+import type { AdmittedContractRelease } from "@bernouy/ulvia-sources/language";
 
 /** Bounded independent reads; preserve catalogue/parent order and drain every started read on failure. */
 export async function collectClientContracts(

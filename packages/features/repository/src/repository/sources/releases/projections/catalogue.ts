@@ -1,6 +1,6 @@
 import { sourceExecutionProjection } from "@bernouy/ulvia-sources/execution";
 import type { AdmittedSourceRelease } from "@bernouy/ulvia-sources";
-import type { AdmittedContractRelease } from "@bernouy/ulvia-contracts";
+import type { AdmittedContractRelease } from "@bernouy/ulvia-sources/language";
 import type { ReleaseCatalogue } from "repository/contracts/interfaces/ReleaseCatalogue";
 import type { SourceCatalogue } from "../interfaces";
 

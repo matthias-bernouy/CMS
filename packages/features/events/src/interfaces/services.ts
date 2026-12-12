@@ -1,5 +1,5 @@
 import type { EventInitiators } from "./initiators";
-import type { ResolvedContract } from "@bernouy/ulvia-contracts";
+import type { ResolvedContract } from "@bernouy/ulvia-sources/language";
 import type { ProviderCapabilityInvocationContext } from "@bernouy/cms-gateway/provider/server";
 import type {
     DurableEventStore,

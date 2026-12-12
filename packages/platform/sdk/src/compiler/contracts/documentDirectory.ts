@@ -2,7 +2,7 @@ import { closeSync, constants, fstatSync, lstatSync, openSync, opendirSync, read
 import type { Dirent } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { DOCUMENTATION_LIMITS, documentationPath } from "@bernouy/ulvia-contracts/documentation";
+import { DOCUMENTATION_LIMITS, documentationPath } from "@bernouy/ulvia-sources/language/documentation";
 import { SdkDefinitionError } from "ulvia-sdk/schema/errors";
 
 const ENTRY_LIMIT = 1024;

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { $ZodType, $ZodTypes } from "zod/v4/core";
-import { DEFAULT_RELEASE_LIMITS } from "@bernouy/ulvia-contracts";
-import type { UlviaSchema } from "@bernouy/ulvia-contracts/schema";
+import { DEFAULT_RELEASE_LIMITS } from "@bernouy/ulvia-sources/language";
+import type { UlviaSchema } from "@bernouy/ulvia-sources/language/schema";
 import { schemaChecks, lengthBounds } from "ulvia-sdk/schema/checks";
 import { scalarSchema } from "ulvia-sdk/schema/scalars";
 import { registeredSchema } from "ulvia-sdk/schema/adapters";

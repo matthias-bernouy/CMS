@@ -4,8 +4,8 @@ import {
     admitContractReleaseJson,
     type AdmittedContractRelease,
     type ResolvedContract,
-} from "@bernouy/ulvia-contracts";
-import type { ProviderManifestDigest } from "@bernouy/ulvia-providers";
+} from "@bernouy/ulvia-sources/language";
+import type { ProviderManifestDigest } from "@bernouy/ulvia-sources/execution";
 import type {
     DefaultProviderCapabilityDispatcher,
     UlviaProviderInstanceRuntime,

@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { contractString, contractMap, contractBinary, z } from "@bernouy/ulvia-sdk";
 import { compileSchema } from "@bernouy/ulvia-sdk/build";
-import { validateSchemaValue } from "@bernouy/ulvia-contracts/schema";
+import { validateSchemaValue } from "@bernouy/ulvia-sources/language/schema";
 
 test("bounded map schemas preserve key units, cardinality, nulls and nested value constraints", () => {
     const schema = contractMap(z.strictObject({ count: z.int().min(0).max(2) }), {

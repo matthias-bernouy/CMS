@@ -1,5 +1,5 @@
 import type { AdmittedSourceRelease } from "@bernouy/ulvia-sources";
-import type { ProviderManifestLinks } from "@bernouy/ulvia-providers";
+import type { ProviderManifestLinks } from "@bernouy/ulvia-sources/execution";
 
 export type RepositoryArtifactKind = "contract" | "provider-manifest";
 

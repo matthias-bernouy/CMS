@@ -1,8 +1,8 @@
-import { DEFAULT_RELEASE_LIMITS } from "@bernouy/ulvia-contracts";
-import { verifyEvolution } from "@bernouy/ulvia-contracts/validation";
+import { DEFAULT_RELEASE_LIMITS } from "@bernouy/ulvia-sources/language";
+import { verifyEvolution } from "@bernouy/ulvia-sources/language/validation";
 import { sourceExecutionProjection } from "@bernouy/ulvia-sources/execution";
 import type { SourceReleaseReader } from "@bernouy/ulvia-sources";
-import { compareSemVer } from "@bernouy/ulvia-contracts/compatibility";
+import { compareSemVer } from "@bernouy/ulvia-sources/language/compatibility";
 import { compareSourceReleases } from "@bernouy/ulvia-sources";
 import type { AdmittedSourceRelease } from "@bernouy/ulvia-sources";
 

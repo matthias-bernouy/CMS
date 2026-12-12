@@ -1,4 +1,4 @@
-import { isResourceId } from "@bernouy/ulvia-contracts/protocol";
+import { isResourceId } from "@bernouy/ulvia-sources/language/protocol";
 import { ifNoneMatchMatches, ifRangeAllowsPartial, parseSingleByteRange, securityHeaders } from "@bernouy/http-runner";
 import { collectionAssetRepresentationVersion } from "repository/collections/core/admission/assets";
 import {

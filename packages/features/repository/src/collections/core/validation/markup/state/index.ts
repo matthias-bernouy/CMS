@@ -1,4 +1,4 @@
-import { resourceRuntimeNamespace } from "@bernouy/ulvia-contracts/protocol";
+import { resourceRuntimeNamespace } from "@bernouy/ulvia-sources/language/protocol";
 import { parseHTML } from "linkedom";
 import {
     parseQuery,

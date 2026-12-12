@@ -1,6 +1,6 @@
-import { resourceRuntimeNamespace } from "@bernouy/ulvia-contracts/protocol";
+import { resourceRuntimeNamespace } from "@bernouy/ulvia-sources/language/protocol";
 import { resourceMetadata } from "../validation/lifecycle/metadata";
-import { parseUlviaSchema, type UlviaSchema } from "@bernouy/ulvia-contracts/schema";
+import { parseUlviaSchema, type UlviaSchema } from "@bernouy/ulvia-sources/language/schema";
 import type { CollectionState, CollectionStateScope } from "../../interfaces/CollectionState";
 import { invalid, translateCollectionError } from "../errors";
 import type { CollectionLimits } from "../limits";

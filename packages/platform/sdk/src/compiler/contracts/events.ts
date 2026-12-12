@@ -1,4 +1,4 @@
-import type { ContractEventDefinition } from "@bernouy/ulvia-contracts";
+import type { ContractEventDefinition } from "@bernouy/ulvia-sources/language";
 import type { EventDefinition } from "ulvia-sdk/interfaces/events";
 import { compileSchema } from "ulvia-sdk/schema/compile";
 export function compileEvents(events: readonly EventDefinition[]): readonly ContractEventDefinition[] {

@@ -1,4 +1,4 @@
-import type { UlviaSchema } from "@bernouy/ulvia-contracts/schema";
+import type { UlviaSchema } from "@bernouy/ulvia-sources/language/schema";
 export function sameRetainedSensitivity(previous: UlviaSchema, current: UlviaSchema): boolean {
     if (previous.type === "string" && current.type === "string") {
         return Boolean(previous.sensitive) === Boolean(current.sensitive);

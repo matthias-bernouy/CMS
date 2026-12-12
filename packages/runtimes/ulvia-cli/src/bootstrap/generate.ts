@@ -7,7 +7,7 @@ import { createSourceImplementationArtifact } from "@bernouy/ulvia-sdk/build";
 import type { SourceImplementationArtifact } from "@bernouy/ulvia-sdk/build";
 import { InMemoryReleaseCatalogue, publishContractSet } from "@bernouy/repository/contracts/catalogue";
 import { prepareOfficialResources } from "./resources";
-import { resourceName } from "@bernouy/ulvia-contracts/protocol";
+import { resourceName } from "@bernouy/ulvia-sources/language/protocol";
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { bootstrapOfficialRepository } from "../commands/bootstrap";

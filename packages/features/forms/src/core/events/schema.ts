@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { schemaDescriptorWire } from "@bernouy/ulvia-contracts/resolution";
-import type { UlviaObjectSchema, UlviaSchema } from "@bernouy/ulvia-contracts/schema";
+import { schemaDescriptorWire } from "@bernouy/ulvia-sources/language/resolution";
+import type { UlviaObjectSchema, UlviaSchema } from "@bernouy/ulvia-sources/language/schema";
 import type { FormField } from "forms/application/schemas/fields";
 import type { FormAnswer } from "forms/application/schemas/public";
 import { validateAnswers } from "forms/core/validation";

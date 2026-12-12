@@ -1,5 +1,5 @@
-import { admitContractRelease, resolveContract } from "@bernouy/ulvia-contracts";
-import type { UlviaSchema } from "@bernouy/ulvia-contracts/schema";
+import { admitContractRelease, resolveContract } from "@bernouy/ulvia-sources/language";
+import type { UlviaSchema } from "@bernouy/ulvia-sources/language/schema";
 import { createHmac } from "node:crypto";
 import type { Db } from "mongodb";
 import { MongoEventsStore } from "@bernouy/cms-events/mongo";

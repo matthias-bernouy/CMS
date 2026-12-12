@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { admitContractRelease } from "@bernouy/ulvia-contracts";
+import { admitContractRelease } from "@bernouy/ulvia-sources/language";
 import { CapabilityClientCatalogue } from "@bernouy/cms-gateway/client";
 
 const context = { siteId: "site", actor: { kind: "administrator" as const, subjectId: "owner" } };

@@ -1,9 +1,9 @@
 import { eventProjectionSchema } from "@bernouy/cms-gateway/events";
-import { applySchemaBindings } from "@bernouy/ulvia-contracts/resolution";
-import type { UlviaSchema } from "@bernouy/ulvia-contracts/schema";
+import { applySchemaBindings } from "@bernouy/ulvia-sources/language/resolution";
+import type { UlviaSchema } from "@bernouy/ulvia-sources/language/schema";
 import type { WorkflowPlan, WorkflowExpression } from "workflows/interfaces/definition";
 import type { WorkflowResourceUse } from "workflows/interfaces/resource";
-import { firstSchemaSubsetViolation } from "@bernouy/ulvia-contracts/compatibility";
+import { firstSchemaSubsetViolation } from "@bernouy/ulvia-sources/language/compatibility";
 export function workflowResourceUse(plan: WorkflowPlan): WorkflowResourceUse | undefined {
     const source = plan.eventTrigger;
     if (!source || !plan.eventSchemas?.length || source.sensitive) {

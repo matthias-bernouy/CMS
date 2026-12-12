@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { dirname, join } from "node:path";
 import { opendir, readFile, rename, rm, stat } from "node:fs/promises";
-import { canonicalizeIJson, parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson, parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
 import { durableWriteFile, ensureDurableDirectory, syncDirectory } from "../../core/durable";
 import { assertCoordinate, lifecycleSchema } from "./state";
 import type { CollectionCoordinate, CollectionLifecycle } from "./state";

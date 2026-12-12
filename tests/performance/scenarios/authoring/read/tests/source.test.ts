@@ -5,11 +5,11 @@ import { tmpdir } from "node:os";
 import { compileOfficialFeatures } from "@bernouy/ulvia-provider/build";
 import { InMemoryReleaseCatalogue } from "@bernouy/repository/contracts/catalogue";
 import { compileCollectionSources, prepareContractSource } from "@bernouy/repository/repository/authoring/build";
-import { admitProviderManifestJson } from "@bernouy/ulvia-providers";
+import { admitProviderManifestJson } from "@bernouy/ulvia-sources/execution";
 import { sourceReadFixture, sourceReadInput } from "../sources/source";
 import { sourceReadOracle } from "../sources/oracle";
-import { validateSchemaValue } from "@bernouy/ulvia-contracts/schema";
-import type { ContractParentReference } from "@bernouy/ulvia-contracts";
+import { validateSchemaValue } from "@bernouy/ulvia-sources/language/schema";
+import type { ContractParentReference } from "@bernouy/ulvia-sources/language";
 
 let implementation: ContractParentReference;
 const catalogue = new InMemoryReleaseCatalogue();

@@ -3,8 +3,8 @@ import { defineFeature, implementFeature } from "@bernouy/ulvia-sdk";
 import { compileProvider } from "@bernouy/ulvia-sdk/build";
 import { executeCapability } from "@bernouy/ulvia-sdk/local";
 import type { ProviderOperationRegistration, ProviderOperationInvocation } from "@bernouy/ulvia-sdk/provider";
-import { resolveSchema } from "@bernouy/ulvia-contracts/resolution";
-import type { SchemaResolutionOptions } from "@bernouy/ulvia-contracts/resolution";
+import { resolveSchema } from "@bernouy/ulvia-sources/language/resolution";
+import type { SchemaResolutionOptions } from "@bernouy/ulvia-sources/language/resolution";
 import { unitProvider } from "../../provider/support/runtime";
 import { dynamicFixture, value } from "./fixture";
 

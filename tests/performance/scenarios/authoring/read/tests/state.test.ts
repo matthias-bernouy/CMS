@@ -5,7 +5,7 @@ import { prepareSourceRead } from "../sources/recipe";
 import { preparePublicationRead } from "../operations/recipe";
 import { publicationStatusOracle } from "../operations/oracle";
 import { sourceModel } from "./model";
-import type { ContractParentReference } from "@bernouy/ulvia-contracts";
+import type { ContractParentReference } from "@bernouy/ulvia-sources/language";
 
 let implementation: ContractParentReference;
 beforeAll(async () => {

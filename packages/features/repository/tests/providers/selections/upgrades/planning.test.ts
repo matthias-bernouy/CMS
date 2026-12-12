@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { ContractUpgradeService } from "repository/providers/selections/core/upgrades/ContractUpgradeService";
 import { InMemoryContractSelectionStore } from "repository/providers/selections/default-implementation/InMemoryContractSelectionStore";
-import { capabilityGranted } from "@bernouy/ulvia-providers/selections";
+import { capabilityGranted } from "@bernouy/ulvia-sources/execution/selections";
 import { MemorySiteUpgradeStorage } from "repository/site-upgrades/memory";
 import { graphFixture, siteId } from "../fixtures";
 

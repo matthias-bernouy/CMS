@@ -1,5 +1,5 @@
-import { resourcePublisher } from "@bernouy/ulvia-contracts/protocol";
-import { isCanonicalSemVer } from "@bernouy/ulvia-contracts/compatibility";
+import { resourcePublisher } from "@bernouy/ulvia-sources/language/protocol";
+import { isCanonicalSemVer } from "@bernouy/ulvia-sources/language/compatibility";
 import { parseCollectionNamespace } from "../../../core/namespace";
 import { invalid } from "../../../core/errors";
 import { identifier, keys, record, string } from "../../../core/values";

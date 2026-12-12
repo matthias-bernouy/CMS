@@ -1,4 +1,4 @@
-import { admitProviderManifest } from "@bernouy/ulvia-providers";
+import { admitProviderManifest } from "@bernouy/ulvia-sources/execution";
 import type { CompiledProvider, ProviderDefinition } from "ulvia-sdk/interfaces/providers";
 import { compileImplementations } from "ulvia-sdk/compiler/implementations";
 import { buildCatalogue } from "ulvia-sdk/compiler/catalogue";

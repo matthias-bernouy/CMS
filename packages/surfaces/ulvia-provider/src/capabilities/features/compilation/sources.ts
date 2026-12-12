@@ -1,5 +1,5 @@
 import { assembleSourceReleases } from "@bernouy/ulvia-sources/assembly";
-import { parseProviderManifest } from "@bernouy/ulvia-providers";
+import { parseProviderManifest } from "@bernouy/ulvia-sources/execution";
 import definition from "../../../exports/provider/definition.json";
 import { compileOfficialFeatures } from "./index";
 

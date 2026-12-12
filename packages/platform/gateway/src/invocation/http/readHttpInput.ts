@@ -1,4 +1,4 @@
-import { MAX_CAPABILITY_JSON_DEPTH, parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
+import { MAX_CAPABILITY_JSON_DEPTH, parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
 import { GatewayError } from "cms-gateway/invocation/core/GatewayError";
 import { MAX_GATEWAY_JSON_BYTES } from "cms-gateway/invocation/core/snapshotInvocation";
 

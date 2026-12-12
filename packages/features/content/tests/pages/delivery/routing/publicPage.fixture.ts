@@ -1,4 +1,4 @@
-import { satisfiesVersionRange } from "@bernouy/ulvia-contracts/compatibility";
+import { satisfiesVersionRange } from "@bernouy/ulvia-sources/language/compatibility";
 import type { GatewayHttpInvoker } from "@bernouy/cms-gateway/http";
 import {
     createContentReader,

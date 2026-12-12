@@ -1,6 +1,6 @@
 import type { ProviderCapabilityResponse, ProviderResourceResponse } from "@bernouy/cms-gateway/provider/responses";
 import type { ProviderCapabilityInvocationContext } from "@bernouy/cms-gateway/provider/server";
-import type { CapabilityOperationHandle } from "@bernouy/ulvia-contracts/protocol";
+import type { CapabilityOperationHandle } from "@bernouy/ulvia-sources/language/protocol";
 import type { FeatureDefinition, FeatureCapabilities } from "ulvia-sdk/interfaces/features";
 import type { CapabilityInput, CapabilityOutput, CapabilitySource } from "ulvia-sdk/interfaces/capabilities";
 

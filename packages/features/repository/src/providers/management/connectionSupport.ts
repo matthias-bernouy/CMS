@@ -1,6 +1,6 @@
 import type { ProviderInstallationPreparation } from "repository/providers/installations/interfaces/ProviderInstallationPreparation";
-import type { ProviderRuntimeReport } from "@bernouy/ulvia-providers/installations";
-import { assertProviderConnectionToken } from "@bernouy/ulvia-providers/installations";
+import type { ProviderRuntimeReport } from "@bernouy/ulvia-sources/execution/installations";
+import { assertProviderConnectionToken } from "@bernouy/ulvia-sources/execution/installations";
 import { secretRefToKey } from "@bernouy/secret-store";
 import type {
     ProviderConnectionPreview,

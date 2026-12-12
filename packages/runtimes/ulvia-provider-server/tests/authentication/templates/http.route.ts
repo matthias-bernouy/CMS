@@ -1,5 +1,5 @@
 import type { GatewayRoute } from "@bernouy/cms-gateway";
-import type { AdmittedContractRelease, ResolvedContract } from "@bernouy/ulvia-contracts";
+import type { AdmittedContractRelease, ResolvedContract } from "@bernouy/ulvia-sources/language";
 
 export function remoteRoute(
     base: GatewayRoute,

@@ -1,7 +1,7 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import type { StoredProviderInstallation } from "@bernouy/ulvia-providers/installations";
+import type { StoredProviderInstallation } from "@bernouy/ulvia-sources/execution/installations";
 import { providerInstallationFingerprint } from "@bernouy/cms-gateway/access/providers";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { secretKeyToRef } from "@bernouy/secret-store";
 import type { ProviderStores } from "../../../stores/providerStores";
 

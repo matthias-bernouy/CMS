@@ -4,7 +4,7 @@ import {
     collectionBrowserRiskDigest,
     resolveCollectionTranslation,
 } from "@bernouy/repository/collections";
-import { compareSemVer, releaseChannel } from "@bernouy/ulvia-contracts/compatibility";
+import { compareSemVer, releaseChannel } from "@bernouy/ulvia-sources/language/compatibility";
 import type { CmsCollectionDependencies } from "../../../ports/index";
 
 export function verifiedCatalogueEntry(

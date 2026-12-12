@@ -1,10 +1,10 @@
 import { workflowSchemaResolver } from "./schema";
-import { SchemaResolutionError } from "@bernouy/ulvia-contracts/resolution";
+import { SchemaResolutionError } from "@bernouy/ulvia-sources/language/resolution";
 import { resolveWorkflowCall } from "@bernouy/workflows";
-import { projectSchemaValue } from "@bernouy/ulvia-contracts/schema";
+import { projectSchemaValue } from "@bernouy/ulvia-sources/language/schema";
 import { EventDefinitions, EventSubscriptions, EventsError, resolveEventSchema } from "@bernouy/cms-events";
 import type { EventServices } from "@bernouy/cms-events";
-import { capabilityGranted } from "@bernouy/ulvia-providers/selections";
+import { capabilityGranted } from "@bernouy/ulvia-sources/execution/selections";
 import { withSiteWriteFence } from "@bernouy/repository/upgrades";
 import { fencedWorkflowStore } from "./fencedStore";
 import { WorkflowRunner, WorkflowTriggers, WorkflowInstallations, WorkflowError } from "@bernouy/workflows";

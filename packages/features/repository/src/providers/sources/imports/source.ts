@@ -3,8 +3,8 @@ import type { ProviderManifestCatalogue } from "repository/providers/manifests/i
 import { planSourcePublications } from "repository/exports/providers/sources/index";
 import type { SourceCatalogue } from "repository/exports/providers/sources/index";
 import type { ProviderRepositorySource } from "../interfaces";
-import type { ProviderManifest } from "@bernouy/ulvia-providers";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import type { ProviderManifest } from "@bernouy/ulvia-sources/execution";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { sha256Digest } from "@bernouy/binary-media";
 
 export async function importCanonicalSource(

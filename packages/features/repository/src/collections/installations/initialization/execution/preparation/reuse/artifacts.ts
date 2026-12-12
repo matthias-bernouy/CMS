@@ -5,7 +5,7 @@ import type {
 import type { CollectionVerifier } from "repository/collections/sources/verification";
 import type { CollectionRepositoryReference } from "repository/collections/sources/interfaces";
 import { DEFAULT_COLLECTION_LIMITS, normalizeCollectionLimits } from "repository/collections/core/limits";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 
 type Entry = { metadata: VerifiedCollectionReleaseMetadata; artifact?: AdmittedCollectionRelease; bytes: number };
 

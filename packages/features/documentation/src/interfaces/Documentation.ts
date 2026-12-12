@@ -1,4 +1,4 @@
-import type { AdmittedContractRelease, ReleaseDigest } from "@bernouy/ulvia-contracts";
+import type { AdmittedContractRelease, ReleaseDigest } from "@bernouy/ulvia-sources/language";
 
 export interface DocumentationReference {
     readonly contractId: string;

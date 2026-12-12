@@ -1,6 +1,6 @@
-import { verifyStoredProviderManifestJson } from "@bernouy/ulvia-providers";
-import { parseProviderRuntimeReportJson } from "@bernouy/ulvia-providers/installations";
-import { admitContractReleaseJson } from "@bernouy/ulvia-contracts";
+import { verifyStoredProviderManifestJson } from "@bernouy/ulvia-sources/execution";
+import { parseProviderRuntimeReportJson } from "@bernouy/ulvia-sources/execution/installations";
+import { admitContractReleaseJson } from "@bernouy/ulvia-sources/language";
 import { readProviderCredential } from "../../../integration/instance/providers/credentials";
 import { scenarioClient } from "../../harness/clients/session";
 import { isolatedOrigin, responseBytes } from "../../harness/transport/http";

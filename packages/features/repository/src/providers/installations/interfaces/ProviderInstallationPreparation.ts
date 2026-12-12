@@ -1,4 +1,4 @@
-import type { ProviderRuntimeObservation } from "@bernouy/ulvia-providers/installations";
+import type { ProviderRuntimeObservation } from "@bernouy/ulvia-sources/execution/installations";
 import type { ProviderInstallationCandidate } from "./ProviderInstallationStore";
 
 export type ProviderInstallationChanges = Partial<

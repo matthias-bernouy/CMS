@@ -6,7 +6,7 @@ import { administrationControls, canonicalDigest } from "./model";
 const workspace = createRequire("/app/packages/runtimes/ulvia-provider-server/package.json");
 const { verifyStoredCollectionArtifact } = workspace("@bernouy/repository/collections");
 const { LocalCollectionRepository, withRepositoryWriteLock } = workspace("@bernouy/repository/repository/filesystem");
-const { canonicalizeIJson } = workspace("@bernouy/ulvia-contracts/protocol");
+const { canonicalizeIJson } = workspace("@bernouy/ulvia-sources/language/protocol");
 const compressed = new Uint8Array(await Bun.file(Bun.argv[2]!).arrayBuffer());
 const input = JSON.parse(new TextDecoder().decode(Bun.gunzipSync(compressed)));
 const assets = input.assets.map(({ id, base64 }: { id: string; base64: string }) => ({

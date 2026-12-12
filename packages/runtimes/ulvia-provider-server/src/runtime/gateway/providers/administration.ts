@@ -1,6 +1,6 @@
 import type { NodeGatewayHttpNetworkFactory } from "@bernouy/cms-gateway/http/node";
-import { activeProviderRequirements } from "@bernouy/ulvia-providers/selections";
-import { satisfiesVersionRange } from "@bernouy/ulvia-providers";
+import { activeProviderRequirements } from "@bernouy/ulvia-sources/execution/selections";
+import { satisfiesVersionRange } from "@bernouy/ulvia-sources/execution";
 import type { ProviderManagement } from "@bernouy/repository/providers/management";
 import type { ProviderAdministration } from "@bernouy/ulvia-provider";
 import type { ProviderStores } from "../../stores/providerStores";

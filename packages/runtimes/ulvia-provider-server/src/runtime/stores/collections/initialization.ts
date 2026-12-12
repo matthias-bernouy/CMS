@@ -5,7 +5,7 @@ import type { MongoInitializationStateStore } from "@bernouy/repository/collecti
 import type { ContentRepository } from "@bernouy/content";
 import type { CollectionRepositorySource } from "@bernouy/repository/collections/sources";
 import type { ContractSelectionStore } from "@bernouy/repository/providers/selections";
-import type { ProviderExecutionStateReader } from "@bernouy/ulvia-providers/selections";
+import type { ProviderExecutionStateReader } from "@bernouy/ulvia-sources/execution/selections";
 import type { ReleaseCatalogue } from "@bernouy/repository/contracts/catalogue";
 import type { SiteUpgradeStorage } from "@bernouy/repository/upgrades";
 import { initializationExecution } from "./initializationExecution";

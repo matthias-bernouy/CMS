@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { eventMessageSchema } from "@bernouy/cms-gateway/events";
 import { contractString } from "ulvia-sdk/schema/adapters";
-import type { UlviaStringSchema } from "@bernouy/ulvia-contracts/schema";
+import type { UlviaStringSchema } from "@bernouy/ulvia-sources/language/schema";
 function string<const S extends UlviaStringSchema>({ type: _type, ...definition }: S) {
     return contractString(definition);
 }

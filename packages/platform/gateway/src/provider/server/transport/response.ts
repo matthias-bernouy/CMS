@@ -3,7 +3,7 @@ import type { ProviderBinaryResult } from "../dispatch/registry";
 import { ProviderCapabilityDispatchError } from "../dispatch/registry";
 import { parseResourceMetadata } from "cms-gateway/invocation/resource/metadata";
 import { RESPONSE_HEADERS, selectResponseHeaders, snapshotHeaders } from "cms-gateway/protocol/http/headers";
-import { parseStrictJson, MAX_CAPABILITY_JSON_BYTES } from "@bernouy/ulvia-contracts/protocol";
+import { parseStrictJson, MAX_CAPABILITY_JSON_BYTES } from "@bernouy/ulvia-sources/language/protocol";
 import { readBounded } from "cms-gateway/invocation/http/transport/readBounded";
 
 export function validateResponseHeaders(

@@ -5,8 +5,8 @@ import type {
     GatewayHttpTransportRequest,
     GatewayHttpTransportResponse,
 } from "cms-gateway/invocation/http/route/interfaces";
-import { decodeHttpParameter } from "@bernouy/ulvia-contracts/bindings";
-import { parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
+import { decodeHttpParameter } from "@bernouy/ulvia-sources/language/bindings";
+import { parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
 import { GatewayError } from "cms-gateway/invocation/core/GatewayError";
 import { MAX_GATEWAY_JSON_BYTES } from "cms-gateway/invocation/core/snapshotInvocation";
 import type {

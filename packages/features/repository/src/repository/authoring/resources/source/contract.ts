@@ -6,7 +6,7 @@ import {
     admitContractReleaseJson,
     parseContractReleaseJson,
     type AdmittedContractRelease,
-} from "@bernouy/ulvia-contracts";
+} from "@bernouy/ulvia-sources/language";
 import {
     assertUniqueSourceIds,
     compareOrdinal,

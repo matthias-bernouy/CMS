@@ -1,7 +1,7 @@
 import type { Db } from "mongodb";
 import type { WorkflowCapability } from "workflows/interfaces/definition";
 import { createHash } from "node:crypto";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 type Target = Pick<WorkflowCapability["target"], "contractId" | "capabilityId" | "version" | "installationId">;
 /** Stream projected metadata only. Exceeding a budget makes upgrades incomplete, never silently compatible. */
 export async function workflowUsage(db: Db, limit: number) {

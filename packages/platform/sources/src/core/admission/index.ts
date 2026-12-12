@@ -1,9 +1,9 @@
 import { exactReference, requirement, connectionRecord, normalizedConnection } from "./fields";
 import { verifySourceLineage } from "./lineage";
-import { admitContractBundle, verifyStoredContractReleaseJson } from "@bernouy/ulvia-contracts";
-import type { ContractBundleAsset, ContractRelease } from "@bernouy/ulvia-contracts";
-import { canonicalizeIJson, parseStrictJson, deepFreeze } from "@bernouy/ulvia-contracts/protocol";
-import { parseProviderManifest } from "@bernouy/ulvia-providers";
+import { admitContractBundle, verifyStoredContractReleaseJson } from "@bernouy/ulvia-sources/language";
+import type { ContractBundleAsset, ContractRelease } from "@bernouy/ulvia-sources/language";
+import { canonicalizeIJson, parseStrictJson, deepFreeze } from "@bernouy/ulvia-sources/language/protocol";
+import { parseProviderManifest } from "@bernouy/ulvia-sources/execution";
 import type { AdmittedSourceRelease, SourceReleaseReader } from "ulvia-sources/interfaces/SourceAdmission";
 import type { SourceRelease } from "ulvia-sources/interfaces/SourceRelease";
 import { sourceDigest } from "../canonical";

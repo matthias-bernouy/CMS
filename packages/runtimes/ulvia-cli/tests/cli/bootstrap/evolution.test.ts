@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { admitContractRelease } from "@bernouy/ulvia-contracts";
+import { admitContractRelease } from "@bernouy/ulvia-sources/language";
 import { compileOfficialFeatures, prepareOfficialRetirements } from "@bernouy/ulvia-provider/build";
 import { assertOfficialEvolution } from "../../../src/bootstrap/evolution";
 import { prepareOfficialResources } from "../../../src/bootstrap/resources";

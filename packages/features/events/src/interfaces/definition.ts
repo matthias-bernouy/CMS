@@ -1,5 +1,5 @@
-import type { ContractParentReference } from "@bernouy/ulvia-contracts";
-import type { UlviaSchema } from "@bernouy/ulvia-contracts/schema";
+import type { ContractParentReference } from "@bernouy/ulvia-sources/language";
+import type { UlviaSchema } from "@bernouy/ulvia-sources/language/schema";
 export interface EventOwner {
     readonly siteId: string;
     readonly installationId: string;

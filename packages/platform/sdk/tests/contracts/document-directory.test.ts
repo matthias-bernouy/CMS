@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { defineFeature } from "@bernouy/ulvia-sdk";
 import { compileContract } from "@bernouy/ulvia-sdk/build";
-import { DOCUMENTATION_LIMITS } from "@bernouy/ulvia-contracts/documentation";
+import { DOCUMENTATION_LIMITS } from "@bernouy/ulvia-sources/language/documentation";
 import { notesFeature } from "../../examples/notes";
 
 const roots: string[] = [];

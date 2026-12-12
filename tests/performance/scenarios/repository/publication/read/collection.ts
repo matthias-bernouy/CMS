@@ -1,5 +1,5 @@
 import { parseCollectionReleaseJson } from "@bernouy/repository/collections";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import type { CollectionRelease } from "@bernouy/repository/collections";
 import { randomUUID } from "node:crypto";
 import { collectionPublicationFixture } from "../collection-fixture";

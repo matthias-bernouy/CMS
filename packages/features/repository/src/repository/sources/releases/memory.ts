@@ -1,7 +1,7 @@
 import { sourceExecutionProjection } from "@bernouy/ulvia-sources/execution";
 import { planSourcePublications } from "./plan";
 import type { AdmittedSourceRelease } from "@bernouy/ulvia-sources";
-import type { ReleaseDigest } from "@bernouy/ulvia-contracts";
+import type { ReleaseDigest } from "@bernouy/ulvia-sources/language";
 import type { SourceCatalogue } from "./interfaces";
 import { sourceCoordinate } from "./evolution";
 

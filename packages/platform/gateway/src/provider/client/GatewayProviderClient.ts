@@ -1,5 +1,5 @@
 import { currentTraceContext } from "@bernouy/logging/tracing";
-import type { ContractRelease } from "@bernouy/ulvia-contracts";
+import type { ContractRelease } from "@bernouy/ulvia-sources/language";
 import { HttpGatewayTransport } from "cms-gateway/invocation/http/transport/HttpGatewayTransport";
 import type { NodeGatewayHttpNetworkFactory } from "cms-gateway/invocation/node-http/NodeGatewayHttpNetwork";
 import { NodeGatewayHttpNetwork } from "cms-gateway/invocation/node-http/NodeGatewayHttpNetwork";

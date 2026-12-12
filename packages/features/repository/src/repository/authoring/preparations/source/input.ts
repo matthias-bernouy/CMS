@@ -1,5 +1,5 @@
 import { AUTHORING_SOURCE_LIMITS } from "./limits";
-import { isResourceId } from "@bernouy/ulvia-contracts/protocol";
+import { isResourceId } from "@bernouy/ulvia-sources/language/protocol";
 import type { PublicationAsset } from "repository/repository/publication/types";
 import { CollectionPublicationBuildError } from "../../../core/publicationDiagnostics";
 import { parseSourceSnapshot } from "../../snapshot";

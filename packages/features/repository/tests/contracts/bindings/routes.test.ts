@@ -1,13 +1,13 @@
 import { describe, expect, test } from "bun:test";
-import { parseContractRelease } from "@bernouy/ulvia-contracts";
-import { compileContractBindings, compileHttpBinding } from "@bernouy/ulvia-contracts/bindings";
+import { parseContractRelease } from "@bernouy/ulvia-sources/language";
+import { compileContractBindings, compileHttpBinding } from "@bernouy/ulvia-sources/language/bindings";
 import {
     capability,
     capabilityDocument,
     contractDocument,
     objectSchema,
     stringSchema,
-} from "../../../../../platform/contracts/tests/support/fixtures";
+} from "../../../../../platform/sources/tests/language/support/fixtures";
 
 describe("HTTP route binding compilation", () => {
     test("requires path mappings to match placeholders exactly", () => {

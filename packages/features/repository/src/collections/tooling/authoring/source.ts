@@ -1,5 +1,5 @@
 import { CollectionSourceValidationError, readSourceJson } from "repository/collections/tooling/diagnostics/source";
-import { resourceName } from "@bernouy/ulvia-contracts/protocol";
+import { resourceName } from "@bernouy/ulvia-sources/language/protocol";
 import { materializeStateSchemas } from "./stateSchemas";
 import { basename, join, resolve } from "node:path";
 import { admitCollectionRelease } from "repository/collections/core/admission/admitCollectionRelease";

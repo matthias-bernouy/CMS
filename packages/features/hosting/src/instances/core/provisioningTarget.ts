@@ -1,4 +1,4 @@
-import { compareSemVer } from "@bernouy/ulvia-contracts/compatibility";
+import { compareSemVer } from "@bernouy/ulvia-sources/language/compatibility";
 import type { SystemInstallationPlan } from "hosting/instances/interfaces/installationPlan";
 import type { ProviderInstanceTransitionExecution } from "hosting/instances/core/transitionLease";
 

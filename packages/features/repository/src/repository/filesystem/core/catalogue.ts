@@ -1,6 +1,6 @@
 import { latestCollections } from "./latestCollections";
-import { isResourceId, resourcePublisher } from "@bernouy/ulvia-contracts/protocol";
-import { compareSemVer, releaseChannel, isCanonicalSemVer } from "@bernouy/ulvia-contracts/compatibility";
+import { isResourceId, resourcePublisher } from "@bernouy/ulvia-sources/language/protocol";
+import { compareSemVer, releaseChannel, isCanonicalSemVer } from "@bernouy/ulvia-sources/language/compatibility";
 import { createHash } from "node:crypto";
 
 export function compareCatalogueKeys(left: string, right: string): number {

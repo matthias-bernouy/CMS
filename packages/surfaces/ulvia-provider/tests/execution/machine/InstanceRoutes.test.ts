@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { BunRunner } from "@bernouy/http-runner";
 import { serveForTest } from "@bernouy/http-runner/testing";
-import { admitContractReleaseJson } from "@bernouy/ulvia-contracts";
+import { admitContractReleaseJson } from "@bernouy/ulvia-sources/language";
 import { DefaultProviderCapabilityDispatcher, UlviaProvider } from "../../../src/exports/index";
 import { contractRelease, invocationHeaders, providerOptions } from "../../ulviaProviderFixture";
 

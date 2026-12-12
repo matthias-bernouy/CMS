@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { admitCollectionReleaseJson } from "@bernouy/repository/collections";
 import { parsePublicationUpload } from "@bernouy/repository/repository/publication";
-import { resourceRuntimeNamespace } from "@bernouy/ulvia-contracts/protocol";
+import { resourceRuntimeNamespace } from "@bernouy/ulvia-sources/language/protocol";
 import { performanceCapabilityInventory } from "../../../../../capabilities/inventory";
 import { collectionReadResource } from "../resources/collection";
 import { collectionMetadata, installedCollectionDetail } from "../resources/expected";

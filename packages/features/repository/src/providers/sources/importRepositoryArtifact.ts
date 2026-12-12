@@ -1,7 +1,7 @@
 import { loadDocumentedContract } from "./documentation/load";
 import type { ReleaseCatalogue } from "repository/exports/contracts/catalogue";
-import { admitProviderManifestJson } from "@bernouy/ulvia-providers";
-import { parseProviderManifestJson } from "@bernouy/ulvia-providers";
+import { admitProviderManifestJson } from "@bernouy/ulvia-sources/execution";
+import { parseProviderManifestJson } from "@bernouy/ulvia-sources/execution";
 import type { ProviderManifestCatalogue } from "repository/providers/manifests/interfaces/ProviderManifestCatalogue";
 import type { ProviderRepositorySource, RepositoryArtifactReference } from "repository/providers/sources/interfaces";
 import { loadImplementedContracts } from "./imports/implementedContracts";

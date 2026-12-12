@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import { prepareCollectionRelease } from "@bernouy/repository/collections/build";
 import { prepareContractSource } from "@bernouy/repository/repository/authoring/build";
 import { InMemoryReleaseCatalogue } from "@bernouy/repository/contracts/catalogue";
-import { admitProviderManifestJson } from "@bernouy/ulvia-providers";
+import { admitProviderManifestJson } from "@bernouy/ulvia-sources/execution";
 import { authoredFixture } from "./authored";
 import { inventoryFixture } from "./inventory";
 

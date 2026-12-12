@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
+import { parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
 import { metadataBytes, metadataJson } from "../../distribution/metadata";
 
 export type RegistryFetch = (url: string, init: RequestInit) => Promise<Response>;

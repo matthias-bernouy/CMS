@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import type { ProviderInstanceRegistry } from "hosting/instances/interfaces/registry";
 import type { SystemInstallationPlan } from "hosting/instances/interfaces/installationPlan";
 import type { InstanceTransitionRecord, InstanceTransitionStore } from "hosting/instances/interfaces/transitions";

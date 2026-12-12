@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { CapabilityClientCatalogue } from "@bernouy/cms-gateway/client";
 import { CmsDocumentation } from "@bernouy/documentation";
 import { DefaultProviderCapabilityDispatcher } from "@bernouy/ulvia-provider";
-import { resourceName } from "@bernouy/ulvia-contracts/protocol";
+import { resourceName } from "@bernouy/ulvia-sources/language/protocol";
 import { mountInstallations } from "../execution/installations/mount";
 import { officialContract, resolvedContract, invokeHttp, bootstrap } from "../execution/messages/fixtures";
 

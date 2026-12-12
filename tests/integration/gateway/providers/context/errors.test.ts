@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { GatewayProviderClient } from "@bernouy/cms-gateway/provider/node";
-import { admitContractRelease } from "@bernouy/ulvia-contracts";
+import { admitContractRelease } from "@bernouy/ulvia-sources/language";
 import { gatewayRoute } from "../../fixtures";
 
 test("the provider client retains declared error output and safe headers", async () => {

@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { GatewayError } from "@bernouy/cms-gateway";
-import { schemaDescriptorWire, parseSchemaDescriptor } from "@bernouy/ulvia-contracts/resolution";
+import { schemaDescriptorWire, parseSchemaDescriptor } from "@bernouy/ulvia-sources/language/resolution";
 import { createSchemaVersionAuthority } from "../../../../src/runtime/gateway/native/schemaVersions";
 import { gatewayRoute } from "../../../../../../../tests/integration/gateway/fixtures";
 

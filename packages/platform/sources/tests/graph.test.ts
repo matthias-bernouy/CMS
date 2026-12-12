@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { createHash } from "node:crypto";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { verifySourceReleaseGraphJson } from "@bernouy/ulvia-sources";
 import { sourceGraphFixture } from "./graphFixture";
 import { sourceFixture } from "./fixture";

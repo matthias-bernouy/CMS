@@ -1,8 +1,8 @@
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
-import { resolveContract } from "@bernouy/ulvia-contracts";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
+import { resolveContract } from "@bernouy/ulvia-sources/language";
 import type { ReleaseCatalogue } from "@bernouy/repository/contracts/catalogue";
 import type { ContractSelectionStore } from "@bernouy/repository/providers/selections";
-import type { ProviderExecutionStateReader, ProviderExecutionState } from "@bernouy/ulvia-providers/selections";
+import type { ProviderExecutionStateReader, ProviderExecutionState } from "@bernouy/ulvia-sources/execution/selections";
 import type { InitializationExecution } from "@bernouy/repository/collections/installations";
 
 /** Refresh authorization evidence without treating an observation timestamp as a new approval. */

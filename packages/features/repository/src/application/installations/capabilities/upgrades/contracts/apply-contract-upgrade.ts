@@ -9,7 +9,7 @@ import {
     selectionTargets,
     projectContractUpgrade,
 } from "repository/application/installations/core/upgrades/contracts";
-import { parseCapabilityGrants } from "@bernouy/ulvia-providers/selections";
+import { parseCapabilityGrants } from "@bernouy/ulvia-sources/execution/selections";
 export const applyContractUpgrade = defineCapability({
     id: "apply-contract-upgrade",
     access: "admin",

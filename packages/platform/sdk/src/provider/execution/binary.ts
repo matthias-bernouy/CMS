@@ -1,4 +1,4 @@
-import type { CapabilityDefinition } from "@bernouy/ulvia-contracts";
+import type { CapabilityDefinition } from "@bernouy/ulvia-sources/language";
 import type { ProviderCapabilityInvocationContext } from "@bernouy/cms-gateway/provider/server";
 
 function limitBinaryStream(

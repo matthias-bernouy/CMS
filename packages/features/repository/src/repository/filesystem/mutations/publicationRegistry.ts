@@ -8,7 +8,7 @@ import { LocalWorkflowReleases } from "../artifacts/workflows";
 import { collectionSourceAssets } from "../../publication/sourceAssets";
 import { buildCollectionBundle, publishBuiltCollection, publishCollectionBundle } from "../builds/collections";
 import { createHash } from "node:crypto";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { checkCollectionHistory } from "../artifacts/collectionHistory";
 import { RepositoryRequestError } from "../../core/errors";
 import { parseCollectionReleaseJson } from "repository/collections/core/parsing/parseCollectionRelease";

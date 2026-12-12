@@ -1,7 +1,7 @@
 import { CollectionInstallationError } from "./resourceIsolation/errors";
 import { isSha256Digest } from "@bernouy/binary-media";
-import { canonicalIJsonBytes } from "@bernouy/ulvia-contracts/protocol";
-import { validateSchemaValue } from "@bernouy/ulvia-contracts/schema";
+import { canonicalIJsonBytes } from "@bernouy/ulvia-sources/language/protocol";
+import { validateSchemaValue } from "@bernouy/ulvia-sources/language/schema";
 import { parseCollectionNamespace } from "../../core/namespace";
 import { parseCollectionTextOverrides } from "../../core/texts/parseCollectionTexts";
 import { array, identifier, keys, record } from "../../core/values";

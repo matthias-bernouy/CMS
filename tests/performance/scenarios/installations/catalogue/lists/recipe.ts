@@ -1,4 +1,4 @@
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { assertCondition } from "../../../queries/types";
 import { availableProviderOracle, installedProviderOracle } from "./oracle";
 import type { MetadataContext } from "../state/context";

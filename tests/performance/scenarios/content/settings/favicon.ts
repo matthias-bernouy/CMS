@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { assertCondition, requireRecord } from "../../queries/types";
 import type { settingsTenants } from "./tenant";
 import type { PreparedSample } from "../../../harness/execution/samples";

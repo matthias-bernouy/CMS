@@ -4,7 +4,7 @@ import { compileContract, compileProvider } from "@bernouy/ulvia-sdk/build";
 import { executeCapability } from "@bernouy/ulvia-sdk/local";
 import { unitProvider } from "../../provider/support/runtime";
 import { dynamicFixture, value } from "./fixture";
-import type { SchemaResolutionOptions } from "@bernouy/ulvia-contracts/resolution";
+import type { SchemaResolutionOptions } from "@bernouy/ulvia-sources/language/resolution";
 const context = { requestId: "local", contractVersion: "1.0.0", siteId: "site", providerId: "example/provider" };
 
 test("local execution requires a resolver authority, validates dynamic inputs before execution and validates dynamic results", async () => {

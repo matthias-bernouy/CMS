@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { contractMap, contractString, z } from "@bernouy/ulvia-sdk";
 import { compileSchema } from "@bernouy/ulvia-sdk/build";
-import { validateSchemaValue } from "@bernouy/ulvia-contracts/schema";
+import { validateSchemaValue } from "@bernouy/ulvia-sources/language/schema";
 
 test("map definition captures child identity and bounds without reading or converting the child Zod model", () => {
     let reads = 0;

@@ -1,5 +1,5 @@
 import type { ContentRepository, BlocListItemResponse } from "@bernouy/content";
-import { deepFreeze } from "@bernouy/ulvia-contracts/protocol";
+import { deepFreeze } from "@bernouy/ulvia-sources/language/protocol";
 
 /** Private disposable preview only: collections/Blocs are fixed while ordinary Page writes remain live. */
 export function previewRepository(repository: ContentRepository, maxBytes = 8 * 1024 * 1024): ContentRepository {

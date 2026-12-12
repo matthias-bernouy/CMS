@@ -1,4 +1,4 @@
-import { canonicalizeIJson, parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson, parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
 export interface DomainEventPublication {
     readonly contractId: string;
     readonly eventType: string;

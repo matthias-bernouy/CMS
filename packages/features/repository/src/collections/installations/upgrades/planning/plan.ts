@@ -1,6 +1,6 @@
 import type { ContentRepository } from "@bernouy/content";
 import type { CollectionStore } from "../../core/CollectionStore";
-import { compareSemVer } from "@bernouy/ulvia-contracts/compatibility";
+import { compareSemVer } from "@bernouy/ulvia-sources/language/compatibility";
 import { assertCollectionResourceIsolation } from "../../core/resourceIsolation";
 import { validateStoredCollectionInstallation } from "../../core/siteState";
 import type { CollectionInstallation } from "../../interfaces/store";

@@ -1,5 +1,5 @@
 import { assertCondition, requireRecord } from "../queries/types";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import type { formsTenant } from "./tenant";
 import type { Variant } from "../../capabilities/types";
 import type { PreparedSample } from "../../harness/execution/samples";

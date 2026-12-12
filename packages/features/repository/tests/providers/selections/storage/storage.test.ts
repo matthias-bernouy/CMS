@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { InMemoryContractSelectionStore } from "repository/providers/selections/default-implementation/InMemoryContractSelectionStore";
-import { planContractSelections } from "@bernouy/ulvia-providers/selections";
+import { planContractSelections } from "@bernouy/ulvia-sources/execution/selections";
 import { graphFixture, siteId } from "../fixtures";
 
 async function fixture() {

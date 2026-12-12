@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { compileCollectionSources } from "@bernouy/repository/repository/authoring/build";
 import { encodePublicationUpload } from "@bernouy/repository/repository/publication";
 import { authoredFixture } from "../../../fixtures/authored";
-import type { ContractParentReference } from "@bernouy/ulvia-contracts";
+import type { ContractParentReference } from "@bernouy/ulvia-sources/language";
 import type { CollectionRelease } from "@bernouy/repository/collections";
 
 /** Compile authored bytes locally during preparation; measured builds still compile inside the real Provider. */

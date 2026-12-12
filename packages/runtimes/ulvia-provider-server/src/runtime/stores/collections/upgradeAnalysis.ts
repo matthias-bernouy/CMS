@@ -5,7 +5,7 @@ import type {
     UpgradeIssue,
 } from "@bernouy/repository/collections/installations";
 import type { ContractSelectionStore } from "@bernouy/repository/providers/selections";
-import type { ContractSelectionDependencySource } from "@bernouy/ulvia-providers/selections";
+import type { ContractSelectionDependencySource } from "@bernouy/ulvia-sources/execution/selections";
 import { type ReleaseCatalogue } from "@bernouy/repository/contracts/catalogue";
 
 /** Explicit Edge/Provider consumers; catalogue-only demonstrations add no execution grant. */

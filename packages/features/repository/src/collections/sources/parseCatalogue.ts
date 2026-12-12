@@ -1,8 +1,8 @@
-import { resourcePublisher } from "@bernouy/ulvia-contracts/protocol";
+import { resourcePublisher } from "@bernouy/ulvia-sources/language/protocol";
 import { isSha256Digest } from "@bernouy/binary-media";
 import type { CollectionRepositoryEntry } from "./interfaces";
 import { isCollectionNamespace } from "../core/namespace";
-import { isCanonicalSemVer, isRepositoryIdentifier } from "@bernouy/ulvia-contracts/compatibility";
+import { isCanonicalSemVer, isRepositoryIdentifier } from "@bernouy/ulvia-sources/language/compatibility";
 import { isPlainRecord, isRepositoryCatalogueCursor } from "repository/repository-http/catalogueValues";
 
 export type CollectionCataloguePage = Readonly<{

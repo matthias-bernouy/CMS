@@ -1,17 +1,17 @@
 import { MongoDocumentationAssets } from "./documentation";
-import { verifyStoredContractReleaseJson } from "@bernouy/ulvia-contracts";
-import { VerifiedArtifactCache } from "@bernouy/ulvia-contracts/catalogue";
+import { verifyStoredContractReleaseJson } from "@bernouy/ulvia-sources/language";
+import { VerifiedArtifactCache } from "@bernouy/ulvia-sources/language/catalogue";
 import type { Db } from "mongodb";
 import { MongoServerError } from "mongodb";
-import type { AdmittedContractRelease } from "@bernouy/ulvia-contracts";
-import type { ReleaseDigest } from "@bernouy/ulvia-contracts";
-import { verifyAdmission } from "@bernouy/ulvia-contracts/validation";
-import { verifyEvolution } from "@bernouy/ulvia-contracts/validation";
-import { compareSemVer } from "@bernouy/ulvia-contracts/compatibility";
-import { verifySpecialization } from "@bernouy/ulvia-contracts/catalogue";
-import { ReleaseValidationError } from "@bernouy/ulvia-contracts";
-import { DEFAULT_RELEASE_LIMITS, type ReleaseLimits } from "@bernouy/ulvia-contracts";
-import { catalogueRevision } from "@bernouy/ulvia-contracts/protocol";
+import type { AdmittedContractRelease } from "@bernouy/ulvia-sources/language";
+import type { ReleaseDigest } from "@bernouy/ulvia-sources/language";
+import { verifyAdmission } from "@bernouy/ulvia-sources/language/validation";
+import { verifyEvolution } from "@bernouy/ulvia-sources/language/validation";
+import { compareSemVer } from "@bernouy/ulvia-sources/language/compatibility";
+import { verifySpecialization } from "@bernouy/ulvia-sources/language/catalogue";
+import { ReleaseValidationError } from "@bernouy/ulvia-sources/language";
+import { DEFAULT_RELEASE_LIMITS, type ReleaseLimits } from "@bernouy/ulvia-sources/language";
+import { catalogueRevision } from "@bernouy/ulvia-sources/language/protocol";
 import {
     normalizeReleaseDeprecation,
     normalizeReleaseYank,
@@ -20,7 +20,7 @@ import type {
     CatalogueContractRelease,
     ContractReleaseDeprecation,
     ContractReleaseYank,
-} from "@bernouy/ulvia-contracts/catalogue";
+} from "@bernouy/ulvia-sources/language/catalogue";
 import type { ReleaseCatalogue } from "repository/contracts/interfaces/ReleaseCatalogue";
 import {
     type ReleaseArtifact,

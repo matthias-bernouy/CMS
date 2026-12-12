@@ -2,7 +2,11 @@ import { createHash } from "node:crypto";
 import { ReadConcern } from "mongodb";
 import type { Db } from "mongodb";
 import type { FieldCrypto, EncryptedBlob } from "@bernouy/envelope-crypto";
-import { canonicalizeIJson, parseStrictJson, MAX_CAPABILITY_JSON_BYTES } from "@bernouy/ulvia-contracts/protocol";
+import {
+    canonicalizeIJson,
+    parseStrictJson,
+    MAX_CAPABILITY_JSON_BYTES,
+} from "@bernouy/ulvia-sources/language/protocol";
 import type { WorkflowValues } from "workflows/interfaces/store";
 import { WorkflowError } from "workflows/core/errors";
 type Value = { _id: string; runId: string; digest: string; chunks: readonly string[] };

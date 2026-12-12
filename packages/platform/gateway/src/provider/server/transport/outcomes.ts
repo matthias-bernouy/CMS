@@ -1,8 +1,8 @@
 import { RESOURCE_HEADER, parseResourceMetadata } from "cms-gateway/invocation/resource/metadata";
 import { encodeSessionEffect, SESSION_EFFECT_HEADER } from "cms-gateway/protocol/TrustedCapabilityEffects";
 import type { GatewayResponseEffect } from "cms-gateway/protocol/TrustedCapabilityEffects";
-import { validateSchemaEnvelope } from "@bernouy/ulvia-contracts/resolution";
-import { validateSchemaValue } from "@bernouy/ulvia-contracts/schema";
+import { validateSchemaEnvelope } from "@bernouy/ulvia-sources/language/resolution";
+import { validateSchemaValue } from "@bernouy/ulvia-sources/language/schema";
 import type { HttpBoundCapability as CapabilityDefinition } from "./routes";
 import type {
     ProviderBinaryResult,

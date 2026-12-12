@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { createHash } from "node:crypto";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { planCollectionInitialization } from "@bernouy/repository/collections/installations";
 import { performanceCapabilityInventory } from "../../../../../capabilities/inventory";
 import { ClientFailure } from "../../../../../harness/clients/failure";

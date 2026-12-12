@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import type { GatewayInvocation } from "@bernouy/cms-gateway";
-import { admitContractRelease } from "@bernouy/ulvia-contracts";
+import { admitContractRelease } from "@bernouy/ulvia-sources/language";
 import { InMemoryReleaseCatalogue } from "@bernouy/repository/contracts/catalogue";
 import { createPublicResourceHandler } from "../../../src/runtime/resources/publicResource";
 

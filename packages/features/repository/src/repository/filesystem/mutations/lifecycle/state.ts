@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { isResourceId, resourcePublisher } from "@bernouy/ulvia-contracts/protocol";
-import { isCanonicalSemVer } from "@bernouy/ulvia-contracts/compatibility";
+import { isResourceId, resourcePublisher } from "@bernouy/ulvia-sources/language/protocol";
+import { isCanonicalSemVer } from "@bernouy/ulvia-sources/language/compatibility";
 import { RepositoryRequestError } from "repository/repository/core/errors";
 
 const timestamp = z.iso.datetime();

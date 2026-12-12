@@ -1,5 +1,5 @@
-import { compareContractReleases } from "@bernouy/ulvia-contracts/compatibility";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { compareContractReleases } from "@bernouy/ulvia-sources/language/compatibility";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import type { AdmittedSourceRelease } from "ulvia-sources/interfaces/SourceAdmission";
 import { sourceExecutionProjection } from "./projections";
 

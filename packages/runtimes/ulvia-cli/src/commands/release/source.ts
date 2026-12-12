@@ -1,9 +1,9 @@
 import { admitSourceRelease, verifyStoredSourceReleaseJson } from "@bernouy/ulvia-sources";
 import type { SourceReleaseReader } from "@bernouy/ulvia-sources";
-import { canonicalizeIJson, parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson, parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
 import { createHash } from "node:crypto";
 import { basename } from "node:path";
-import { resourceName } from "@bernouy/ulvia-contracts/protocol";
+import { resourceName } from "@bernouy/ulvia-sources/language/protocol";
 import { readSourceFile } from "./sourceFiles";
 
 /** Validate every declaration before reading its bounded, non-symbolic assets. */

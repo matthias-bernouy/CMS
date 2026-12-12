@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { validateSchemaValue } from "@bernouy/ulvia-contracts/schema";
+import { validateSchemaValue } from "@bernouy/ulvia-sources/language/schema";
 import { sitePagesFixture, PAGE_FIELDS } from "./site-pages.fixture";
 
 test("Gateway discovery exposes nullable system Page references on both site tools", async () => {

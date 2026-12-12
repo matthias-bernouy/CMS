@@ -8,7 +8,7 @@ import {
     parseProviderGatewayRegistrationResponse,
     parseProviderGatewayRegistrationResponseJson,
     PROVIDER_CONNECTION_PROTOCOL,
-} from "@bernouy/ulvia-providers/installations";
+} from "@bernouy/ulvia-sources/execution/installations";
 import { registrationDocument } from "./fixtures";
 
 describe("provider connection protocol", () => {

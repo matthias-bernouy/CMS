@@ -1,12 +1,12 @@
 import { describe, expect, test } from "bun:test";
-import { admitProviderManifest } from "@bernouy/ulvia-providers";
+import { admitProviderManifest } from "@bernouy/ulvia-sources/execution";
 import { InMemoryProviderManifestCatalogue } from "repository/providers/manifests/default-implementation/InMemoryProviderManifestCatalogue";
 import {
     DEFAULT_PROVIDER_INSTALLATION_LIMITS,
     parseProviderInstallation,
-} from "@bernouy/ulvia-providers/installations";
+} from "@bernouy/ulvia-sources/execution/installations";
 import { InMemoryContractSelectionStore } from "repository/providers/selections/default-implementation/InMemoryContractSelectionStore";
-import { planContractSelections, type ContractSelection } from "@bernouy/ulvia-providers/selections";
+import { planContractSelections, type ContractSelection } from "@bernouy/ulvia-sources/execution/selections";
 import { installationDocument } from "../installations/fixtures";
 import { contractDocument, implementation, manifestDocument, releaseCatalogue, requirement } from "../support/fixtures";
 import { graphFixture, installationFor, siteId } from "./fixtures";

@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { executeCapability } from "@bernouy/ulvia-sdk/local";
-import { SchemaResolutionError, schemaDescriptorWire } from "@bernouy/ulvia-contracts/resolution";
+import { SchemaResolutionError, schemaDescriptorWire } from "@bernouy/ulvia-sources/language/resolution";
 import { gatewaySchemaSeal } from "repository/application/installations/capabilities/gateway/resolution/gateway.schemas.seal";
 import type { InstallationGateway } from "repository/application/installations/interfaces/gateway";
 const context = {

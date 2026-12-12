@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
-import { admitContractRelease } from "@bernouy/ulvia-contracts";
-import type { ContractReleaseReader, CatalogueContractRelease } from "@bernouy/ulvia-contracts/catalogue";
-import type { ContractSelection } from "@bernouy/ulvia-providers/selections";
+import { admitContractRelease } from "@bernouy/ulvia-sources/language";
+import type { ContractReleaseReader, CatalogueContractRelease } from "@bernouy/ulvia-sources/language/catalogue";
+import type { ContractSelection } from "@bernouy/ulvia-sources/execution/selections";
 import { validateCapabilityUsage } from "repository/providers/selections/core/upgrades/requirements";
 import { contractDocument } from "../../support/fixtures";
 

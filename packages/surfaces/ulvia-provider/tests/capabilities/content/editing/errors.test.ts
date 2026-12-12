@@ -12,7 +12,7 @@ import {
 } from "@bernouy/content";
 import { contentTransport } from "../transport";
 import { loadOfficialFeatures } from "@bernouy/ulvia-provider/capabilities";
-import { capabilityBindings } from "@bernouy/ulvia-contracts/bindings";
+import { capabilityBindings } from "@bernouy/ulvia-sources/language/bindings";
 import { contentFeature, ContentCapabilityError } from "@bernouy/content/feature";
 
 async function expectRetryableFailure(response: Response, id: string) {

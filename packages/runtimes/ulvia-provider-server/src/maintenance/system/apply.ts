@@ -1,7 +1,7 @@
 import { sourceExecutionStores } from "../forms/stores";
 import { publishContractSet } from "@bernouy/repository/contracts/catalogue";
 import { importProviderManifest } from "@bernouy/repository/providers/sources";
-import type { ProviderManifestDigest } from "@bernouy/ulvia-providers";
+import type { ProviderManifestDigest } from "@bernouy/ulvia-sources/execution";
 import type { MongoClient } from "mongodb";
 import { loadOfficialManifest } from "../../runtime/instances/system/artifacts";
 import type { LoadedSystemArtifacts } from "../../runtime/instances/system/artifacts";

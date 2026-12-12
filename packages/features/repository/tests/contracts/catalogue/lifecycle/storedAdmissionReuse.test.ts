@@ -2,12 +2,12 @@ import { expect, test } from "bun:test";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { admitContractRelease, verifyStoredContractReleaseJson } from "@bernouy/ulvia-contracts";
+import { admitContractRelease, verifyStoredContractReleaseJson } from "@bernouy/ulvia-sources/language";
 import { InMemoryReleaseCatalogue } from "repository/contracts/default-implementation/memory/InMemoryReleaseCatalogue";
 import { LocalArtifactFiles } from "repository/repository/filesystem/artifacts/files";
 import { LocalContractReleases } from "repository/repository/filesystem/contracts";
 import { LocalRepositoryYanks } from "repository/repository/filesystem/yanks";
-import { contractDocument } from "../../../../../../platform/contracts/tests/support/fixtures";
+import { contractDocument } from "../../../../../../platform/sources/tests/language/support/fixtures";
 
 test("reused stored admissions do not share mutable catalogue metadata", async () => {
     const release = await admitContractRelease(contractDocument());

@@ -1,8 +1,8 @@
-import { admitContractRelease, resolveContract } from "@bernouy/ulvia-contracts";
+import { admitContractRelease, resolveContract } from "@bernouy/ulvia-sources/language";
 import { beforeAll, afterAll, describe, expect, test } from "bun:test";
 import { contentMongo } from "../../../../tests/integration/content/mongo";
 import { MongoEventsStore } from "@bernouy/cms-events/mongo";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { fixture, schema } from "./support/fixture";
 const enabled = process.env.ULVIA_RUN_EVENTS_MONGO === "1";
 describe.skipIf(!enabled)("domain event standalone Mongo durability", () => {

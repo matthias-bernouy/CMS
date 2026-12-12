@@ -11,12 +11,12 @@ import {
 } from "@bernouy/repository/repository/filesystem";
 import { planContractPublications } from "@bernouy/repository/contracts/catalogue";
 import { prepareReleaseModule } from "./module";
-import { admitContractBundleJson } from "@bernouy/ulvia-contracts";
-import { admitProviderManifestJson } from "@bernouy/ulvia-providers";
+import { admitContractBundleJson } from "@bernouy/ulvia-sources/language";
+import { admitProviderManifestJson } from "@bernouy/ulvia-sources/execution";
 import { compileCollectionSources } from "@bernouy/repository/repository/authoring/build";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { compareSemVer } from "@bernouy/ulvia-contracts/compatibility";
+import { compareSemVer } from "@bernouy/ulvia-sources/language/compatibility";
 import type { ResourceSource } from "./discovery";
 import {
     prepareContractResource,

@@ -1,6 +1,6 @@
 import type { GatewaySchemaVersions } from "../interfaces/SchemaVersions";
 import { resolveInvocationSchema, validateResolverResult } from "./validation/schemas";
-import { validateSchemaEnvelope } from "@bernouy/ulvia-contracts/resolution";
+import { validateSchemaEnvelope } from "@bernouy/ulvia-sources/language/resolution";
 import type { GatewayAuthorityReads } from "./dispatch/GatewayAuthorityReads";
 import type { GatewayDispatch } from "../interfaces/Dispatch";
 import { prepareDispatch } from "./dispatch/prepareDispatch";
@@ -9,9 +9,9 @@ import type { InvocationObserver, GatewayTracing } from "../observability/interf
 import { isTraceContext } from "@bernouy/logging";
 import { DELEGATION_LIMITS } from "cms-gateway/access/delegation/limits";
 import { delegationStream } from "./dispatch/delegationStream";
-import type { CapabilityDefinition, ContractRelease } from "@bernouy/ulvia-contracts";
-import { capabilityBindings } from "@bernouy/ulvia-contracts/bindings";
-import { validateSchemaValue } from "@bernouy/ulvia-contracts/schema";
+import type { CapabilityDefinition, ContractRelease } from "@bernouy/ulvia-sources/language";
+import { capabilityBindings } from "@bernouy/ulvia-sources/language/bindings";
+import { validateSchemaValue } from "@bernouy/ulvia-sources/language/schema";
 import type { ProviderIdentityService } from "cms-gateway/identity/interfaces/ProviderIdentityService";
 import type {
     GatewayActor,

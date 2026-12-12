@@ -1,10 +1,10 @@
 import { parseResourceMetadata } from "../../resource/metadata";
 import type { GatewayHttpTransportResponse } from "../route/interfaces";
-import { projectSchemaValue } from "@bernouy/ulvia-contracts/schema";
+import { projectSchemaValue } from "@bernouy/ulvia-sources/language/schema";
 import { parseContentRange } from "@bernouy/http-runner";
-import type { CapabilityDefinition } from "@bernouy/ulvia-contracts";
-import type { CompiledHttpBinding } from "@bernouy/ulvia-contracts/bindings";
-import { parseCapabilityOperationHandle } from "@bernouy/ulvia-contracts/protocol";
+import type { CapabilityDefinition } from "@bernouy/ulvia-sources/language";
+import type { CompiledHttpBinding } from "@bernouy/ulvia-sources/language/bindings";
+import { parseCapabilityOperationHandle } from "@bernouy/ulvia-sources/language/protocol";
 import type { GatewayResult, GatewayTransportResponse } from "cms-gateway/invocation/interfaces/Invocation";
 import { GatewayError } from "cms-gateway/invocation/core/GatewayError";
 

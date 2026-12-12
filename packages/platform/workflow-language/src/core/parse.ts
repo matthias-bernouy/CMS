@@ -1,7 +1,7 @@
-import { containsResolvedSchema } from "@bernouy/ulvia-contracts/resolution";
+import { containsResolvedSchema } from "@bernouy/ulvia-sources/language/resolution";
 import { z } from "zod";
-import { parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
-import { parseUlviaSchema } from "@bernouy/ulvia-contracts/schema";
+import { parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
+import { parseUlviaSchema } from "@bernouy/ulvia-sources/language/schema";
 import type { WorkflowExpression, WorkflowDefinition } from "../interfaces/definition";
 import { workflowIssue } from "./errors";
 const id = z.string().regex(/^[a-z][a-z0-9-]{0,63}$/u);

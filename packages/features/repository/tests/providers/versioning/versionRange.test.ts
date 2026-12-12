@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { parseVersionRange, satisfiesVersionRange } from "@bernouy/ulvia-providers";
+import { parseVersionRange, satisfiesVersionRange } from "@bernouy/ulvia-sources/execution";
 
 describe("provider version ranges", () => {
     test("supports exact, caret, tilde, and comparator ranges", () => {

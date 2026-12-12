@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { validateSchemaValue } from "@bernouy/ulvia-contracts/schema";
+import { validateSchemaValue } from "@bernouy/ulvia-sources/language/schema";
 import { performanceCapabilityInventory } from "../../../capabilities/inventory";
 import { COLLECTION_UPGRADE_SCHEMA_INVALID_ID } from "./context";
 

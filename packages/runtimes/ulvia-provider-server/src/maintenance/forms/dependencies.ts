@@ -1,6 +1,6 @@
-import { resolveContract } from "@bernouy/ulvia-contracts";
-import { satisfiesVersionRange } from "@bernouy/ulvia-providers";
-import type { ProviderCapabilityRequirement } from "@bernouy/ulvia-providers";
+import { resolveContract } from "@bernouy/ulvia-sources/language";
+import { satisfiesVersionRange } from "@bernouy/ulvia-sources/execution";
+import type { ProviderCapabilityRequirement } from "@bernouy/ulvia-sources/execution";
 import type { ReleaseCatalogue } from "@bernouy/repository/contracts/catalogue";
 import type { LoadedSystemArtifacts } from "../../runtime/instances/system/artifacts";
 /** Close only mandatory native dependencies; preserve all explicit foreign selections. */

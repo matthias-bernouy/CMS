@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { planContractSelections } from "@bernouy/ulvia-providers/selections";
+import { planContractSelections } from "@bernouy/ulvia-sources/execution/selections";
 import { InMemoryProviderManifestCatalogue } from "repository/providers/manifests/default-implementation/InMemoryProviderManifestCatalogue";
 import { installationFor, siteId } from "./fixtures";
 import { contractDocument, implementation, releaseCatalogue } from "../support/fixtures";

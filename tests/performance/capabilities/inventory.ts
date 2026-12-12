@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { compileOfficialFeatures } from "@bernouy/ulvia-provider/build";
 import type { CompiledImplementations } from "@bernouy/ulvia-sdk";
-import type { ContractParentReference } from "@bernouy/ulvia-contracts";
+import type { ContractParentReference } from "@bernouy/ulvia-sources/language";
 import type { CapabilityInventory, CapabilityTarget } from "./types";
 
 type Build = Pick<CompiledImplementations<unknown>, "contracts" | "implementations" | "implementedContracts">;

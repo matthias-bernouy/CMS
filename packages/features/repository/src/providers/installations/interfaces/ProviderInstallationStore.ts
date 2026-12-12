@@ -2,11 +2,11 @@ import type {
     ProviderInstallationReader,
     ProviderInstallationScope,
     StoredProviderInstallation,
-} from "@bernouy/ulvia-providers/installations";
-import type { ProviderManifestDigest } from "@bernouy/ulvia-providers";
-import type { ProviderManifestLimits } from "@bernouy/ulvia-providers";
-import type { ProviderInstallationLimits } from "@bernouy/ulvia-providers/installations";
-import type { ProviderInstallationStatus } from "@bernouy/ulvia-providers/installations";
+} from "@bernouy/ulvia-sources/execution/installations";
+import type { ProviderManifestDigest } from "@bernouy/ulvia-sources/execution";
+import type { ProviderManifestLimits } from "@bernouy/ulvia-sources/execution";
+import type { ProviderInstallationLimits } from "@bernouy/ulvia-sources/execution/installations";
+import type { ProviderInstallationStatus } from "@bernouy/ulvia-sources/execution/installations";
 
 export interface ProviderInstallationCandidate {
     readonly id: string;

@@ -1,6 +1,6 @@
 import type { VerifiedCollectionReleaseMetadata } from "../../../interfaces/CollectionAdmission";
 import { createHash } from "node:crypto";
-import { canonicalIJsonBytes, canonicalizeIJson, deepFreeze } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalIJsonBytes, canonicalizeIJson, deepFreeze } from "@bernouy/ulvia-sources/language/protocol";
 import { inlineCollectionVerifier } from "../../../sources/verification";
 import { collectionBrowserRisk, collectionBrowserRiskDigest } from "../../../core/validation/browserCapabilities";
 import { assertCollectionResourceIsolation } from "../../core/resourceIsolation";

@@ -1,4 +1,4 @@
-import { deepFreeze } from "@bernouy/ulvia-contracts/protocol";
+import { deepFreeze } from "@bernouy/ulvia-sources/language/protocol";
 
 type CacheEntry<T> = { canonicalJson: string; value: T; bytes: number };
 

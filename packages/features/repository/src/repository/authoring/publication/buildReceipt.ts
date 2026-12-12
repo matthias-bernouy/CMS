@@ -1,7 +1,7 @@
 import { open } from "node:fs/promises";
 import { constants } from "node:fs";
 import { join } from "node:path";
-import { parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
+import { parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
 import type { RepositoryNamespaceCredential } from "../../publication/transport/credentials";
 import type { RepositoryBuildReference, RepositoryPublicationTracking } from "../../publication/types";
 import { RepositoryRequestError } from "../../core/errors";

@@ -1,4 +1,4 @@
-import { parseContractReleaseJson } from "@bernouy/ulvia-contracts";
+import { parseContractReleaseJson } from "@bernouy/ulvia-sources/language";
 import { RepositoryRequestError } from "@bernouy/repository/repository/publication";
 import type { PublicationEnvelope, RemoteCoordinate } from "@bernouy/repository/repository/publication";
 import { formatCoordinate } from "../arguments";

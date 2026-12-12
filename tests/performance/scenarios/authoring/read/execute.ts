@@ -7,7 +7,7 @@ import { prepareSourceRead } from "./sources/recipe";
 import { preparePublicationRead } from "./operations/recipe";
 import type { CapabilityInventory, ScenarioDefinition, ScenarioResult } from "../../../capabilities/types";
 import type { QueryEnvironment } from "../../queries/execute";
-import type { ContractParentReference } from "@bernouy/ulvia-contracts";
+import type { ContractParentReference } from "@bernouy/ulvia-sources/language";
 import type { AuthoredKind } from "../../../fixtures/authored";
 import type { AuthoringReadContext } from "./context";
 

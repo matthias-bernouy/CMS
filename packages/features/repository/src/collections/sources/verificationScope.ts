@@ -1,4 +1,4 @@
-import { canonicalizeIJson, deepFreeze } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson, deepFreeze } from "@bernouy/ulvia-sources/language/protocol";
 import { DEFAULT_COLLECTION_LIMITS, normalizeCollectionLimits } from "../core/limits";
 import type { CollectionLimits } from "../core/limits";
 import type { VerifiedCollectionReleaseMetadata } from "../interfaces/CollectionAdmission";

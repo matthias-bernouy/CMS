@@ -1,0 +1,26 @@
+# @bernouy/ulvia-sources
+
+Platform-owned Source descriptions, schema validation, HTTP bindings, immutable
+admission, connection policy and execution models. This package has no CMS feature,
+storage adapter, environment reader or listener.
+
+| Export | Responsibility |
+| --- | --- |
+| `.` | Source admission, exact lineage, canonical digests and hostname ownership. |
+| `./assembly` | Explicit assembly of official Source descriptions. |
+| `./language` | Capability definitions and retained API descriptor engines. |
+| `./language/schema` | Bounded schemas, value validation and output projection. |
+| `./language/bindings` | HTTP plans and scalar codecs. |
+| `./language/compatibility` | Versions and directional API compatibility. |
+| `./language/protocol` | Strict I-JSON, identities, immutable values and canonical bytes. |
+| `./execution` | Verified execution views and connection/implementation metadata. |
+| `./execution/installations` | Installation/report models, validation and readiness. |
+| `./execution/selections` | Exact selections, grants and dependency validation. |
+
+Publication, mutation workflows and persistence belong to Repository. Admission
+does not install a Source, grant execution or prove that a runtime implements it.
+Hosts supply trusted identities, credentials, adapters and runtime support.
+
+Retained protocol fixtures under `fixtures/` preserve exact historical bytes for
+explicit migration tests. Current execution descriptors are still being replaced
+by Source-native models; see the [implementation gates](../../../docs/development/source-refactor.md).

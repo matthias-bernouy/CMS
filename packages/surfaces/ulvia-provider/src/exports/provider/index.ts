@@ -1,5 +1,5 @@
-import { admitProviderManifest } from "@bernouy/ulvia-providers";
-import type { ContractReleaseReader } from "@bernouy/ulvia-contracts/catalogue";
+import { admitProviderManifest } from "@bernouy/ulvia-sources/execution";
+import type { ContractReleaseReader } from "@bernouy/ulvia-sources/language/catalogue";
 import definition from "./definition.json";
 import { compileOfficialFeatures } from "../../capabilities/features/compilation";
 

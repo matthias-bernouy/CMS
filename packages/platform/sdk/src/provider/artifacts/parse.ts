@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { DEFAULT_RELEASE_LIMITS } from "@bernouy/ulvia-contracts";
+import { DEFAULT_RELEASE_LIMITS } from "@bernouy/ulvia-sources/language";
 import { SDK_BUILD_LIMITS } from "ulvia-sdk/compiler/limits";
 import { SdkDefinitionError } from "ulvia-sdk/schema/errors";
 

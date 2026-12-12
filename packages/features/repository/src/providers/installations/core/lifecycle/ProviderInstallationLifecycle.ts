@@ -1,7 +1,7 @@
 import { checkProviderRetention } from "./retention";
-import { deepFreeze } from "@bernouy/ulvia-contracts/protocol";
+import { deepFreeze } from "@bernouy/ulvia-sources/language/protocol";
 import type { ProviderManifestCatalogue } from "repository/providers/manifests/interfaces/ProviderManifestCatalogue";
-import { rejectUnknownKeys } from "@bernouy/ulvia-providers/validation";
+import { rejectUnknownKeys } from "@bernouy/ulvia-sources/execution/validation";
 import type {
     ProviderInstallationChanges,
     ProviderInstallationPreparation,
@@ -11,11 +11,11 @@ import type {
     ProviderInstallationStore,
     ProviderInstallationWorkflowOptions,
 } from "repository/providers/installations/interfaces/ProviderInstallationStore";
-import type { ProviderInstallationScope } from "@bernouy/ulvia-providers/installations";
-import { parseInstallationDocument } from "@bernouy/ulvia-providers/validation";
-import { parseProviderRuntimeReport } from "@bernouy/ulvia-providers/installations";
+import type { ProviderInstallationScope } from "@bernouy/ulvia-sources/execution/installations";
+import { parseInstallationDocument } from "@bernouy/ulvia-sources/execution/validation";
+import { parseProviderRuntimeReport } from "@bernouy/ulvia-sources/execution/installations";
 import { candidateFromInstallation } from "./candidates";
-import { ProviderInstallationWorkflowError } from "@bernouy/ulvia-providers/installations";
+import { ProviderInstallationWorkflowError } from "@bernouy/ulvia-sources/execution/installations";
 import { validateProposal, workflowOptions } from "./preparations";
 import {
     assertActive,

@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { canonicalizeIJson, parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson, parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
 import { assertCondition, requireRecord } from "../queries/types";
 import type { InitializationReview } from "@bernouy/repository/collections/installations";
 import type { Dataset } from "./datasets";

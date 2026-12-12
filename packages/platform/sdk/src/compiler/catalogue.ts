@@ -1,5 +1,5 @@
-import type { AdmittedContractRelease } from "@bernouy/ulvia-contracts";
-import type { CatalogueContractRelease, ContractReleaseReader } from "@bernouy/ulvia-contracts/catalogue";
+import type { AdmittedContractRelease } from "@bernouy/ulvia-sources/language";
+import type { CatalogueContractRelease, ContractReleaseReader } from "@bernouy/ulvia-sources/language/catalogue";
 
 /** Synthetic read metadata for compilation, never emitted as a publication receipt. */
 export function buildCatalogue(releases: readonly AdmittedContractRelease[]): ContractReleaseReader {

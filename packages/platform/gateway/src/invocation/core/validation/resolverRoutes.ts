@@ -1,6 +1,6 @@
-import type { CapabilityDefinition, ContractRelease } from "@bernouy/ulvia-contracts";
-import { resolvedSchemaNodes } from "@bernouy/ulvia-contracts/resolution";
-import type { UlviaSchema } from "@bernouy/ulvia-contracts/schema";
+import type { CapabilityDefinition, ContractRelease } from "@bernouy/ulvia-sources/language";
+import { resolvedSchemaNodes } from "@bernouy/ulvia-sources/language/resolution";
+import type { UlviaSchema } from "@bernouy/ulvia-sources/language/schema";
 import type { GatewayRoute, GatewayRouteResolver } from "../../interfaces/Invocation";
 import { resolveRoute } from "../resolveRoute";
 import { GatewayError } from "../GatewayError";

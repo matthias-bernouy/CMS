@@ -1,5 +1,5 @@
 import { RepositoryHttpError, RepositoryResponseTooLargeError } from "repository/repository-http/errors";
-import { parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
+import { parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
 import { RepositoryDiscoveryError } from "../core/errors";
 import type { RepositoryDiscoveryErrorCode } from "../core/errors";
 

@@ -1,5 +1,5 @@
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
-import { compareSemVer } from "@bernouy/ulvia-contracts/compatibility";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
+import { compareSemVer } from "@bernouy/ulvia-sources/language/compatibility";
 import { collectionMetadata } from "../resources/expected";
 import { assertCondition, requireRecord } from "../../../../queries/types";
 import type { CollectionReadResource } from "../resources/collection";

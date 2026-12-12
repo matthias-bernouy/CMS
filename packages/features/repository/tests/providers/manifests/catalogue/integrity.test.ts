@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { DEFAULT_PROVIDER_MANIFEST_LIMITS, type AdmittedProviderManifest } from "@bernouy/ulvia-providers";
+import { DEFAULT_PROVIDER_MANIFEST_LIMITS, type AdmittedProviderManifest } from "@bernouy/ulvia-sources/execution";
 import { InMemoryProviderManifestCatalogue } from "repository/providers/manifests/default-implementation/InMemoryProviderManifestCatalogue";
 import { manifestCatalogueFixture } from "./fixtures";
 

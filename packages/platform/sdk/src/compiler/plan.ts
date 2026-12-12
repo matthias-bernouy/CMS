@@ -1,5 +1,5 @@
-import type { UlviaSchema } from "@bernouy/ulvia-contracts/schema";
-import type { CapabilityDefinition, CapabilityErrorDefinition } from "@bernouy/ulvia-contracts";
+import type { UlviaSchema } from "@bernouy/ulvia-sources/language/schema";
+import type { CapabilityDefinition, CapabilityErrorDefinition } from "@bernouy/ulvia-sources/language";
 import type { CompiledImplementations } from "ulvia-sdk/interfaces/providers";
 import type { CapabilitySource } from "ulvia-sdk/interfaces/capabilities";
 import { SdkDefinitionError } from "ulvia-sdk/schema/errors";

@@ -16,7 +16,7 @@ import type { ContentServices } from "@bernouy/content/feature";
 import type { AuthoringServices } from "@bernouy/repository/features/authoring";
 import type { AccessServices } from "@bernouy/auth/feature";
 import type { CollectionStore } from "@bernouy/repository/collections/installations";
-import type { ContractSelection } from "@bernouy/ulvia-providers/selections";
+import type { ContractSelection } from "@bernouy/ulvia-sources/execution/selections";
 import type { FilesServices } from "@bernouy/files/feature";
 export type { CmsFileWorkspace } from "@bernouy/files/feature";
 import type { SecretsServices } from "@bernouy/secrets/feature";

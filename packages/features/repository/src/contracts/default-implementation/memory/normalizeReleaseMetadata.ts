@@ -1,8 +1,8 @@
-import { ReleaseValidationError } from "@bernouy/ulvia-contracts";
-import { expectRecord, expectString, rejectUnknownKeys } from "@bernouy/ulvia-contracts/validation";
-import { matchesStringFormat } from "@bernouy/ulvia-contracts/validation";
-import { parseSemVer } from "@bernouy/ulvia-contracts/validation";
-import type { ContractReleaseDeprecation, ContractReleaseYank } from "@bernouy/ulvia-contracts/catalogue";
+import { ReleaseValidationError } from "@bernouy/ulvia-sources/language";
+import { expectRecord, expectString, rejectUnknownKeys } from "@bernouy/ulvia-sources/language/validation";
+import { matchesStringFormat } from "@bernouy/ulvia-sources/language/validation";
+import { parseSemVer } from "@bernouy/ulvia-sources/language/validation";
+import type { ContractReleaseDeprecation, ContractReleaseYank } from "@bernouy/ulvia-sources/language/catalogue";
 
 export function normalizeReleaseDeprecation(
     value: ContractReleaseDeprecation,

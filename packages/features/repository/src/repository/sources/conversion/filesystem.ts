@@ -2,7 +2,7 @@ import { open, lstat } from "node:fs/promises";
 import { constants } from "node:fs";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
-import { parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
+import { parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
 import { scanFileSourceTree } from "repository/repository/authoring/sourceTree";
 import { convertCollectionSourcesToV2 } from "repository/repository/sources/conversion/blocDocuments";
 import { SOURCE_SNAPSHOT_RECORD_BYTES } from "../bounds";

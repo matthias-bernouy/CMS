@@ -1,5 +1,5 @@
 import type { CollectionResourceDeprecation } from "./CollectionRelease";
-import type { UlviaSchema } from "@bernouy/ulvia-contracts/schema";
+import type { UlviaSchema } from "@bernouy/ulvia-sources/language/schema";
 
 export type CollectionStateScope = "param" | "page" | "session" | "persistent";
 

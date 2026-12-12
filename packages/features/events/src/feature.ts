@@ -1,4 +1,4 @@
-import { SchemaResolutionError } from "@bernouy/ulvia-contracts/resolution";
+import { SchemaResolutionError } from "@bernouy/ulvia-sources/language/resolution";
 import { defineFeature } from "@bernouy/ulvia-sdk";
 import { EventsError } from "cms-events/core/errors";
 import * as definitions from "cms-events/application/definitions";

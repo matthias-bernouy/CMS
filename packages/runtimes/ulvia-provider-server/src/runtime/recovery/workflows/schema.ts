@@ -1,5 +1,5 @@
-import { resolveContract } from "@bernouy/ulvia-contracts";
-import { resolveSchema, SchemaResolutionError } from "@bernouy/ulvia-contracts/resolution";
+import { resolveContract } from "@bernouy/ulvia-sources/language";
+import { resolveSchema, SchemaResolutionError } from "@bernouy/ulvia-sources/language/resolution";
 import type { WorkflowContracts } from "@bernouy/workflows";
 import { WorkflowError } from "@bernouy/workflows";
 import type { createProviderGateway } from "../../gateway/createProviderGateway";

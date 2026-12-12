@@ -2,9 +2,9 @@ import {
     admitContractReleaseJson,
     parseContractReleaseJson,
     type AdmittedContractRelease,
-} from "@bernouy/ulvia-contracts";
+} from "@bernouy/ulvia-sources/language";
 import { InMemoryReleaseCatalogue, planContractPublications } from "@bernouy/repository/contracts/catalogue";
-import { compareContractReleases, satisfiesVersionRange } from "@bernouy/ulvia-contracts/compatibility";
+import { compareContractReleases, satisfiesVersionRange } from "@bernouy/ulvia-sources/language/compatibility";
 import { assertMaximum, benchmark, printResults } from "../benchmark";
 import { officialContractAdmissions, officialContractDocuments } from "../officialContracts";
 

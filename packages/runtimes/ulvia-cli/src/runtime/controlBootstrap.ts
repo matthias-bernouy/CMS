@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { mkdir, open, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
+import { parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
 
 /** Write before the infrastructure keys: interrupted first startup never regenerates an existing administrator. */
 export async function prepareControlAdministrator(servicesRoot: string): Promise<void> {

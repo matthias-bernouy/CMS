@@ -1,8 +1,8 @@
-import { SchemaResolutionError, applySchemaBindings } from "@bernouy/ulvia-contracts/resolution";
-import type { UlviaResolvedSchema } from "@bernouy/ulvia-contracts/schema";
+import { SchemaResolutionError, applySchemaBindings } from "@bernouy/ulvia-sources/language/resolution";
+import type { UlviaResolvedSchema } from "@bernouy/ulvia-sources/language/schema";
 import { expect, test } from "bun:test";
 import { WorkflowTriggers, WorkflowError, receiveWorkflowMessage } from "@bernouy/workflows";
-import type { SchemaDescriptor } from "@bernouy/ulvia-contracts";
+import type { SchemaDescriptor } from "@bernouy/ulvia-sources/language";
 import { domainFixture, document, message, context } from "../support/domain";
 async function active() {
     const f = domainFixture();

@@ -1,4 +1,4 @@
-import type { ProviderRuntimeReport } from "@bernouy/ulvia-providers/installations";
+import type { ProviderRuntimeReport } from "@bernouy/ulvia-sources/execution/installations";
 import { MetricCollector } from "@bernouy/monitoring";
 import type { ProcessSample } from "@bernouy/monitoring";
 import { runWithoutRequestContext } from "@bernouy/http-runner/observability";

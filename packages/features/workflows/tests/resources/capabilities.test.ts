@@ -5,8 +5,8 @@ import {
     schemaDescriptorWire,
     schemaResolverInputSchema,
     schemaDescriptorOutputSchema,
-} from "@bernouy/ulvia-contracts/resolution";
-import type { CapabilityDefinition } from "@bernouy/ulvia-contracts";
+} from "@bernouy/ulvia-sources/language/resolution";
+import type { CapabilityDefinition } from "@bernouy/ulvia-sources/language";
 import { fixture } from "../support/fixture";
 const text = { type: "string", maxLength: 64 } as const;
 function dynamicCall() {

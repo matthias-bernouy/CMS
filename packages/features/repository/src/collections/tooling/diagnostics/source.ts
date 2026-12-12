@@ -1,5 +1,5 @@
 import type { BunFile } from "bun";
-import { ReleaseValidationError } from "@bernouy/ulvia-contracts";
+import { ReleaseValidationError } from "@bernouy/ulvia-sources/language";
 
 /** Validation of caller-owned sources, distinct from compiler or filesystem failures. */
 export class CollectionSourceValidationError extends Error {

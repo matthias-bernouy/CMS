@@ -1,6 +1,6 @@
-import { DEFAULT_RELEASE_LIMITS } from "@bernouy/ulvia-contracts";
+import { DEFAULT_RELEASE_LIMITS } from "@bernouy/ulvia-sources/language";
 import type { $ZodTypes } from "zod/v4/core";
-import type { UlviaSchema } from "@bernouy/ulvia-contracts/schema";
+import type { UlviaSchema } from "@bernouy/ulvia-sources/language/schema";
 import { schemaChecks } from "ulvia-sdk/schema/checks";
 import { SdkDefinitionError } from "ulvia-sdk/schema/errors";
 

@@ -1,5 +1,5 @@
 import { resolve } from "node:path";
-import { admitContractRelease } from "@bernouy/ulvia-contracts";
+import { admitContractRelease } from "@bernouy/ulvia-sources/language";
 import { UlviaClient } from "@bernouy/ulvia-client";
 import { documentationProcesses } from "../../../tests/integration/instance/documentation/native";
 import { repositoryApi } from "../../../tests/integration/instance/repository/client";

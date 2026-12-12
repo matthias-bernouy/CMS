@@ -1,6 +1,6 @@
 import type { ArtifactPublication } from "repository/application/authoring/interfaces/AuthoringDtos";
 import { join } from "node:path";
-import { resourceName } from "@bernouy/ulvia-contracts/protocol";
+import { resourceName } from "@bernouy/ulvia-sources/language/protocol";
 import { RepositoryRequestError } from "../../core/errors";
 import { RemoteRepositoryClient } from "../../publication/client";
 import { RepositorySourceClient } from "../../sources/client";

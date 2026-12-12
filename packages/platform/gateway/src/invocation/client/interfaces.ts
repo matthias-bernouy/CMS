@@ -1,4 +1,4 @@
-import type { AdmittedContractRelease } from "@bernouy/ulvia-contracts";
+import type { AdmittedContractRelease } from "@bernouy/ulvia-sources/language";
 import type { GatewayActor } from "cms-gateway/invocation/interfaces/Invocation";
 
 export type ClientContext = Readonly<{ siteId: string; actor: GatewayActor; signal?: AbortSignal }>;

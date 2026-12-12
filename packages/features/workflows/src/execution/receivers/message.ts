@@ -1,9 +1,9 @@
 import { inspectWorkflowPlan } from "workflows/definitions/health";
 import { WorkflowTriggers } from "workflows/definitions/Triggers";
 import { createHash } from "node:crypto";
-import { canonicalizeIJson, parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
-import { projectSchemaValue } from "@bernouy/ulvia-contracts/schema";
-import { validateSchemaValue } from "@bernouy/ulvia-contracts/schema";
+import { canonicalizeIJson, parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
+import { projectSchemaValue } from "@bernouy/ulvia-sources/language/schema";
+import { validateSchemaValue } from "@bernouy/ulvia-sources/language/schema";
 import { validateEventMessage, eventFingerprint } from "@bernouy/cms-gateway/events";
 import type { EventMessage } from "@bernouy/cms-gateway/events";
 import type { ProviderCapabilityInvocationContext } from "@bernouy/cms-gateway/provider/server";

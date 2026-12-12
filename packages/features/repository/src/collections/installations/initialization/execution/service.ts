@@ -1,4 +1,4 @@
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { initializationDigest } from "../planning/plan";
 import type { InitializationRecord, InitializationReview, InitializationServiceOptions } from "./interfaces";
 import { readInitialization, initializationError, validateInitializationRecord } from "./state";

@@ -1,4 +1,4 @@
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { scenarioClient } from "../../../../harness/clients/session";
 import { registryCalls, registrySession } from "../../client";
 import { prepareRepositoryCreation } from "../../../installations/repository";

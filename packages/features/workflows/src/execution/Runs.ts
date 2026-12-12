@@ -1,7 +1,7 @@
 import { resolveWorkflowCall } from "workflows/definitions/health";
 import { workflowResourceUse } from "workflows/core/events/usage";
 import { workflowAncestry } from "./ancestry";
-import { validateSchemaValue } from "@bernouy/ulvia-contracts/schema";
+import { validateSchemaValue } from "@bernouy/ulvia-sources/language/schema";
 import type { WorkflowServices } from "workflows/interfaces/services";
 import type { WorkflowRun } from "workflows/interfaces/store";
 import { WorkflowError } from "workflows/core/errors";

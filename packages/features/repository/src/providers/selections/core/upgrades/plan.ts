@@ -1,17 +1,20 @@
-import { delegationKey } from "@bernouy/ulvia-providers/validation";
-import { grantedAuthority } from "@bernouy/ulvia-providers/validation";
-import type { SelectionAuthority } from "@bernouy/ulvia-providers/selections";
+import { delegationKey } from "@bernouy/ulvia-sources/execution/validation";
+import { grantedAuthority } from "@bernouy/ulvia-sources/execution/validation";
+import type { SelectionAuthority } from "@bernouy/ulvia-sources/execution/selections";
 import type { ContractSelectionStore } from "repository/providers/selections/interfaces/ContractSelectionStore";
-import type { ContractSelectionDependencySource, CapabilityGrantPolicy } from "@bernouy/ulvia-providers/selections";
+import type {
+    ContractSelectionDependencySource,
+    CapabilityGrantPolicy,
+} from "@bernouy/ulvia-sources/execution/selections";
 import type {
     ContractUpgradeAnalysis,
     ContractUpgradeIssue,
     ContractUpgradePlan,
 } from "../../interfaces/ContractUpgrade";
-import { catalogueRevision } from "@bernouy/ulvia-contracts/protocol";
-import { parseContractSelections } from "@bernouy/ulvia-providers/selections";
-import { parseCapabilityGrants } from "@bernouy/ulvia-providers/selections";
-import { planContractSelections } from "@bernouy/ulvia-providers/selections";
+import { catalogueRevision } from "@bernouy/ulvia-sources/language/protocol";
+import { parseContractSelections } from "@bernouy/ulvia-sources/execution/selections";
+import { parseCapabilityGrants } from "@bernouy/ulvia-sources/execution/selections";
+import { planContractSelections } from "@bernouy/ulvia-sources/execution/selections";
 import { validateCapabilityUsage } from "./requirements";
 
 export async function prepareContractUpgrade(

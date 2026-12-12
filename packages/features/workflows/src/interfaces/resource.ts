@@ -1,4 +1,4 @@
-import type { UlviaSchema } from "@bernouy/ulvia-contracts/schema";
+import type { UlviaSchema } from "@bernouy/ulvia-sources/language/schema";
 export interface WorkflowResourceUse {
     readonly sourceContractId: string;
     readonly sourceInstallationId: string;

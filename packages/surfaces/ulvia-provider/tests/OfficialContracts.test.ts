@@ -10,8 +10,8 @@ import {
     type UlviaProviderDependencies,
     type CmsFileWorkspace,
 } from "@bernouy/ulvia-provider";
-import { resolveContract } from "@bernouy/ulvia-contracts";
-import type { ProviderManifestDigest } from "@bernouy/ulvia-providers";
+import { resolveContract } from "@bernouy/ulvia-sources/language";
+import type { ProviderManifestDigest } from "@bernouy/ulvia-sources/execution";
 import { signProviderInvocationToken, verifyProviderInvocationToken } from "@bernouy/cms-gateway/protocol";
 import { BunRunner } from "@bernouy/http-runner";
 import { serveForTest } from "@bernouy/http-runner/testing";

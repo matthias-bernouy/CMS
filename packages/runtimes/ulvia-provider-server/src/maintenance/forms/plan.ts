@@ -11,8 +11,8 @@ import { readInstalledExecution } from "../../runtime/instances/system/execution
 import { systemUpgradePlan } from "../../runtime/instances/system/execution/upgradePlan";
 import { MongoProviderInstanceRegistry } from "../../runtime/instances/MongoProviderInstanceRegistry";
 import { instanceDatabaseName } from "../../runtime/stores/storageRoots";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
-import { compareContractReleases } from "@bernouy/ulvia-contracts/compatibility";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
+import { compareContractReleases } from "@bernouy/ulvia-sources/language/compatibility";
 import type { LoadedSystemArtifacts } from "../../runtime/instances/system/artifacts";
 import { migrationStores, sourceExecutionStores } from "./stores";
 import { previewSelection } from "./preview";

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { Runner } from "@bernouy/http-runner";
 import { NOOP_LOGGER } from "@bernouy/logging";
-import { assertProviderConnectionToken } from "@bernouy/ulvia-providers/installations";
+import { assertProviderConnectionToken } from "@bernouy/ulvia-sources/execution/installations";
 import {
     CLUSTER_LOGS_CONTRACT_ID,
     CLUSTER_LOGS_SITE_ID,

@@ -1,5 +1,5 @@
 import { expect, spyOn, test } from "bun:test";
-import { admitProviderManifest } from "@bernouy/ulvia-providers";
+import { admitProviderManifest } from "@bernouy/ulvia-sources/execution";
 import { MongoProviderManifestCatalogue } from "repository/providers/manifests/default-implementation/mongo/MongoProviderManifestCatalogue";
 import { fakeCatalogueDb } from "../../../support/fakeCatalogueDb";
 import { manifestCatalogueFixture } from "./fixtures";

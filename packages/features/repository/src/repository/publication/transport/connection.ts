@@ -2,7 +2,7 @@ import { publicationResponseError, publicationPhase } from "./diagnostics";
 import type { RepositoryFetch } from "repository/repository-http/getBytes";
 import { RepositoryRequestError } from "../../core/errors";
 import { repositoryErrorBody, RepositoryResponseTooLargeError } from "repository/repository-http/errors";
-import { parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
+import { parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
 import { boundedResponseBytes, repositoryUrl } from "./index";
 import type { RepositoryConnectionCredential } from "./credentials";
 import { repositoryTransportFailure } from "repository/repository-http/failure";

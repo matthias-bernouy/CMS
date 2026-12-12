@@ -34,7 +34,7 @@ for (const [entry, outfile] of [
                         }));
                     }
                     build.onResolve({ filter: /^jsonc-parser$/u }, () => ({
-                        path: Bun.resolveSync("jsonc-parser", join(root, "packages/platform/contracts")).replace(
+                        path: Bun.resolveSync("jsonc-parser", join(root, "packages/platform/sources")).replace(
                             "/umd/",
                             "/esm/",
                         ),

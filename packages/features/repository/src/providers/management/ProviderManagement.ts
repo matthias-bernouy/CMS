@@ -1,6 +1,6 @@
 import type { SourceCatalogue } from "repository/exports/providers/sources/index";
 import type { ProviderConnectionDraftStore } from "./connectionDrafts";
-import { verifyStoredProviderManifestJson } from "@bernouy/ulvia-providers";
+import { verifyStoredProviderManifestJson } from "@bernouy/ulvia-sources/execution";
 import type { ProviderReleaseRetention } from "repository/providers/installations/interfaces/ProviderInstallationStore";
 import { ProviderInstallationLifecycle } from "repository/providers/installations/core/lifecycle/ProviderInstallationLifecycle";
 import { importProviderManifest } from "repository/providers/sources/importProviderManifest";

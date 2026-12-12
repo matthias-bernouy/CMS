@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { canonicalizeIJson, parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
-import type { ContractEventDefinition } from "@bernouy/ulvia-contracts";
+import { canonicalizeIJson, parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
+import type { ContractEventDefinition } from "@bernouy/ulvia-sources/language";
 import { EventsError } from "./errors";
 export function eventHash(value: unknown): string {
     return createHash("sha256").update("ulvia-events/v1\0").update(canonicalizeIJson(value)).digest("hex");

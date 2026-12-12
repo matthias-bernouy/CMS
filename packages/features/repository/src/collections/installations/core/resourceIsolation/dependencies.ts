@@ -1,6 +1,6 @@
 import { collectionThemeTokenId } from "repository/collections/core/namespace";
-import { resourceRuntimeNamespace } from "@bernouy/ulvia-contracts/protocol";
-import { satisfiesVersionRange } from "@bernouy/ulvia-contracts/compatibility";
+import { resourceRuntimeNamespace } from "@bernouy/ulvia-sources/language/protocol";
+import { satisfiesVersionRange } from "@bernouy/ulvia-sources/language/compatibility";
 import type { CollectionRelease } from "repository/collections/interfaces/CollectionRelease";
 import { validateCollectionStateBindings } from "repository/collections/core/validation/markup/state/index";
 import { validateInstalledCollectionSvgReferences } from "repository/collections/core/validation/markup/assets";

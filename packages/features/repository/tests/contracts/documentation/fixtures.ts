@@ -1,7 +1,7 @@
 import { sha256Digest } from "@bernouy/binary-media";
-import { admitContractBundle, parseContractRelease } from "@bernouy/ulvia-contracts";
-import { parseDocumentationMarkdown } from "@bernouy/ulvia-contracts/documentation";
-import { contractDocument, capabilityDocument } from "../../../../../platform/contracts/tests/support/fixtures";
+import { admitContractBundle, parseContractRelease } from "@bernouy/ulvia-sources/language";
+import { parseDocumentationMarkdown } from "@bernouy/ulvia-sources/language/documentation";
+import { contractDocument, capabilityDocument } from "../../../../../platform/sources/tests/language/support/fixtures";
 
 export async function documented(
     text = "# Send a message\n\nUse the selected schema.\n",

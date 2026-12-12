@@ -1,5 +1,5 @@
 import { assertInstalledSources } from "./validation/sources";
-import { resolveContract } from "@bernouy/ulvia-contracts";
+import { resolveContract } from "@bernouy/ulvia-sources/language";
 import type { SystemInstallationPlan } from "@bernouy/ulvia-provider";
 import type { ProviderStores } from "../../../stores/providerStores";
 import type { ProviderExecutionSupport } from "./validation/support";

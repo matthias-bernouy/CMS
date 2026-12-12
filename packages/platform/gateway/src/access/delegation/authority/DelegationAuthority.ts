@@ -10,8 +10,8 @@ import {
     reviewedDelegation,
     delegationFence,
 } from "cms-gateway/access/delegation/validation";
-import { delegationAllows } from "@bernouy/ulvia-providers";
-import { capabilityGranted } from "@bernouy/ulvia-providers/selections";
+import { delegationAllows } from "@bernouy/ulvia-sources/execution";
+import { capabilityGranted } from "@bernouy/ulvia-sources/execution/selections";
 import { providerInstallationFingerprint } from "../../providers/credentials";
 import {
     type DelegationAuthorityOptions,

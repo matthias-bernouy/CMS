@@ -1,7 +1,7 @@
 import { signProviderInvocationToken } from "@bernouy/cms-gateway/protocol";
 import type { ProviderInvocationClaims } from "@bernouy/cms-gateway/protocol";
 import { compileProviderRoutes } from "@bernouy/cms-gateway/provider/server";
-import type { ResolvedContract } from "@bernouy/ulvia-contracts";
+import type { ResolvedContract } from "@bernouy/ulvia-sources/language";
 import { scope } from "../fixture";
 
 export const TOKEN = "test-only-smtp-provider-token-" + "x".repeat(40);

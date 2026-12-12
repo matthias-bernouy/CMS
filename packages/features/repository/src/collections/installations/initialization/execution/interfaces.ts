@@ -5,7 +5,7 @@ import type { CollectionRelease } from "../../../interfaces/CollectionRelease";
 import type { CollectionRepositorySource } from "../../../sources/interfaces";
 import type { CollectionStore } from "../../core/CollectionStore";
 import type { SiteUpgradeStorage } from "repository/site-upgrades/interfaces";
-import type { ResolvedContract } from "@bernouy/ulvia-contracts";
+import type { ResolvedContract } from "@bernouy/ulvia-sources/language";
 import type { CollectionInitializationPlan } from "../interfaces";
 
 export type InitializationExecution = Readonly<{

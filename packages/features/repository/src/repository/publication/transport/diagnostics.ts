@@ -1,4 +1,4 @@
-import { parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
+import { parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
 import { COLLECTION_PUBLICATION_ISSUES } from "repository/collections/core/errors";
 import type { CollectionPublicationCode, CollectionPublicationResource } from "repository/collections/core/errors";
 import { RepositoryRequestError } from "../../core/errors";

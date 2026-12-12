@@ -1,7 +1,7 @@
 import { parseResourceMetadata } from "../../resource/metadata";
-import { projectSchemaValue } from "@bernouy/ulvia-contracts/schema";
-import { parseCapabilityOperationHandle } from "@bernouy/ulvia-contracts/protocol";
-import type { CapabilityDefinition } from "@bernouy/ulvia-contracts";
+import { projectSchemaValue } from "@bernouy/ulvia-sources/language/schema";
+import { parseCapabilityOperationHandle } from "@bernouy/ulvia-sources/language/protocol";
+import type { CapabilityDefinition } from "@bernouy/ulvia-sources/language";
 import type { GatewayResult, GatewayTransportResponse } from "../../interfaces/Invocation";
 import { GatewayError } from "../GatewayError";
 

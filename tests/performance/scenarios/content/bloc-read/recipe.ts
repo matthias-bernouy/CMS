@@ -1,4 +1,4 @@
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { assertCondition } from "../../queries/types";
 import { assertBlocRead } from "./oracle";
 import type { BlocReadDataset } from "./dataset";

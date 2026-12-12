@@ -1,6 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { ProviderInstallationValidationError } from "@bernouy/ulvia-providers/installations";
-import { parseProviderRuntimeReport, parseProviderRuntimeReportJson } from "@bernouy/ulvia-providers/installations";
+import { ProviderInstallationValidationError } from "@bernouy/ulvia-sources/execution/installations";
+import {
+    parseProviderRuntimeReport,
+    parseProviderRuntimeReportJson,
+} from "@bernouy/ulvia-sources/execution/installations";
 import { reportDocument } from "./fixtures";
 
 describe("provider runtime report parsing", () => {

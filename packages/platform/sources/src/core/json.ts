@@ -1,8 +1,8 @@
 import { exactReference } from "./admission/fields";
 import type { SourceReference } from "ulvia-sources/interfaces/SourceRelease";
 import type { AdmittedSourceRelease } from "ulvia-sources/interfaces/SourceAdmission";
-import { parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
-import type { ContractBundleAsset } from "@bernouy/ulvia-contracts";
+import { parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
+import type { ContractBundleAsset } from "@bernouy/ulvia-sources/language";
 import type { SourceReleaseReader } from "ulvia-sources/interfaces/SourceAdmission";
 import { admitSourceRelease, prepareSourceRelease } from "./admission/index";
 

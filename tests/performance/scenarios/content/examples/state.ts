@@ -1,4 +1,4 @@
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { operationCompletion } from "../../../harness/clients/operation";
 import { collectionTarget } from "../../installations/resources";
 import { completedCollectionUpgrade } from "../../installations/collection-upgrades/oracles";

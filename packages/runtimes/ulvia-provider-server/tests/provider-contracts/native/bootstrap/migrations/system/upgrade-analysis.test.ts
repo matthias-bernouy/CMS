@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { InMemoryProviderManifestCatalogue } from "@bernouy/repository/providers";
 import { InMemoryContractSelectionStore } from "@bernouy/repository/providers/selections";
-import { parseProviderInstallation } from "@bernouy/ulvia-providers/installations";
+import { parseProviderInstallation } from "@bernouy/ulvia-sources/execution/installations";
 import { repositoryFixture } from "../../../../official/fixture";
 import { createCollectionUpgradeAnalysis } from "../../../../../../src/runtime/stores/collections/upgradeAnalysis";
 

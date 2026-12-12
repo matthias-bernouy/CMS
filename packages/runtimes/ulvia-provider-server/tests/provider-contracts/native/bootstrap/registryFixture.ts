@@ -1,6 +1,6 @@
 import { assembleSourceReleases } from "@bernouy/ulvia-sources/assembly";
-import { admitProviderManifest } from "@bernouy/ulvia-providers";
-import { admitContractRelease } from "@bernouy/ulvia-contracts";
+import { admitProviderManifest } from "@bernouy/ulvia-sources/execution";
+import { admitContractRelease } from "@bernouy/ulvia-sources/language";
 import type { ProviderInstanceRecord } from "@bernouy/ulvia-provider";
 import type { registryInstallationPlan } from "../../../../src/runtime/instances/system/execution/registry";
 import { ProviderExecutionSupport } from "../../../../src/runtime/instances/system/execution/validation/support";

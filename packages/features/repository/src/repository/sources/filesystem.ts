@@ -11,7 +11,7 @@ import {
     isResourceId,
     resourcePublisher,
     resourceName,
-} from "@bernouy/ulvia-contracts/protocol";
+} from "@bernouy/ulvia-sources/language/protocol";
 import type { RepositorySourceSnapshot, RepositorySourceStore } from "./interfaces";
 import type { ArtifactSourceKind } from "./interfaces";
 

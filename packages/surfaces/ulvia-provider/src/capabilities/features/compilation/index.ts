@@ -1,4 +1,4 @@
-import { verifyStoredContractReleaseJson } from "@bernouy/ulvia-contracts";
+import { verifyStoredContractReleaseJson } from "@bernouy/ulvia-sources/language";
 import type { CompiledImplementations } from "@bernouy/ulvia-sdk";
 import { supportedRetained as retained } from "../compatibility/supported";
 import { compileImplementations } from "@bernouy/ulvia-sdk/build";

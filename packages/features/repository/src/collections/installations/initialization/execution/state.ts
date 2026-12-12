@@ -1,4 +1,4 @@
-import { canonicalIJsonBytes } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalIJsonBytes } from "@bernouy/ulvia-sources/language/protocol";
 import type { InitializationRecord, InitializationServiceOptions } from "./interfaces";
 import { initializationDigest } from "../planning/plan";
 

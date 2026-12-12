@@ -1,4 +1,4 @@
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { fixturePage } from "../client";
 import { pageScaleDataset } from "../scale/dataset";
 import { assertCondition } from "../../queries/types";

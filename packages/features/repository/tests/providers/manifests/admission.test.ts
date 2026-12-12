@@ -1,15 +1,15 @@
 import { describe, expect, test } from "bun:test";
-import { admitContractRelease } from "@bernouy/ulvia-contracts";
+import { admitContractRelease } from "@bernouy/ulvia-sources/language";
 import { InMemoryReleaseCatalogue } from "repository/contracts/default-implementation/memory/InMemoryReleaseCatalogue";
-import { admitProviderManifest, admitProviderManifestJson } from "@bernouy/ulvia-providers";
+import { admitProviderManifest, admitProviderManifestJson } from "@bernouy/ulvia-sources/execution";
 import { contractDocument, implementation, manifestDocument, releaseCatalogue, requirement } from "../support/fixtures";
 
 const contractFixture = new URL(
-    "../../../../../platform/contracts/fixtures/protocol-v1/representative.contract.json",
+    "../../../../../platform/sources/fixtures/language/protocol-v1/representative.contract.json",
     import.meta.url,
 );
 const manifestFixture = new URL(
-    "../../../../../platform/providers/fixtures/protocol-v1/example.provider-manifest.json",
+    "../../../../../platform/sources/fixtures/execution/protocol-v1/example.provider-manifest.json",
     import.meta.url,
 );
 

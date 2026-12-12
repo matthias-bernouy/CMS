@@ -1,23 +1,23 @@
-import { ReleaseValidationError } from "@bernouy/ulvia-contracts";
-import { DEFAULT_RELEASE_LIMITS, type ReleaseLimits } from "@bernouy/ulvia-contracts";
-import { deepFreeze } from "@bernouy/ulvia-contracts/protocol";
-import type { ReleaseDigest } from "@bernouy/ulvia-contracts";
-import type { AdmittedContractRelease } from "@bernouy/ulvia-contracts";
-import { compareSemVer } from "@bernouy/ulvia-contracts/compatibility";
+import { ReleaseValidationError } from "@bernouy/ulvia-sources/language";
+import { DEFAULT_RELEASE_LIMITS, type ReleaseLimits } from "@bernouy/ulvia-sources/language";
+import { deepFreeze } from "@bernouy/ulvia-sources/language/protocol";
+import type { ReleaseDigest } from "@bernouy/ulvia-sources/language";
+import type { AdmittedContractRelease } from "@bernouy/ulvia-sources/language";
+import { compareSemVer } from "@bernouy/ulvia-sources/language/compatibility";
 import type {
     CatalogueContractRelease,
     ContractReleaseDeprecation,
     ContractReleaseYank,
-} from "@bernouy/ulvia-contracts/catalogue";
+} from "@bernouy/ulvia-sources/language/catalogue";
 import type { ReleaseCatalogue } from "repository/contracts/interfaces/ReleaseCatalogue";
-import { verifyAdmission } from "@bernouy/ulvia-contracts/validation";
-import { verifyStoredContractReleaseJson } from "@bernouy/ulvia-contracts";
+import { verifyAdmission } from "@bernouy/ulvia-sources/language/validation";
+import { verifyStoredContractReleaseJson } from "@bernouy/ulvia-sources/language";
 import {
     normalizeReleaseDeprecation,
     normalizeReleaseYank,
 } from "repository/contracts/default-implementation/memory/normalizeReleaseMetadata";
-import { verifyEvolution } from "@bernouy/ulvia-contracts/validation";
-import { verifySpecialization } from "@bernouy/ulvia-contracts/catalogue";
+import { verifyEvolution } from "@bernouy/ulvia-sources/language/validation";
+import { verifySpecialization } from "@bernouy/ulvia-sources/language/catalogue";
 
 export class InMemoryReleaseCatalogue implements ReleaseCatalogue {
     readonly #byDigest = new Map<ReleaseDigest, CatalogueContractRelease>();

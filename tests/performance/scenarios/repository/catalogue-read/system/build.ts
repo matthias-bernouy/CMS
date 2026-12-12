@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { repositoryApi } from "../../../../../integration/instance/repository/client";
 import { scenarioClient } from "../../../../harness/clients/session";
 import { registryCalls, registrySession, registryClient } from "../../client";

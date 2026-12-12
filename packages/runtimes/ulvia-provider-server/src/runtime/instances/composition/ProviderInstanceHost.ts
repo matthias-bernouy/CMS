@@ -46,7 +46,7 @@ import { mkdir } from "node:fs/promises";
 import { HttpCollectionRepository } from "@bernouy/repository/collections/http";
 import { HttpProviderRepository } from "@bernouy/repository/providers/http";
 import { ProviderManagement } from "@bernouy/repository/providers/management";
-import type { ProviderManifest } from "@bernouy/ulvia-providers";
+import type { ProviderManifest } from "@bernouy/ulvia-sources/execution";
 import { providerReport, sourceReport } from "./reports";
 import {
     CollectionSources,

@@ -1,7 +1,7 @@
 import { runWithTraceContext } from "@bernouy/logging/tracing";
 import type { TraceContext } from "@bernouy/logging";
 import type { DelegationContext } from "cms-gateway/access/delegation/interfaces";
-import type { ResolvedContract } from "@bernouy/ulvia-contracts";
+import type { ResolvedContract } from "@bernouy/ulvia-sources/language";
 import type { GatewayActorCredential } from "cms-gateway/protocol/TrustedCapabilityEffects";
 import {
     hydrateProviderInvocationContext,

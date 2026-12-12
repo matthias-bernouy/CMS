@@ -1,4 +1,4 @@
-import { parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
+import { parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
 import type { ClientOptions } from "../interfaces/client";
 
 export class UlviaClientError extends Error {

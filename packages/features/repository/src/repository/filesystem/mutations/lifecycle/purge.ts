@@ -1,7 +1,7 @@
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
-import { resourceName } from "@bernouy/ulvia-contracts/protocol";
-import { satisfiesVersionRange } from "@bernouy/ulvia-contracts/compatibility";
+import { resourceName } from "@bernouy/ulvia-sources/language/protocol";
+import { satisfiesVersionRange } from "@bernouy/ulvia-sources/language/compatibility";
 import type { CollectionLifecycle } from "./state";
 import type { CollectionLifecycleStorage } from "./storage";
 import { boundedCollectionMetadata } from "./evidence/metadata";

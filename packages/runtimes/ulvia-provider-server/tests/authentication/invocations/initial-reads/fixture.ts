@@ -7,7 +7,7 @@ import {
 } from "@bernouy/cms-gateway";
 import { HttpGatewayTransport, invocationAuthority } from "@bernouy/cms-gateway/http";
 import { NodeGatewayHttpNetwork } from "@bernouy/cms-gateway/http/node";
-import type { ProviderExecutionState } from "@bernouy/ulvia-providers/selections";
+import type { ProviderExecutionState } from "@bernouy/ulvia-sources/execution/selections";
 import { gatewayRoute } from "../../../../../../../tests/integration/gateway/fixtures";
 import { createInvocationIssuer } from "../../../../src/runtime/gateway/providers/authority/issueInvocation";
 

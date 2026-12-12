@@ -4,7 +4,7 @@ import { collectionStateModel } from "../../collections/tests/model";
 import { prepareDiscoveryCorpus } from "../context";
 import { expectedSearch, searchPageOracle, expectedResourceContent } from "../oracle";
 import { verifySearchPages, searchPageInput } from "../pages";
-import { validateSchemaValue } from "@bernouy/ulvia-contracts/schema";
+import { validateSchemaValue } from "@bernouy/ulvia-sources/language/schema";
 import type { ScenarioClient } from "../../../../../harness/clients/session";
 
 test("discovery corpus publishes real bounded identity/history schedules without installing unrelated content", async () => {

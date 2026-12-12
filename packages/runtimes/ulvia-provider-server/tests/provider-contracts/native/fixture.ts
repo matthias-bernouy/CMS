@@ -1,5 +1,5 @@
 import type { ProviderInvocationClaims } from "@bernouy/cms-gateway/protocol";
-import type { ProviderExecutionState } from "@bernouy/ulvia-providers/selections";
+import type { ProviderExecutionState } from "@bernouy/ulvia-sources/execution/selections";
 import type { ReleaseCatalogue } from "@bernouy/repository/contracts/catalogue";
 import { gatewayRoute } from "../../../../../../tests/integration/gateway/fixtures";
 import { specializedRoute } from "../../../../../../tests/integration/gateway/invocation/specialization/fixture";

@@ -1,7 +1,7 @@
 import { authoringFixture } from "../fixture";
 import { assertCondition, requireRecord } from "../../queries/types";
 import type { ScenarioClient } from "../../../harness/clients/session";
-import type { ContractParentReference } from "@bernouy/ulvia-contracts";
+import type { ContractParentReference } from "@bernouy/ulvia-sources/language";
 import type { Variant } from "../../../capabilities/types";
 import type { PreparedSample } from "../../../harness/execution/samples";
 

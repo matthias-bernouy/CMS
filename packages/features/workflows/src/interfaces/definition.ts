@@ -1,7 +1,7 @@
-import type { ResolvedSchemaBinding, ResolvedSchemaResult } from "@bernouy/ulvia-contracts/resolution";
+import type { ResolvedSchemaBinding, ResolvedSchemaResult } from "@bernouy/ulvia-sources/language/resolution";
 import type { EventDefinition } from "@bernouy/cms-events";
-import type { UlviaSchema } from "@bernouy/ulvia-contracts/schema";
-import type { CapabilityDefinition } from "@bernouy/ulvia-contracts";
+import type { UlviaSchema } from "@bernouy/ulvia-sources/language/schema";
+import type { CapabilityDefinition } from "@bernouy/ulvia-sources/language";
 import type { SubscriptionTarget } from "@bernouy/cms-gateway/events";
 export type {
     WorkflowExpression,

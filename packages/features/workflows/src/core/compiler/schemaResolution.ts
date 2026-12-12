@@ -1,4 +1,4 @@
-import { containsResolvedSchema, SchemaResolutionError } from "@bernouy/ulvia-contracts/resolution";
+import { containsResolvedSchema, SchemaResolutionError } from "@bernouy/ulvia-sources/language/resolution";
 import type { WorkflowCapability, WorkflowContracts, WorkflowExpression } from "workflows/interfaces/definition";
 import { evaluateExpression } from "../expressions/evaluate";
 import { WorkflowError, workflowIssue } from "../errors";

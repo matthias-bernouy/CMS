@@ -1,9 +1,9 @@
 import { admitWorkflowManifest, verifyWorkflowRequirements } from "@bernouy/workflows/manifest";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { resolveContractLineage } from "@bernouy/ulvia-contracts";
-import { verifySpecialization } from "@bernouy/ulvia-contracts/catalogue";
-import { admitProviderManifestJson } from "@bernouy/ulvia-providers";
+import { resolveContractLineage } from "@bernouy/ulvia-sources/language";
+import { verifySpecialization } from "@bernouy/ulvia-sources/language/catalogue";
+import { admitProviderManifestJson } from "@bernouy/ulvia-sources/execution";
 import type { PublicationEnvelope } from "../../publication/types";
 import type { CollectionPublisher } from "../CollectionAuthoring";
 import type { AuthoringHost } from "../preparations/prepare";

@@ -1,4 +1,4 @@
-import type { CapabilityDefinition } from "@bernouy/ulvia-contracts";
+import type { CapabilityDefinition } from "@bernouy/ulvia-sources/language";
 import type { CapabilitySource } from "ulvia-sdk/interfaces/capabilities";
 import { compileSchema } from "ulvia-sdk/schema/compile";
 import { SdkDefinitionError } from "ulvia-sdk/schema/errors";

@@ -1,5 +1,5 @@
 import type { GatewayRoute, GatewayRouteResolver } from "cms-gateway/invocation/interfaces/Invocation";
-import type { ContractSelectionReader } from "@bernouy/ulvia-providers/selections";
+import type { ContractSelectionReader } from "@bernouy/ulvia-sources/execution/selections";
 import type { GatewayActor } from "cms-gateway/invocation/interfaces/Invocation";
 
 export type DelegationActor = Extract<GatewayActor, { kind: "anonymous" | "user" | "administrator" }>;

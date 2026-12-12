@@ -1,4 +1,4 @@
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import type { SubscriptionOwner } from "@bernouy/cms-gateway/events";
 import type { EventServices } from "cms-events/interfaces/services";
 import type { EventSubscriptionConfiguration } from "cms-events/interfaces/subscription";

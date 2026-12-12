@@ -4,7 +4,7 @@ import {
     admitCollectionRelease,
     admitCollectionReleaseJson,
 } from "repository/collections/core/admission/admitCollectionRelease";
-import { canonicalIJsonBytes } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalIJsonBytes } from "@bernouy/ulvia-sources/language/protocol";
 import { collectionDocument } from "../fixtures";
 import { capabilityTransition, contractDocument, releaseCatalogue } from "../../providers/support/fixtures";
 

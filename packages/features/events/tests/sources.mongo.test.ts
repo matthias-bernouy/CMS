@@ -1,5 +1,5 @@
 import { beforeAll, afterAll, describe, expect, test } from "bun:test";
-import { admitContractRelease, resolveContract } from "@bernouy/ulvia-contracts";
+import { admitContractRelease, resolveContract } from "@bernouy/ulvia-sources/language";
 import { eventDefinitionDigest } from "@bernouy/cms-events";
 import { contentMongo } from "../../../../tests/integration/content/mongo";
 import { fixture } from "./support/fixture";

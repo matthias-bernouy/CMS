@@ -1,5 +1,5 @@
-import { resolveContract } from "@bernouy/ulvia-contracts";
-import type { AdmittedContractRelease } from "@bernouy/ulvia-contracts";
+import { resolveContract } from "@bernouy/ulvia-sources/language";
+import type { AdmittedContractRelease } from "@bernouy/ulvia-sources/language";
 import { compileProviderRoutes } from "@bernouy/cms-gateway/provider/server";
 import type { CompiledImplementations } from "ulvia-sdk/interfaces/providers";
 import type { RuntimeCapabilityPlan } from "ulvia-sdk/compiler/plan";

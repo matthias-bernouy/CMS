@@ -1,4 +1,4 @@
-import { releaseChannel } from "@bernouy/ulvia-contracts/compatibility";
+import { releaseChannel } from "@bernouy/ulvia-sources/language/compatibility";
 import { CollectionValidationError } from "@bernouy/repository/collections";
 import type { CollectionRepositorySource, CollectionVerifier } from "@bernouy/repository/collections/sources";
 import type { CmsCollectionDependencies } from "../../../ports/index";

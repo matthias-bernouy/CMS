@@ -1,7 +1,7 @@
 import { eventMessageSchema, eventProjectionSchema } from "@bernouy/cms-gateway/events";
-import type { UlviaObjectSchema } from "@bernouy/ulvia-contracts/schema";
-import { applySchemaBindings } from "@bernouy/ulvia-contracts/resolution";
-import type { ResolvedSchemaBinding } from "@bernouy/ulvia-contracts/resolution";
+import type { UlviaObjectSchema } from "@bernouy/ulvia-sources/language/schema";
+import { applySchemaBindings } from "@bernouy/ulvia-sources/language/resolution";
+import type { ResolvedSchemaBinding } from "@bernouy/ulvia-sources/language/resolution";
 import type { EventDefinition } from "@bernouy/cms-events";
 import type { WorkflowDefinition, WorkflowContracts } from "workflows/interfaces/definition";
 import { workflowIssue } from "../errors";

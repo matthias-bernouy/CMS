@@ -1,11 +1,11 @@
 import type { ReleaseCatalogue } from "@bernouy/repository/contracts/catalogue";
 import { assertInstalledSources, assertSourcePlanShape } from "./validation/sources";
 import type { ProviderInstanceRecord } from "@bernouy/ulvia-provider";
-import type { ResolvedContract } from "@bernouy/ulvia-contracts";
-import { resolveContract } from "@bernouy/ulvia-contracts";
-import { deepFreeze } from "@bernouy/ulvia-contracts/protocol";
-import { validateProviderRuntimeReport } from "@bernouy/ulvia-providers/installations";
-import type { ProviderRuntimeReport } from "@bernouy/ulvia-providers/installations";
+import type { ResolvedContract } from "@bernouy/ulvia-sources/language";
+import { resolveContract } from "@bernouy/ulvia-sources/language";
+import { deepFreeze } from "@bernouy/ulvia-sources/language/protocol";
+import { validateProviderRuntimeReport } from "@bernouy/ulvia-sources/execution/installations";
+import type { ProviderRuntimeReport } from "@bernouy/ulvia-sources/execution/installations";
 import type { ProviderStores } from "../../../stores/providerStores";
 import type { ExecutionPlan, ProviderExecutionSupport } from "./validation/support";
 

@@ -1,6 +1,6 @@
-import { admitProviderManifest } from "@bernouy/ulvia-providers";
+import { admitProviderManifest } from "@bernouy/ulvia-sources/execution";
 import type { GatewayRoute } from "@bernouy/cms-gateway";
-import type { CatalogueContractRelease, ContractReleaseReader } from "@bernouy/ulvia-contracts/catalogue";
+import type { CatalogueContractRelease, ContractReleaseReader } from "@bernouy/ulvia-sources/language/catalogue";
 export const NOW = "2026-09-29T08:00:00.000Z";
 export async function contentRoute(
     release: CatalogueContractRelease,

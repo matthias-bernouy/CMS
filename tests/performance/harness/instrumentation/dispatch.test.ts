@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { readFile, rm } from "node:fs/promises";
 import { DefaultProviderCapabilityDispatcher } from "@bernouy/cms-gateway/provider/server";
-import { admitContractRelease, resolveContract } from "@bernouy/ulvia-contracts";
+import { admitContractRelease, resolveContract } from "@bernouy/ulvia-sources/language";
 import { InMemoryReleaseCatalogue } from "@bernouy/repository/contracts/catalogue";
 import { inventoryFixture } from "../../fixtures/inventory";
 import { instrumentDispatcher } from "./dispatch";

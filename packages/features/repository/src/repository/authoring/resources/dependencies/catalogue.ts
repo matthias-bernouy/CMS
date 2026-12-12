@@ -1,7 +1,7 @@
-import { verifyStoredContractReleaseJson } from "@bernouy/ulvia-contracts";
-import type { CatalogueContractRelease } from "@bernouy/ulvia-contracts/catalogue";
+import { verifyStoredContractReleaseJson } from "@bernouy/ulvia-sources/language";
+import type { CatalogueContractRelease } from "@bernouy/ulvia-sources/language/catalogue";
 import type { ReleaseCatalogue } from "repository/exports/contracts/catalogue";
-import { parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
+import { parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
 import {
     dependencyReader,
     AuthoringDependencyError,

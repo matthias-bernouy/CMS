@@ -1,6 +1,6 @@
 import { afterEach, expect, spyOn, test } from "bun:test";
-import * as bindings from "@bernouy/ulvia-contracts/bindings";
-import * as schemas from "@bernouy/ulvia-contracts/schema";
+import * as bindings from "@bernouy/ulvia-sources/language/bindings";
+import * as schemas from "@bernouy/ulvia-sources/language/schema";
 import { CapabilityGateway } from "@bernouy/cms-gateway";
 import { HttpGatewayTransport } from "@bernouy/cms-gateway/http";
 import { gatewayRoute } from "../fixtures";

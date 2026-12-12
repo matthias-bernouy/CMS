@@ -1,5 +1,5 @@
-import type { AdmittedContractRelease } from "@bernouy/ulvia-contracts";
-import type { AdmittedProviderManifest } from "@bernouy/ulvia-providers";
+import type { AdmittedContractRelease } from "@bernouy/ulvia-sources/language";
+import type { AdmittedProviderManifest } from "@bernouy/ulvia-sources/execution";
 import type { GatewayRoute } from "cms-gateway/invocation/interfaces/Invocation";
 
 export interface GatewayDefinition {

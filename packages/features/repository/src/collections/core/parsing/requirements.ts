@@ -1,5 +1,5 @@
-import { isResourceId, isResourceNamespace, resourcePublisher } from "@bernouy/ulvia-contracts/protocol";
-import { isVersionRangeSubset, parseVersionRange } from "@bernouy/ulvia-contracts/compatibility";
+import { isResourceId, isResourceNamespace, resourcePublisher } from "@bernouy/ulvia-sources/language/protocol";
+import { isVersionRangeSubset, parseVersionRange } from "@bernouy/ulvia-sources/language/compatibility";
 import type {
     CollectionCapabilityRequirement,
     CollectionDependency,

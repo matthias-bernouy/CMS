@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { publisherModel } from "./context-model";
 
 test("source contexts coalesce one publisher, enforce 26 owned namespaces and restore both real site roles", async () => {

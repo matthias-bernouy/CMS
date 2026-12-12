@@ -1,6 +1,6 @@
 import { opendir } from "node:fs/promises";
 import { join } from "node:path";
-import { resourceName } from "@bernouy/ulvia-contracts/protocol";
+import { resourceName } from "@bernouy/ulvia-sources/language/protocol";
 import { LocalCollectionRepository } from "../../../artifacts/collections";
 import { RepositoryRequestError } from "repository/repository/core/errors";
 import type { CollectionCoordinate } from "../state";

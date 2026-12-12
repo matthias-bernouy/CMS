@@ -1,6 +1,6 @@
 import type { FeatureErrorMapper } from "@bernouy/ulvia-sdk";
-import { ReleaseValidationError } from "@bernouy/ulvia-contracts";
-import { ProviderManifestValidationError } from "@bernouy/ulvia-providers";
+import { ReleaseValidationError } from "@bernouy/ulvia-sources/language";
+import { ProviderManifestValidationError } from "@bernouy/ulvia-sources/execution";
 import { CollectionValidationError, CollectionPublicationError } from "repository/collections/core/errors";
 import { RepositoryRequestError } from "repository/repository/core/errors";
 import { CollectionPublicationBuildError } from "repository/repository/core/publicationDiagnostics";

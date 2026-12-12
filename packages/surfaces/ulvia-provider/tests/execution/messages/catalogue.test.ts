@@ -1,7 +1,7 @@
 import { officialSnapshot } from "../../officialSourcesFixture";
-import { parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
+import { parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
 import { expect, test } from "bun:test";
-import { validateSchemaValue } from "@bernouy/ulvia-contracts/schema";
+import { validateSchemaValue } from "@bernouy/ulvia-sources/language/schema";
 import { ERROR_MESSAGES } from "../../../src/dispatch/errors/catalogue/index";
 import { errorMessage } from "../../../src/dispatch/errors/localize";
 import { messageLanguage } from "../../../src/dispatch/errors/locale";

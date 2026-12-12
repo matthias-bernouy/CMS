@@ -33,10 +33,7 @@
             "path": "../../foundation/logging"
         },
         {
-            "path": "../../platform/contracts"
-        },
-        {
-            "path": "../../platform/providers"
+            "path": "../../platform/sources"
         },
         {
             "path": "../cms-edge-server"
@@ -58,9 +55,6 @@
         },
         {
             "path": "../../features/workflow-library"
-        },
-        {
-            "path": "../../platform/sources"
         }
     ]
 }

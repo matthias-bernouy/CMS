@@ -1,11 +1,11 @@
-import { deepFreeze } from "@bernouy/ulvia-contracts/protocol";
-import type { AdmittedProviderManifest } from "@bernouy/ulvia-providers";
-import { rejectUnknownKeys } from "@bernouy/ulvia-providers/validation";
-import type { ProviderInstallation } from "@bernouy/ulvia-providers/installations";
+import { deepFreeze } from "@bernouy/ulvia-sources/language/protocol";
+import type { AdmittedProviderManifest } from "@bernouy/ulvia-sources/execution";
+import { rejectUnknownKeys } from "@bernouy/ulvia-sources/execution/validation";
+import type { ProviderInstallation } from "@bernouy/ulvia-sources/execution/installations";
 import type { ProviderInstallationCandidate } from "../../interfaces/ProviderInstallationStore";
-import type { ProviderInstallationLimits } from "@bernouy/ulvia-providers/installations";
-import { parseInstallationDocument } from "@bernouy/ulvia-providers/validation";
-import { validateProviderInstallation } from "@bernouy/ulvia-providers/installations";
+import type { ProviderInstallationLimits } from "@bernouy/ulvia-sources/execution/installations";
+import { parseInstallationDocument } from "@bernouy/ulvia-sources/execution/validation";
+import { validateProviderInstallation } from "@bernouy/ulvia-sources/execution/installations";
 
 export function candidateFromInstallation(installation: ProviderInstallation): ProviderInstallationCandidate {
     return deepFreeze({

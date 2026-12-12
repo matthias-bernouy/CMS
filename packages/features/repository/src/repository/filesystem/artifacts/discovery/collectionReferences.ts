@@ -2,8 +2,8 @@ import { CollectionLifecycleStorage } from "../../mutations/lifecycle/storage";
 import { effectiveArchive } from "../../mutations/lifecycle/state";
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
-import { compareSemVer, isCanonicalSemVer, releaseChannel } from "@bernouy/ulvia-contracts/compatibility";
-import { isResourceId, resourcePublisher, resourceName } from "@bernouy/ulvia-contracts/protocol";
+import { compareSemVer, isCanonicalSemVer, releaseChannel } from "@bernouy/ulvia-sources/language/compatibility";
+import { isResourceId, resourcePublisher, resourceName } from "@bernouy/ulvia-sources/language/protocol";
 
 export type CollectionReference = Readonly<{ publisherId: string; collectionId: string; version: string }>;
 export type CollectionReferenceScope = Readonly<{

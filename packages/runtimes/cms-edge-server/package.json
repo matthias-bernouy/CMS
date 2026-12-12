@@ -15,10 +15,9 @@
         "@bernouy/cms-gateway": "workspace:*",
         "@bernouy/cms-edge": "workspace:*",
         "@bernouy/observability": "workspace:*",
-        "@bernouy/ulvia-contracts": "workspace:*",
-        "@bernouy/ulvia-providers": "workspace:*",
         "@bernouy/hosting": "workspace:*",
-        "@bernouy/monitoring": "workspace:*"
+        "@bernouy/monitoring": "workspace:*",
+        "@bernouy/ulvia-sources": "workspace:*"
     },
     "peerDependencies": {
         "typescript": "^7.0.2"

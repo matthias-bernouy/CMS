@@ -1,17 +1,33 @@
 {
     "name": "@bernouy/ulvia-sources",
     "version": "1.0.0",
-    "description": "Immutable Ulvia source releases, identity and execution projections.",
+    "description": "Ulvia Sources, schema language, transport bindings and capability execution models.",
     "license": "MIT",
     "type": "module",
     "exports": {
         ".": "./src/exports/index.ts",
         "./execution": "./src/exports/execution.ts",
-        "./assembly": "./src/exports/assembly.ts"
+        "./assembly": "./src/exports/assembly.ts",
+        "./language": "./src/language/exports/index.ts",
+        "./language/bindings": "./src/language/exports/bindings.ts",
+        "./language/catalogue": "./src/language/exports/catalogue.ts",
+        "./language/compatibility": "./src/language/exports/compatibility.ts",
+        "./language/documentation": "./src/language/exports/documentation.ts",
+        "./language/protocol": "./src/language/exports/protocol.ts",
+        "./language/resolution": "./src/language/exports/language/resolution.ts",
+        "./language/schema": "./src/language/exports/language/schema.ts",
+        "./language/validation": "./src/language/exports/validation.ts",
+        "./execution/catalogue": "./src/execution/exports/catalogue.ts",
+        "./execution/compatibility": "./src/execution/exports/compatibility.ts",
+        "./execution/installations": "./src/execution/exports/installations.ts",
+        "./execution/selections": "./src/execution/exports/selections.ts",
+        "./execution/validation": "./src/execution/exports/validation.ts"
     },
     "dependencies": {
-        "@bernouy/ulvia-contracts": "workspace:*",
-        "@bernouy/ulvia-providers": "workspace:*",
-        "@bernouy/resource-identity": "workspace:*"
+        "@bernouy/binary-media": "workspace:*",
+        "@bernouy/resource-identity": "workspace:*",
+        "canonicalize": "^5.1.0",
+        "jsonc-parser": "^3.3.1",
+        "marked": "^18.1.3"
     }
 }

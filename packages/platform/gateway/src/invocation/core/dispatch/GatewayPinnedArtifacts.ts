@@ -1,9 +1,9 @@
-import { resolveContract } from "@bernouy/ulvia-contracts";
-import { VerifiedArtifactCache } from "@bernouy/ulvia-contracts/catalogue";
-import type { ContractReleaseReader, CatalogueContractRelease } from "@bernouy/ulvia-contracts/catalogue";
-import type { ProviderManifestReader } from "@bernouy/ulvia-providers/catalogue";
-import type { ContractSelection } from "@bernouy/ulvia-providers/selections";
-import type { ProviderManifestDigest } from "@bernouy/ulvia-providers";
+import { resolveContract } from "@bernouy/ulvia-sources/language";
+import { VerifiedArtifactCache } from "@bernouy/ulvia-sources/language/catalogue";
+import type { ContractReleaseReader, CatalogueContractRelease } from "@bernouy/ulvia-sources/language/catalogue";
+import type { ProviderManifestReader } from "@bernouy/ulvia-sources/execution/catalogue";
+import type { ContractSelection } from "@bernouy/ulvia-sources/execution/selections";
+import type { ProviderManifestDigest } from "@bernouy/ulvia-sources/execution";
 import { GatewayError } from "../GatewayError";
 
 /** Execution uses immutable pins. Catalogue listing, yank and deprecation queries remain live. */

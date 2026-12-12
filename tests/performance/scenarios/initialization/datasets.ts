@@ -6,7 +6,7 @@ import { captureCollectionSources } from "@bernouy/repository/repository/authori
 import { RepositoryNamespaceClient } from "@bernouy/repository/repository/namespaces";
 import { RemoteRepositoryClient } from "@bernouy/repository/repository/publication";
 import { authoredFixture } from "../../fixtures/authored";
-import type { ContractParentReference } from "@bernouy/ulvia-contracts";
+import type { ContractParentReference } from "@bernouy/ulvia-sources/language";
 import type { CollectionBootstrapReference } from "@bernouy/repository/collections";
 
 export type Dataset = Readonly<{

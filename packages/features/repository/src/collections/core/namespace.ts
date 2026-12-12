@@ -1,4 +1,4 @@
-import { isResourceId, resourceName, resourceRuntimeNamespace } from "@bernouy/ulvia-contracts/protocol";
+import { isResourceId, resourceName, resourceRuntimeNamespace } from "@bernouy/ulvia-sources/language/protocol";
 import { invalid } from "./errors";
 import { string } from "./values";
 

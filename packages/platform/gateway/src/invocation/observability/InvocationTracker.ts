@@ -1,5 +1,5 @@
 import type { TraceContext } from "@bernouy/logging";
-import { isResourceId } from "@bernouy/ulvia-contracts/protocol";
+import { isResourceId } from "@bernouy/ulvia-sources/language/protocol";
 import type { GatewayInvocation, GatewayResult } from "../interfaces/Invocation";
 import type { InvocationObserver, InvocationObservation } from "./interfaces";
 import { observeStream } from "./observeStream";

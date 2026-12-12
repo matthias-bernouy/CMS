@@ -1,5 +1,5 @@
-import type { ContractRelease, ReleaseDigest } from "@bernouy/ulvia-contracts";
-import type { ProviderManifest, ProviderDelegationPolicy } from "@bernouy/ulvia-providers";
+import type { ContractRelease, ReleaseDigest } from "@bernouy/ulvia-sources/language";
+import type { ProviderManifest, ProviderDelegationPolicy } from "@bernouy/ulvia-sources/execution";
 
 export interface SourceReference {
     readonly sourceId: string;

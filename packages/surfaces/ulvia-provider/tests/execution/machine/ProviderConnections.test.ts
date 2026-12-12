@@ -3,7 +3,7 @@ import { mountInstallations } from "../installations/mount";
 import { compileProviderRoutes } from "../../../src/transport/routes";
 import { ProviderClientError } from "@bernouy/cms-gateway/provider";
 import { createConnectedProviderLogger } from "@bernouy/ulvia-provider/sdk/node";
-import type { ContractRelease } from "@bernouy/ulvia-contracts";
+import type { ContractRelease } from "@bernouy/ulvia-sources/language";
 import { expect, test } from "bun:test";
 import { DefaultProviderCapabilityDispatcher } from "@bernouy/ulvia-provider";
 import { loadOfficialFeatures } from "@bernouy/ulvia-provider/capabilities";

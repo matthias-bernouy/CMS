@@ -1,4 +1,4 @@
-import { parseStrictJson } from "@bernouy/ulvia-contracts/protocol";
+import { parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
 import { z } from "zod";
 import { contractString } from "ulvia-sdk/schema/adapters";
 import { schemaChoicesInputSchema, schemaChoicesOutputSchema } from "./schemas";

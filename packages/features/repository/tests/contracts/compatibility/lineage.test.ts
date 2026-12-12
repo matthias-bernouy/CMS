@@ -6,11 +6,11 @@ import {
     parseContractRelease,
     resolveContractLineage,
     resolveContract,
-} from "@bernouy/ulvia-contracts";
+} from "@bernouy/ulvia-sources/language";
 import { InMemoryReleaseCatalogue } from "repository/contracts/default-implementation/memory/InMemoryReleaseCatalogue";
 import { publishContractSet } from "repository/contracts/core/catalogue/publishContractSet";
-import { compareContractReleases } from "@bernouy/ulvia-contracts/compatibility";
-import { capabilityDocument, contractDocument } from "../../../../../platform/contracts/tests/support/fixtures";
+import { compareContractReleases } from "@bernouy/ulvia-sources/language/compatibility";
+import { capabilityDocument, contractDocument } from "../../../../../platform/sources/tests/language/support/fixtures";
 
 describe("contract specialization", () => {
     test("parses one exact parent reference", () => {

@@ -5,12 +5,12 @@ import type { AdmittedSourceRelease, SourceReleaseReader } from "@bernouy/ulvia-
 import { admitWorkflowManifest, verifyWorkflowRequirements } from "@bernouy/workflows/manifest";
 import type { AdmittedWorkflowManifest } from "@bernouy/workflows/manifest";
 import { lstat } from "node:fs/promises";
-import { resourceName } from "@bernouy/ulvia-contracts/protocol";
+import { resourceName } from "@bernouy/ulvia-sources/language/protocol";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
-import type { AdmittedContractRelease } from "@bernouy/ulvia-contracts";
+import type { AdmittedContractRelease } from "@bernouy/ulvia-sources/language";
 import type { ReleaseCatalogue } from "@bernouy/repository/contracts/catalogue";
-import { admitProviderManifestJson, type AdmittedProviderManifest } from "@bernouy/ulvia-providers";
+import { admitProviderManifestJson, type AdmittedProviderManifest } from "@bernouy/ulvia-sources/execution";
 import type { AdmittedCollectionRelease } from "@bernouy/repository/collections";
 import {
     LocalWorkflowReleases,

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { validateSchemaValue } from "@bernouy/ulvia-contracts/schema";
+import { validateSchemaValue } from "@bernouy/ulvia-sources/language/schema";
 import { officialCapabilityInventory } from "../../../capabilities/inventory";
 import { pngFixture } from "../../../fixtures/png";
 import { FILE_CAPABILITIES } from "../client";

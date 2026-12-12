@@ -1,6 +1,6 @@
 import historical from "./retained.json";
 import cutover from "./archived/pre-http-cutover.json";
-import type { ContractRelease } from "@bernouy/ulvia-contracts";
+import type { ContractRelease } from "@bernouy/ulvia-sources/language";
 
 /** Historical bytes remain immutable; withdrawn protocols never grant executable support. */
 const unchangedHttp = new Set([

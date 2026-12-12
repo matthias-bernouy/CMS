@@ -1,4 +1,4 @@
-import { canonicalizeIJson } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { hostedInput } from "./context";
 import { hostingDataset, HOSTING_DATASET_SIZE } from "./datasets";
 import { hostingPage, seekBefore, verifyNextPage } from "./pages";

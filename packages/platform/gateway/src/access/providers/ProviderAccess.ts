@@ -1,15 +1,15 @@
 import { GatewayAuthorityReads } from "cms-gateway/invocation/core/dispatch/GatewayAuthorityReads";
-import { activeProviderRequirements } from "@bernouy/ulvia-providers/selections";
+import { activeProviderRequirements } from "@bernouy/ulvia-sources/execution/selections";
 import {
     currentProviderCredential,
     providerCredentialFingerprint,
     providerInstallationFingerprint,
 } from "./credentials";
-import type { ProviderInstallationReader } from "@bernouy/ulvia-providers/installations";
-import type { ProviderManifestReader } from "@bernouy/ulvia-providers/catalogue";
+import type { ProviderInstallationReader } from "@bernouy/ulvia-sources/execution/installations";
+import type { ProviderManifestReader } from "@bernouy/ulvia-sources/execution/catalogue";
 import type { GatewayRouteResolver } from "cms-gateway/invocation/interfaces/Invocation";
-import { capabilityGranted, type ContractSelectionReader } from "@bernouy/ulvia-providers/selections";
-import { satisfiesVersionRange } from "@bernouy/ulvia-providers";
+import { capabilityGranted, type ContractSelectionReader } from "@bernouy/ulvia-sources/execution/selections";
+import { satisfiesVersionRange } from "@bernouy/ulvia-sources/execution";
 import type { ProviderAccessStore } from "./interfaces";
 
 type Target = {

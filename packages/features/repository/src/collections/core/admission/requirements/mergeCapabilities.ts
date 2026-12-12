@@ -3,7 +3,7 @@ import type {
     BindingQueryCapability,
     BindingValueSchema,
 } from "@bernouy/content/page-document";
-import type { CapabilityDefinition } from "@bernouy/ulvia-contracts";
+import type { CapabilityDefinition } from "@bernouy/ulvia-sources/language";
 import { CollectionValidationError } from "../../errors";
 
 export function mergeQueryCapabilities(

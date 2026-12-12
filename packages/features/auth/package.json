@@ -17,9 +17,9 @@
         "@bernouy/envelope-crypto": "workspace:*",
         "@bernouy/rate-limiter": "workspace:*",
         "@bernouy/ulvia-sdk": "workspace:*",
-        "@bernouy/ulvia-contracts": "workspace:*",
         "zod": "4.6.7",
-        "@bernouy/email-templates": "workspace:*"
+        "@bernouy/email-templates": "workspace:*",
+        "@bernouy/ulvia-sources": "workspace:*"
     },
     "peerDependencies": {
         "mongodb": "^7.2.0",

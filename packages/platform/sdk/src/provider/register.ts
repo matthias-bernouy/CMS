@@ -1,4 +1,4 @@
-import { containsResolvedSchema } from "@bernouy/ulvia-contracts/resolution";
+import { containsResolvedSchema } from "@bernouy/ulvia-sources/language/resolution";
 import { operationJsonSchema } from "ulvia-sdk/provider/execution/operations";
 import { operationRegistrations } from "ulvia-sdk/provider/execution/registrations";
 import { compileProviderRoutes } from "@bernouy/cms-gateway/provider/server";

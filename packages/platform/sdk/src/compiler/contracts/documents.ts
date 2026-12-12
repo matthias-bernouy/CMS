@@ -1,11 +1,11 @@
 import { URL as NodeURL } from "node:url";
 import { sha256Digest } from "@bernouy/binary-media";
-import type { ContractBundleAsset, ContractDocumentationDefinition } from "@bernouy/ulvia-contracts";
+import type { ContractBundleAsset, ContractDocumentationDefinition } from "@bernouy/ulvia-sources/language";
 import {
     DOCUMENTATION_LIMITS,
     documentationPath,
     parseDocumentationMarkdown,
-} from "@bernouy/ulvia-contracts/documentation";
+} from "@bernouy/ulvia-sources/language/documentation";
 import { readDocumentDirectory } from "ulvia-sdk/compiler/contracts/documentDirectory";
 import type { FeatureDefinition } from "ulvia-sdk/interfaces/features";
 import { SdkDefinitionError } from "ulvia-sdk/schema/errors";

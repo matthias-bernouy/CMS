@@ -1,7 +1,7 @@
 import type { MongoClient } from "mongodb";
-import { verifyStoredContractReleaseJson } from "@bernouy/ulvia-contracts";
-import type { AdmittedContractRelease } from "@bernouy/ulvia-contracts";
-import { admitProviderManifestJson } from "@bernouy/ulvia-providers";
+import { verifyStoredContractReleaseJson } from "@bernouy/ulvia-sources/language";
+import type { AdmittedContractRelease } from "@bernouy/ulvia-sources/language";
+import { admitProviderManifestJson } from "@bernouy/ulvia-sources/execution";
 import { compileOfficialFeatures, readHistoricalContracts } from "@bernouy/ulvia-provider/build";
 import { repositoryFixture } from "../../../../official/fixture";
 import { migrationStores } from "../../../../../../src/maintenance/forms/stores";

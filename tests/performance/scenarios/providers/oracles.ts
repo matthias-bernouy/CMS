@@ -1,5 +1,5 @@
 import { assertCondition, requireRecord } from "../queries/types";
-import { canonicalizeIJson as json } from "@bernouy/ulvia-contracts/protocol";
+import { canonicalizeIJson as json } from "@bernouy/ulvia-sources/language/protocol";
 import type { ProviderPeer } from "./peer";
 
 type PreviewSource = Pick<ProviderPeer, "token" | "endpoint"> &

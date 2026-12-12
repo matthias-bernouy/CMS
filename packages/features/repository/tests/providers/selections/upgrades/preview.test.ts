@@ -1,8 +1,8 @@
-import { grantedAuthority } from "@bernouy/ulvia-providers/validation";
-import { admitProviderManifest } from "@bernouy/ulvia-providers";
+import { grantedAuthority } from "@bernouy/ulvia-sources/execution/validation";
+import { admitProviderManifest } from "@bernouy/ulvia-sources/execution";
 import { expect, test } from "bun:test";
-import { planContractSelections } from "@bernouy/ulvia-providers/selections";
-import { previewProviderAuthority } from "@bernouy/ulvia-providers/validation";
+import { planContractSelections } from "@bernouy/ulvia-sources/execution/selections";
+import { previewProviderAuthority } from "@bernouy/ulvia-sources/execution/validation";
 import { graphFixture, siteId } from "../fixtures";
 
 test("connection preview excludes denied source and target capabilities", async () => {
