@@ -3,7 +3,7 @@ import type { CapabilitySource } from "ulvia-sdk/interfaces/capabilities";
 import type { FeatureDefinition } from "ulvia-sdk/interfaces/features";
 import { SdkDefinitionError } from "ulvia-sdk/schema/errors";
 
-export function ownCapabilities(source: FeatureDefinition): CapabilitySource[] {
+export function ownCapabilities(source: Pick<FeatureDefinition, "capabilities">): CapabilitySource[] {
     if (!Array.isArray(source.capabilities) || source.capabilities.length > DEFAULT_RELEASE_LIMITS.maxCapabilities) {
         throw new SdkDefinitionError("Contract capabilities must be a bounded list", "$.capabilities");
     }

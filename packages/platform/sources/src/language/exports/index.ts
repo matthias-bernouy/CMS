@@ -34,11 +34,12 @@ export type {
     ContractDocumentationDefinition,
     ContractParentReference,
     ContractRelease,
+    CapabilityApi,
 } from "ulvia-sources/language/interfaces/ContractRelease";
 export {
     parseContractRelease,
     parseContractReleaseJson,
-} from "ulvia-sources/language/core/parsing/parseContractRelease";
+} from "ulvia-sources/language/core/parsing/releases/contract";
 export {
     resolveContract,
     effectiveLineageCapabilities,

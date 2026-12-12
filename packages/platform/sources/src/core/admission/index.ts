@@ -1,15 +1,23 @@
-import { exactReference, requirement, connectionRecord, normalizedConnection } from "./fields";
+import { exactReference, requirement } from "./fields";
+import { parseSourceApi } from "./api";
+import { parseSourceConnection } from "./connection";
 import { verifySourceLineage } from "./lineage";
-import { admitContractBundle, verifyStoredContractReleaseJson } from "@bernouy/ulvia-sources/language";
-import type { ContractBundleAsset, ContractRelease } from "@bernouy/ulvia-sources/language";
-import { canonicalizeIJson, parseStrictJson, deepFreeze } from "@bernouy/ulvia-sources/language/protocol";
-import { parseProviderManifest } from "@bernouy/ulvia-sources/execution";
+import { retainSourceAdmission } from "./registry";
+import type { ContractBundleAsset } from "ulvia-sources/language/core/admission/admitContractBundle";
+import { verifyFixtureAssets } from "ulvia-sources/language/core/admission/verifyFixtureAssets";
+import { contractAssetDefinitions } from "ulvia-sources/language/documentation/manifest";
+import { verifyDocumentation } from "ulvia-sources/language/documentation/verify";
+import { canonicalizeIJson } from "ulvia-sources/language/core/protocol/canonical";
+import { parseStrictJson } from "ulvia-sources/language/core/protocol/json";
+import { deepFreeze } from "ulvia-sources/language/core/protocol/values";
+import { parseDateTime } from "ulvia-sources/execution/manifests/core/parsing/identifiers";
 import type { AdmittedSourceRelease, SourceReleaseReader } from "ulvia-sources/interfaces/SourceAdmission";
 import type { SourceRelease } from "ulvia-sources/interfaces/SourceRelease";
 import { sourceDigest } from "../canonical";
-import { assertSourceHostname, assertSourceOrigin } from "../hostname";
-import { retainSourceProjection, sourceExecutionProjection } from "../projections";
-import { retainSourceAdmission } from "./registry";
+import { assertSourceHostname } from "../hostname";
+import { retainSourceProjection } from "../projections";
+import { projectSourceExecution } from "../execution/projection";
+import { normalizeSourceRequirements, normalizeSourceDelegation } from "../execution/policy";
 
 const MAX_BYTES = 8 * 1024 * 1024;
 
@@ -21,7 +29,7 @@ export async function admitSourceRelease(
     return prepareSourceRelease(value, reader, assets);
 }
 
-/** Stored metadata verification does not hydrate separately retained document/fixture bytes. */
+/** Stored verification does not hydrate separately retained document/fixture bytes. */
 export async function prepareSourceRelease(
     value: unknown,
     reader: SourceReleaseReader,
@@ -54,7 +62,7 @@ export async function prepareSourceRelease(
         requires,
         delegation,
         extends: parent,
-        ...api
+        ...fields
     } = input;
     if (kind !== "source" || protocol !== "ulvia-source/v1" || typeof sourceId !== "string") {
         throw new TypeError("Invalid source release identity or protocol");
@@ -63,97 +71,42 @@ export async function prepareSourceRelease(
     if (!Array.isArray(requires)) {
         throw new TypeError("Source hostname and requirements must be explicit and canonical");
     }
-    let inheritance: ContractRelease["extends"];
-    if (parent !== undefined) {
-        const pin = exactReference(parent);
-        const inherited = await reader.get(pin.sourceId, pin.version);
-        if (!inherited || inherited.digest !== pin.digest) {
-            throw new TypeError("Exact parent source is unavailable");
-        }
-        const projected = sourceExecutionProjection(inherited).api;
-        inheritance = { contractId: pin.sourceId, version: pin.version, digest: projected.digest };
-    }
-    const apiValue = {
+    const api = parseSourceApi(fields, sourceId, parent !== undefined);
+    const normalizedConnection = parseSourceConnection(connection, hostname as string);
+    const normalizedDelegation = normalizeSourceDelegation(delegation as SourceRelease["delegation"]);
+    const release: SourceRelease = deepFreeze({
         ...api,
-        kind: "contract",
-        protocol: "ulvia-provider/v1",
-        contractId: sourceId,
-        ...(inheritance ? { extends: inheritance } : {}),
-    };
-    const apiJson = canonicalizeIJson(apiValue);
-    const admittedApi = capturedAssets
-        ? await admitContractBundle(apiValue, capturedAssets)
-        : await verifyStoredContractReleaseJson(apiJson, await sourceDigest(apiJson));
-    await verifySourceLineage(admittedApi, reader);
-    const requirements = requires.map(requirement);
-    const provider = parseProviderManifest({
-        ...(connectionRecord(connection) ?? {
-            buildVersionRange: ">=1.0.0",
-            configuration: { type: "object", properties: {}, required: [] },
-            credentialSlots: [],
-            endpoint: { allowedOrigins: [`https://${hostname}`] },
-        }),
-        kind: "provider-manifest",
-        protocol: "ulvia-provider/v1",
-        schemaDialect: "ulvia-schema/v1",
-        providerId: sourceId,
-        name: admittedApi.release.name,
-        version: admittedApi.release.version,
-        provenance: { publisherId: admittedApi.release.publisherId, publishedAt },
-        requires: requirements.map(({ sourceId: contractId, ...rest }) => ({ ...rest, contractId })),
-        implementations: [
-            {
-                contractId: sourceId,
-                version: admittedApi.release.version,
-                digest: admittedApi.digest,
-                requires: [],
-                ...(delegation ? { delegation } : {}),
-            },
-        ],
-    });
-    for (const origin of provider.endpoint.allowedOrigins) {
-        assertSourceOrigin(origin, hostname as string);
-    }
-    const {
-        contractId: _id,
-        kind: _kind,
-        protocol: _protocol,
-        extends: _parent,
-        ...normalizedApi
-    } = admittedApi.release;
-    const release: SourceRelease = {
-        ...normalizedApi,
         kind: "source",
         protocol: "ulvia-source/v1",
         sourceId,
         hostname: hostname as string,
-        publishedAt: provider.provenance.publishedAt,
-        requires: provider.requires.map(({ contractId: sourceId, ...rest }) => ({ ...rest, sourceId })),
-        ...(parent ? { extends: exactReference(parent) } : {}),
-        ...(connection ? { connection: normalizedConnection(provider) } : {}),
-        ...(delegation ? { delegation: provider.implementations[0]!.delegation } : {}),
-    };
+        publishedAt: parseDateTime(publishedAt, "$.publishedAt"),
+        requires: normalizeSourceRequirements(requires.map(requirement)),
+        ...(parent === undefined ? {} : { extends: exactReference(parent) }),
+        ...(normalizedConnection ? { connection: normalizedConnection } : {}),
+        ...(normalizedDelegation ? { delegation: normalizedDelegation } : {}),
+    });
+    const parents = await verifySourceLineage(release, reader);
+    const verified = capturedAssets
+        ? await verifyFixtureAssets(contractAssetDefinitions(api), capturedAssets)
+        : undefined;
+    const documents = verified?.filter((asset) => asset.id.startsWith("docs/"));
+    if (documents) {
+        await verifyDocumentation(api, documents);
+    }
     const canonicalJson = canonicalizeIJson(release);
-    const digest = await sourceDigest(canonicalJson);
+    if (new TextEncoder().encode(canonicalJson).byteLength > MAX_BYTES) {
+        throw new TypeError("Canonical Source release exceeds its byte limit");
+    }
     const admission: AdmittedSourceRelease = deepFreeze({
         kind: "admitted-source-release",
         release,
         canonicalJson,
-        digest,
-        fixtureAssets: admittedApi.fixtureAssets,
-        documentationAssets: admittedApi.documentationAssets,
-    });
-    retainSourceProjection(admission, {
-        api: admittedApi,
-        ...(connection
-            ? {
-                  provider: parseProviderManifest({
-                      ...provider,
-                      source: { sourceId, version: release.version, digest, hostname },
-                  }),
-              }
-            : {}),
+        digest: await sourceDigest(canonicalJson),
+        fixtureAssets: verified?.filter((asset) => !asset.id.startsWith("docs/")),
+        documentationAssets: documents,
     });
     retainSourceAdmission(admission);
+    retainSourceProjection(admission, () => projectSourceExecution(admission, parents[0]));
     return admission;
 }

@@ -1,5 +1,5 @@
 import { compareSemVer } from "@bernouy/ulvia-sources/language/compatibility";
-import { sourceExecutionProjection } from "@bernouy/ulvia-sources/execution";
+import { assertAdmittedSource } from "@bernouy/ulvia-sources";
 import { admitSourceReleaseJson } from "@bernouy/ulvia-sources";
 import type { AdmittedSourceRelease } from "@bernouy/ulvia-sources";
 import { satisfiesVersionRange, parseVersionRange } from "@bernouy/ulvia-sources/execution";
@@ -14,7 +14,7 @@ export async function planSourcePublications(catalogue: SourceCatalogue, candida
     const ordered = [...candidates].sort((a, b) => compareSemVer(a.release.version, b.release.version));
     const pending = new Map<string, AdmittedSourceRelease>();
     for (const candidate of ordered) {
-        sourceExecutionProjection(candidate);
+        assertAdmittedSource(candidate);
         const key = sourceCoordinate(candidate);
         if (pending.has(key)) {
             throw new TypeError("Duplicate source publication coordinate");

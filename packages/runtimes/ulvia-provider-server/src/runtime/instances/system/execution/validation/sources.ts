@@ -20,7 +20,7 @@ export async function assertInstalledSources(
     for (const pin of plan.sources!) {
         support.assertSource(pin, "persisted system plan");
         const source = await catalogue.get(pin.sourceId, pin.version);
-        const api = source ? sourceExecutionProjection(source).api : null;
+        const api = source ? (await sourceExecutionProjection(source)).api : null;
         if (
             !source?.release.connection ||
             source.digest !== pin.digest ||

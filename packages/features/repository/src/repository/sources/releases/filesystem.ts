@@ -39,7 +39,7 @@ export class LocalSourceReleases implements SourceCatalogue {
     async findByApiDigest(digest: string) {
         const pin = await sourceDigestCoordinate(this.root, digest, true);
         const source = pin ? await this.get(pin.sourceId, pin.version) : null;
-        if (source && sourceExecutionProjection(source).api.digest !== digest) {
+        if (source && (await sourceExecutionProjection(source)).api.digest !== digest) {
             throw new TypeError("Source API index disagrees with its admission");
         }
         return source;

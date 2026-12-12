@@ -1,13 +1,15 @@
 import { ReleaseValidationError } from "../protocol/errors";
 import { deepFreeze } from "../protocol/values";
-import type { ContractRelease } from "../../interfaces/ContractRelease";
+import type { CapabilityApi } from "../../interfaces/ContractRelease";
 import type { CompiledCapabilityBinding } from "../../interfaces/HttpBinding";
 import { compileHttpBinding } from "./http/compile";
 import { pathTemplatesOverlap } from "./pathTemplate";
 
 import { capabilityBindings } from "./definitions";
 
-export function compileContractBindings(release: ContractRelease): readonly CompiledCapabilityBinding[] {
+export function compileContractBindings(
+    release: Pick<CapabilityApi, "capabilities">,
+): readonly CompiledCapabilityBinding[] {
     const toolNames = new Set<string>();
     const compiled = release.capabilities.flatMap((capability) =>
         capabilityBindings(capability).flatMap((definition) => {

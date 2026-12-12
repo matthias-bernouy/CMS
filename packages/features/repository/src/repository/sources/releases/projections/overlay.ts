@@ -1,4 +1,5 @@
 import { sha256Digest } from "@bernouy/binary-media";
+import { assertAdmittedSource } from "@bernouy/ulvia-sources";
 import { sourceExecutionProjection } from "@bernouy/ulvia-sources/execution";
 import type { AdmittedSourceRelease } from "@bernouy/ulvia-sources";
 import type { SourceCatalogue } from "../interfaces";
@@ -9,16 +10,21 @@ import { sourceCoordinate } from "../evolution";
 export function sourceApiCandidates(base: SourceCatalogue, candidates: readonly AdmittedSourceRelease[]) {
     const values = new Map(
         candidates.map((source) => {
-            sourceExecutionProjection(source);
+            assertAdmittedSource(source);
             return [sourceCoordinate(source), source] as const;
         }),
     );
     const overlay: SourceCatalogue = {
         ...(base.isAvailable ? { isAvailable: (id: string, version: string) => base.isAvailable!(id, version) } : {}),
         get: async (id, version) => values.get(`${id}\0${version}`) ?? base.get(id, version),
-        findByApiDigest: async (digest) =>
-            candidates.find((source) => sourceExecutionProjection(source).api.digest === digest) ??
-            base.findByApiDigest(digest),
+        findByApiDigest: async (digest) => {
+            for (const source of candidates) {
+                if ((await sourceExecutionProjection(source)).api.digest === digest) {
+                    return source;
+                }
+            }
+            return base.findByApiDigest(digest);
+        },
         revision: async () =>
             sha256Digest(
                 new TextEncoder().encode(

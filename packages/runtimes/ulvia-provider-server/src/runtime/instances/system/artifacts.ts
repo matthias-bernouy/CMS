@@ -41,6 +41,12 @@ export async function loadSystemArtifacts(providers: ProviderRepositorySource): 
     if (manifest.digest !== manifestEntry.digest) {
         throw new Error("System manifest digest mismatch");
     }
+    const sourceViews = await Promise.all(
+        sources.map(async (source) => ({
+            source,
+            api: (await sourceExecutionProjection(source)).api,
+        })),
+    );
     return Object.freeze({
         manifest: manifest.manifest,
         sources,
@@ -48,9 +54,7 @@ export async function loadSystemArtifacts(providers: ProviderRepositorySource): 
             format: "ulvia-source/v1" as const,
             sources: Object.freeze(
                 admissions.map((api) => {
-                    const source = sources.find(
-                        (candidate) => sourceExecutionProjection(candidate).api.digest === api.digest,
-                    );
+                    const source = sourceViews.find((candidate) => candidate.api.digest === api.digest)?.source;
                     if (!source?.release.connection) {
                         throw new Error("System API is not backed by one executable source");
                     }

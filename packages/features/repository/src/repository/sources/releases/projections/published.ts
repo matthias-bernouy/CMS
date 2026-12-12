@@ -151,7 +151,7 @@ export class PublishedSourceRepository implements ProviderRepositorySource {
     }
 }
 async function view(source: AdmittedSourceRelease, kind: RepositoryArtifactKind) {
-    const projection = sourceExecutionProjection(source);
+    const projection = await sourceExecutionProjection(source);
     if (kind === "contract") {
         return projection.api;
     }

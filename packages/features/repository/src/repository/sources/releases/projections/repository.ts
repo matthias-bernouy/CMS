@@ -55,7 +55,7 @@ export class SourceExecutionRepository implements ProviderRepositorySource {
                 throw new TypeError("Cyclic source execution metadata");
             }
             const source = pending.splice(index, 1)[0]!;
-            const api = sourceExecutionProjection(source).api;
+            const api = (await sourceExecutionProjection(source)).api;
             await catalogue.restore(api.canonicalJson, api.digest, source.release.publishedAt);
         }
         const manifest = await admitProviderManifestJson(await this.hostMetadata(), catalogue);
@@ -63,7 +63,7 @@ export class SourceExecutionRepository implements ProviderRepositorySource {
             const source = sources.find(
                 ({ release }) => release.sourceId === claim.contractId && release.version === claim.version,
             );
-            if (!source?.release.connection || sourceExecutionProjection(source).api.digest !== claim.digest) {
+            if (!source?.release.connection || (await sourceExecutionProjection(source)).api.digest !== claim.digest) {
                 throw new TypeError("Image host claims an unsupported source");
             }
         }
@@ -117,15 +117,17 @@ export class SourceExecutionRepository implements ProviderRepositorySource {
         if (kind !== "contract") {
             throw new TypeError("Unknown private execution projection");
         }
-        return sources.map((source) => ({
-            repositoryId: this.id,
-            kind,
-            publisherId: source.release.publisherId,
-            id: source.release.sourceId,
-            version: source.release.version,
-            digest: sourceExecutionProjection(source).api.digest,
-            name: source.release.name,
-        }));
+        return Promise.all(
+            sources.map(async (source) => ({
+                repositoryId: this.id,
+                kind,
+                publisherId: source.release.publisherId,
+                id: source.release.sourceId,
+                version: source.release.version,
+                digest: (await sourceExecutionProjection(source)).api.digest,
+                name: source.release.name,
+            })),
+        );
     }
 
     async get(reference: RepositoryArtifactReference): Promise<Uint8Array> {
@@ -147,7 +149,7 @@ export class SourceExecutionRepository implements ProviderRepositorySource {
                 release.version === reference.version &&
                 release.publisherId === reference.publisherId,
         );
-        const api = source ? sourceExecutionProjection(source).api : null;
+        const api = source ? (await sourceExecutionProjection(source)).api : null;
         if (reference.kind !== "contract" || !api || api.digest !== reference.digest) {
             throw new TypeError("Source execution reference mismatch");
         }

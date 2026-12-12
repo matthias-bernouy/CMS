@@ -1,14 +1,13 @@
-import { compareContractReleases } from "@bernouy/ulvia-sources/language/compatibility";
+import { compareCapabilityApis } from "ulvia-sources/language/core/compatibility/compareContractReleases";
 import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import type { AdmittedSourceRelease } from "ulvia-sources/interfaces/SourceAdmission";
-import { sourceExecutionProjection } from "./projections";
 
 /** API compatibility and administrative changes remain independently reviewable. */
 export function compareSourceReleases(previous: AdmittedSourceRelease, next: AdmittedSourceRelease) {
     return Object.freeze({
-        api: compareContractReleases(
-            sourceExecutionProjection(previous).api.release,
-            sourceExecutionProjection(next).api.release,
+        api: compareCapabilityApis(
+            { ...previous.release, identity: previous.release.sourceId, parent: previous.release.extends },
+            { ...next.release, identity: next.release.sourceId, parent: next.release.extends },
         ),
         hostnameChanged: previous.release.hostname !== next.release.hostname,
         connectionChanged:

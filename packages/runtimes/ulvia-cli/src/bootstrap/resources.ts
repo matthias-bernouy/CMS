@@ -13,7 +13,7 @@ export async function prepareOfficialResources(): Promise<readonly PreparedResou
     const catalogue = new InMemoryReleaseCatalogue();
     const resources: PreparedResource[] = [];
     for (const source of sources) {
-        const api = sourceExecutionProjection(source).api;
+        const api = (await sourceExecutionProjection(source)).api;
         await catalogue.restore(api.canonicalJson, api.digest, source.release.publishedAt);
         resources.push({ kind: "source", admission: source });
     }

@@ -35,8 +35,8 @@ export class SourceApiCatalogue implements ReleaseCatalogue {
         const source = await this.sources.get(api.release.contractId, api.release.version);
         if (
             !source ||
-            sourceExecutionProjection(source).api.canonicalJson !== api.canonicalJson ||
-            sourceExecutionProjection(source).api.digest !== api.digest
+            (await sourceExecutionProjection(source)).api.canonicalJson !== api.canonicalJson ||
+            (await sourceExecutionProjection(source)).api.digest !== api.digest
         ) {
             throw new TypeError("Publish the complete admitted Source before importing its execution view");
         }
@@ -47,7 +47,7 @@ export class SourceApiCatalogue implements ReleaseCatalogue {
             !this.sources.isAvailable ||
             (await this.sources.isAvailable(source.release.sourceId, source.release.version));
         return Object.freeze({
-            ...record(source),
+            ...(await record(source)),
             ...(!available ? { yank: { reason: "Source is withdrawn from new selections" } } : {}),
         });
     }
@@ -62,6 +62,9 @@ export class SourceApiCatalogue implements ReleaseCatalogue {
         throw new TypeError("Execution projections cannot mutate Source metadata");
     }
 }
-function record(source: AdmittedSourceRelease) {
-    return Object.freeze({ admission: sourceExecutionProjection(source).api, publishedAt: source.release.publishedAt });
+async function record(source: AdmittedSourceRelease) {
+    return Object.freeze({
+        admission: (await sourceExecutionProjection(source)).api,
+        publishedAt: source.release.publishedAt,
+    });
 }

@@ -5,7 +5,7 @@ import { deepFreeze } from "../protocol/values";
 import type { ContractRelease } from "../../interfaces/ContractRelease";
 import type { CompiledCapabilityBinding } from "../../interfaces/HttpBinding";
 import { compileContractBindings } from "../bindings/compileContractBindings";
-import { parseContractRelease } from "../parsing/parseContractRelease";
+import { parseContractRelease } from "../parsing/releases/contract";
 
 export interface PreparedContractRelease {
     readonly bindings: readonly CompiledCapabilityBinding[];

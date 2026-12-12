@@ -67,22 +67,26 @@ export interface ProviderRecoveryPolicy {
     readonly restore: boolean;
 }
 
-export interface ProviderManifest {
-    /** Private execution projection pinned to its complete canonical Source artifact. */
-    readonly source?: Readonly<{ sourceId: string; version: string; digest: ReleaseDigest; hostname: string }>;
+/** Connection policy shared by executable Source descriptions. */
+export interface ConnectionPolicy {
     readonly buildVersionRange: VersionRange;
     readonly configuration: UlviaObjectSchema;
     readonly credentialSlots: readonly ProviderCredentialSlot[];
     readonly dataPolicy?: ProviderDataPolicy;
     readonly endpoint: ProviderEndpointPolicy;
+    readonly links?: ProviderManifestLinks;
+    readonly recovery?: ProviderRecoveryPolicy;
+}
+
+export interface ProviderManifest extends ConnectionPolicy {
+    /** Private execution projection pinned to its complete canonical Source artifact. */
+    readonly source?: Readonly<{ sourceId: string; version: string; digest: ReleaseDigest; hostname: string }>;
     readonly implementations: readonly ProviderContractImplementation[];
     readonly kind: "provider-manifest";
-    readonly links?: ProviderManifestLinks;
     readonly name: string;
     readonly protocol: "ulvia-provider/v1";
     readonly provenance: ProviderManifestProvenance;
     readonly providerId: string;
-    readonly recovery?: ProviderRecoveryPolicy;
     readonly requires: readonly ProviderCapabilityRequirement[];
     readonly schemaDialect: "ulvia-schema/v1";
     readonly version: string;

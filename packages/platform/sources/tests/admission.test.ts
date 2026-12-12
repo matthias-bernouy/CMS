@@ -11,7 +11,7 @@ test("one immutable source contains its API, connection and requirements with ve
     expect(source.canonicalJson).not.toContain('"contractId"');
     const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(source.canonicalJson)));
     expect(source.digest).toBe(`sha256:${Array.from(hash, (byte) => byte.toString(16).padStart(2, "0")).join("")}`);
-    const { api, provider } = sourceExecutionProjection(source);
+    const { api, provider } = await sourceExecutionProjection(source);
     expect(api.release.contractId).toBe(source.release.sourceId);
     expect(provider?.providerId).toBe(source.release.sourceId);
     expect(provider?.source?.digest).toBe(source.digest);
@@ -63,8 +63,8 @@ test("pins the exact parent source while preserving its API lineage digest", asy
     };
     await expect(admitSourceRelease(child, emptyReader)).rejects.toThrow("parent source");
     const admitted = await admitSourceRelease(child, { get: async () => parent });
-    expect(sourceExecutionProjection(admitted).api.release.extends?.digest).toBe(
-        sourceExecutionProjection(parent).api.digest,
+    expect((await sourceExecutionProjection(admitted)).api.release.extends?.digest).toBe(
+        (await sourceExecutionProjection(parent)).api.digest,
     );
     await expect(
         admitSourceRelease(
@@ -80,5 +80,7 @@ test("an external hostname remains part of the immutable source identity metadat
     expect(admitted.release.hostname).toBe(description.hostname);
     const internal = await admitSourceRelease(await sourceFixture(), emptyReader);
     expect(admitted.digest).not.toBe(internal.digest);
-    expect(sourceExecutionProjection(admitted).api.digest).toBe(sourceExecutionProjection(internal).api.digest);
+    expect((await sourceExecutionProjection(admitted)).api.digest).toBe(
+        (await sourceExecutionProjection(internal)).api.digest,
+    );
 });

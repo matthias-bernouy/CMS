@@ -40,7 +40,7 @@ export async function writeExecutionSupport(
     }
     await writeFile(
         resolve(edge, "routing-contract.json"),
-        `${JSON.stringify({ ...routing, canonicalJson: sourceExecutionProjection(sources.find(({ release }) => release.sourceId === routing.contractId)!).api.canonicalJson }, null, 4)}\n`,
+        `${JSON.stringify({ ...routing, canonicalJson: (await sourceExecutionProjection(sources.find(({ release }) => release.sourceId === routing.contractId)!)).api.canonicalJson }, null, 4)}\n`,
     );
     await writeFile(
         resolve(source, "supported-releases.json"),

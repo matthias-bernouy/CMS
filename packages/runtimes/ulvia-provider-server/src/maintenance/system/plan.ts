@@ -20,7 +20,9 @@ import { inspectSystemConsumers } from "./consumers";
 
 async function systemRetirements(bootstrap: OfficialBootstrapSources, artifacts: LoadedSystemArtifacts) {
     if (bootstrap.providers.readSourceReleases) {
-        return prepareOfficialRetirements(artifacts.sources.map((source) => sourceExecutionProjection(source).api));
+        return prepareOfficialRetirements(
+            await Promise.all(artifacts.sources.map(async (source) => (await sourceExecutionProjection(source)).api)),
+        );
     }
     const entries = (await bootstrap.providers.list("contract")).filter(
         (entry) =>

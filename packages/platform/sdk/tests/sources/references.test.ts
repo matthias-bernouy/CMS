@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { defineSource, implementSource } from "@bernouy/ulvia-sdk";
-import { compileSource } from "@bernouy/ulvia-sdk/build";
+import { compileSource, compileSourceDescriptions } from "@bernouy/ulvia-sdk/build";
 import { notesSource } from "./support";
 
 const required = {
@@ -81,4 +81,13 @@ test("Source compilation rejects unknown delegation origins and mismatched code-
             implementation: { ...binding.implementation, delegation: { ...source.delegation, sources: ["*"] } },
         }),
     ).rejects.toThrow("disagrees with its code-owned implementation");
+});
+
+test("description compilation deduplicates identical coordinates and refuses conflicting connection policy", async () => {
+    const first = notesSource("https://first.example.com");
+    const same = notesSource("https://first.example.com");
+    expect(await compileSourceDescriptions([first, same])).toHaveLength(1);
+    await expect(compileSourceDescriptions([first, notesSource("https://second.example.com")])).rejects.toThrow(
+        "Conflicting immutable Source definitions",
+    );
 });

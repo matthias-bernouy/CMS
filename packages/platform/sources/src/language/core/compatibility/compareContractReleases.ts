@@ -2,7 +2,7 @@ import { compareEvents } from "../events/compare";
 import { DEFAULT_RELEASE_LIMITS, type ReleaseLimits } from "../protocol/limits";
 import { deepFreeze } from "../protocol/values";
 import { compileContractBindings } from "../bindings/compileContractBindings";
-import type { ContractRelease } from "../../interfaces/ContractRelease";
+import type { ContractRelease, CapabilityApi } from "../../interfaces/ContractRelease";
 import { compareCapability } from "./capability/compare";
 import {
     isSemVerPrerelease,
@@ -52,17 +52,34 @@ export function compareContractReleases(
     next: ContractRelease,
     limits: Readonly<ReleaseLimits> = DEFAULT_RELEASE_LIMITS,
 ): ContractCompatibilityReport {
+    return compareCapabilityApis(
+        { ...previous, identity: previous.contractId, parent: previous.extends },
+        { ...next, identity: next.contractId, parent: next.extends },
+        limits,
+    );
+}
+
+interface CapabilityApiVersion extends Pick<CapabilityApi, "capabilities" | "events" | "publisherId" | "version"> {
+    readonly identity: string;
+    readonly parent?: unknown;
+}
+
+export function compareCapabilityApis(
+    previous: CapabilityApiVersion,
+    next: CapabilityApiVersion,
+    limits: Readonly<ReleaseLimits> = DEFAULT_RELEASE_LIMITS,
+): ContractCompatibilityReport {
     compileContractBindings(previous);
     compileContractBindings(next);
     const issues: CompatibilityIssue[] = [];
     let requiredBump: VersionBump = "patch";
-    if (previous.contractId !== next.contractId) {
+    if (previous.identity !== next.identity) {
         issues.push({ code: "contract_id_changed", message: "contract IDs must match" });
     }
     if (previous.publisherId !== next.publisherId) {
         issues.push({ code: "publisher_changed", message: "publisher ownership cannot change between releases" });
     }
-    if (JSON.stringify(previous.extends) !== JSON.stringify(next.extends)) {
+    if (JSON.stringify(previous.parent) !== JSON.stringify(next.parent)) {
         requiredBump = "major";
         issues.push({
             code: "parent_changed",
@@ -142,7 +159,7 @@ export function compareContractReleases(
         validEvolution: !issues.some((issue) => invalidCodes.has(issue.code)),
         consumerCompatible:
             requiredBump !== "major" &&
-            previous.contractId === next.contractId &&
+            previous.identity === next.identity &&
             previous.publisherId === next.publisherId,
         declaredBump,
         requiredBump,

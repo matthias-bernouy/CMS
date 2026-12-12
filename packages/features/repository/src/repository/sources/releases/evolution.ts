@@ -11,10 +11,12 @@ export async function assertSourceEvolution(
     candidate: AdmittedSourceRelease,
     reader: SourceReleaseReader,
 ): Promise<void> {
-    const records = previous.map((source) => ({
-        admission: sourceExecutionProjection(source).api,
-        publishedAt: source.release.publishedAt,
-    }));
+    const records = await Promise.all(
+        previous.map(async (source) => ({
+            admission: (await sourceExecutionProjection(source)).api,
+            publishedAt: source.release.publishedAt,
+        })),
+    );
     const ancestry = new Map([...previous, candidate].map((source) => [source.digest, source]));
     for (const source of [...ancestry.values()]) {
         let pin = source.release.extends;
@@ -35,13 +37,15 @@ export async function assertSourceEvolution(
         }
     }
     verifyEvolution(
-        sourceExecutionProjection(candidate).api.release,
+        (await sourceExecutionProjection(candidate)).api.release,
         records,
         DEFAULT_RELEASE_LIMITS,
-        [...ancestry.values()].map((source) => ({
-            admission: sourceExecutionProjection(source).api,
-            publishedAt: source.release.publishedAt,
-        })),
+        await Promise.all(
+            [...ancestry.values()].map(async (source) => ({
+                admission: (await sourceExecutionProjection(source)).api,
+                publishedAt: source.release.publishedAt,
+            })),
+        ),
     );
     const versions = [...previous, candidate].sort((a, b) => compareSemVer(a.release.version, b.release.version));
     const index = versions.indexOf(candidate);

@@ -29,7 +29,7 @@ const releases = await Promise.all(
                 .text()
                 .then((text) => text.trim()),
         );
-        const admission = sourceExecutionProjection(source).api;
+        const admission = (await sourceExecutionProjection(source)).api;
         paths.set(admission.digest, dirname(resolve(root, path)));
         return admission;
     }),

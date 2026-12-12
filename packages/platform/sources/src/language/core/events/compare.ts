@@ -1,5 +1,5 @@
 import type { ContractEventDefinition } from "ulvia-sources/language/interfaces/ContractEvent";
-import type { ContractRelease } from "ulvia-sources/language/interfaces/ContractRelease";
+import type { CapabilityApi } from "ulvia-sources/language/interfaces/ContractRelease";
 import type { CompatibilityIssue } from "ulvia-sources/language/core/compatibility/compareContractReleases";
 import type { UlviaSchema } from "ulvia-sources/language/interfaces/UlviaSchema";
 import { canonicalizeIJson } from "ulvia-sources/language/core/protocol/canonical";
@@ -41,8 +41,8 @@ export function compareEvent(
 }
 
 export function compareEvents(
-    before: ContractRelease,
-    after: ContractRelease,
+    before: Pick<CapabilityApi, "events">,
+    after: Pick<CapabilityApi, "events">,
     maxDepth: number,
 ): readonly CompatibilityIssue[] {
     const previous = new Map((before.events ?? []).map((event) => [event.id, event]));

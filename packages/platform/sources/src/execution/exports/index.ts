@@ -25,6 +25,7 @@ export type {
     ProviderDataPolicy,
     ProviderEndpointPolicy,
     ProviderManifest,
+    ConnectionPolicy,
     ProviderManifestLinks,
     ProviderManifestProvenance,
     ProviderRecoveryPolicy,

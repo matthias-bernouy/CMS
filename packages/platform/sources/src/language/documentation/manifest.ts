@@ -1,4 +1,4 @@
-import type { ContractRelease } from "../interfaces/ContractRelease";
+import type { CapabilityApi } from "../interfaces/ContractRelease";
 import { isSha256Digest } from "@bernouy/binary-media";
 import { ReleaseValidationError } from "../core/protocol/errors";
 import {
@@ -28,7 +28,7 @@ export function documentationPath(value: unknown): string {
     return value;
 }
 
-export function parseDocumentation(value: unknown): ContractRelease["documentation"] {
+export function parseDocumentation(value: unknown): CapabilityApi["documentation"] {
     if (value === undefined) {
         return undefined;
     }
@@ -73,7 +73,7 @@ export function parseDocumentationReferences(value: unknown): readonly string[] 
     return paths;
 }
 
-export function contractAssetDefinitions(release: ContractRelease) {
+export function contractAssetDefinitions(release: CapabilityApi) {
     return [
         ...(release.fixtureAssets ?? []),
         ...(release.documentation ?? []).map((doc) => ({

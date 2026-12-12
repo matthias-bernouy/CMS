@@ -42,7 +42,7 @@ export async function bootstrapOfficialRepository(
         for (const path of value.sources) {
             const { admission } = await prepareSourceResource(join(root, dirname(path)), sources);
             await sources.publish(admission);
-            const api = sourceExecutionProjection(admission).api;
+            const api = (await sourceExecutionProjection(admission)).api;
             await catalogue.restore(api.canonicalJson, api.digest, admission.release.publishedAt);
         }
         const files = new LocalArtifactFiles(repositoryRoot);

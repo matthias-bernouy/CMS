@@ -1,5 +1,5 @@
-import type { ProviderManifest } from "@bernouy/ulvia-sources/execution";
-import type { SourceRelease, SourceRequirement, SourceReference } from "ulvia-sources/interfaces/SourceRelease";
+import type { SourceRequirement, SourceReference } from "ulvia-sources/interfaces/SourceRelease";
+import { parseResourceIdentifier, parseSemVer } from "ulvia-sources/language/core/parsing/identifiers";
 
 function record(value: unknown, name: string, optional = false): Record<string, unknown> | undefined {
     if (optional && value === undefined) {
@@ -22,7 +22,11 @@ export function exactReference(value: unknown): SourceReference {
     ) {
         throw new TypeError("Invalid exact source reference");
     }
-    return input as unknown as SourceReference;
+    return {
+        sourceId: parseResourceIdentifier(input.sourceId, "$.extends.sourceId"),
+        version: parseSemVer(input.version, "$.extends.version"),
+        digest: input.digest as SourceReference["digest"],
+    };
 }
 
 export function requirement(value: unknown): SourceRequirement {
@@ -48,17 +52,4 @@ export function connectionRecord(value: unknown): Record<string, unknown> | unde
         throw new TypeError("Invalid source connection fields");
     }
     return input;
-}
-
-export function normalizedConnection(provider: ProviderManifest): NonNullable<SourceRelease["connection"]> {
-    const { buildVersionRange, configuration, credentialSlots, endpoint, links, dataPolicy, recovery } = provider;
-    return {
-        buildVersionRange,
-        configuration,
-        credentialSlots,
-        endpoint,
-        ...(links ? { links } : {}),
-        ...(dataPolicy ? { dataPolicy } : {}),
-        ...(recovery ? { recovery } : {}),
-    };
 }

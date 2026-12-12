@@ -7,7 +7,7 @@ import { buildCatalogue } from "../../src/compiler/catalogue";
 /** Test-only bridge while Gateway route storage still uses the predecessor report model. */
 export async function sourceRouteBuild<Dependencies>(build: CompiledSource<Dependencies>) {
     const execution = sourceBuild(build);
-    const description = sourceExecutionProjection(build.source).provider;
+    const description = (await sourceExecutionProjection(build.source)).provider;
     if (!description) {
         throw new TypeError("Executable Source connection policy is required");
     }

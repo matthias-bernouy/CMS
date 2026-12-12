@@ -12,11 +12,14 @@ export class InMemorySourceCatalogue implements SourceCatalogue {
         return JSON.stringify([...this.releases.values()].map(({ digest }) => digest).sort());
     }
     async findByApiDigest(digest: string) {
-        return (
-            [...this.releases.values()].find((source) => sourceExecutionProjection(source).api.digest === digest) ??
-            null
-        );
+        for (const source of this.releases.values()) {
+            if ((await sourceExecutionProjection(source)).api.digest === digest) {
+                return source;
+            }
+        }
+        return null;
     }
+
     async get(sourceId: string, version: string): Promise<AdmittedSourceRelease | null> {
         return this.releases.get(`${sourceId}\0${version}`) ?? null;
     }

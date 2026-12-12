@@ -31,10 +31,10 @@ export async function loadSourceImplementations<Dependencies>(
     }
     const build = await linkImplementations(
         captured,
-        sources.map((source) => sourceExecutionProjection(source).api),
+        await Promise.all(sources.map(async (source) => (await sourceExecutionProjection(source)).api)),
     );
-    const claims = artifact.implementations.map(
-        ({ sourceId: contractId, sourceDigest, apiDigest: digest, ...claim }) => {
+    const claims = await Promise.all(
+        artifact.implementations.map(async ({ sourceId: contractId, sourceDigest, apiDigest: digest, ...claim }) => {
             const source = sources.find(
                 ({ release }) => release.sourceId === contractId && release.version === claim.version,
             );
@@ -42,12 +42,12 @@ export async function loadSourceImplementations<Dependencies>(
                 !source ||
                 !source.release.connection ||
                 source.digest !== sourceDigest ||
-                sourceExecutionProjection(source).api.digest !== digest
+                (await sourceExecutionProjection(source)).api.digest !== digest
             ) {
                 throw new TypeError("Source runtime claims do not match exact verified declarations");
             }
             return { ...claim, contractId, digest };
-        },
+        }),
     );
     if (canonicalizeIJson(claims) !== canonicalizeIJson(build.implementations)) {
         throw new TypeError("Source runtime claims differ from captured executable support");

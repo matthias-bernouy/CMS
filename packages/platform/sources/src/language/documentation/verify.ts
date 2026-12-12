@@ -1,10 +1,10 @@
-import type { ContractRelease } from "../interfaces/ContractRelease";
+import type { CapabilityApi } from "../interfaces/ContractRelease";
 import type { VerifiedFixtureAsset } from "../core/admission/admitContractRelease";
 import { ReleaseValidationError } from "../core/protocol/errors";
 import { parseDocumentationMarkdown } from "./markdown";
 
 export async function verifyDocumentation(
-    release: ContractRelease,
+    release: CapabilityApi,
     assets: readonly VerifiedFixtureAsset[],
 ): Promise<void> {
     const paths = new Set(release.documentation?.map((doc) => doc.path));

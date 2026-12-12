@@ -28,7 +28,7 @@ production deployment are separate operations requiring the exact release proof.
 | 1 | Model and migration constraints | Reviewed |
 | 2 | Official inventory and version constraints | Reviewed; production inventory remains a deployment preflight |
 | 3 | Consolidate Platform language/execution engines in Sources | Validated; native model removal continues in step 4 |
-| 4 | Source-native SDK and execution without mandatory projections | Runtime assembly validated; admission/Gateway projection removal pending |
+| 4 | Source-native SDK and execution without mandatory projections | Native admission/description compilation validated; runtime loading and Gateway model cleanup pending |
 | 5 | Source-only public APIs and current storage | Pending |
 | 6 | Stable namespace/Source DNS and external origins | Existing implementation; review in final model |
 | 7 | Explicit known-installation migration, including collection draft exports | Pending updated recipe |
@@ -89,3 +89,31 @@ candidate. Earlier integration evidence does not validate this new implementatio
   authorization, durable adapter preflight and borrowed resource ownership.
 - Internal admission/API projections and current grouped host descriptors still
   exist. This gate does not claim their removal, independent deployment or mTLS.
+
+## Native admission and description compilation evidence
+
+- Source releases use identity-independent capability/connection types. Admission
+  parses those fields directly, verifies exact native ancestors and assets, and
+  rejects inherited capability/event redeclarations, overlapping routes and unknown
+  delegation origins. Parent IDs and versions validate before any parent download.
+- `compileSourceDescriptions` snapshots metadata, Zod schemas, documents and fixture
+  bytes synchronously and emits canonical Sources directly. Conflicting immutable
+  coordinates refuse; identical coordinates deduplicate. No Contract/Provider
+  artifact is admitted to compile a description.
+- Native admission and description compilation each perform one Source hash for
+  the no-asset/no-parent control. Transitional Gateway views are explicitly lazy:
+  one additional API hash on first use, shared pending loads, no additional hashes
+  on warm use, failed-load cleanup and immutable results are regression-tested.
+  Cache ownership follows weak admitted-Source keys; each Source has at most one
+  pending view load. Native lineage retains its 24-node/32-MiB bound.
+- Runtime artifact creation snapshots caller arrays and code claims before awaits.
+  Live mutation after invocation cannot change the emitted support claims.
+- Shared-engine/caller acceptance: 860 passed, zero failed, 3,680 assertions.
+  The final focused run after the direct JSON delegation guard passed 292 tests
+  and 1,333 assertions. Static checks passed all ten stages.
+- Generated canonical descriptions and implementation pins still match the
+  integrated baseline. No separate performance measurement campaign was needed;
+  tests count hashes/ancestor reads and exercise cache ownership and refusal paths.
+- Normal Gateway execution/storage still consumes explicit transitional views.
+  Source-only public APIs, native installation/report state, independent deployment,
+  mTLS and the final candidate's native upgrade proof remain unfinished gates.

@@ -1,5 +1,5 @@
-import type { ContractRelease, ReleaseDigest } from "@bernouy/ulvia-sources/language";
-import type { ProviderManifest, ProviderDelegationPolicy } from "@bernouy/ulvia-sources/execution";
+import type { CapabilityApi, ReleaseDigest } from "@bernouy/ulvia-sources/language";
+import type { ConnectionPolicy, ProviderDelegationPolicy } from "@bernouy/ulvia-sources/execution";
 
 export interface SourceReference {
     readonly sourceId: string;
@@ -14,13 +14,10 @@ export interface SourceRequirement {
     readonly optional: boolean;
 }
 
-export type SourceConnection = Pick<
-    ProviderManifest,
-    "buildVersionRange" | "configuration" | "credentialSlots" | "endpoint" | "links" | "dataPolicy" | "recovery"
->;
+export type SourceConnection = ConnectionPolicy;
 
 /** One immutable public artifact; execution is supplied and approved separately. */
-export interface SourceRelease extends Omit<ContractRelease, "contractId" | "kind" | "protocol" | "extends"> {
+export interface SourceRelease extends CapabilityApi {
     readonly kind: "source";
     readonly protocol: "ulvia-source/v1";
     readonly sourceId: string;

@@ -35,7 +35,7 @@ test("runtime metadata is reproducible from SDK sources in an empty output tree 
     const catalogue = new InMemoryReleaseCatalogue();
     await publishContractSet(catalogue, compiled.contracts);
     const provider = await compileOfficialManifest(catalogue, compiled);
-    const runtimeArtifact = createSourceImplementationArtifact(compiled, await compileOfficialSources());
+    const runtimeArtifact = await createSourceImplementationArtifact(compiled, await compileOfficialSources());
     const routingContract = compiled.contracts.find(({ release }) => release.contractId === "ulvia/provider.routing")!;
     for (const [path, value] of [
         ["execution-host.json", provider.canonicalJson],

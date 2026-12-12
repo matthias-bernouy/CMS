@@ -48,5 +48,5 @@ test("Registry SDK generation pins the reviewed collection-lifecycle release dig
 async function api() {
     const bytes = Buffer.from((await readFile(compiled, "utf8")).trim());
     const source = await verifyStoredSourceReleaseJson(bytes, await sha256Digest(bytes), { get: async () => null });
-    return sourceExecutionProjection(source).api;
+    return (await sourceExecutionProjection(source)).api;
 }

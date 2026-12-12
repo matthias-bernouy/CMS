@@ -46,7 +46,7 @@ export async function buildOfficialBootstrapArtifacts(): Promise<OfficialBootstr
         }
     }
     return {
-        runtimeArtifact: createSourceImplementationArtifact(features, await compileOfficialSources()),
+        runtimeArtifact: await createSourceImplementationArtifact(features, await compileOfficialSources()),
         sources,
         workflows,
         sourceAssets,

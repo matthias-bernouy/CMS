@@ -1,3 +1,4 @@
+import { isVersionRangeSubset } from "@bernouy/ulvia-sources/language/compatibility";
 import {
     parseVersionRange as parseContractVersionRange,
     satisfiesVersionRange as satisfiesContractVersionRange,
@@ -34,4 +35,13 @@ export function satisfiesVersionRange(version: string, range: VersionRange): boo
     } catch (error) {
         return translateContractError(error);
     }
+}
+
+export function parseBuildVersionRange(value: unknown, path = "$.buildVersionRange"): VersionRange {
+    const range = parseVersionRange(value, path);
+    // This target is empty: stable versions start at 0.0.0 and prereleases require explicit opt-in.
+    if (isVersionRangeSubset(range, "<0.0.0")) {
+        throw new ProviderManifestValidationError("invalid_manifest", "must accept at least one build version", path);
+    }
+    return range;
 }

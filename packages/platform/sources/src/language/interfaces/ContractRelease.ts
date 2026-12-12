@@ -96,19 +96,23 @@ interface CapabilityCommon {
 
 export type CapabilityDefinition = CapabilityCommon & { readonly bindings: readonly CapabilityBinding[] };
 
-export interface ContractRelease {
+/** Shared capability language, independent from publication or installation identity. */
+export interface CapabilityApi {
     readonly documentation?: readonly ContractDocumentationDefinition[];
     readonly catalogue?: ContractCatalogueMetadata;
     readonly capabilities: readonly CapabilityDefinition[];
     readonly events?: readonly ContractEventDefinition[];
     readonly fixtureAssets?: readonly ContractFixtureAssetDefinition[];
-    readonly contractId: string;
     readonly description?: string;
-    readonly extends?: ContractParentReference;
-    readonly kind: "contract";
     readonly name: string;
-    readonly protocol: "ulvia-provider/v1";
     readonly publisherId: string;
     readonly schemaDialect: "ulvia-schema/v1";
     readonly version: string;
+}
+
+export interface ContractRelease extends CapabilityApi {
+    readonly extends?: ContractParentReference;
+    readonly contractId: string;
+    readonly kind: "contract";
+    readonly protocol: "ulvia-provider/v1";
 }

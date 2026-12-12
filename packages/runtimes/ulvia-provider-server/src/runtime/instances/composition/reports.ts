@@ -59,7 +59,7 @@ export async function sourceReport(
     if (!source || source.digest !== pin.digest) {
         throw new TypeError("Installed Source is unavailable");
     }
-    const { api, provider } = sourceExecutionProjection(source);
+    const { api, provider } = await sourceExecutionProjection(source);
     const implementation = report.implementations.find(
         (item) =>
             item.contractId === api.release.contractId &&

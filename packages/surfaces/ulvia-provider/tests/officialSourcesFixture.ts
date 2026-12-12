@@ -16,7 +16,7 @@ export function officialSnapshot() {
 }
 async function load() {
     const sources = await providers.readSourceReleases();
-    const contracts = sources.map((source) => sourceExecutionProjection(source).api);
+    const contracts = await Promise.all(sources.map(async (source) => (await sourceExecutionProjection(source)).api));
     const catalogue = new InMemoryReleaseCatalogue();
     await publishContractSet(catalogue, contracts);
     const manifest = await admitProviderManifestJson(await readFile(join(root, "execution-host.json")), catalogue);

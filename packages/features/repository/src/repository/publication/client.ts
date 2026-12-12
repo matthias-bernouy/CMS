@@ -123,13 +123,7 @@ export class RemoteRepositoryClient {
             return [];
         }
         const definitions = source
-            ? contractAssetDefinitions({
-                  ...source.release,
-                  contractId: source.release.sourceId,
-                  kind: "contract",
-                  protocol: "ulvia-provider/v1",
-                  extends: undefined,
-              })
+            ? contractAssetDefinitions(source.release)
             : coordinate.kind === "collection"
               ? parseCollectionReleaseJson(canonicalJson).assets
               : contractAssetDefinitions(parseContractReleaseJson(canonicalJson));

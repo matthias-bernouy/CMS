@@ -66,7 +66,10 @@ export async function previewSelection(
         }),
     );
     // Abstract APIs are required lineage metadata even when the host does not implement them directly.
-    admissions.push(...retirements, ...artifacts.sources.map((source) => sourceExecutionProjection(source).api));
+    admissions.push(
+        ...retirements,
+        ...(await Promise.all(artifacts.sources.map(async (source) => (await sourceExecutionProjection(source)).api))),
+    );
     const unique = new Map<string, (typeof admissions)[number]>();
     for (const admission of admissions) {
         const key = `${admission.release.contractId}@${admission.release.version}`;

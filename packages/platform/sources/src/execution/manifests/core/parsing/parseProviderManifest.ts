@@ -6,7 +6,6 @@ import {
     parseStrictJson,
     resourcePublisher,
 } from "@bernouy/ulvia-sources/language/protocol";
-import { isVersionRangeSubset } from "@bernouy/ulvia-sources/language/compatibility";
 import { translateContractError } from "../protocol/contractErrors";
 import { ProviderManifestValidationError } from "../protocol/errors";
 import {
@@ -15,11 +14,7 @@ import {
 } from "ulvia-sources/execution/manifests/core/protocol/limits";
 import { expectRecord, expectString, rejectUnknownKeys } from "../protocol/values";
 import type { ProviderManifest } from "../../interfaces/ProviderManifest";
-import {
-    parseVersionRange,
-    parseSemVer,
-    type VersionRange,
-} from "ulvia-sources/execution/manifests/core/versioning/versionRange";
+import { parseBuildVersionRange, parseSemVer } from "ulvia-sources/execution/manifests/core/versioning/versionRange";
 import { parseConfiguration } from "./parseConfiguration";
 import { parseEndpointPolicy } from "./parseEndpoint";
 import { parseResourceIdentifier } from "./identifiers";
@@ -115,16 +110,6 @@ export function parseProviderManifest(
     }
     assertCanonicalSize(manifest, limits);
     return deepFreeze(manifest) as ProviderManifest;
-}
-
-function parseBuildVersionRange(value: unknown): VersionRange {
-    const path = "$.buildVersionRange";
-    const range = parseVersionRange(value, path);
-    // This target is empty: stable versions start at 0.0.0 and prereleases require explicit opt-in.
-    if (isVersionRangeSubset(range, "<0.0.0")) {
-        throw new ProviderManifestValidationError("invalid_manifest", "must accept at least one build version", path);
-    }
-    return range;
 }
 
 function assertCanonicalSize(manifest: ProviderManifest, limits: Readonly<ProviderManifestLimits>): void {

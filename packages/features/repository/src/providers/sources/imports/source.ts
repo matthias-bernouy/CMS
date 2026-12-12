@@ -57,7 +57,10 @@ export async function importCanonicalSource(
                 release.version === manifest.source!.version &&
                 digest === manifest.source!.digest,
         );
-        if (!root || canonicalizeIJson(sourceExecutionProjection(root).provider) !== canonicalizeIJson(manifest)) {
+        if (
+            !root ||
+            canonicalizeIJson((await sourceExecutionProjection(root)).provider) !== canonicalizeIJson(manifest)
+        ) {
             throw new TypeError("Connection policy differs from its pinned canonical Source");
         }
         const existing = await manifests.get(manifest.providerId, manifest.version);

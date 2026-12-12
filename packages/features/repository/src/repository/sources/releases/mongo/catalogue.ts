@@ -39,7 +39,7 @@ export class MongoSourceCatalogue implements SourceCatalogue {
     async findByApiDigest(digest: string) {
         const row = await this.artifacts.findOne({ apiDigest: digest });
         const source = row ? await this.get(row.sourceId, row.version) : null;
-        return source && sourceExecutionProjection(source).api.digest === digest ? source : null;
+        return source && (await sourceExecutionProjection(source)).api.digest === digest ? source : null;
     }
     async init(): Promise<void> {
         await this.artifacts.createIndex({ apiDigest: 1 }, { unique: true });
@@ -104,7 +104,7 @@ export class MongoSourceCatalogue implements SourceCatalogue {
             await this.assets.store(source);
             const artifact = {
                 canonicalJson: source.canonicalJson,
-                apiDigest: sourceExecutionProjection(source).api.digest,
+                apiDigest: (await sourceExecutionProjection(source)).api.digest,
                 sourceId,
                 version,
             };

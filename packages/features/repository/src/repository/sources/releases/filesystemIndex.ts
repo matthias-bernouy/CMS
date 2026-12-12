@@ -66,7 +66,7 @@ export async function indexSource(root: string, source: AdmittedSourceRelease): 
     await writeImmutableFile(path, bytes, "Source digest index is inconsistent");
     await ensureDurableDirectory(join(root, "source-api-index"), root);
     await writeImmutableFile(
-        indexPath(root, sourceExecutionProjection(source).api.digest, true),
+        indexPath(root, (await sourceExecutionProjection(source)).api.digest, true),
         bytes,
         "Source API index is inconsistent",
     );
