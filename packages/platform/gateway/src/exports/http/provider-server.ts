@@ -11,6 +11,7 @@ export {
 export { createProviderContractRelay } from "cms-gateway/provider/server/transport/relay";
 export { providerInvocationContext } from "cms-gateway/provider/server/transport/context";
 export { executionPrincipal } from "cms-gateway/provider/server/dispatch/principal";
+export { withoutSourceDelegationLease } from "cms-gateway/provider/server/dispatch/durable";
 export { decodeProviderContractInput } from "cms-gateway/provider/server/transport/input";
 
 export { createProviderHandler, type ProviderHandlerOptions } from "cms-gateway/provider/server/handler";

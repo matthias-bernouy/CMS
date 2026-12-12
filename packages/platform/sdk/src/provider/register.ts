@@ -8,7 +8,7 @@ import type {
 } from "@bernouy/cms-gateway/provider/server";
 import type { ProviderInvocationClaims } from "@bernouy/cms-gateway/protocol";
 import type { CompiledImplementations } from "ulvia-sdk/interfaces/providers";
-import type { ProviderRegistrationOptions } from "ulvia-sdk/interfaces/runtime";
+import type { ProviderRegistrationOptions, StoredOperationAuthorization } from "ulvia-sdk/interfaces/runtime";
 import { selectImplementations } from "ulvia-sdk/provider/selection";
 import { bindHandler } from "ulvia-sdk/provider/execution/handlers";
 
@@ -21,6 +21,7 @@ export function registerProviderHandlers<Dependencies>(
     dependencies: Dependencies,
     options: ProviderRegistrationOptions,
     verifiedClaims?: (context: ProviderCapabilityInvocationContext) => RoutingClaims,
+    authorizeStoredOperation?: StoredOperationAuthorization,
 ): void {
     const { plan, contracts } = selectImplementations(build, options.implementations);
     const adapter = options.operations;
@@ -102,7 +103,16 @@ export function registerProviderHandlers<Dependencies>(
         entries,
         handlers: entries.map((entry) => ({
             entry,
-            ...bindHandler(entry, dependencies, routes, claimsFor, snapshot, snapshot.providerId, storedClaimsFor),
+            ...bindHandler(
+                entry,
+                dependencies,
+                routes,
+                claimsFor,
+                snapshot,
+                snapshot.providerId,
+                storedClaimsFor,
+                authorizeStoredOperation,
+            ),
         })),
     }));
     const registrations = operationRegistrations(

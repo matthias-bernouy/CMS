@@ -924,3 +924,41 @@ not its labels. Its acceptance must preserve these distinctions:
   already survives the surface context snapshot, but native recovered-worker
   authorization and removal of transient delegation tickets from durable intent
   still require the next checkpoint. No production host or upgrade is implied.
+
+### Native recovered operation checkpoint (2026-12-13)
+
+- Native operation mounting now requires an explicit `authorizeRecoveredOperation`
+  host callback. The SDK and surface retain verified Source intent and selected
+  binding evidence, removing native/private onward delegation bearers before queue
+  persistence. No original HTTP request, signature or transient ticket authorizes
+  later recovery.
+- Recovered workers capture one bounded, immutable JSON input/context snapshot,
+  preserving their live abort signal. Input is bounded to 64 MiB/depth 64 and
+  context to 512 KiB/depth 64. Preparation and execution use the same frozen input.
+  Current code-owned scope, Source/requested pins, capability/binding, actor mirrors
+  and current installation approval are verified before host grants. The checks run
+  at preparation and after the domain guard, immediately before business execution.
+  Revocation during either a guard or asynchronous host authorization refuses.
+- Explicit persisted-intent verifier methods ignore only transport expiry and
+  reject future issuance. Live HTTP token and receiver paths still reject expired
+  leases. These methods are not authentication or grants. Changed approvals,
+  unknown predecessor intent and ambiguous machine provenance refuse; an explicit
+  reviewed migration must convert known pending work. Native runtime composition
+  still needs real current actor/origin grant implementations.
+- The real Mongo journey persists an operation through native signed receiver
+  admission, reconstructs the Mongo queue adapter and SDK receiver/worker, advances
+  beyond the wire lease, recovers one effect and replays its existing operation ID.
+  The stored record contains no onward bearer or authorization header. Foreign-site
+  reads and revoked user retries refuse. Memory controls cover callback capture,
+  revoked actors/approvals, authority changes during guards/host awaits, corrupted
+  scope/pins/bindings and transient-bearing intent before installation IO.
+- The affected suite passes 1,018 tests, zero failures and 21,505 assertions; the
+  existing opt-in authoring browser journey remains skipped by this command. All
+  ten static checks pass. Successful native recovery adds two bounded installation
+  body reads/hashes and two metadata fences, plus two fresh host grant checks; no
+  catalogue or asset reads are introduced. Ordinary live invocation retains its
+  preceding IO bounds. This is operation-adapter/receiver reconstruction evidence,
+  not the still-required cluster upgrade, crash and deployment proof.
+- Native report/control/return-channel authentication, normal aggregate host
+  conversion, native persistent grant/audit/schema adapters, explicit migration,
+  complete verification, independent runtime/build/publish paths and mTLS remain.

@@ -3,11 +3,13 @@ import { projectRetainedOutput } from "./projection";
 import type { UlviaSchema } from "@bernouy/ulvia-sources/language/schema";
 import type { ProviderCapabilityInvocationContext, ProviderRoute } from "@bernouy/cms-gateway/provider/server";
 import type { RuntimeCapabilityPlan } from "ulvia-sdk/compiler/plan";
-import type { ProviderRegistrationOptions } from "ulvia-sdk/interfaces/runtime";
+import type { ProviderRegistrationOptions, StoredOperationAuthorization } from "ulvia-sdk/interfaces/runtime";
 import { validateSchemaValue } from "@bernouy/ulvia-sources/language/schema";
 import { presentedHandler } from "ulvia-sdk/provider/execution/presentation";
 import type { CapturedHandler, RoutingClaims } from "ulvia-sdk/provider/execution/presentation";
 import { selectedRoute } from "ulvia-sdk/provider/execution/routes";
+import { canonicalizeIJson, parseStrictJson, deepFreeze } from "@bernouy/ulvia-sources/language/protocol";
+import { hydrateProviderInvocationContext } from "@bernouy/cms-gateway/provider/server";
 
 export function bindOperation<Dependencies>(
     entry: RuntimeCapabilityPlan<Dependencies>,
@@ -17,6 +19,7 @@ export function bindOperation<Dependencies>(
     options: ProviderRegistrationOptions,
     claimsFor: RoutingClaims,
     storedClaimsFor: RoutingClaims,
+    authorizeStoredOperation?: StoredOperationAuthorization,
 ) {
     const guard = authorize ? presentedHandler(entry, authorize, routes, options, claimsFor) : undefined;
     const storedGuard = authorize
@@ -63,6 +66,30 @@ export function bindOperation<Dependencies>(
             });
         },
         worker: async (input: Readonly<Record<string, unknown>>, context: ProviderCapabilityInvocationContext) => {
+            if (authorizeStoredOperation) {
+                const { http, signal, binaryBody, ...durable } = context;
+                if (binaryBody || http?.transportRequest) {
+                    throw new TypeError("Native recovered workers require persisted intent without a live transport");
+                }
+                context = Object.freeze(
+                    hydrateProviderInvocationContext({
+                        ...deepFreeze(
+                            parseStrictJson(
+                                canonicalizeIJson(durable),
+                                512 * 1024,
+                                64,
+                            ) as ProviderCapabilityInvocationContext,
+                        ),
+                        ...(signal ? { signal } : {}),
+                    }),
+                );
+                const row = parseStrictJson(canonicalizeIJson(input), 64 * 1024 * 1024, 64);
+                if (!row || typeof row !== "object" || Array.isArray(row)) {
+                    throw new TypeError("Native worker input requires a bounded JSON object");
+                }
+                input = deepFreeze(row as Record<string, unknown>);
+            }
+            await authorizeStoredOperation?.(input, context, entry.capability.id, "prepare");
             const claims = storedClaimsFor(context);
             if (
                 !entry.requests.some(
@@ -86,6 +113,7 @@ export function bindOperation<Dependencies>(
             if (storedGuard) {
                 await storedGuard(input, context);
             }
+            await authorizeStoredOperation?.(input, context, entry.capability.id, "execute");
             context.signal?.throwIfAborted();
             const output = await projectRetainedOutput(entry, await execute(input, context), resolve);
             context.signal?.throwIfAborted();

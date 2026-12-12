@@ -5,10 +5,17 @@ import { parseSourceInstallationReference } from "@bernouy/ulvia-sources/runtime
 import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import type { SourceRuntimeOptions, SourceAuthorizationRequest } from "../interfaces";
 
-export async function currentSourceAuthority(target: SourceInvocationTarget, options: SourceRuntimeOptions) {
+export function currentSourceAuthority(target: SourceInvocationTarget, options: SourceRuntimeOptions) {
+    return sourceAuthority(target, options, true);
+}
+/** Persisted worker intent has no current transport lease; fresh host worker authorization is mandatory. */
+export function recordedSourceAuthority(target: SourceInvocationTarget, options: SourceRuntimeOptions) {
+    return sourceAuthority(target, options, false);
+}
+async function sourceAuthority(target: SourceInvocationTarget, options: SourceRuntimeOptions, live: boolean) {
     const now = options.nowSeconds ?? (() => Math.floor(Date.now() / 1000));
     const claims = target.claims;
-    if (!sourceInvocationIsCurrent(claims, now())) {
+    if (live && !sourceInvocationIsCurrent(claims, now())) {
         return false;
     }
     const reference = parseSourceInstallationReference({
@@ -30,7 +37,7 @@ export async function currentSourceAuthority(target: SourceInvocationTarget, opt
     ) {
         return false;
     }
-    return sourceInvocationIsCurrent(claims, now());
+    return !live || sourceInvocationIsCurrent(claims, now());
 }
 
 export function sourceAuthorization(

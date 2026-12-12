@@ -3,7 +3,7 @@ import type { ProviderCapabilityInvocationContext } from "@bernouy/cms-gateway/p
 import type { SourceSchemaSeal } from "@bernouy/cms-gateway/provider/server";
 import type { ProviderInvocationClaims } from "@bernouy/cms-gateway/protocol";
 import type { CompiledImplementations } from "ulvia-sdk/interfaces/providers";
-import type { ProviderRuntimeOptions } from "ulvia-sdk/interfaces/runtime";
+import type { ProviderRuntimeOptions, StoredOperationAuthorization } from "ulvia-sdk/interfaces/runtime";
 import { registerProviderHandlers } from "ulvia-sdk/provider/register";
 
 /** Reuses the Gateway receiver; hosts supply credentials, authorization and listening. */
@@ -14,6 +14,7 @@ export function createImplementationHandler<Dependencies>(
     options: ProviderRuntimeOptions,
     assertDispatch?: (context: ProviderCapabilityInvocationContext) => void,
     sealSourceSchema?: SourceSchemaSeal,
+    authorizeStoredOperation?: StoredOperationAuthorization,
 ): (request: Request) => Promise<Response> {
     const scope = Object.freeze({ ...options.scope });
     if (!scope.siteId || !scope.instanceId || typeof options.authorize !== "function") {
@@ -51,6 +52,7 @@ export function createImplementationHandler<Dependencies>(
             implementations: build.implementations,
         },
         claimsFor,
+        authorizeStoredOperation,
     );
     const fetch = createProviderHandler({
         contracts: build.implementedContracts,

@@ -55,6 +55,10 @@ export interface SourceAuthorizationRequest extends SourceInvocationTarget {
     /** Claims retain the signed root capability; only a declared schema resolver may differ here. */
     readonly internalResolver: boolean;
 }
+export interface SourceRecoveredOperationAuthorization extends SourceInvocationTarget {
+    readonly input: Readonly<Record<string, unknown>>;
+    readonly phase: "prepare" | "execute";
+}
 export interface SourceRuntimeOptions
     extends Omit<ProviderRuntimeOptions, "scope" | "authenticate" | "authorize" | "schemaVersions"> {
     readonly scope: SourceReceiverScope;
@@ -62,6 +66,8 @@ export interface SourceRuntimeOptions
     readonly schemaVersions?: SourceSchemaVersions;
     authenticate(request: Request): Promise<SourceInvocationClaims | null>;
     authorize(request: SourceAuthorizationRequest): Promise<boolean>;
+    /** Required with operations: recheck current actor/origin grants; persisted leases are not authority. */
+    readonly authorizeRecoveredOperation?: (request: SourceRecoveredOperationAuthorization) => Promise<boolean>;
     readonly nowSeconds?: () => number;
 }
 export interface SourceRuntime {

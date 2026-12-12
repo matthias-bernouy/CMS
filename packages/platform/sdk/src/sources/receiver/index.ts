@@ -13,6 +13,8 @@ import { executionClaims } from "./claims";
 import { receiverOptions } from "./options";
 import { sourceAuthorization, currentSourceAuthority } from "./authorization";
 import { sourceSchemaSeal } from "./schemas";
+import { sourceRecoveredOperationAuthorization } from "./operations";
+import { withoutSourceDelegationLease } from "@bernouy/cms-gateway/provider/server";
 
 /** Hosts retain authentication, authorization, current approvals, durable adapters and listener ownership. */
 export async function createSource<Dependencies>(
@@ -74,7 +76,10 @@ export async function createSource<Dependencies>(
                           register: options.operations.register,
                           enqueue: async (invocation) => {
                               await durableFence(invocation.context);
-                              return options.operations!.enqueue(invocation);
+                              return options.operations!.enqueue({
+                                  ...invocation,
+                                  context: withoutSourceDelegationLease(invocation.context),
+                              });
                           },
                       },
                   }
@@ -123,6 +128,7 @@ export async function createSource<Dependencies>(
         },
         assertDispatch,
         sourceSchemaSeal(verifier, requests, options),
+        sourceRecoveredOperationAuthorization(verifier, options),
     );
     return Object.freeze({ source: build.source, fetch });
 }

@@ -25,6 +25,7 @@ export type {
     SourceRuntime,
     SourceRuntimeOptions,
     SourceAuthorizationRequest,
+    SourceRecoveredOperationAuthorization,
 } from "ulvia-sdk/sources/interfaces";
 
 export { loadSourceImplementations } from "ulvia-sdk/sources/artifacts/load";

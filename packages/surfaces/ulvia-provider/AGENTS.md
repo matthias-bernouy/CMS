@@ -82,6 +82,8 @@ behavior.
   that principal. Reject mismatched native/context scope before receipt IO. Keep
   existing operation keys and browser ownership; ambiguous predecessor machine
   provenance requires an explicit migration decision and must not silently replay.
+  The context snapshot retains verified native intent and receiver-selected binding
+  evidence, while dropping both native and private onward delegation leases.
 
 - `ulvia/cms.installations` is mounted only from the SDK inventory; its durable
   workers are derived from the selected definition. Never restore family registrars

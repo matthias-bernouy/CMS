@@ -51,6 +51,14 @@ Typed authoring and Provider assembly SDK. Depend only on Platform and Foundatio
   Default operation executors return terminal JSON DTOs and require a host-owned
   operations adapter for registration, queueing, receipts and recovery. Never add
   an in-memory fallback or wrap that queue in a second keyed receipt adapter.
+- Native operation adapters require `authorizeRecoveredOperation`. Persist native
+  intent without its onward delegation bearer; a stored invocation's expired
+  transport lease never authorizes recovery. Recovered workers capture bounded
+  JSON input/context, retain the live abort signal, verify code-owned pins/binding,
+  current installation and host actor/origin grants at preparation and again after
+  the domain guard before executing. Missing, foreign or transient-bearing intent
+  refuses. Approval changes require explicit review; never synthesize a fresh wire
+  claim or trust a runtime report to repair an old queue record.
 - Keep the v1 UTF-16 and format rules unchanged. Native Zod string schemas differ;
   use the documented adapters and reject unrepresentable checks or transformations.
 - Account for registered adapter children in schema node/depth budgets. Snapshot

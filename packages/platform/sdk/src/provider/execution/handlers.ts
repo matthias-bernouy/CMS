@@ -11,7 +11,7 @@ import type {
     ProviderRoute,
 } from "@bernouy/cms-gateway/provider/server";
 import { validateSchemaValue } from "@bernouy/ulvia-sources/language/schema";
-import type { ProviderRegistrationOptions } from "ulvia-sdk/interfaces/runtime";
+import type { ProviderRegistrationOptions, StoredOperationAuthorization } from "ulvia-sdk/interfaces/runtime";
 import type { ProviderInvocationClaims } from "@bernouy/cms-gateway/protocol";
 import type { RuntimeCapabilityPlan } from "ulvia-sdk/compiler/plan";
 import { binaryInputLease, boundBinaryResponse } from "ulvia-sdk/provider/execution/binary";
@@ -27,6 +27,7 @@ export function bindHandler<Dependencies>(
     options: ProviderRegistrationOptions,
     providerId: string,
     storedClaimsFor: RoutingClaims,
+    authorizeStoredOperation?: StoredOperationAuthorization,
 ) {
     const created = entry.createHandler(dependencies);
     if (typeof created !== "function") {
@@ -38,7 +39,16 @@ export function bindHandler<Dependencies>(
     ) => unknown;
     const authorize = handlerAuthorization(handler);
     if (entry.defaultOperation) {
-        return bindOperation(entry, handler, authorize, routes, options, claimsFor, storedClaimsFor);
+        return bindOperation(
+            entry,
+            handler,
+            authorize,
+            routes,
+            options,
+            claimsFor,
+            storedClaimsFor,
+            authorizeStoredOperation,
+        );
     }
     const execute = presentedHandler(entry, handler, routes, options, claimsFor);
     const guard = authorize ? presentedHandler(entry, authorize, routes, options, claimsFor) : undefined;

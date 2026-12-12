@@ -80,5 +80,15 @@ test("native configuration and durable adapters refuse before service factories 
     await expect(
         createSource(build, {}, { ...f.options, operations: { register: true, enqueue: false } as never }),
     ).rejects.toThrow("adapter");
+    await expect(
+        createSource(
+            build,
+            {},
+            {
+                ...f.options,
+                operations: { register: () => {}, enqueue: async () => ({ operationId: crypto.randomUUID() }) },
+            },
+        ),
+    ).rejects.toThrow("recovered-worker authorization");
     expect(initialized).toBe(0);
 });

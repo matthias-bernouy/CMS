@@ -80,6 +80,12 @@ resource/version; release/build/credential changes and actor revisions must not 
 them. Native SDK seals use their installation directly, without fabricating a reverse
 connection. Predecessor private seal scope and durable identity formats stay separate
 until their explicit migration. No normal runtime host cutover is implied by these APIs.
+`SourceInvocationVerifier.checkRecordedClaims`/`checkRecorded` serve trusted
+persisted operation intent only. They retain exact code/scope/binding/approval
+validation and reject future issuance, while ignoring transport expiry. They do
+not authenticate wire requests or grant worker authority. Live token verification,
+`checkClaims` and `check` retain expiry checks. Hosts must freshly authorize recovered
+actors/origins; strip ephemeral onward delegation bearers before persistence.
 
 All HTTP paths share bounded response decoding and Node streaming. Borrowed readers
 must release their locks on EOF, refusal and cancellation; an untrusted cancellation

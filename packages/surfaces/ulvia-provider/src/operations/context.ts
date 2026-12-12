@@ -3,7 +3,7 @@ import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { snapshotRequestContext } from "@bernouy/cms-gateway/protocol";
 import type { ProviderCapabilityInvocationContext } from "../dispatch/registry";
 import type { ProviderOperationContext } from "./types";
-import { executionPrincipal } from "@bernouy/cms-gateway/provider/server";
+import { executionPrincipal, withoutSourceDelegationLease } from "@bernouy/cms-gateway/provider/server";
 
 /** Compare immutable caller identity independently of input, request leases and presentation preferences. */
 export function operationPrincipal(context: ProviderOperationContext, capabilityId: string): string {
@@ -15,7 +15,7 @@ export function operationPrincipal(context: ProviderOperationContext, capability
 }
 
 export function snapshotOperationContext(context: ProviderCapabilityInvocationContext): ProviderOperationContext {
-    const { http: _http, signal: _signal, binaryBody, ...durable } = context;
+    const { http: _http, signal: _signal, binaryBody, ...durable } = withoutSourceDelegationLease(context);
     if (binaryBody) {
         throw new TypeError("Durable operations cannot persist a live binary stream");
     }

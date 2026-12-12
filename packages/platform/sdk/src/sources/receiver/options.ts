@@ -18,6 +18,9 @@ export function receiverOptions(value: SourceRuntimeOptions): SourceRuntimeOptio
     if (operations && (typeof operations.register !== "function" || typeof operations.enqueue !== "function")) {
         throw new TypeError("Invalid Source durable operation adapter");
     }
+    if (operations && typeof value.authorizeRecoveredOperation !== "function") {
+        throw new TypeError("Source durable operations require recovered-worker authorization");
+    }
     const versions = value.schemaVersions;
     if (versions && typeof versions.seal !== "function") {
         throw new TypeError("Invalid Source schema version store");

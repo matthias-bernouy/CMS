@@ -5,6 +5,7 @@ import type {
     SourceReference,
     ResolvedSource,
 } from "@bernouy/ulvia-sources";
+import type { StoredSourceInstallation } from "@bernouy/ulvia-sources/runtime";
 import { assertAdmittedSource, resolveSource } from "@bernouy/ulvia-sources";
 import {
     assertSourceScope,
@@ -57,11 +58,11 @@ export async function prepareSourceInvocationVerifier(
     }
     const exact = (a: SourceReference, b: SourceReference) => canonicalizeIJson(a) === canonicalizeIJson(b);
     const pin = { sourceId: source.release.sourceId, version: source.release.version, digest: source.digest };
-    const checkClaims: SourceInvocationVerifier["checkClaims"] = (input, nowSeconds) => {
+    const checkClaims = (input: unknown, nowSeconds: number, live: boolean) => {
         const claims = parseSourceInvocationClaims(input);
         seconds(nowSeconds);
-        if (!sourceInvocationIsCurrent(claims, nowSeconds)) {
-            throw new TypeError("Expired Source invocation lease");
+        if ((live && !sourceInvocationIsCurrent(claims, nowSeconds)) || claims.issuedAt > nowSeconds + 5) {
+            throw new TypeError("Expired or future Source invocation lease");
         }
         assertSourceScope(claims, scope);
         if (
@@ -91,37 +92,40 @@ export async function prepareSourceInvocationVerifier(
         }
         return claims;
     };
+    const checkTarget = (input: unknown, current: StoredSourceInstallation, nowSeconds: number, live: boolean) => {
+        const claims = checkClaims(input, nowSeconds, live);
+        const installed = validateSourceInstallation(current.installation, source);
+        assertSourceScope(installed, scope);
+        const authorityDigest = `sha256:${createHash("sha256").update(canonicalizeIJson(installed)).digest("hex")}`;
+        if (
+            !Number.isSafeInteger(current.revision) ||
+            current.revision < 1 ||
+            installed.status !== "enabled" ||
+            installed.authorityId !== scope.authorityId ||
+            installed.accountId !== scope.accountId ||
+            installed.runtimeInstanceId !== scope.runtimeInstanceId ||
+            claims.installationId !== installed.id ||
+            claims.authorityDigest !== authorityDigest ||
+            current.authorityDigest !== authorityDigest ||
+            Date.parse(installed.updatedAt) > (nowSeconds + 5) * 1000
+        ) {
+            throw new TypeError("Source invocation target disagrees with current approved authority");
+        }
+        const requested = aliases.get(claims.requested.sourceId);
+        const capability = requested?.capabilities.get(claims.capabilityId);
+        return Object.freeze({
+            claims,
+            installation: installed,
+            capability: capability!.definition,
+            owner: capability!.owner,
+        });
+    };
     const verifier: SourceInvocationVerifier = {
         source: view,
-        checkClaims,
-        check(input, current, nowSeconds) {
-            const claims = checkClaims(input, nowSeconds);
-            const installed = validateSourceInstallation(current.installation, source);
-            assertSourceScope(installed, scope);
-            const authorityDigest = `sha256:${createHash("sha256").update(canonicalizeIJson(installed)).digest("hex")}`;
-            if (
-                !Number.isSafeInteger(current.revision) ||
-                current.revision < 1 ||
-                installed.status !== "enabled" ||
-                installed.authorityId !== scope.authorityId ||
-                installed.accountId !== scope.accountId ||
-                installed.runtimeInstanceId !== scope.runtimeInstanceId ||
-                claims.installationId !== installed.id ||
-                claims.authorityDigest !== authorityDigest ||
-                current.authorityDigest !== authorityDigest ||
-                Date.parse(installed.updatedAt) > (nowSeconds + 5) * 1000
-            ) {
-                throw new TypeError("Source invocation target disagrees with current approved authority");
-            }
-            const requested = aliases.get(claims.requested.sourceId);
-            const capability = requested?.capabilities.get(claims.capabilityId);
-            return Object.freeze({
-                claims,
-                installation: installed,
-                capability: capability!.definition,
-                owner: capability!.owner,
-            });
-        },
+        checkClaims: (input, nowSeconds) => checkClaims(input, nowSeconds, true),
+        check: (input, current, nowSeconds) => checkTarget(input, current, nowSeconds, true),
+        checkRecorded: (input, current, nowSeconds) => checkTarget(input, current, nowSeconds, false),
+        checkRecordedClaims: (input, nowSeconds) => checkClaims(input, nowSeconds, false),
     };
     return Object.freeze(verifier);
 }

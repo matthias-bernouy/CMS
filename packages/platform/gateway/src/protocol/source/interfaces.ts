@@ -56,4 +56,8 @@ export interface SourceInvocationVerifier {
     checkClaims(value: unknown, nowSeconds: number): SourceInvocationClaims;
     /** Signature verification and host authorization are separate mandatory boundaries. */
     check(value: unknown, current: StoredSourceInstallation, nowSeconds: number): SourceInvocationTarget;
+    /** Trusted persisted intent only: ignores transport expiry, requires separate fresh worker authorization. */
+    checkRecorded(value: unknown, current: StoredSourceInstallation, nowSeconds: number): SourceInvocationTarget;
+    /** Static persisted-intent preflight; this is neither wire authentication nor a current execution grant. */
+    checkRecordedClaims(value: unknown, nowSeconds: number): SourceInvocationClaims;
 }

@@ -43,6 +43,13 @@ export interface ProviderOperationRegistration {
     readonly versions: readonly Readonly<{ version: string; digest: string; capability: CapabilityDefinition }>[];
     execute(input: Readonly<Record<string, unknown>>, context: ProviderCapabilityInvocationContext): Promise<unknown>;
 }
+/** Internal receiver hook: persisted intent requires current host authority before preparation and execution. */
+export type StoredOperationAuthorization = (
+    input: Readonly<Record<string, unknown>>,
+    context: ProviderCapabilityInvocationContext,
+    capabilityId: string,
+    phase: "prepare" | "execute",
+) => Promise<void>;
 export interface ProviderOperationInvocation {
     readonly providerId: string;
     readonly siteId: string;
