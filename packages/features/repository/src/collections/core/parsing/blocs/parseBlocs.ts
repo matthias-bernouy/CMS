@@ -1,5 +1,5 @@
 import { resourceMetadata } from "../../validation/lifecycle/metadata";
-import { parseBlocExampleMetadata } from "../../validation/examples/catalogue";
+import { parseBlocExampleMetadata, parseBlocDocumentMetadata } from "../../validation/examples/catalogue";
 import type { CollectionBloc } from "repository/collections/interfaces/CollectionBloc";
 import { invalid } from "../../errors";
 import type { CollectionLimits } from "../../limits";
@@ -20,9 +20,6 @@ const common = [
     "deprecation",
     "label",
     "description",
-    "categories",
-    "examples",
-    "defaultExample",
     "order",
     "catalogue",
     "uses",
@@ -45,13 +42,27 @@ function parseBloc(
     collectionId: string,
     path: string,
     limits: Readonly<CollectionLimits>,
+    protocol: "ulvia-collection/v1" | "ulvia-collection/v2",
 ): CollectionBloc {
     const source = record(value, path);
     if (source.kind !== "component" && source.kind !== "composition") {
         invalid("kind must be component or composition", `${path}.kind`);
     }
-    keys(source, [...common, ...(source.kind === "component" ? ["style", "settings", "runtime"] : [])], path);
-    const metadata = parseBlocExampleMetadata(source, path);
+    keys(
+        source,
+        [
+            ...common,
+            ...(protocol === "ulvia-collection/v1"
+                ? ["categories", "examples", "defaultExample"]
+                : ["category", "subcategory", "tags", "initialDocument", "presentation"]),
+            ...(source.kind === "component" ? ["style", "settings", "runtime"] : []),
+        ],
+        path,
+    );
+    const metadata =
+        protocol === "ulvia-collection/v1"
+            ? parseBlocExampleMetadata(source, path)
+            : parseBlocDocumentMetadata(source, path, limits.maxMarkupLength);
     const id = parseCollectionBlocTag(source.id, collectionId, `${path}.id`);
     if (source.catalogue !== undefined && source.catalogue !== "listed" && source.catalogue !== "hidden") {
         invalid("must be listed or hidden", `${path}.catalogue`);
@@ -152,10 +163,11 @@ export function parseBlocs(
     value: unknown,
     collectionId: string,
     limits: Readonly<CollectionLimits>,
+    protocol: "ulvia-collection/v1" | "ulvia-collection/v2" = "ulvia-collection/v1",
 ): readonly CollectionBloc[] {
     parseCollectionNamespace(collectionId, "$.collectionId");
     const result = array(value, limits.maxBlocs, "$.blocs").map((item, index) =>
-        parseBloc(item, collectionId, `$.blocs[${index}]`, limits),
+        parseBloc(item, collectionId, `$.blocs[${index}]`, limits, protocol),
     );
     unique(
         result.map((bloc) => bloc.id),

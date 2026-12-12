@@ -31,9 +31,15 @@ export {
     type CollectionExampleRuntimes,
     type CollectionExampleRenderOptions,
     type CollectionExampleFrame,
-} from "repository/collections/tooling/examples/render";
+} from "repository/collections/delivery/rendering/render";
 
 export {
     exampleCaptureDocument,
     installedExampleCaptureDocument,
 } from "repository/collections/tooling/examples/capture";
+
+export {
+    convertCollectionSourcesToV2,
+    type BlocCategoryMapping,
+    type CollectionSourceConversionIssue,
+} from "repository/repository/sources/conversion/blocDocuments";

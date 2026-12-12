@@ -46,3 +46,26 @@ uninstall can prepare another attempt at the same resource revision. Completed
 and uncertain applying attempts retain their exact receipt identity. Repeated
 preparation races beyond this bound refuse with `REVISION_CONFLICT`; a new
 resource revision starts a new attempt chain.
+
+## Collection document source conversion
+
+Native release maintenance scans source archives only in instances explicitly
+selecting `ulvia/repository`. It streams a review hash over bounded snapshots,
+refuses a changed review, and writes `collection-source-conversions.ndjson` in
+the private upgrade export directory before metadata changes. Each row identifies
+the instance, original source path/hash, release digest, conversion diagnostics
+and a v2 authoring snapshot when mechanical conversion succeeds. Ambiguous
+classification is reported for owner review. Immutable source archives and
+release artifacts remain unchanged, so restarting never silently converts them.
+The report is private: it contains authored source. Conversion does not publish,
+install, select a version or expand capability authority.
+
+Public same-site document delivery uses a per-instance cache bounded to eight
+entries, 32 MiB and four pending renders. Keys include installation revision,
+collection, locale, theme, document identity and settings; revision reads bracket
+every request. A warm resource request reads the revision twice and hydrates no
+release. Cold rendering loads only the selected dependency graph (at most 32
+collections and 32 MiB of assets). Failures clear pending entries. Collection
+changes invalidate reuse through the installation revision. Resources use the
+reserved `/_content/collection-documents/` prefix and the ordinary Edge security
+headers; never loosen global frame or script policies for this route.

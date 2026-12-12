@@ -16,7 +16,7 @@ test("ordinary system review refuses withdrawn exact releases without rewriting 
         expect(f.source.manifest.digest).toBe(
             "sha256:8f04a28e10cb8f85f3347c4fd760136842ea7ac0d69d7c291f4e02fccd9a592e",
         );
-        expect(available.manifest.version).toBe("2.3.0");
+        expect(available.manifest.version).toBe("2.4.0");
         for (let attempt = 0; attempt < 2; attempt++) {
             await expect(
                 reviewSystemUpgrade(

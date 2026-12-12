@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { createCollectionMaintenanceGuard } from "repository/collections/http/maintenance";
+import { createCollectionMaintenanceGuard } from "repository/collections/delivery/http/maintenance";
 import { MemorySiteUpgradeStorage } from "repository/site-upgrades/memory";
 
 test("maintenance permits authenticated recovery transports while ordinary writes stay blocked", async () => {

@@ -346,3 +346,11 @@ models and validation for CMS-owned installations and site selections.
   `docs/<path>` assets. Mongo stores document text separately from release
   metadata; fixture-byte storage remains unsupported by that adapter. Metadata
   admission does not authorize publication without complete verified docs.
+
+- Collection v2 keeps `initial.html` and listed `presentation.html` beside the
+  Bloc definition. Taxonomy consists of collection-local translation keys:
+  `category`, optional `subcategory`, optional unique `tags`. V1 remains an
+  explicit immutable release reader; conversion returns new source drafts.
+- `collections/delivery/rendering` owns shared presentation/example bytes;
+  browser execution remains in CLI/Foundation. `collections/delivery/http`
+  serves installed same-site documents with bounded revision-fenced caches.

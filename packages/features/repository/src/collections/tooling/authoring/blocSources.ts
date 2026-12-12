@@ -35,6 +35,19 @@ async function compileBlocSource(source: BlocSource): Promise<unknown> {
     if (["markup", "style", "runtime", "defaultContent"].some((key) => Object.hasOwn(definition, key))) {
         throw new CollectionSourceValidationError(`Bloc ${id} must keep markup, CSS and JavaScript in separate files`);
     }
+    const documents: Record<string, { html: string }> = {};
+    for (const [filename, field] of [
+        ["initial.html", "initialDocument"],
+        ["presentation.html", "presentation"],
+    ]) {
+        if (Object.hasOwn(definition, field!)) {
+            throw new CollectionSourceValidationError(`Bloc ${id} must keep ${field} in ${filename}`);
+        }
+        const file = Bun.file(join(root, filename!));
+        if (await file.exists()) {
+            documents[field!] = { html: (await file.text()).trim() };
+        }
+    }
     const markupFile = Bun.file(join(root, "markup.html"));
     const style = Bun.file(join(root, "style.css"));
     const script = Bun.file(join(root, "bloc.ts"));
@@ -63,9 +76,9 @@ async function compileBlocSource(source: BlocSource): Promise<unknown> {
             Object.keys(runtimeSources).length > 0 ||
             hasSettingsDirectory
         ) {
-            throw new CollectionSourceValidationError(`Composition ${id} must have only markup.html`);
+            throw new CollectionSourceValidationError(`Composition ${id} cannot own behavior, styles or settings`);
         }
-        return { ...definition, markup };
+        return { ...definition, ...documents, markup };
     }
     if (definition.kind !== "component") {
         throw new CollectionSourceValidationError(`Bloc ${id} kind must be component or composition`);
@@ -95,6 +108,7 @@ async function compileBlocSource(source: BlocSource): Promise<unknown> {
         : undefined;
     return {
         ...definition,
+        ...documents,
         ...(hasSettingsDirectory
             ? { settings: await readSourceJson(settingsFile, `blocs/${source.relativePath}/settings/definition.json`) }
             : {}),

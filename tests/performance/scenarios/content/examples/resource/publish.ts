@@ -11,7 +11,7 @@ import type { QueryEnvironment } from "../../../queries/execute";
 export type ExampleProfile = "large" | "history" | "invalidation";
 export type ExampleResource = Awaited<ReturnType<typeof publicationCollection>>;
 
-async function publisher(inventory: CapabilityInventory, environment: QueryEnvironment) {
+async function publisher(inventory: CapabilityInventory, environment: QueryEnvironment, documents = false) {
     const namespace = `performance-${randomUUID().replaceAll("-", "")}`;
     const account = await repositoryApi(environment.registry.origin).signup(
         `${namespace}@performance.test`,
@@ -29,6 +29,7 @@ async function publisher(inventory: CapabilityInventory, environment: QueryEnvir
         const id = `${namespace}/fixture-collection-${suffix}`;
         const resource = await publicationCollection(namespace, implementation, exampleSources(id, `1.0.${patch}`), {
             suffix,
+            documents,
             version: `1.0.${patch}`,
         });
         assertCondition(resource.id === id && resource.release.examples?.length === 65, "example-admitted-source");
@@ -50,7 +51,7 @@ async function publisher(inventory: CapabilityInventory, environment: QueryEnvir
 }
 
 /** One bounded publisher supplies at most 21 immutable releases, shared across the two bindings. */
-export function exampleResources(inventory: CapabilityInventory, createPublisher = publisher) {
+export function exampleResources(inventory: CapabilityInventory, createPublisher = publisher, documents = false) {
     const environments = new WeakMap<
         QueryEnvironment,
         {
@@ -67,7 +68,7 @@ export function exampleResources(inventory: CapabilityInventory, createPublisher
         );
         let state = environments.get(environment);
         if (!state) {
-            state = { publish: createPublisher(inventory, environment), resources: new Map() };
+            state = { publish: createPublisher(inventory, environment, documents), resources: new Map() };
             environments.set(environment, state);
         }
         const key = `${profile}:${patch}`;

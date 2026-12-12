@@ -41,9 +41,15 @@ export async function readResourceContent(
                             id: bloc.id,
                             label: bloc.label,
                             description: bloc.description,
-                            categories: bloc.categories,
+                            ...(bloc.category
+                                ? {
+                                      category: bloc.category,
+                                      ...(bloc.subcategory ? { subcategory: bloc.subcategory } : {}),
+                                      tags: bloc.tags ?? [],
+                                      hasPresentation: Boolean(bloc.presentation),
+                                  }
+                                : { categories: bloc.categories, defaultExample: bloc.defaultExample }),
                             catalogue: bloc.catalogue ?? "listed",
-                            defaultExample: bloc.defaultExample,
                             requires: bloc.requires,
                         })),
                     };

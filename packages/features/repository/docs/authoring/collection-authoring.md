@@ -20,7 +20,7 @@ that third-party collections cannot use JavaScript; follow the
 A null snapshot means no retained sources were returned; report that condition
 instead of treating compiled release data as the original source tree.
 
-Every Bloc has a native root contract. Listed Blocs use translated descriptions, categories and appropriate examples. Author example `definition.json` and `document.html` with explicit preview frames. Page content and mutable site configuration remain site-owned.
+Every Bloc has a native root contract. New collections use `ulvia-collection/v2`. Every Bloc has a translated description, one `category`, optional `subcategory` and up to 16 unique `tags`, all collection-local translation keys. Supply a valid one-root `initial.html` beside each Bloc definition; listed Blocs also require a complete `presentation.html`. Bloc definitions no longer contain `categories`, `examples` or `defaultExample`. Author example `definition.json` and `document.html` with explicit preview frames. Page content and mutable site configuration remain site-owned.
 
 For a new or redesigned Bloc, follow [Design a reusable Bloc](bloc-design.md) before preparing sources. It covers the editor contract, visual system, interaction states and examples.
 For a reference website, start with [Reproduce an existing site](site-reproduction.md): model recurring responsibilities and ownership before extraction. Editorial portraits, documents, logos and favicons normally remain in Files. Deliberately packaged UI/theme assets serve reusable visuals. Installation does not migrate Pages that still reference older Blocs.
@@ -212,3 +212,22 @@ Structural incompatibilities under a stable resource ID still refuse with
 and the indicated resource path, inspect the site's `list-site-usage` inventory
 filtered by that resource ID, and introduce a replacement identity where required.
 Publication cannot enumerate other sites' consumers or waive a stable contract.
+
+## Convert retained v1 sources
+
+Use `convert-collection-sources` with an explicit private `sourceJson`. It returns
+an editable v2 snapshot and bounded diagnostics without publishing or installing.
+Each classification override is `{ blocId, category, subcategory?, tags? }` in
+`classifications`; duplicate and unknown Bloc mappings refuse. A single legacy
+category is retained. Multiple memberships require an explicit mapping rather
+than an inferred hierarchy. The old default example seeds `initial.html` and,
+for listed Blocs, a missing `presentation.html`. Missing defaults refuse instead
+of generating empty documents. Existing handwritten documents and usage examples
+are preserved. Review seeded presentations, choose a new major collection
+version, then prepare and publish through the ordinary workflow. Conversion is
+structural; only a successful preparation proves admission.
+
+Native upgrades export Repository source conversion drafts and diagnostics into
+private operator migration reports. Published releases, digests and installed
+selections remain unchanged. Owners must review and publish new versions; no
+collection source is repaired during a read or a restart.

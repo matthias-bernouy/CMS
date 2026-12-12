@@ -1,3 +1,4 @@
+import { validateBlocTaxonomy } from "./taxonomy";
 import { isResourceId } from "@bernouy/resource-identity";
 import { forbiddenBlocBehaviorIssues } from "./behavior";
 export { forbiddenBlocBehaviorIssues } from "./behavior";
@@ -19,6 +20,7 @@ const BLOC_WRITE_KEYS = new Set<keyof TBlocWrite>([
     "name",
     "group",
     "categories",
+    "taxonomy",
     "initialDocument",
     "catalogueOrder",
     "description",
@@ -68,6 +70,7 @@ export function validateBlocWrite(value: TBlocWrite): TBloc {
     ) {
         throw new ContentValidationError("initialDocument", "expected a bounded HTML document");
     }
+    validateBlocTaxonomy(value.taxonomy);
     if (value.ownership !== undefined) {
         validateOwnership(value.ownership);
     }

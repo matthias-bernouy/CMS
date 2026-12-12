@@ -27,6 +27,12 @@ export async function verifyCollectionPublicationEvolution(
     if (!bump) {
         throw new CollectionPublicationError("version_order");
     }
+    if (previous.protocol !== next.protocol && bump !== "major") {
+        throw new CollectionPublicationError(
+            "major_required",
+            "Collection protocol changes require a major publication",
+        );
+    }
     const previewEvolution =
         isSemVerPrerelease(previous.version) &&
         semVerReleaseTarget(previous.version) === semVerReleaseTarget(next.version);

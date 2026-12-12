@@ -12,7 +12,7 @@ import { createHash } from "node:crypto";
 import snapshots from "./snapshots.json";
 
 /** Restore verified historical metadata as a fixture; native upgrade tests retain the actual source assets. */
-export async function systemFixture(mongo: MongoClient, version: "1.15.0" | "2.0.0") {
+export async function systemFixture(mongo: MongoClient, version: "1.15.0" | "2.0.0" | "2.3.0") {
     const bootstrap = await repositoryFixture();
     const artifacts = await loadSystemArtifacts(bootstrap.providers);
     const raw = snapshots.manifests.find((value) => JSON.parse(value).version === version)!;

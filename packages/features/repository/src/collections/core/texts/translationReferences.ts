@@ -57,6 +57,11 @@ function collectReferences(release: CollectionRelease): Reference[] {
         for (const [i, category] of (bloc.categories ?? []).entries()) {
             references.push(reference(category, `${path}.categories[${i}]`, 120));
         }
+        optional(references, bloc.category, `${path}.category`, 120);
+        optional(references, bloc.subcategory, `${path}.subcategory`, 120);
+        for (const [i, tag] of (bloc.tags ?? []).entries()) {
+            references.push(reference(tag, `${path}.tags[${i}]`, 120));
+        }
         for (const [settingIndex, setting] of (bloc.kind === "component" ? (bloc.settings ?? []) : []).entries()) {
             const settingPath = `${path}.settings[${settingIndex}]`;
             references.push(reference(setting.label, `${settingPath}.label`, 120));

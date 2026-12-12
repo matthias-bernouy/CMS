@@ -49,7 +49,7 @@ test("missing snapshot and corrupt declared documentation fail without a remote 
         await cp(snapshot, root, { recursive: true });
         sources = bundledBootstrapSources(root);
         const entries = await sources.providers.list("contract");
-        const entry = entries.find(({ id, version }) => id === "ulvia/cms.content" && version === "2.1.0")!;
+        const entry = entries.find(({ id, version }) => id === "ulvia/cms.content" && version === "2.2.0")!;
         const bytes = await sources.providers.get(entry);
         const canonical = new TextDecoder().decode(bytes);
         const release = JSON.parse(canonical);

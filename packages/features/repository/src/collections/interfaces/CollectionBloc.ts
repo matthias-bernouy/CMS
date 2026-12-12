@@ -1,3 +1,4 @@
+import type { PageDocument } from "@bernouy/content/page-document";
 import type { CollectionResourceDeprecation } from "./CollectionRelease";
 import type {
     CollectionCapabilityRequirement,
@@ -34,16 +35,12 @@ export type CollectionSettingVisibilityRule = BlocSettingVisibilityRule;
 export type CollectionSettingItem = BlocSettingItem & { readonly deprecation?: CollectionResourceDeprecation };
 export type CollectionComponentSettings = readonly CollectionSettingItem[];
 
-interface CollectionBlocBase {
+interface CollectionBlocRuntime {
     readonly deprecation?: CollectionResourceDeprecation;
     /** A stable namespaced Bloc identifier prefixed by the collection ID. */
     readonly id: string;
     readonly label: CollectionTranslationKey;
     readonly description: CollectionTranslationKey;
-    /** Catalogue memberships resolved through collection translations. */
-    readonly categories: readonly CollectionTranslationKey[];
-    readonly examples?: readonly string[];
-    readonly defaultExample?: string;
     /** Stable ascending position inside the category. */
     readonly order?: number;
     /** Hidden Blocs remain usable by Pages and other Blocs but are omitted from authoring catalogues. */
@@ -59,7 +56,7 @@ interface CollectionBlocBase {
     readonly browser?: BlocBrowserCapabilities;
 }
 
-export interface CollectionComponent extends CollectionBlocBase {
+interface CollectionComponentRuntime extends CollectionBlocRuntime {
     readonly kind: "component";
     readonly style?: string;
     readonly settings?: CollectionComponentSettings;
@@ -72,8 +69,35 @@ export interface CollectionComponent extends CollectionBlocBase {
     };
 }
 
-export interface CollectionComposition extends CollectionBlocBase {
+interface CollectionCompositionRuntime extends CollectionBlocRuntime {
     readonly kind: "composition";
 }
 
+/** Current catalogue metadata; documents are immutable, independent of fixed markup. */
+interface CollectionBlocDocuments {
+    readonly category: CollectionTranslationKey;
+    readonly subcategory?: CollectionTranslationKey;
+    readonly tags?: readonly CollectionTranslationKey[];
+    readonly initialDocument: PageDocument;
+    readonly presentation?: PageDocument;
+    readonly categories?: never;
+    readonly examples?: never;
+    readonly defaultExample?: never;
+}
+
+/** Retained v1 artifact fields. They never substitute for mandatory v2 fields. */
+interface CollectionLegacyBlocCatalogue {
+    readonly categories: readonly CollectionTranslationKey[];
+    readonly examples?: readonly string[];
+    readonly defaultExample?: string;
+    readonly category?: never;
+    readonly subcategory?: never;
+    readonly tags?: never;
+    readonly initialDocument?: never;
+    readonly presentation?: never;
+}
+
+type Catalogue = CollectionBlocDocuments | CollectionLegacyBlocCatalogue;
+export type CollectionComponent = CollectionComponentRuntime & Catalogue;
+export type CollectionComposition = CollectionCompositionRuntime & Catalogue;
 export type CollectionBloc = CollectionComponent | CollectionComposition;

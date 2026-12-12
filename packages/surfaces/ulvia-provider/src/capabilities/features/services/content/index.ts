@@ -1,3 +1,4 @@
+import { collectionPresentations } from "./presentations";
 import { composeCollectionThemes } from "@bernouy/repository/collections/content";
 import { ContentCapabilityError } from "@bernouy/content/feature";
 import type { ContentContributions } from "@bernouy/content/feature";
@@ -7,6 +8,7 @@ import { projectTextCatalogue } from "./texts";
 /** Collection-owned adapters remain host supplied until the resource distribution transition. */
 export function createContentContributions(dependencies: CmsContentDependencies): ContentContributions {
     return {
+        ...collectionPresentations(dependencies),
         snapshot: async (siteId) => {
             const snapshot = await dependencies.collections.snapshot(siteId);
             return {

@@ -11,6 +11,11 @@ export interface CollectionExamplePreview {
     readonly frame: { readonly width: number; readonly height: number };
 }
 
+interface CollectionExampleControl {
+    readonly target: string;
+    readonly setting: string;
+}
+
 /** Immutable source documents. Copying an example never creates a live collection Page. */
 export interface CollectionExample {
     readonly id: string;
@@ -19,4 +24,5 @@ export interface CollectionExample {
     readonly document: PageDocument;
     readonly requires: readonly CollectionCapabilityRequirement[];
     readonly previews: readonly CollectionExamplePreview[];
+    readonly controls?: readonly CollectionExampleControl[];
 }

@@ -11,6 +11,8 @@ collection/
 ├── definition.json
 ├── blocs/**/<bloc>/
 │   ├── definition.json
+│   ├── initial.html
+│   ├── presentation.html
 │   ├── markup.html
 │   ├── style.css
 │   ├── bloc.ts
@@ -27,15 +29,29 @@ collection/
 └── assets/definition.json           # optional resource deprecations
 ```
 
-Bloc folders may be grouped recursively. The folder basename is the Bloc ID;
-grouping paths never become identities. Every Bloc uses `markup.html`;
+Bloc folders may be grouped recursively. Each definition declares its stable
+Bloc ID; folder and grouping paths never become identities. Every Bloc uses `markup.html`;
 `definition.json.kind` decides whether its native host is retained as a
 component or replaced as a server-expanded composition.
 `style.css` and `bloc.ts` are optional where the Bloc kind allows them.
-Listed Blocs require a translated description, nonempty `categories`, examples
-and one `defaultExample`. Examples carry their documents, collection text references and
-fixed viewport preview dimensions. Captures are generated outside source releases. There
-are no `template.html`, `lightdom.html` or `shadowdom.html` sources.
+New authored collections use `ulvia-collection/v2`. Every Bloc requires a translated
+`description`, one `category` translation key and `initial.html`. Optional
+`subcategory` and up to 16 unique `tags` are translation keys in the same
+collection. Stable identity is `(collectionId, key)`, independent of translated
+labels; there is no separate taxonomy registry.
+
+Listed Blocs additionally require `presentation.html`. Hidden Blocs may omit it.
+Presentations own their headings, explanations and variants and use ordinary
+validated collection markup. They can reuse any explicitly admitted local or
+imported Bloc; they do not expand runtime `uses` authority. Initial documents
+contain exactly one matching Bloc root. Source definitions contain neither
+`presentation` nor `initialDocument`; the compiler embeds the separate files.
+
+Usage examples are independent documents with explicit viewport previews. They
+may combine multiple Blocs. Version 2 rejects Bloc `examples`, `defaultExample`
+and `categories`. Published v1 releases retain their exact immutable bytes and
+versioned reader; conversion creates new authoring sources rather than editing
+published artifacts. Captures are generated outside releases.
 
 ## Bloc Documents
 
@@ -206,12 +222,33 @@ interrupted-switch recovery. Upgrades do not transform site-owned Pages.
 Collections do not declare Pages, paths, localized SEO or publication state.
 An example is a generic document: one Bloc, a composition or a complete document.
 Its translated label and description describe the catalogue entry, not Page SEO.
-`previews[].frame` always defines a viewport; interactive capture actions are not supported.
+`previews[].frame` defines the authored viewport. Optional example `controls`
+contains at most 16 `{ target, setting }` entries. `target` is the unique HTML
+`id` of a local component instance, and `setting` is one of its declared settings.
+The viewer derives labels, controls and validation from those declarations.
+Controls never expose arbitrary attributes or capability invocations. Each
+change renders a fresh validated document; reset restores authored values.
+Capture actions remain viewport snapshots, without scripted interaction steps.
+
+`ulvia preview <source> --output <new-directory> --serve` exports both usage
+frames and Bloc presentations with one sandboxed explorer. Viewport selection
+and reset are shared. Settings rerender through the loopback server; serve the
+export through that command when using editable settings. Static HTML retains
+its authored state. Every exported frame receives a separate optional PNG.
 
 Administrators browse `ulvia/cms.content/examples.list` for one installed
 collection, with an explicit locale and bounded pagination. `examples.get`
 returns one generic document without a locale or theme parameter. Its normal
-collection text references remain intact. These are read operations, independent
+collection text references remain intact. `presentations.get` returns a Bloc document, exact release digest, installation
+revision and local `renderPath`. `blocs.catalogue` lists one installed collection
+with translated classification labels and stable keys. `examples.list` previews
+also supply local `renderPath` URLs. These APIs work on ordinary CMS instances
+with installed collections, without Registry. Use those same-site URLs in an
+iframe. They are public documentation resources, omit hidden presentations,
+carry no-store/noindex headers, and never create Pages. Demo capability query
+and mutation bindings are disabled; native form submission is prevented.
+
+These are read operations, independent
 of Page creation. An editor may explicitly replace references with literal text
 when it wants Page-owned wording.
 

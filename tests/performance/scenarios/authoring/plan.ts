@@ -1,3 +1,4 @@
+import { conversionScenarios } from "./read/conversion";
 import { preparePublicationHistory } from "./read/operations/history";
 import { expectBodyRefusal } from "../../harness/clients/refusal";
 import { captureScenarios } from "../captures/plan";
@@ -50,6 +51,7 @@ export function authoringScenarios(inventory: CapabilityInventory, fixture: stri
         ["invalidation"],
     );
     return [
+        ...conversionScenarios(inventory, fixture),
         ...captureScenarios(inventory, fixture, "ulvia/cms.authoring"),
         ...artifacts.map((scenario) =>
             scenario.definition.id.includes(".claim-namespace.")

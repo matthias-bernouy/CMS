@@ -1,5 +1,5 @@
 import type { RenderingResourceReads } from "@bernouy/content/rendering";
-import { collectionExampleDocument } from "../../core/validation/examples/document";
+import { collectionExampleDocument, collectionDocumentWithDefaults } from "../../core/validation/examples/document";
 import type { CollectionStore } from "repository/collections/installations/core/CollectionStore";
 import {
     type CollectionComponentSettings,
@@ -124,14 +124,36 @@ export function withInstalledCollections(
                         const artifact = validateBlocWrite({
                             id: bloc.id,
                             name: resolveCollectionTranslation(release, bloc.label),
-                            group: resolveCollectionTranslation(release, bloc.categories[0]!),
-                            ...(bloc.categories
+                            ...(bloc.category
+                                ? {
+                                      taxonomy: {
+                                          source: collectionId,
+                                          category: bloc.category,
+                                          ...(bloc.subcategory ? { subcategory: bloc.subcategory } : {}),
+                                          ...(bloc.tags ? { tags: [...bloc.tags] } : {}),
+                                      },
+                                  }
+                                : {}),
+                            group: resolveCollectionTranslation(release, (bloc.category ?? bloc.categories?.[0])!),
+                            ...(bloc.category || bloc.categories
                                 ? {
                                       categories: [
                                           ...new Set(
-                                              bloc.categories.map((key) => resolveCollectionTranslation(release, key)),
+                                              (bloc.category
+                                                  ? [bloc.category, ...(bloc.subcategory ? [bloc.subcategory] : [])]
+                                                  : bloc.categories!
+                                              ).map((key) => resolveCollectionTranslation(release, key)),
                                           ),
                                       ],
+                                  }
+                                : {}),
+                            ...(bloc.initialDocument
+                                ? {
+                                      initialDocument: collectionDocumentWithDefaults(
+                                          release,
+                                          bloc.initialDocument,
+                                          snapshot.collections.map((item) => item.release),
+                                      ),
                                   }
                                 : {}),
                             ...(bloc.defaultExample

@@ -27,6 +27,7 @@ export interface ContentDeliveryOptions
     readonly readResourceRevision?: () => Promise<string>;
     readonly readCaptureResource?: (path: string, signal?: AbortSignal) => Promise<Response>;
     readonly sitemapStore?: BlobStore;
+    readonly serveCollectionDocument?: (request: Request) => Promise<Response>;
     readonly serveCollectionAsset: (request: Request) => Promise<Response>;
     readonly guard?: (request: Request) => Promise<Response | null>;
 }
@@ -147,6 +148,9 @@ export class ContentDelivery {
         }
         if (path === PUBLISHED_PAGE_SNAPSHOT_ROUTE) {
             return servePublishedPageSnapshot(content, request);
+        }
+        if (path.startsWith("/_content/collection-documents/")) {
+            return this.options.serveCollectionDocument?.(request) ?? new Response(null, { status: 404 });
         }
         if (path.startsWith("/_content/collections/")) {
             return this.options.serveCollectionAsset(request);

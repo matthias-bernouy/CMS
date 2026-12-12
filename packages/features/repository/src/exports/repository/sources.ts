@@ -5,3 +5,5 @@ export type {
     RepositorySourceSnapshot,
     RepositorySourceStore,
 } from "repository/repository/sources/interfaces";
+
+export { convertedRepositorySourceSnapshots } from "repository/repository/sources/conversion/filesystem";

@@ -1,3 +1,5 @@
+import { validateExampleControls } from "./controls";
+import { collectionBlocDocuments, validateCollectionBlocDocuments } from "./blocDocuments";
 import { collectionExampleDocument } from "./document";
 import { parseHTML } from "linkedom";
 import { validateExpandedPageDocument, validatePageDocument } from "@bernouy/content/page-document";
@@ -16,6 +18,7 @@ export function validateCollectionExamples(release: CollectionRelease, limits: R
     for (const example of examples.values()) {
         const path = `$.examples[${example.id}]`;
         try {
+            validateExampleControls(release, example);
             const materialized = collectionExampleDocument(release, example.id);
             const document = validatePageDocument(
                 materialized.html,
@@ -28,6 +31,8 @@ export function validateCollectionExamples(release: CollectionRelease, limits: R
             invalid(error instanceof Error ? error.message : "invalid example", path);
         }
     }
+    validateCollectionBlocDocuments(release);
+    documents.push(...collectionBlocDocuments(release));
     validateCollectionTextReferences(
         [],
         release.collectionId,
@@ -48,7 +53,11 @@ export function validateCollectionExamples(release: CollectionRelease, limits: R
         documents,
     );
     for (const bloc of release.blocs) {
-        if (bloc.catalogue !== "hidden" && bloc.defaultExample === undefined) {
+        if (
+            release.protocol === "ulvia-collection/v1" &&
+            bloc.catalogue !== "hidden" &&
+            bloc.defaultExample === undefined
+        ) {
             invalid("listed Bloc requires a defaultExample", `$.blocs[${bloc.id}].defaultExample`);
         }
         for (const id of bloc.examples ?? []) {

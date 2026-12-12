@@ -1,3 +1,5 @@
+import { presentationGet } from "./capabilities/examples/presentation";
+import { blocCatalogue } from "./capabilities/examples/catalogue";
 import { pageCapture } from "content/application/capabilities/delivery/captures/page";
 import { exampleCapture } from "content/application/capabilities/delivery/captures/example";
 import { imageCapture } from "content/application/capabilities/delivery/captures/image";
@@ -46,7 +48,7 @@ export const contentFeature = defineFeature({
     "contractId": "ulvia/cms.content",
     "name": "CMS Content",
     "description": "Manage site settings, pages, localization and themes for one provider-selected CMS instance.",
-    "version": "2.1.0",
+    "version": "2.2.0",
     "publisherId": "ulvia",
     "catalogue": { "icon": "pages", "categories": ["administration", "content"] },
     documents: new URL("../../docs/", import.meta.url),
@@ -64,6 +66,8 @@ export const contentFeature = defineFeature({
         themeRead,
         localizationTextsRead,
         deliveryResolveResource,
+        presentationGet,
+        blocCatalogue,
         examplesGet,
         examplesList,
         localizationTextSave,

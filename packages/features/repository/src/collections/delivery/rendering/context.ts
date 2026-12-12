@@ -6,6 +6,7 @@ import { assertCollectionResourceIsolation } from "../../installations/core/reso
 export function createExampleContext(
     artifact: AdmittedCollectionRelease,
     dependencies: readonly AdmittedCollectionRelease[],
+    assetPrefix = "assets",
 ) {
     const artifacts = [artifact, ...dependencies];
     const releases = artifacts.map((item) => item.release);
@@ -28,7 +29,7 @@ export function createExampleContext(
             if (!assets.has(`${namespace}/${id}`)) {
                 throw new Error(`Missing example asset: ${namespace}/${id}`);
             }
-            return `assets/${namespace}/${id}`;
+            return `${assetPrefix}/${namespace}/${id}`;
         });
     const renderable: RenderableBloc[] = releases.flatMap((release) =>
         release.blocs.map((bloc) => ({

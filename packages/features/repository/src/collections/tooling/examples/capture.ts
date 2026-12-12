@@ -4,7 +4,7 @@ import { ContentCapabilityError } from "@bernouy/content/feature";
 import { CaptureError, CAPTURE_LIMITS } from "@bernouy/browser-capture";
 import type { AdmittedCollectionRelease } from "repository/collections/interfaces/CollectionAdmission";
 import { verifyStoredCollectionArtifact } from "repository/collections/core/admission/collectionArtifact";
-import { renderCollectionExamples } from "./render";
+import { renderCollectionExamples } from "../../delivery/rendering/render";
 
 export async function exampleCaptureDocument(
     artifact: AdmittedCollectionRelease,

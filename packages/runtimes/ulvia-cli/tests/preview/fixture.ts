@@ -59,3 +59,45 @@ export async function writeExampleSource(root: string): Promise<string> {
     }
     return directory;
 }
+
+export async function writeCurrentExampleSource(root: string) {
+    const source = await writeExampleSource(root);
+    const rootFile = join(source, "definition.json");
+    const definition = await Bun.file(rootFile).json();
+    definition.protocol = "ulvia-collection/v2";
+    await Bun.write(rootFile, JSON.stringify(definition));
+    await Bun.write(join(source, "texts/locales/fr/examples.json"), JSON.stringify({ contact: "Présentation" }));
+    const directory = join(source, "blocs/example--sample--action");
+    const bloc = await Bun.file(join(directory, "definition.json")).json();
+    delete bloc.examples;
+    delete bloc.defaultExample;
+    delete bloc.categories;
+    bloc.category = "category";
+    bloc.tags = ["examples"];
+    bloc.settings = [
+        {
+            id: "size",
+            type: "string",
+            default: "comfortable",
+            label: "name",
+            control: {
+                kind: "select",
+                options: [
+                    { value: "comfortable", label: "category" },
+                    { value: "compact", label: "examples" },
+                ],
+            },
+        },
+    ];
+    await Bun.write(join(directory, "definition.json"), JSON.stringify(bloc));
+    const document =
+        '<button cms-bloc="example--sample--action" id="contact-demo" type="button">{{ cms.i18n.example/sample.contact }}</button>';
+    await Bun.write(join(directory, "initial.html"), document);
+    await Bun.write(join(directory, "presentation.html"), document);
+    const exampleFile = join(source, "examples/contact/definition.json");
+    const example = await Bun.file(exampleFile).json();
+    example.controls = [{ target: "contact-demo", setting: "size" }];
+    await Bun.write(exampleFile, JSON.stringify(example));
+    await Bun.write(join(source, "examples/contact/document.html"), document);
+    return source;
+}

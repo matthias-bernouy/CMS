@@ -39,6 +39,7 @@ describe("repository public entry points", () => {
             "./collections/texts",
             "./collections/sources",
             "./collections/http",
+            "./collections/rendering",
         ]);
     });
 });

@@ -8,12 +8,12 @@
         "digest": "sha256:14956d6ff267788b8e7068ef30dca495d8bc5731e4de831e8a632acd306124e6"
     },
     "ulvia/cms.authoring": {
-        "version": "2.1.0",
-        "digest": "sha256:6e55b6e2b56f60a42180e4bdf6dd41463ea500096a8e791ad5443aa83603cf47"
+        "version": "2.2.0",
+        "digest": "sha256:5f09efb3584fa696f07837c1ab65981ab915d22d6f615351d5f910ffa8908490"
     },
     "ulvia/cms.content": {
-        "version": "2.1.0",
-        "digest": "sha256:25b573c68affc10c77fffb1d5461ed9d8e2beb865387cac952f45d926d104cfb"
+        "version": "2.2.0",
+        "digest": "sha256:74fa7996bc6e39310c0a884533dc5f75b32d831ff52c169987c6b0ae66cae964"
     },
     "ulvia/cms.email-templates": {
         "version": "2.0.0",

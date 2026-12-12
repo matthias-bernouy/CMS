@@ -13,7 +13,7 @@ import { admitCollectionRelease } from "repository/collections/core/admission/ad
 import { CollectionStore } from "repository/collections/installations/core/CollectionStore";
 import { MemoryCollectionStorage } from "repository/collections/installations/default-implementation/memory/MemoryCollectionStorage";
 import { withInstalledCollections } from "repository/collections/integration/content/installedRepository";
-import { renderCollectionExamples } from "repository/collections/tooling/examples/render";
+import { renderCollectionExamples } from "repository/collections/delivery/rendering/render";
 import { heroId, heroPage, videoFile, videoSource } from "./videoFixture";
 
 test("native video prepares, renders, publishes, installs and retains editable site file references", async () => {

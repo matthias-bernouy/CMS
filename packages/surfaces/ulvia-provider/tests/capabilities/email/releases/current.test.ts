@@ -34,7 +34,7 @@ test("the HTTP manifest claims the exact SDK inventory and preserves required do
     const compiled = await compileOfficialFeatures();
     await publishContractSet(catalogue, compiled.contracts);
     const manifest = await compileOfficialManifest(catalogue, compiled);
-    expect(manifest.manifest.version).toBe("2.3.0");
+    expect(manifest.manifest.version).toBe("2.4.0");
     expect(manifest.manifest.implementations).toHaveLength(19);
     expect(
         manifest.manifest.implementations
