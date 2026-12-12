@@ -64,7 +64,14 @@ after DNS and credential preparation, then checks the signed lease again.
 Keep CMS identities out of all Source claims, including public user calls. Resolve
 the stable authority alias before a command's durable started marker. A dispatched
 command without a validated/journaled outcome remains unknown with its request ID.
-Native browser delegation is still unmounted and tickets refuse explicitly.
+Native browser delegation requires an explicitly supplied `./source/delegation`
+authority and ledger. Without it, tickets refuse. Restore browser identity only
+from that authority and preserve the authenticated Source origin separately. Child
+calls receive origin/root-request provenance and a root-bounded lease, with no onward
+ticket. All nested schema calls use fresh proofs under the original Source caller,
+their own policy/grants and input quota. Close root leases on every exit; binary
+results retain the root through EOF/error/cancellation with bounded cleanup and expiry
+fallback. Claim construction projects only ticket/expiry from a local lease closure.
 
 Native dynamic schema resolvers use ordinary authorization, exact installation and
 declaring Source pins, a bounded nested call graph and mandatory host seals. Seal

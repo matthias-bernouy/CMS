@@ -59,6 +59,18 @@ export function prepareSourceHttpRequest(value: SourceTransportRequest, nowSecon
             "Actor credentials are restricted to Access resolution and logout",
         );
     }
+    const expiresAt =
+        value.leaseExpiresAt === undefined
+            ? nowSeconds + 30
+            : Math.min(nowSeconds + 30, Math.floor(value.leaseExpiresAt / 1000));
+    if (
+        value.leaseExpiresAt !== undefined &&
+        (!Number.isSafeInteger(value.leaseExpiresAt) ||
+            value.leaseExpiresAt > 8_640_000_000_000_000 ||
+            expiresAt <= nowSeconds)
+    ) {
+        throw new SourceGatewayError("not_authorized", "Parent Source invocation lease expired before preparation");
+    }
     const claims = parseSourceInvocationClaims({
         protocol: "ulvia-source-invocation/v1",
         requestId: value.requestId,
@@ -78,7 +90,7 @@ export function prepareSourceHttpRequest(value: SourceTransportRequest, nowSecon
         binding: { id: definition.id, transport: "http" },
         actor: value.actor,
         issuedAt: nowSeconds,
-        expiresAt: nowSeconds + 30,
+        expiresAt,
         ...(value.trace ? { trace: value.trace } : {}),
         ...(value.eventCausation ? { eventCausation: value.eventCausation } : {}),
         ...(value.origin ? { origin: value.origin } : {}),

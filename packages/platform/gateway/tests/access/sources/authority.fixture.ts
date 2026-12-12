@@ -8,7 +8,10 @@ import type {
 import type { SourceDelegationActor } from "cms-gateway/access/sources/interfaces/delegation";
 import { delegationFixture, NOW } from "./fixture";
 
-export async function authorityFixture(override: Record<string, unknown> = {}) {
+export async function authorityFixture(
+    override: Record<string, unknown> = {},
+    targetOverride: Record<string, unknown> = {},
+) {
     const f = await delegationFixture({
         delegation: {
             sources: ["*"],
@@ -16,7 +19,7 @@ export async function authorityFixture(override: Record<string, unknown> = {}) {
         },
         ...override,
     });
-    await f.add("example/target");
+    await f.add("example/target", targetOverride);
     await f.review();
     const root = (await f.resolver.resolve(f.scope, "example/notes"))!;
     const target = (await f.resolver.resolve(f.scope, "example/target"))!;

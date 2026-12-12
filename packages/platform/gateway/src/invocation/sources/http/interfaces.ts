@@ -31,6 +31,7 @@ export interface SourceTransportRequest {
     readonly rootRequestId?: string;
     readonly connectionId?: string;
     readonly delegation?: SourceInvocationClaims["delegation"];
+    readonly leaseExpiresAt?: number;
     readonly idempotencyKey?: string;
     readonly actorCredential?: GatewayActorCredential;
     readonly metadataOnly?: boolean;

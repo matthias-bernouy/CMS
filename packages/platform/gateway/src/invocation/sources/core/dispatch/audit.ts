@@ -26,6 +26,9 @@ export async function sourceCommandAudit(
         installationId: context.route.selection.installationId,
         capabilityId: context.capability.id,
         actor: context.invocation.actor,
+        ...(context.delegation
+            ? { origin: context.delegation.origin, rootRequestId: context.delegation.rootRequestId }
+            : {}),
         stage,
         ...(status === undefined ? {} : { status }),
         ...(errorCode === undefined ? {} : { errorCode }),

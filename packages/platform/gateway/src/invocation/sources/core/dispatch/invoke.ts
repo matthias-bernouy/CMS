@@ -7,6 +7,7 @@ import { sourceCommandAudit } from "./audit";
 import { sourceGatewayResponse } from "../validation/schemas";
 import { SourceGatewayError } from "../../errors";
 import { SchemaResolutionError } from "@bernouy/ulvia-sources/language/resolution";
+import { sourceDelegationDispatch } from "../delegation/dispatch";
 
 export async function dispatchSourceInvocation(
     context: SourceAuthorizedInvocation,
@@ -15,6 +16,7 @@ export async function dispatchSourceInvocation(
     options: SourceGatewayOptions,
     authorization: SourceGatewayAuthorization,
     invoke: (value: SourceGatewayInvocation) => Promise<GatewayResult>,
+    deadline: number,
 ): Promise<GatewayResult> {
     const command = context.capability.behavior.effect === "command";
     if (command && !options.commandAudit) {
@@ -22,9 +24,8 @@ export async function dispatchSourceInvocation(
     }
     const actor = await sourceWireActor(context, options);
     context.invocation.signal?.throwIfAborted();
-    if (command) {
-        await sourceCommandAudit(options, context, requestId, "started");
-    }
+    const delegation = await sourceDelegationDispatch(context, input, requestId, options, deadline);
+    let auditStarted = false;
     let dispatched = false;
     let fenced = false;
     let settled = false;
@@ -43,6 +44,7 @@ export async function dispatchSourceInvocation(
         route: context.route,
         input,
         actor,
+        ...delegation.fields,
         ...(!command && signal ? { signal } : {}),
         authorizeDispatch: async () => {
             fenced = false;
@@ -50,6 +52,7 @@ export async function dispatchSourceInvocation(
                 throw new SourceGatewayError("not_authorized", "Source dispatch authority was already consumed");
             }
             await authorization.assertCurrent(context);
+            await delegation.beforeDispatch();
             fenced = true;
         },
         onDispatch: () => {
@@ -64,6 +67,10 @@ export async function dispatchSourceInvocation(
         },
     });
     try {
+        if (command) {
+            await sourceCommandAudit(options, context, requestId, "started");
+            auditStarted = true;
+        }
         response = await options.transport.sendForGateway(request);
         if (!dispatched) {
             throw new SourceGatewayError(
@@ -72,10 +79,12 @@ export async function dispatchSourceInvocation(
             );
         }
         settle();
-        result = await sourceGatewayResponse(context, response, input, requestId, options, invoke, () =>
-            authorization.assertCurrent(context),
-        );
+        result = await sourceGatewayResponse(context, response, input, requestId, options, invoke, async () => {
+            await authorization.assertCurrent(context);
+            await delegation.assertCurrent();
+        });
         await authorization.assertCurrent(context);
+        await delegation.assertCurrent();
         if (command) {
             await sourceCommandAudit(
                 options,
@@ -86,7 +95,7 @@ export async function dispatchSourceInvocation(
                 result.kind === "declared-error" ? result.errorCode : undefined,
             );
         }
-        return result;
+        return delegation.hold(result);
     } catch (cause) {
         const stream = result?.kind === "binary" ? result.stream : response?.stream;
         if (stream instanceof ReadableStream && !stream.locked) {
@@ -105,7 +114,7 @@ export async function dispatchSourceInvocation(
                 { cause, requestId },
             );
         }
-        if (command) {
+        if (command && auditStarted) {
             await sourceCommandAudit(options, context, requestId, "rejected");
         }
         if (
@@ -120,5 +129,7 @@ export async function dispatchSourceInvocation(
             "Source transport failed before a domain outcome was validated",
             { cause, requestId },
         );
+    } finally {
+        await delegation.close();
     }
 }

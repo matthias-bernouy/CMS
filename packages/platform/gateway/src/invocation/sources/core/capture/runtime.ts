@@ -12,6 +12,10 @@ export function sourceGatewayOptions(value: SourceGatewayOptions): SourceGateway
         (value.identities && typeof value.identities.getOrCreate !== "function") ||
         (value.commandAudit && typeof value.commandAudit.append !== "function") ||
         (value.schemaVersions && typeof value.schemaVersions.seal !== "function") ||
+        (value.delegations &&
+            [value.delegations.issue, value.delegations.authorize, value.delegations.close].some(
+                (port) => typeof port !== "function",
+            )) ||
         [value.now, value.requestId, value.commandSettled].some(
             (port) => port !== undefined && typeof port !== "function",
         )
@@ -34,6 +38,15 @@ export function sourceGatewayOptions(value: SourceGatewayOptions): SourceGateway
             : {}),
         ...(value.schemaVersions
             ? { schemaVersions: Object.freeze({ seal: value.schemaVersions.seal.bind(value.schemaVersions) }) }
+            : {}),
+        ...(value.delegations
+            ? {
+                  delegations: Object.freeze({
+                      issue: value.delegations.issue.bind(value.delegations),
+                      authorize: value.delegations.authorize.bind(value.delegations),
+                      close: value.delegations.close.bind(value.delegations),
+                  }),
+              }
             : {}),
     });
 }

@@ -82,5 +82,9 @@ export async function issueSourceDelegation(
         await options.store.close(reference, id).catch(() => undefined);
         throw error;
     }
-    return Object.freeze({ ticket, expiresAt: record.expiresAt });
+    return Object.freeze({
+        ticket,
+        expiresAt: record.expiresAt,
+        assertCurrent: sourceDelegationFence(options, record, route),
+    });
 }

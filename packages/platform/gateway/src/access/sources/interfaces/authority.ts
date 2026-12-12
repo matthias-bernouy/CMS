@@ -21,6 +21,8 @@ export interface SourceDelegationCall extends SourceScope {
 export interface SourceDelegationLease {
     readonly ticket: string;
     readonly expiresAt: number;
+    /** Local authority closure; project only ticket/expiry into signed wire claims. */
+    assertCurrent(): Promise<void>;
 }
 /** Local proof; consume its request budget once at the final network fence. Never serialize it. */
 export interface SourceDelegationProof {

@@ -9,6 +9,11 @@ import type { SourceReference } from "@bernouy/ulvia-sources";
 import type { CapabilityDefinition } from "@bernouy/ulvia-sources/language";
 import type { SchemaDescriptor } from "@bernouy/ulvia-sources/language/schema";
 import type { SourceGatewayRoute, SourceGatewayRouteResolver } from "../../interfaces";
+import type {
+    SourceDelegationAuthorityPort,
+    SourceDelegationProof,
+} from "cms-gateway/access/sources/interfaces/authority";
+import type { SourceInvocationOrigin } from "cms-gateway/protocol/source/interfaces";
 
 export interface SourceIdentityService {
     /** Host-owned authority ID preserves existing aliases across Sources, sites and installations. */
@@ -24,6 +29,8 @@ export interface SourceCommandAuditEvent extends SourceScope {
     readonly installationId: string;
     readonly capabilityId: string;
     readonly actor: SourceGatewayActor;
+    readonly origin?: SourceInvocationOrigin;
+    readonly rootRequestId?: string;
     readonly stage: "started" | "rejected" | "completed" | "declared-error" | "outcome-unknown";
     readonly status?: number;
     readonly errorCode?: string;
@@ -51,6 +58,7 @@ export interface SourceGatewayOptions {
     authorize(actor: SourceGatewayActor, capability: CapabilityDefinition, route: SourceGatewayRoute): Promise<boolean>;
     readonly identities?: SourceIdentityService;
     readonly commandAudit?: SourceCommandAuditStore;
+    readonly delegations?: SourceDelegationAuthorityPort;
     readonly schemaVersions?: SourceSchemaVersions;
     readonly requestId?: () => string;
     readonly now?: () => string;
@@ -62,4 +70,5 @@ export interface SourceAuthorizedInvocation {
     readonly owner: SourceReference;
     readonly capability: CapabilityDefinition;
     readonly origin?: SourceGatewayRoute;
+    readonly delegation?: SourceDelegationProof;
 }

@@ -9,6 +9,8 @@ import { sourceInvocationInput } from "./input";
 import { resolveSourceSchema } from "./validation/schemas";
 import { dispatchSourceInvocation } from "./dispatch/invoke";
 import { SourceGatewayError } from "../errors";
+import { prepareSourceDelegation } from "./delegation/prepare";
+import { SOURCE_DELEGATION_LIMITS } from "cms-gateway/access/sources/core/records";
 
 /** Native capability execution: Source pins and approved authorities stay distinct throughout dispatch. */
 export class SourceCapabilityGateway implements SourceGatewayInvoker {
@@ -23,7 +25,7 @@ export class SourceCapabilityGateway implements SourceGatewayInvoker {
             throw new SourceGatewayError("invalid_input", "Accessor invocation fields are forbidden");
         }
         const invocation = captureSourceInvocation({ ...value, input: {} });
-        await this.authorization.prepare(invocation);
+        await prepareSourceDelegation(invocation, this.options, this.authorization);
     }
     invoke(value: SourceGatewayInvocation) {
         return this.run(value, { calls: 0 }, 0);
@@ -39,6 +41,10 @@ export class SourceCapabilityGateway implements SourceGatewayInvoker {
         assertSourceScope(captured, this.options.scope);
         captured.signal?.throwIfAborted();
         const requestId = parseRequestId((this.options.requestId ?? (() => crypto.randomUUID()))());
+        const started = Date.parse((this.options.now ?? (() => new Date().toISOString()))());
+        if (!Number.isSafeInteger(started)) {
+            throw new SourceGatewayError("invalid_input", "Invalid native Source invocation clock");
+        }
         const invocation = Object.freeze({
             ...captured,
             trace: Object.freeze({
@@ -48,9 +54,16 @@ export class SourceCapabilityGateway implements SourceGatewayInvoker {
             }),
         });
         try {
-            const context = await this.authorization.prepare(invocation);
-            const nested = (value: SourceGatewayInvocation) => this.run(value, budget, depth + 1);
-            let { input } = sourceInvocationInput(context.capability, invocation);
+            const context = await prepareSourceDelegation(invocation, this.options, this.authorization);
+            const nested = (value: SourceGatewayInvocation) =>
+                this.run(
+                    context.delegation
+                        ? { ...value, actor: captured.actor, delegationTicket: captured.delegationTicket }
+                        : value,
+                    budget,
+                    depth + 1,
+                );
+            let { input } = sourceInvocationInput(context.capability, context.invocation);
             const schema = await resolveSourceSchema(context.capability.input, input, input, context, nested);
             if (schema.type !== "object") {
                 throw new SourceGatewayError(
@@ -64,7 +77,15 @@ export class SourceCapabilityGateway implements SourceGatewayInvoker {
                     { input, binaryBody: invocation.binaryBody },
                 ).input;
             }
-            return await dispatchSourceInvocation(context, input, requestId, this.options, this.authorization, nested);
+            return await dispatchSourceInvocation(
+                context,
+                input,
+                requestId,
+                this.options,
+                this.authorization,
+                nested,
+                started + SOURCE_DELEGATION_LIMITS.rootDeadlineMs,
+            );
         } catch (cause) {
             if (invocation.binaryBody && !invocation.binaryBody.stream.locked) {
                 void invocation.binaryBody.stream.cancel(cause).catch(() => undefined);

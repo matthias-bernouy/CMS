@@ -841,3 +841,53 @@ not its labels. Its acceptance must preserve these distinctions:
   Root/child lease lifetimes, authenticated provenance, nested schema policy/quota
   checks, stream closure and actual HTTP integration remain to be implemented and
   tested. All previously recorded host/migration/runtime/mTLS/release gates remain.
+
+### Native delegated invocation checkpoint (2026-12-13)
+
+- `SourceCapabilityGateway` now consumes an optional, explicitly supplied native
+  delegation authority. Authenticated Source callers retain their exact origin
+  while the authority restores the original CMS browser actor. The target's own
+  current user grants, installation and selection fences still run. Prepared proof
+  targets/origins must match the normal route; mutable host-returned proof/lease data
+  and methods are captured before further awaits. Missing authority still refuses.
+- Browser roots issue a local lease after input/identity preparation and before
+  command audit. Only ticket/expiry enter native signed claims. The final dispatch
+  fence verifies a root lease or consumes a child proof's shared call/input budget.
+  Unknown binary lengths reserve their admitted maximum; known lengths are enforced
+  exactly by the Node writer. Child invocation expiry is clipped to the root's
+  deadline under the invocation protocol's existing clock-skew policy. Delegated
+  children receive signed original Source/root-request provenance, no onward ticket,
+  and a fresh user alias for the target's stable authority realm.
+- Nested input/output schema invocations restore the original authenticated Source
+  caller/ticket for each fresh proof; tickets are never copied onto browser actors.
+  Resolver queries have their own policy/grant and quota checks. A valid typed DTO
+  journey consumes three calls (input resolver, business query, output resolver);
+  denying its sensitive resolver refuses before any target business execution or
+  quota consumption. No implicit resolver grant is added.
+- Root leases close after ordinary completion, preparation/audit/transport failures
+  and errors. Binary roots stay live until EOF/error/cancellation. Readers release
+  before ledger cleanup; cleanup is idempotent and waits at most one second, with
+  persisted short expiry as the outage/restart fallback. Tests exercise stalled
+  cancellation and an unresponsive host close hook. A failed durable command start
+  closes its undisclosed root without dispatch. Delegated command audits retain the
+  authenticated Source origin and original browser request alongside the actor.
+- Two independent `createSource` receivers serve actual signed HTTP calls through
+  the native route/transport/invoker. Distinct remote audiences, credentials and
+  authority realms produce different aliases while preserving the original Source
+  provenance and root request. Both explicit memory and real Mongo ledgers pass;
+  the latter proves durable authority and root closure through the HTTP journey.
+  This journey's Source-to-Gateway return call is a fixture-owned authenticated
+  in-process adapter; native public return-channel/control wiring is still pending.
+- The affected Source/Gateway/SDK, installation and integration suite passes 700
+  tests, zero failures and 4,765 assertions. All ten static checks and SDK positive
+  and negative type fixtures pass. Ordinary invocation without delegation retains
+  the preceding 11-read warm Mongo bound. Delegated calls intentionally perform
+  fresh ledger, actor, credential and route fences; no latency/CPU claim is made.
+  The new core delegation directory has eight cohesive entries at its parent;
+  its informational fanout and the 152-line schema journey remain reviewed advice.
+- Native host control/report/return-channel authentication, normal aggregate host
+  conversion and durable audit/identity/schema adapters remain required. The normal
+  executable cluster is not switched by this checkpoint. Serialized queued native
+  provenance, Source-machine durable principal identity, known migration, complete
+  verification, independent runtime/build/publish paths, mTLS and exact release
+  upgrade/rollback/recovery journeys remain outstanding.
