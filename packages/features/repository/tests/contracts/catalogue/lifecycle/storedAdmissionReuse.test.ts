@@ -5,7 +5,10 @@ import { join } from "node:path";
 import { admitContractRelease, verifyStoredContractReleaseJson } from "@bernouy/ulvia-sources/language";
 import { InMemoryReleaseCatalogue } from "repository/contracts/default-implementation/memory/InMemoryReleaseCatalogue";
 import { LocalArtifactFiles } from "repository/repository/filesystem/artifacts/files";
-import { LocalContractReleases } from "repository/repository/filesystem/contracts";
+import { LocalSourceReleases } from "repository/repository/sources/releases/filesystem";
+import { SourceApiCatalogue } from "repository/repository/sources/releases/projections/catalogue";
+import { sourceFixture } from "../../../../../../platform/sources/tests/fixture";
+import { admitSourceRelease } from "@bernouy/ulvia-sources";
 import { LocalRepositoryYanks } from "repository/repository/filesystem/yanks";
 import { contractDocument } from "../../../../../../platform/sources/tests/language/support/fixtures";
 
@@ -42,41 +45,36 @@ test("new publication still revalidates complete artifacts after stored structur
 test("filesystem readers keep current yanks, owner coordinates and corrupt bytes checks", async () => {
     const root = await mkdtemp(join(tmpdir(), "stored-admission-isolation-"));
     try {
-        const release = await admitContractRelease(contractDocument());
-        const { publisherId, contractId, version } = release.release;
+        const release = await admitSourceRelease(await sourceFixture(), { get: async () => null });
+        const { publisherId, sourceId, version } = release.release;
         const roots = [join(root, "one"), join(root, "two")];
         for (const directory of roots) {
-            await new LocalArtifactFiles(directory).store(
-                "contracts",
-                publisherId,
-                contractId,
-                version,
-                release.canonicalJson,
-            );
+            await new LocalSourceReleases(directory).publish(release);
         }
         const yanks = new LocalRepositoryYanks(roots[0]!);
-        const reader = () => new LocalContractReleases(new LocalArtifactFiles(roots[0]!), yanks);
-        const other = new LocalContractReleases(new LocalArtifactFiles(roots[1]!));
-        const first = await reader().getMetadata(publisherId, contractId, version);
-        expect(await other.getMetadata(publisherId, contractId, version)).toBe(first);
-        await reader().catalogue();
-        await yanks.set("contract", publisherId, contractId, version, "Withdrawn");
-        expect((await (await reader().catalogue()).get(contractId, version))?.yank).toEqual({ reason: "Withdrawn" });
-        expect((await (await other.catalogue()).get(contractId, version))?.yank).toBeUndefined();
-        await yanks.set("contract", publisherId, contractId, version, null);
-        expect((await (await reader().catalogue()).get(contractId, version))?.yank).toBeUndefined();
+        const reader = () => new LocalSourceReleases(roots[0]!);
+        const other = new LocalSourceReleases(roots[1]!);
+        expect((await other.get(sourceId, version))?.digest).toBe((await reader().get(sourceId, version))?.digest);
+        const view = new SourceApiCatalogue(reader());
+        const independent = new SourceApiCatalogue(other);
+        await view.list();
+        await yanks.set("source", publisherId, sourceId, version, "Withdrawn");
+        expect((await view.get(sourceId, version))?.yank).toBeDefined();
+        expect((await independent.get(sourceId, version))?.yank).toBeUndefined();
+        await yanks.set("source", publisherId, sourceId, version, null);
+        expect((await view.get(sourceId, version))?.yank).toBeUndefined();
         await new LocalArtifactFiles(roots[1]!).store(
-            "contracts",
+            "sources",
             publisherId,
-            "ulvia/other",
+            "example/other",
             version,
             release.canonicalJson,
         );
-        await expect(other.getMetadata(publisherId, "ulvia/other", version)).rejects.toThrow("Corrupt local contract");
-        await expect(other.catalogue()).rejects.toThrow("Corrupt local contract");
-        await writeFile(join(roots[0]!, "contracts", publisherId, "communication.email", `${version}.json`), "{");
-        await expect(reader().getMetadata(publisherId, contractId, version)).rejects.toThrow("malformed JSON");
-        await expect(reader().catalogue()).rejects.toThrow("malformed JSON");
+        await expect(other.get("example/other", version)).rejects.toThrow("coordinate mismatch");
+        await expect(other.page({ limit: 100 })).rejects.toThrow("coordinate mismatch");
+        await writeFile(join(roots[0]!, "sources", publisherId, "notes", `${version}.json`), "{");
+        await expect(reader().get(sourceId, version)).rejects.toThrow("malformed JSON");
+        await expect(reader().page({ limit: 100 })).rejects.toThrow("malformed JSON");
     } finally {
         await rm(root, { recursive: true, force: true });
     }

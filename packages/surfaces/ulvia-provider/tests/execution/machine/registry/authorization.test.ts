@@ -59,13 +59,13 @@ test("Repository catalogue delegates one bounded page and invalid input performs
             return "owner-account";
         },
     );
-    const input = { kind: "contract", limit: 2, cursor: "previous", channel: "stable" };
+    const input = { kind: "source", limit: 2, cursor: "previous", channel: "stable" };
     const response = await call("catalogue-list", input);
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ releases: [], nextCursor: "next-page" });
     expect(reads).toEqual([input]);
     for (const limit of [0, 257]) {
-        expect((await call("catalogue-list", { kind: "contract", limit })).status).toBe(400);
+        expect((await call("catalogue-list", { kind: "source", limit })).status).toBe(400);
     }
     expect(reads).toHaveLength(1);
     expect(resolutions).toBe(0);

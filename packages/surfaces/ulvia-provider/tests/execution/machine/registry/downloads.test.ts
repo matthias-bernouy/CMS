@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { repositoryServices } from "./services";
 import { repositoryTransport } from "./transport";
-const coordinate = { kind: "contract", publisherId: "community", id: "community/sample", version: "1.0.0" };
+const coordinate = { kind: "source", publisherId: "community", id: "community/sample", version: "1.0.0" };
 const digest = `sha256:${"1".repeat(64)}`;
 
 test("Repository downloads preserve immutable headers and do not buffer the native source", async () => {

@@ -14,7 +14,7 @@ const result = {
     name: "Collection reader",
     description: "Fixture",
     categories: [],
-    contractIds: [],
+    sourceIds: [],
     repositoryId: "owned-repository",
 };
 const expected = new Map([[result.reference.id, result]]);

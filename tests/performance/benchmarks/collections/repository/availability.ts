@@ -63,8 +63,8 @@ try {
     const reads = new FilesystemRegistryReads(fixture.root, index);
     await reads.catalogue({ kind: "collection", limit: 16 });
     await measure("warm first historical page (16 releases)", () => reads.catalogue({ kind: "collection", limit: 16 }));
-    await measure("cold contract catalogue beside collection history", async () => {
-        expect(await new FilesystemRepositoryCatalogueIndex(fixture.root).list("contracts")).toEqual([]);
+    await measure("cold Source catalogue beside collection history", async () => {
+        expect(await new FilesystemRepositoryCatalogueIndex(fixture.root).list("sources")).toEqual([]);
     });
     await measure("publish an independent collection beside 200 releases", async () => {
         const marker = join(fixture.root, "releases/independent/kit/1.0.0.json");

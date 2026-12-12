@@ -5,7 +5,7 @@ import { unitPublicResource } from "./model/resource";
 test("catalogue projections reject stale metadata, invalid publication dates, duplicate rows, skipped pages and false exhaustion", () => {
     const stamp = Date.now();
     const resources = [0, 1].map((index) => ({
-        ...unitPublicResource("contract", index, 0),
+        ...unitPublicResource("workflow", index, 0),
         startedAt: stamp,
         finishedAt: stamp,
     }));
@@ -30,7 +30,7 @@ test("catalogue projections reject stale metadata, invalid publication dates, du
 
 test("search oracles preserve exact-ID promotion and authored fields without assuming semantic rank ties", () => {
     const resources = [0, 1].map((index) => ({
-        ...unitPublicResource("contract", index, 0),
+        ...unitPublicResource("source", index, 0),
         startedAt: 0,
         finishedAt: 0,
     }));
@@ -39,7 +39,7 @@ test("search oracles preserve exact-ID promotion and authored fields without ass
         name: row.name,
         description: row.description,
         categories: [],
-        contractIds: row.contractIds,
+        sourceIds: row.sourceIds,
     }));
     const output = { revision: `sha256:${"a".repeat(64)}`, mode: "hybrid", degraded: false, results };
     const assert = searchOracle(resources, resources[0]!, true);

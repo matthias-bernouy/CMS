@@ -1,8 +1,8 @@
 import { sha256Digest } from "@bernouy/binary-media";
-import { admitContractBundleJson } from "@bernouy/ulvia-sources/language";
+import { admitSourceRelease } from "@bernouy/ulvia-sources";
 import { encodePublicationUpload } from "@bernouy/repository/repository/publication";
 
-export async function sampleContract(namespace: string, version = "1.0.0") {
+export async function sampleSource(namespace: string, version = "1.0.0") {
     const bytes = new TextEncoder().encode("# Greeting examples\n\nVerified immutable fixture bytes.\n");
     const asset = {
         id: "docs/readme.md",
@@ -10,12 +10,15 @@ export async function sampleContract(namespace: string, version = "1.0.0") {
         digest: await sha256Digest(bytes),
         mediaType: "text/markdown",
     };
-    const admission = await admitContractBundleJson(
-        JSON.stringify({
-            kind: "contract",
-            protocol: "ulvia-provider/v1",
+    const admission = await admitSourceRelease(
+        {
+            kind: "source",
+            protocol: "ulvia-source/v1",
             schemaDialect: "ulvia-schema/v1",
-            contractId: `${namespace}.greeting`,
+            sourceId: `${namespace}/greeting`,
+            hostname: "journey.invalid",
+            requires: [],
+            publishedAt: "2026-12-12T00:00:00Z",
             publisherId: namespace,
             version,
             name: "Greeting examples",
@@ -44,15 +47,16 @@ export async function sampleContract(namespace: string, version = "1.0.0") {
                     ],
                 },
             ],
-        }),
+        },
+        { get: async () => null },
         [{ id: asset.id, bytes }],
     );
     const manifest = new TextDecoder().decode(
         encodePublicationUpload({
-            kind: "contract",
+            kind: "source",
             canonicalJson: admission.canonicalJson,
             assets: [{ id: asset.id, byteLength: asset.byteLength, digest: asset.digest }],
         }),
     );
-    return { bytes, asset, manifest, digest: admission.digest, id: admission.release.contractId, version, namespace };
+    return { bytes, asset, manifest, digest: admission.digest, id: admission.release.sourceId, version, namespace };
 }

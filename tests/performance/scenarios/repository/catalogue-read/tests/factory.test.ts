@@ -13,7 +13,7 @@ test("all discovery resources are really admitted with unique coordinates and in
     const inventory = await performanceCapabilityInventory();
     const implementation = inventory.targets.find((row) => row.release.contractId === "ulvia/cms.content")!.release;
     const create = await publicResourceFactory(`a000-performance-discovery-${"a".repeat(32)}`, implementation, true);
-    for (const kind of ["collection", "contract", "provider-manifest"] as const) {
+    for (const kind of ["collection", "source", "workflow"] as const) {
         const first = await create(kind, 0, 0);
         const second = await create(kind, 63, 32);
         expect(first.reference.id).not.toBe(second.reference.id);
@@ -29,7 +29,7 @@ test("all discovery resources are really admitted with unique coordinates and in
                 ...resource.reference,
                 metadata: {
                     ...resource.metadata,
-                    ...(kind === "contract" ? { publishedAt: new Date(stamp).toISOString() } : {}),
+                    ...(kind === "workflow" ? { publishedAt: new Date(stamp).toISOString() } : {}),
                 },
             };
             expect(() => assertCatalogueRow(row, expected)).not.toThrow();

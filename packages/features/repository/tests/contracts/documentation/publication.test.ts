@@ -2,9 +2,10 @@ import { expect, test } from "bun:test";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { admitContractBundleJson } from "@bernouy/ulvia-sources/language";
-import { LocalContractReleases } from "repository/repository/filesystem/contracts";
-import { LocalArtifactFiles } from "repository/repository/filesystem/artifacts/files";
+import { admitSourceRelease, admitSourceReleaseJson } from "@bernouy/ulvia-sources";
+import { sourceExecutionProjection } from "@bernouy/ulvia-sources/execution";
+import { HttpProviderRepository } from "@bernouy/repository/providers/http";
+import { LocalSourceReleases } from "repository/repository/sources/releases/filesystem";
 import { RemoteRepositoryClient } from "repository/repository/publication/client";
 import { loadDocumentedContract } from "repository/providers/sources/documentation/load";
 import { ownerFixture } from "../../repository-http/publicationFixtures";
@@ -16,6 +17,20 @@ test("account-authorized publication, immutable HTTP reads, pull and Provider im
         publisherId: "publisher",
         contractId: "publisher/communication.email",
     });
+    const { contractId: sourceId, kind: _kind, protocol: _protocol, ...fields } = f.admission.release;
+    const native = await admitSourceRelease(
+        {
+            ...fields,
+            sourceId,
+            kind: "source",
+            protocol: "ulvia-source/v1",
+            hostname: "journey.invalid",
+            requires: [],
+            publishedAt: "2026-12-12T00:00:00Z",
+        },
+        { get: async () => null },
+        [{ id: "docs/guides/send.md", bytes: f.bytes }],
+    );
     const { application, credential } = await ownerFixture(root);
     const server = Bun.serve({ hostname: "127.0.0.1", port: 0, fetch: application.handle });
     try {
@@ -25,19 +40,19 @@ test("account-authorized publication, immutable HTTP reads, pull and Provider im
             { allowInsecureHttp: true },
         );
         const envelope = {
-            kind: "contract" as const,
-            canonicalJson: f.admission.canonicalJson,
+            kind: "source" as const,
+            canonicalJson: native.canonicalJson,
             assets: [{ id: "docs/guides/send.md", bytes: f.bytes }],
         };
-        expect((await client.push(envelope)).digest).toBe(f.admission.digest);
+        expect((await client.push(envelope)).digest).toBe(native.digest);
         const coordinate = {
-            kind: "contract" as const,
+            kind: "source" as const,
             publisherId: "publisher",
             id: f.admission.release.contractId,
             version: f.admission.release.version,
         };
         const url = new URL(
-            `/.cms/call/ulvia/repository/v1/assets/contract/publisher/${encodeURIComponent(coordinate.id)}/${coordinate.version}/${encodeURIComponent("docs/guides/send.md")}`,
+            `/.cms/call/ulvia/repository/v1/assets/source/publisher/${encodeURIComponent(coordinate.id)}/${coordinate.version}/${encodeURIComponent("docs/guides/send.md")}`,
             server.url,
         );
         const response = await fetch(url);
@@ -52,27 +67,26 @@ test("account-authorized publication, immutable HTTP reads, pull and Provider im
             (
                 await fetch(
                     new URL(
-                        `/.cms/call/ulvia/repository/v1/assets/contract/publisher/${encodeURIComponent(coordinate.id)}/${coordinate.version}/${encodeURIComponent("docs/../private.md")}`,
+                        `/.cms/call/ulvia/repository/v1/assets/source/publisher/${encodeURIComponent(coordinate.id)}/${coordinate.version}/${encodeURIComponent("docs/../private.md")}`,
                         server.url,
                     ),
                 )
             ).status,
         ).toBe(404);
         const pulled = await client.pull(coordinate);
-        expect((await admitContractBundleJson(pulled.canonicalJson, pulled.assets)).digest).toBe(f.admission.digest);
-        const source = {
-            id: "historical",
-            list: async () => [],
-            get: async () => new TextEncoder().encode(f.admission.canonicalJson),
-            getAsset: async () => f.bytes,
-        };
-        const imported = await loadDocumentedContract(source, { ...coordinate, digest: f.admission.digest });
+        expect(
+            (await admitSourceReleaseJson(pulled.canonicalJson, { get: async () => null }, pulled.assets)).digest,
+        ).toBe(native.digest);
+        const api = (await sourceExecutionProjection(native)).api;
+        const privateCoordinate = { ...coordinate, kind: "contract" as const, digest: api.digest };
+        const source = new HttpProviderRepository("native", server.url.origin, { allowInsecureHttp: true });
+        const imported = await loadDocumentedContract(source, privateCoordinate);
         expect(await imported.documentationAssets?.[0]?.bytes.text()).toBe(new TextDecoder().decode(f.bytes));
         let downloads = 0;
         await expect(
             loadDocumentedContract(
                 {
-                    ...source,
+                    get: (reference) => source.get(reference),
                     id: "invalid",
                     list: async () => [],
                     get: async () => f.bytes,
@@ -81,17 +95,15 @@ test("account-authorized publication, immutable HTTP reads, pull and Provider im
                         return f.bytes;
                     },
                 },
-                { ...coordinate, digest: f.admission.digest },
-                new TextEncoder().encode(f.admission.canonicalJson.replace("Email", "Tampered")),
+                privateCoordinate,
+                new TextEncoder().encode(api.canonicalJson.replace("Email", "Tampered")),
             ),
         ).rejects.toThrow("digest mismatch");
         expect(downloads).toBe(0);
-        const restarted = new LocalContractReleases(new LocalArtifactFiles(root));
-        expect(
-            await (
-                await restarted.getDocumentation("publisher", coordinate.id, coordinate.version, "guides/send.md")
-            )?.bytes.text(),
-        ).toBe(new TextDecoder().decode(f.bytes));
+        const restarted = new LocalSourceReleases(root);
+        expect(await (await restarted.readAsset(native.digest, "docs/guides/send.md"))?.text()).toBe(
+            new TextDecoder().decode(f.bytes),
+        );
     } finally {
         server.stop(true);
         await application.close();

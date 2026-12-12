@@ -16,10 +16,10 @@ test("withdrawn exposures require published retirement metadata before official 
     const current = features.contracts.find(({ release }) => release.contractId === "ulvia/cms.access")!;
     await expect(assertOfficialEvolution([current])).rejects.toThrow("Official release evolution refused");
     const retirements = await prepareOfficialRetirements(features.contracts);
+    // These three API definitions enter a new Source catalogue epoch, not a Contract publication.
+    const sourceEpoch = new Set(["ulvia/repository", "ulvia/cms.installations", "ulvia/cms.authoring"]);
     await assertOfficialEvolution(
-        [...retirements, ...features.contracts].filter(
-            ({ release }) => !["ulvia/repository", "ulvia/cms.installations"].includes(release.contractId),
-        ),
+        [...retirements, ...features.contracts].filter(({ release }) => !sourceEpoch.has(release.contractId)),
     );
     const resources = await prepareOfficialResources();
     expect(resources.filter((resource) => resource.kind === "provider-manifest")).toEqual([]);

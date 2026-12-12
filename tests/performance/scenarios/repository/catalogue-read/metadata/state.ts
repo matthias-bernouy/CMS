@@ -30,7 +30,7 @@ export function registryDiscoveryState(
                 contentDigest: asset.digest,
             });
         }
-        const receipt = await owner.fixture("publication-commit", input);
+        const receipt = await owner.fixture(kind === "workflow" ? "artifacts.commit" : "publication-commit", input);
         assertCondition(
             receipt.digest === resource.reference.digest && receipt.kind === kind && receipt.added === true,
             "registry-discovery-publication-receipt",

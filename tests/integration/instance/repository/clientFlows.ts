@@ -3,7 +3,7 @@ import { mkdir, readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { runCli } from "../../../../packages/runtimes/ulvia-cli/src/cli";
 import { readClientConfig } from "../../../../packages/runtimes/ulvia-cli/src/runtime/repository/config";
-import { writeAuthoredContractFixture } from "../../../../packages/runtimes/ulvia-cli/tests/authoredContractFixture";
+import { writeAuthoredSourceFixture } from "../../../../packages/runtimes/ulvia-cli/tests/authoredSourceFixture";
 import { RepositoryNamespaceClient } from "@bernouy/repository/repository/namespaces";
 import { RemoteRepositoryClient } from "@bernouy/repository/repository/publication";
 import { HttpCollectionRepository } from "@bernouy/repository/collections/http";
@@ -25,12 +25,15 @@ export async function exerciseCli(root: string, origin: string, token: string) {
     expect((await readClientConfig(join(data, "config"))).repository?.repositoryId).toBeString();
     await run(["namespace", "claim", "journey.cli"]);
     await mkdir(directory);
-    await writeAuthoredContractFixture(directory, {
-        kind: "contract",
-        protocol: "ulvia-provider/v1",
+    await writeAuthoredSourceFixture(directory, {
+        kind: "source",
+        protocol: "ulvia-source/v1",
         schemaDialect: "ulvia-schema/v1",
         publisherId: "journey.cli",
-        contractId: "journey.cli/journey.cli.ping",
+        sourceId: "journey.cli/journey.cli.ping",
+        hostname: "journey.invalid",
+        publishedAt: "2026-12-12T00:00:00Z",
+        requires: [],
         version: "1.0.0",
         name: "CLI ping",
         capabilities: [
@@ -59,39 +62,33 @@ export async function exerciseCli(root: string, origin: string, token: string) {
     });
     await run(["release", directory]);
     const coordinate = "journey.cli/journey.cli.ping@1.0.0";
-    await run(["push", "contract", coordinate]);
-    await run(["push", "contract", coordinate]);
-    expect(logs.some((line) => line.startsWith("+ contract journey.cli"))).toBe(true);
+    await run(["push", "source", coordinate]);
+    await run(["push", "source", coordinate]);
+    expect(logs.some((line) => line.startsWith("+ source journey.cli"))).toBe(true);
     const pulled = await new RemoteRepositoryClient(origin).pull({
-        kind: "contract",
+        kind: "source",
         publisherId: "journey.cli",
-        id: "journey.cli.ping",
+        id: "journey.cli/journey.cli.ping",
         version: "1.0.0",
     });
-    expect(JSON.parse(pulled.canonicalJson).contractId).toBe("journey.cli/journey.cli.ping");
+    expect(JSON.parse(pulled.canonicalJson).sourceId).toBe("journey.cli/journey.cli.ping");
     const contracts = new HttpProviderRepository("journey", origin);
-    expect((await contracts.list("ulvia/contract")).some((entry) => entry.id === "journey.cli/journey.cli.ping")).toBe(
-        true,
-    );
+    expect((await contracts.list("contract")).some((entry) => entry.id === "journey.cli/journey.cli.ping")).toBe(true);
     const repositoryId = (await readClientConfig(join(data, "config"))).repository!.repositoryId;
     const namespaces = new RepositoryNamespaceClient(origin, {
         credential: { origin, repositoryId, resolveToken: async () => token },
     });
     const publisher = new RemoteRepositoryClient(origin, await namespaces.ownedCredential("journey.cli"));
     const reference = {
-        kind: "contract",
+        kind: "source",
         publisherId: "journey.cli",
         id: "journey.cli/journey.cli.ping",
         version: "1.0.0",
     } as const;
     await publisher.yank(reference, "Integration verification");
-    expect((await contracts.list("ulvia/contract")).some((entry) => entry.id === "journey.cli/journey.cli.ping")).toBe(
-        false,
-    );
+    expect((await contracts.list("contract")).some((entry) => entry.id === "journey.cli/journey.cli.ping")).toBe(false);
     await publisher.yank(reference, null);
-    expect((await contracts.list("ulvia/contract")).some((entry) => entry.id === "journey.cli/journey.cli.ping")).toBe(
-        true,
-    );
+    expect((await contracts.list("contract")).some((entry) => entry.id === "journey.cli/journey.cli.ping")).toBe(true);
     await run(["namespace", "claim", "ulvia"]);
     await run(["release", resolve("infra/releases")]);
     await run(["push", "all"]);
@@ -101,7 +98,7 @@ export async function exerciseCli(root: string, origin: string, token: string) {
         ),
     ).toBe(false);
     await run(["repository", "logout"]);
-    await expect(run(["push", "contract", coordinate, "--repository", origin])).rejects.toThrow("No credentials");
+    await expect(run(["push", "source", coordinate, "--repository", origin])).rejects.toThrow("No credentials");
     expect(logs.join("\n")).not.toContain(token);
 }
 
@@ -143,7 +140,7 @@ export async function exerciseCmsAuthoring(
     expect((await published.json()).digest).toBe(artifact.digest);
     const sources = await call(
         "/get-collection-sources",
-        { namespace: "journey.cms", collectionId: "ulvia/guide-kit", version: "1.0.0" },
+        { namespace: "journey.cms", collectionId: "journey.cms/guide-kit", version: "1.0.0" },
         "QUERY",
     );
     expect(sources.status).toBe(200);
@@ -157,7 +154,7 @@ export async function exerciseCmsAuthoring(
         {
             namespace: "journey.cms",
             namespaceRevision: 1,
-            collectionId: "ulvia/guide-kit",
+            collectionId: "journey.cms/guide-kit",
             version: "1.0.0",
         },
         other,
@@ -165,9 +162,9 @@ export async function exerciseCmsAuthoring(
     expect(refused.status).toBe(409);
     const catalogue = new HttpCollectionRepository("journey", origin);
     const entry = (await catalogue.list()).find((entry) => entry.publisherId === "journey.cms");
-    expect(entry?.collectionId).toBe("ulvia/guide-kit");
+    expect(entry?.collectionId).toBe("journey.cms/guide-kit");
     expect(entry?.blocCount).toBe(1);
-    expect((await catalogue.get(entry!)).release.collectionId).toBe("ulvia/guide-kit");
+    expect((await catalogue.get(entry!)).release.collectionId).toBe("journey.cms/guide-kit");
     expect((await call("/disconnect-connection")).status).toBe(200);
     expect((await (await call("/get-connection", undefined, "GET")).json()).configured).toBe(false);
 }

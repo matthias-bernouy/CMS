@@ -8,7 +8,7 @@ import { resolvedContract, invokeHttp } from "../execution/messages/fixtures";
 test("repository HTTP refusals keep absence, integrity, input and infrastructure errors distinct", async () => {
     const contract = await resolvedContract("ulvia/cms.installations");
     const reference = {
-        kind: "contract" as const,
+        kind: "source" as const,
         publisherId: contract.release.publisherId,
         id: contract.release.contractId,
         version: contract.release.version,

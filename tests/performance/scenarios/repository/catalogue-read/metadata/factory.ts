@@ -1,8 +1,8 @@
 import { compileOfficialFeatures } from "@bernouy/ulvia-provider/build";
 import { InMemoryReleaseCatalogue } from "@bernouy/repository/contracts/catalogue";
 import { publicationCollection } from "../../resources/collection";
-import { publicationContract } from "../../resources/contract";
-import { publicationProvider } from "../../resources/provider";
+import { publicationSource } from "../../resources/source";
+import { publicationWorkflow } from "../../resources/workflow";
 import { collectionBrowserRisk, collectionBrowserRiskDigest } from "@bernouy/repository/collections";
 import { assertCondition } from "../../../queries/types";
 import type { DiscoveryImplementation, PublicResourceFactory } from "./types";
@@ -31,21 +31,21 @@ export async function publicResourceFactory(
         const version = `1.0.${patch}`;
         const name = `Discovery ${kind} ${index} version ${patch}`;
         const description = `Controlled public discovery version ${patch}`;
-        if (kind === "contract") {
-            const resource = await publicationContract(namespace, version, 0, { resource: suffix, name, description });
+        if (kind === "source") {
+            const resource = await publicationSource(namespace, version, 0, { resource: suffix, name, description });
             return {
-                reference: { kind, publisherId: namespace, id: resource.contractId, version, digest: resource.digest },
+                reference: { kind, publisherId: namespace, id: resource.sourceId, version, digest: resource.digest },
                 canonicalJson: resource.canonicalJson,
                 manifest: resource.manifest,
                 assets: [{ id: resource.asset.id, bytes: resource.bytes, digest: resource.asset.digest }],
                 name,
                 description,
-                metadata: { name, description },
-                contractIds: [resource.contractId],
+                metadata: { name, description, publishedAt: resource.publishedAt },
+                sourceIds: [resource.sourceId],
             };
         }
-        if (kind === "provider-manifest") {
-            const resource = await publicationProvider(namespace, implementation, catalogue, { suffix, version, name });
+        if (kind === "workflow") {
+            const resource = await publicationWorkflow(namespace, implementation, catalogue, { suffix, version, name });
             return {
                 reference: { kind, publisherId: namespace, id: resource.id, version, digest: resource.digest },
                 canonicalJson: resource.canonicalJson,
@@ -54,7 +54,7 @@ export async function publicResourceFactory(
                 name,
                 description: "",
                 metadata: { name },
-                contractIds: [implementation.contractId],
+                sourceIds: [implementation.contractId],
             };
         }
         const extra = bootstraps
@@ -105,7 +105,7 @@ export async function publicResourceFactory(
             assets: resource.assets,
             name,
             description,
-            contractIds: [
+            sourceIds: [
                 ...new Set(
                     resource.release.blocs.flatMap((bloc) =>
                         bloc.requires.map((requirement) => requirement.contractId),

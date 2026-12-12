@@ -14,10 +14,10 @@ export async function prepareDiscoveryRead(
     invalid: (input: Readonly<Record<string, unknown>>) => Promise<void>,
 ): Promise<PreparedSample> {
     const { state, read } = context;
-    const kind: PublicKind =
-        capability === "collection-catalogue"
-            ? "collection"
-            : (["collection", "contract", "provider-manifest"][index % 3] as PublicKind);
+    const kinds: readonly PublicKind[] = capability.startsWith("artifacts.")
+        ? ["collection", "source", "workflow"]
+        : ["collection", "source"];
+    const kind: PublicKind = capability === "collection-catalogue" ? "collection" : kinds[index % kinds.length]!;
     const latest = !["catalogue-list", "artifacts.list"].includes(capability);
     const selected = () => state.visible(kind, latest);
     const input = () => ({

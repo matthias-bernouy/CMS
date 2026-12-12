@@ -32,7 +32,7 @@ export function discoveryModel(inventory: CapabilityInventory) {
             staged.set(uploadId, JSON.parse(new TextDecoder().decode(input.manifest as Uint8Array)));
             return { uploadId };
         }
-        if (capability === "publication-commit") {
+        if (["publication-commit", "artifacts.commit"].includes(capability)) {
             const row = staged.get(input.uploadId)!;
             published.push({ ...row, publishedAt: new Date().toISOString() });
             const receipt = { kind: row.reference.kind, digest: row.reference.digest, added: true };
@@ -72,12 +72,12 @@ export function discoveryModel(inventory: CapabilityInventory) {
                     .digest("hex")}`,
                 mode: "lexical",
                 degraded: true,
-                results: rows.slice(offset, offset + limit).map(({ reference, name, description, contractIds }) => ({
+                results: rows.slice(offset, offset + limit).map(({ reference, name, description, sourceIds }) => ({
                     reference,
                     name,
                     description,
                     categories: [],
-                    contractIds,
+                    sourceIds,
                 })),
                 ...(offset + limit < rows.length ? { nextCursor: `unit_${offset + limit}` } : {}),
             };
@@ -85,7 +85,7 @@ export function discoveryModel(inventory: CapabilityInventory) {
         return {
             releases: rows.slice(offset, offset + limit).map((row) => ({
                 ...row.reference,
-                metadata: { ...row.metadata, ...(kind === "contract" ? { publishedAt: row.publishedAt } : {}) },
+                metadata: { ...row.metadata, ...(kind === "workflow" ? { publishedAt: row.publishedAt } : {}) },
             })),
             ...(offset + limit < rows.length ? { nextCursor: `unit_${offset + limit}` } : {}),
         };

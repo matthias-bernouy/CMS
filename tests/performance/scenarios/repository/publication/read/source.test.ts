@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { preparePublicationRead } from "./contract";
-import { publicationContract } from "../../resources/contract";
+import { preparePublicationRead } from "./source";
+import { publicationSource } from "../../resources/source";
 import { requireRecord } from "../../../queries/types";
 import { inventoryFixture } from "../../../../fixtures/inventory";
 import type { publicationFixture } from "../fixture";
@@ -8,13 +8,13 @@ import type { QueryEnvironment } from "../../../queries/execute";
 
 test("upload reader preparation uploads before timing and aborts only its own upload on completion or failed priming", async () => {
     const fixture = await inventoryFixture();
-    const resource = await publicationContract("performance-upload-read");
+    const resource = await publicationSource("performance-upload-read");
     for (const failPrime of [false, true]) {
         const scope = { namespace: resource.namespace, namespaceRevision: 1 };
         const coordinate = {
-            kind: "contract",
+            kind: "source",
             publisherId: resource.namespace,
-            id: resource.contractId,
+            id: resource.sourceId,
             version: resource.version,
         };
         const upload = { uploadId: "owned-upload", expiresAt: "2026-11-19T00:00:00.000Z" };
@@ -65,7 +65,7 @@ test("upload reader preparation uploads before timing and aborts only its own up
             resource,
             coordinate,
             scope,
-            source: { ...scope, id: resource.contractId, version: resource.version, kind: "contract" },
+            source: { ...scope, id: resource.sourceId, version: resource.version, kind: "source" },
             upload,
             uploadScope,
             input: uploadScope,

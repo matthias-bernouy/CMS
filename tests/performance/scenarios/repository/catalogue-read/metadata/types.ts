@@ -1,7 +1,7 @@
 import type { ContractParentReference } from "@bernouy/ulvia-sources/language";
 import type { registryCalls } from "../../client";
 
-export type PublicKind = "collection" | "contract" | "provider-manifest";
+export type PublicKind = "collection" | "source" | "workflow";
 export type PublicReference = Readonly<{
     kind: PublicKind;
     publisherId: string;
@@ -17,7 +17,7 @@ export type PublicResource = Readonly<{
     name: string;
     description: string;
     metadata: Readonly<Record<string, unknown>>;
-    contractIds: readonly string[];
+    sourceIds: readonly string[];
     bootstrap?: Readonly<{
         label: string;
         description: string;

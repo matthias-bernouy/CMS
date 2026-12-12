@@ -244,3 +244,38 @@ The storage change must account for more than catalogue field names:
 - Private Gateway/SDK descriptor models, native installation/report state, archived
   folders/yank format conversion, independent runtimes and mTLS remain unfinished.
   Existing predecessor upgrade journeys have not validated this candidate yet.
+
+## Global caller review following public cutover
+
+- The first full verification exposed remaining current public callers using
+  retired kinds: Registry integration fixtures, HTTP discovery controls and
+  Repository performance preparation models. They now use admitted Sources and
+  Workflows. Immutable collection/Workflow requirements retain their wire fields.
+  Workflow setup uses `artifacts.commit`; the narrower catalogue bindings keep
+  their two-kind inputs, while expanded artifact bindings exercise all three.
+- The Edge command cache now explicitly classifies `prepare-source` and
+  `publish-source` as neutral. Removed command IDs no longer appear in this table.
+  The exhaustive official-command test checks every admitted command's policy.
+- Reviewed current private execution-view digest changes are limited to Authoring,
+  Repository and Installations. Their changed API/kind/document metadata explains
+  each new digest; all other current HTTP golden pins remain unchanged. Historical
+  release fixtures are untouched. The historical Contract evolution control keeps
+  checking unchanged domains; the three Source-epoch APIs are not republished as
+  evolved Contract artifacts. Native future Source evolution remains enforced.
+- Affected public caller controls passed 52 tests/841 assertions, including signed
+  authority, invalid requests without reads, bounded native download streams,
+  metadata integrity, Source documentation roundtrip and exact private build pins.
+  Static checks passed all ten stages. No measured performance campaign was run.
+- Full verification is not green: the existing five-demo migration currently
+  refuses `SYSTEM_MIGRATION_DOMAIN_CHANGED:ulvia/cms.authoring`. This is a real
+  missing cutover recipe after the deliberate API change. Do not remove the
+  semantic guard or treat old migration evidence as proof. Exact predecessor
+  policy, catalogue archival/publication expectations and the native instance
+  model still require the planned migration work before release acceptance.
+
+- That verification also stops at the separate performance TypeScript stage:
+  the old Installations catalogue performance fixtures still publish grouped
+  Contract/Provider manifests. Their native remodel depends on the pending
+  installation/runtime support model. The six old system-migration Mongo controls
+  currently refuse the changed API boundary. Browser capture, Content lifecycle
+  and Forms Mongo stages ran; these partial successes are not a full verify pass.

@@ -1,10 +1,10 @@
 import { lifecycleScenarios } from "../lifecycle";
 import { NAMESPACE_MUTATIONS, prepareNamespace } from "./namespaces";
-import { CONTRACT_PUBLICATION } from "./publication/fixture";
+import { SOURCE_PUBLICATION } from "./publication/fixture";
 import { preparePublication } from "./publication/cases";
 import { COLLECTION_PUBLICATION } from "./publication/collection-fixture";
 import { prepareCollectionPublication } from "./publication/collection-cases";
-import { preparePublicationRead, PUBLICATION_READERS } from "./publication/read/contract";
+import { preparePublicationRead, PUBLICATION_READERS } from "./publication/read/source";
 import { prepareCollectionRead } from "./publication/read/collection";
 import { registryReadScenarios } from "./catalogue-read/plan";
 import { COLLECTION_LIFECYCLE, prepareCollectionLifecycle } from "./lifecycle/cases";
@@ -25,7 +25,7 @@ export function repositoryScenarios(inventory: CapabilityInventory, fixture: str
         fixture,
         "repository-publication",
         "ulvia/repository",
-        CONTRACT_PUBLICATION,
+        SOURCE_PUBLICATION,
         (environment, capability, obligation) =>
             preparePublication(inventory, environment, capability, obligation.binding),
     );

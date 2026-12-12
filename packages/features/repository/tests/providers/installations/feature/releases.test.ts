@@ -6,7 +6,7 @@ test("Installations SDK authoring includes generic contract selection, exact dig
     const compiled = await compileContract(installationsFeature);
     expect(compiled.release.version).toBe("3.0.0");
     expect(compiled.release.capabilities).toHaveLength(65);
-    expect(compiled.digest).toBe("sha256:3141fa96098b6e1b4211919d1c47ad0e22fb1b660cd2e269577857beac538656");
+    expect(compiled.digest).toBe("sha256:f8f2e4bb50bd2f95b417bf5c04683b9b13b1fbb7c8a9b622e4fef4689d910ef1");
     expect(compiled.documentationAssets).toHaveLength(8);
 });
 test("compiling Installations captures all defaults without constructing services or running business code", async () => {

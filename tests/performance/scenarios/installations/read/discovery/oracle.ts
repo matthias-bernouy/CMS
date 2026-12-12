@@ -23,7 +23,7 @@ export function expectedSearch(state: CollectionReadState) {
                 name: resource.name,
                 description: resource.description,
                 categories: [],
-                contractIds: [],
+                sourceIds: [],
                 repositoryId: state.repositoryId,
             },
         ]),

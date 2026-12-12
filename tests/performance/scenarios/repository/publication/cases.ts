@@ -39,7 +39,7 @@ export async function preparePublication(
                         }
                     } else if (["publication-commit", "artifacts.commit"].includes(capability)) {
                         assertCondition(
-                            out.digest === state.resource.digest && out.kind === "contract" && out.added === true,
+                            out.digest === state.resource.digest && out.kind === "source" && out.added === true,
                         );
                     } else if (capability === "publication-yank") {
                         assertCondition(

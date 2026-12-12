@@ -72,7 +72,7 @@ export function registryReadContexts(inventory: CapabilityInventory) {
             owner,
             read,
             await publicResourceFactory(namespace, implementation, bootstrap),
-            bootstrap ? ["collection"] : ["collection", "contract", "provider-manifest"],
+            bootstrap ? ["collection"] : ["collection", "source", "workflow"],
         );
         await state.initialize(profile);
         return { state, owner, read, foreign, session, claimed };

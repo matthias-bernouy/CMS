@@ -22,26 +22,26 @@ test("discovery corpora create 64 distinct identities or 33 real version coordin
             model.ports,
             model.ports,
             async (...args) => unitPublicResource(...args),
-            ["collection", "contract", "provider-manifest"],
+            ["collection", "source", "workflow"],
         );
         await state.initialize(profile);
-        for (const kind of ["collection", "contract", "provider-manifest"] as const) {
+        for (const kind of ["collection", "source", "workflow"] as const) {
             expect(state.visible(kind, false)).toHaveLength(profile === "large" ? 64 : 33);
             expect(state.visible(kind, true)).toHaveLength(profile === "large" ? 64 : 1);
         }
-        const rows = state.visible("contract", false);
+        const rows = state.visible("source", false);
         await verifyDiscoveryPages(
             model.ports,
             "catalogue-list",
-            { kind: "contract", publisherId: model.namespace, limit: 16 },
+            { kind: "source", publisherId: model.namespace, limit: 16 },
             rows,
             rows[0]!,
         );
-        const latest = state.visible("contract", true);
+        const latest = state.visible("source", true);
         await verifyDiscoveryPages(
             model.ports,
             "catalogue-search",
-            { kinds: ["contract"], query: latest[0]!.reference.id, publisherId: model.namespace, limit: 16 },
+            { kinds: ["source"], query: latest[0]!.reference.id, publisherId: model.namespace, limit: 16 },
             latest,
             latest[0]!,
         );

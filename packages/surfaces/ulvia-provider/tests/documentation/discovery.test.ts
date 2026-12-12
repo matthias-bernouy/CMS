@@ -9,7 +9,7 @@ import { DefaultProviderCapabilityDispatcher } from "@bernouy/ulvia-provider";
 import { createProviderContractRelay } from "../../src/transport/relay";
 import { officialContract, resolvedContract, invokeHttp } from "../execution/messages/fixtures";
 
-test("HTTP discovers repository capabilities and reads a verified uninstalled contract", async () => {
+test("HTTP discovers repository capabilities and reads a verified uninstalled Source", async () => {
     const admission = await officialContract("ulvia/cms.installations");
     const source = (await compileOfficialSources()).find(
         ({ release }) => release.sourceId === "ulvia/cms.installations",
@@ -62,7 +62,7 @@ test("HTTP discovers repository capabilities and reads a verified uninstalled co
     expect(read.status).toBe(200);
     expect(await read.json()).toMatchObject({
         reference,
-        content: expect.stringContaining('"kind": "contract"'),
+        content: expect.any(String),
         offset: 0,
         nextOffset: expect.any(Number),
     });

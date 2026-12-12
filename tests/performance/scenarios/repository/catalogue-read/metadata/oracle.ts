@@ -11,7 +11,7 @@ export function assertCatalogueRow(value: unknown, resource: PublishedResource) 
     );
     const expected = { ...resource.metadata };
     const actual = { ...requireRecord(metadata) };
-    if (resource.reference.kind === "contract") {
+    if (resource.reference.kind === "workflow") {
         assertCondition(
             typeof actual.publishedAt === "string" &&
                 Date.parse(actual.publishedAt) >= resource.startedAt - 1000 &&
@@ -85,7 +85,7 @@ export function searchOracle(
                         name: resource.name,
                         description: resource.description,
                         categories: [],
-                        contractIds: resource.contractIds,
+                        sourceIds: resource.sourceIds,
                     }),
                 "registry-search-authored-fields",
             );

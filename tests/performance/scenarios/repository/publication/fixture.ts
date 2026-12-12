@@ -2,12 +2,12 @@ import { randomUUID } from "node:crypto";
 import { repositoryApi } from "../../../../integration/instance/repository/client";
 import { scenarioClient } from "../../../harness/clients/session";
 import { registryCalls, registrySession } from "../client";
-import { publicationContract } from "../resources/contract";
+import { publicationSource } from "../resources/source";
 import { assertCondition } from "../../queries/types";
 import type { CapabilityInventory } from "../../../capabilities/types";
 import type { QueryEnvironment } from "../../queries/execute";
 
-export const CONTRACT_PUBLICATION = [
+export const SOURCE_PUBLICATION = [
     "publication-begin",
     "publication-asset",
     "publication-status",
@@ -35,13 +35,13 @@ export async function publicationFixture(
     const calls = registryCalls(client);
     const owned = await calls.fixture("namespace-claim", { namespace });
     const scope = { namespace, namespaceRevision: owned.revision };
-    const resource = await publicationContract(namespace);
-    const coordinate = { kind: "contract", publisherId: namespace, id: resource.contractId, version: resource.version };
+    const resource = await publicationSource(namespace);
+    const coordinate = { kind: "source", publisherId: namespace, id: resource.sourceId, version: resource.version };
     const source = {
         ...scope,
-        id: resource.contractId,
+        id: resource.sourceId,
         version: resource.version,
-        kind: "contract",
+        kind: "source",
     };
     const upload =
         capability === "publication-begin"
@@ -62,7 +62,7 @@ export async function publicationFixture(
     const committed = !stagedOnly && !["publication-commit", "artifacts.commit"].includes(capability);
     if (committed) {
         const result = await calls.fixture("publication-commit", uploadScope);
-        assertCondition(result.kind === "contract" && result.digest === resource.digest && result.added === true);
+        assertCondition(result.kind === "source" && result.digest === resource.digest && result.added === true);
     }
     if (["artifact-source-get", "source-read"].includes(capability)) {
         await calls.checked("artifact-source-put", {
