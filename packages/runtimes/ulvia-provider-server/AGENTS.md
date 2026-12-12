@@ -40,6 +40,12 @@ Production runtime for the official Ulvia Provider.
 - Mount only the `@bernouy/ulvia-provider` surface; never mount or start the
   CMS Edge.
 - Never log Provider tokens or instance secrets.
+- Durable synchronous receipt IDs retain their v1 authority/declaring-capability
+  coordinates, including inherited aliases. Native principal fingerprints add the
+  originating Source ID for machine and delegated callers; do not include its
+  release, digest or credential fingerprint. Validate native/context scope before
+  receipt IO. Ambiguous predecessor machine receipts conflict instead of creating
+  another receipt or replaying effects. Browser fingerprints remain byte-exact.
 
 - Stream startup instance and retained-transition metadata through indexed cursors
   with batches of at most 50 and close them on refusal or early exit. Validate exact

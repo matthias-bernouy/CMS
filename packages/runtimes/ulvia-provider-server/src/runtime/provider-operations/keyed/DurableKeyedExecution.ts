@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
-import { ProviderCapabilityDispatchError } from "@bernouy/cms-gateway/provider/server";
+import { ProviderCapabilityDispatchError, executionPrincipal } from "@bernouy/cms-gateway/provider/server";
 import type { KeyedExecution } from "@bernouy/ulvia-sdk/runtime";
 import type { KeyedOutcome, KeyedReceiptStore } from "./interfaces";
 
@@ -36,13 +36,7 @@ export class DurableKeyedExecution {
         // Authentication is rechecked before every replay; another actor cannot borrow a receipt.
         const fingerprint = digest({
             input,
-            principal: {
-                actorKind: context.actorKind ?? null,
-                subjectId: context.subjectId ?? null,
-                systemServiceId: context.systemServiceId ?? null,
-                sourceInstallationId: context.sourceInstallationId ?? null,
-                connectionId: context.connectionId ?? null,
-            },
+            principal: executionPrincipal(context, capabilityId),
         });
         const release = this.retain();
         this.active++;

@@ -76,6 +76,12 @@ behavior.
   SDK inventory; never maintain another operation-capability list. Retain durable
   receipts, leases, instance retention, recovery and shutdown draining. Exact-version
   declared errors may be supplied by an explicit registration reader.
+- Queue deduplication checks input and stable caller identity before returning an
+  existing operation. Native machine/delegated identity includes its originating
+  Source ID and scoped installation; release and credential rotation do not change
+  that principal. Reject mismatched native/context scope before receipt IO. Keep
+  existing operation keys and browser ownership; ambiguous predecessor machine
+  provenance requires an explicit migration decision and must not silently replay.
 
 - `ulvia/cms.installations` is mounted only from the SDK inventory; its durable
   workers are derived from the selected definition. Never restore family registrars

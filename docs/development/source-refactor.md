@@ -28,7 +28,7 @@ production deployment are separate operations requiring the exact release proof.
 | 1 | Model and migration constraints | Reviewed |
 | 2 | Official inventory and version constraints | Reviewed; production inventory remains a deployment preflight |
 | 3 | Consolidate Platform language/execution engines in Sources | Validated; native model removal continues in step 4 |
-| 4 | Source-native SDK and execution without mandatory projections | Native admission, compilation, standalone loading and native receiver validated; generic Gateway/model cleanup pending |
+| 4 | Source-native SDK and execution without mandatory projections | Native admission, compilation, standalone loading, receiver and generic Gateway validated; private receiver engine and normal host conversion pending |
 | 5 | Source-only public APIs and current storage | Native authoring, public catalogue, installation/selection stores validated; normal instance wiring and predecessor archive pending |
 | 6 | Stable namespace/Source DNS and external origins | Existing implementation; review in final model |
 | 7 | Explicit known-installation migration, including collection draft exports | Pending updated recipe |
@@ -891,3 +891,36 @@ not its labels. Its acceptance must preserve these distinctions:
   provenance, Source-machine durable principal identity, known migration, complete
   verification, independent runtime/build/publish paths, mTLS and exact release
   upgrade/rollback/recovery journeys remain outstanding.
+
+### Native durable principal checkpoint (2026-12-13)
+
+- Synchronous command receipt IDs retain their exact v1 hash domain, authority,
+  instance/site and declaring capability coordinates. Inherited calls keep sharing
+  a receipt across requested aliases. Browser principal fingerprints remain exact,
+  so adding verified native provenance reuses a completed predecessor browser
+  receipt without resending the command or rewriting the receipt.
+- Native machine and delegated-browser fingerprints additionally contain their
+  stable originating Source ID. Two Sources sharing the same opaque installation
+  ID cannot replay each other's receipt. Caller release/digest and credential
+  rotation do not change this principal. Ambiguous predecessor machine receipts
+  conflict under the same receipt ID; they never create a new receipt or rerun an
+  effect. Their explicit offline migration/refusal policy remains a cutover gate.
+- Queued operation deduplication retains existing keys and input hashes and now
+  compares stable caller ownership before returning an existing operation. Native
+  provenance/context scope, actor and requested API inconsistencies refuse before
+  receipt IO. Existing browser ownership survives native adoption; another user,
+  Source or CMS instance cannot borrow it. Rejected duplicates leave records intact.
+- The affected Source/Gateway/SDK, native installation, HTTP/Mongo integration,
+  aggregate surface and keyed runtime suite passes 1,008 tests, zero failures and
+  21,403 assertions. One existing opt-in authoring browser journey is skipped in
+  this command; it is not claimed as exercised. All ten static checks pass. Nine
+  new tests cover native ownership and predecessor receipt behavior, including
+  inherited aliases and refusal before IO. The shared helper adds no storage or
+  network operations: native calls parse at most 8 KiB of provenance per principal
+  comparison. Queue comparisons run before one unchanged create-or-get and once
+  on its returned record; no mutable authority cache is added.
+- The operation executor remains a cohesive 178-line lifecycle owner. Its size
+  advisory is reviewed, with no blocking fanout introduced. Persisted provenance
+  already survives the surface context snapshot, but native recovered-worker
+  authorization and removal of transient delegation tickets from durable intent
+  still require the next checkpoint. No production host or upgrade is implied.

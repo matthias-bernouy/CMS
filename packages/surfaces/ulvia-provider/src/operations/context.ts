@@ -3,6 +3,16 @@ import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { snapshotRequestContext } from "@bernouy/cms-gateway/protocol";
 import type { ProviderCapabilityInvocationContext } from "../dispatch/registry";
 import type { ProviderOperationContext } from "./types";
+import { executionPrincipal } from "@bernouy/cms-gateway/provider/server";
+
+/** Compare immutable caller identity independently of input, request leases and presentation preferences. */
+export function operationPrincipal(context: ProviderOperationContext, capabilityId: string): string {
+    return canonicalizeIJson({
+        providerId: context.providerId,
+        instanceId: context.invocation?.instanceId ?? null,
+        ...executionPrincipal(context, capabilityId),
+    });
+}
 
 export function snapshotOperationContext(context: ProviderCapabilityInvocationContext): ProviderOperationContext {
     const { http: _http, signal: _signal, binaryBody, ...durable } = context;

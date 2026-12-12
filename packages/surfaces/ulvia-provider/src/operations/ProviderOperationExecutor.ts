@@ -84,6 +84,9 @@ export class ProviderOperationExecutor {
         if (!context.idempotencyKey) {
             throw new ProviderCapabilityDispatchError("IDEMPOTENCY_KEY_REQUIRED", 422);
         }
+        if (context.sourceInvocation && context.invocation?.contractId !== contractId) {
+            throw new TypeError("Native operation crossed its authenticated Source API");
+        }
         const now = this.now().toISOString();
         const candidate: ProviderOperationRecord = {
             id: randomUUIDv7(),
@@ -99,8 +102,13 @@ export class ProviderOperationExecutor {
             createdAt: now,
             updatedAt: now,
         };
+        // Validate native provenance before any receipt lookup or durable business-state mutation.
+        const principal = operationPrincipal(candidate.context, capabilityId);
         const stored = await this.store.createOrGet(candidate);
-        if (stored.record.inputDigest !== candidate.inputDigest) {
+        if (
+            stored.record.inputDigest !== candidate.inputDigest ||
+            operationPrincipal(stored.record.context, capabilityId) !== principal
+        ) {
             throw new ProviderCapabilityDispatchError("IDEMPOTENCY_CONFLICT", 409);
         }
         void this.#execute(stored.record).catch(() => undefined);
@@ -167,4 +175,4 @@ function operationKey(contractId: string, capabilityId: string): string {
     return `${contractId}\0${capabilityId}`;
 }
 
-import { operationDigest, snapshotOperationContext } from "./context";
+import { operationDigest, snapshotOperationContext, operationPrincipal } from "./context";
