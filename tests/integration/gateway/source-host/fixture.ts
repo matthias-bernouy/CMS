@@ -1,3 +1,12 @@
+import type { Db } from "mongodb";
+import type { LoadedSystemArtifacts } from "../../../../packages/runtimes/ulvia-provider-server/src/runtime/instances/system/artifacts";
+import type {
+    OfficialSourceStateSnapshot,
+    OfficialSourceStateProposal,
+} from "../../../../packages/runtimes/ulvia-provider-server/src/maintenance/system/native-state/interfaces";
+import { sourceExecutionStores } from "../../../../packages/runtimes/ulvia-provider-server/src/maintenance/forms/stores";
+import { instanceDatabaseName } from "../../../../packages/runtimes/ulvia-provider-server/src/runtime/stores/storageRoots";
+import { proposeOfficialSourceState } from "../../../../packages/runtimes/ulvia-provider-server/src/maintenance/system/native-state/proposal";
 import { sourceTestTransport } from "../../../../packages/runtimes/ulvia-provider-server/tests/hosting/bootstrap/sources/transport";
 import { MongoSourceInstanceReader } from "../../../../packages/runtimes/ulvia-provider-server/src/runtime/authentication/sources/registry";
 import { hostingRuntimeFixture } from "../../../../packages/runtimes/ulvia-provider-server/tests/hosting/runtime-fixture";
@@ -10,7 +19,16 @@ import { officialSourceClusterPlan } from "../../../../packages/runtimes/ulvia-p
 import { applyOfficialSourceCluster } from "../../../../packages/runtimes/ulvia-provider-server/src/maintenance/system/native-state/cluster/apply";
 import { NOOP_LOGGER } from "@bernouy/logging";
 
-export async function ordinarySourceHostFixture(mongoUrl: string) {
+export async function ordinarySourceHostFixture(
+    mongoUrl: string,
+    beforeMigration?: (context: {
+        db: Db;
+        sessionSecret: string;
+        artifacts: LoadedSystemArtifacts;
+        snapshot: OfficialSourceStateSnapshot;
+        proposal: OfficialSourceStateProposal;
+    }) => Promise<void>,
+) {
     const wire = sourceTestTransport();
     const port = wire.port;
     const f = await hostingRuntimeFixture(mongoUrl);
@@ -31,6 +49,30 @@ export async function ordinarySourceHostFixture(mongoUrl: string) {
             // The sole fixture host is stopped; complete CLI cold-snapshot proof is exercised separately.
             assertMaintenance: async () => {},
         };
+        if (beforeMigration) {
+            const db = f.client.db(instanceDatabaseName(control.instance.storageKey));
+            const stores = sourceExecutionStores(db);
+            const snapshot: OfficialSourceStateSnapshot = {
+                scope: { instanceId: control.instance.id, siteId: "default" },
+                plan: control.instance.systemPlan!,
+                installation: (await stores.installations.list("default"))[0]!,
+                selected: (await stores.selections.get("default"))!,
+            };
+            const proposal = await proposeOfficialSourceState(
+                snapshot,
+                options.artifacts,
+                options.endpoint,
+                options.clock(),
+            );
+            const material = (await f.credentials.read(control.instance.id))!;
+            await beforeMigration({
+                db,
+                snapshot,
+                proposal,
+                artifacts: options.artifacts,
+                sessionSecret: material.sessionSecret,
+            });
+        }
         const plan = await officialSourceClusterPlan(options);
         await applyOfficialSourceCluster(options, plan.digest);
         const reopen = async () => {

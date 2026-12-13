@@ -33,7 +33,7 @@ production deployment are separate operations requiring the exact release proof.
 | 6 | Stable namespace/Source DNS and external origins | Existing implementation; review in final model |
 | 7 | Explicit known-installation migration, including collection draft exports | Known semantic recipe, native offline cluster/CLI migration and ordinary-host native activation validated; Source-only startup and archive cutover pending |
 | 8 | Repository-first and cluster upgrade, crash/recovery and cold rollback | Pending new candidate |
-| 9 | Runtime boundaries and cross-Source dependency audit | Native Content, Access messaging/facts and Events delivery wired and exercised; retained Event target migration and remaining business callers pending |
+| 9 | Runtime boundaries and cross-Source dependency audit | Native Content, Access messaging/facts and Events delivery wired; retained Event target migration has scoped recovery evidence; remaining business callers pending |
 | 10 | Independent Content runtime, jobs and browser assets | Pending |
 | 11 | mTLS and separate build/publication/deployment artifacts | Pending |
 | 12 | Content-only deployment, restart/recovery and remaining runtimes | Pending |
@@ -41,6 +41,49 @@ production deployment are separate operations requiring the exact release proof.
 Each executable gate requires focused tests and review. Final acceptance also
 requires full verification and native upgrade/recovery journeys for the changed
 candidate. Earlier integration evidence does not validate this new implementation.
+
+## Retained Event recipient transition — 13 December 2026
+
+- The known offline recipe binds actual aggregate recipient coordinates to the
+  approved native Workflows Source, including exact API/Source digests and its
+  stable runtime audience. It supports the official `events.receive` target only;
+  unknown third-party recipients require their own explicit recipe. No generic
+  reconstruction, normal-read alias or startup conversion is added.
+- Whole-cluster preparation includes the business plan digest before generating
+  credentials or modifying native installation state. The independent bounded
+  intent is persisted before application; native metadata completion requires its
+  completed proof. Both empty and populated event state receive explicit proof.
+- The plan covers current subscriptions, retained membership history, unfinished
+  membership intent, staged publication batches and handed-off outboxes. Atomic
+  recipient CAS retains all subscription IDs/revisions, membership generations,
+  receipt fingerprints, event/delivery identities and causal data. Exact before or
+  after states resume; mismatched state refuses. Completed replay does not scan or
+  overwrite later user subscriptions. Expired TTL records may disappear during a
+  retained transition only after their recorded expiry.
+- Indexed scans close their cursors and retain at most 50 headers. Each record has
+  a size preflight before its bounded metadata projection; business payloads and
+  filters are never transferred into the plan. Limits are 20,000 scanned rows,
+  8,192 recipient locations, 4 MiB per physical record and 8 MiB per intent. Tests
+  refuse a 5 MiB record after one header read with a reply below 1 KiB.
+- The real stopped-host journey freezes a publication, interrupts after outbox
+  handoff, retains a pending membership change, then crashes the native transition
+  after two recipient writes. Whole-cluster application resumes it and normal
+  startup settles membership and acknowledges the original delivery. The earlier
+  membership snapshot retains one recipient; delivery/receipt fingerprints and
+  causation stay unchanged. Native publication replay returns the original
+  occurrence, completed migration preserves a later subscription revision, and
+  ordinary reopening retains one consumer receipt.
+- The scoped journey and refusal suite passes two tests with 40 assertions.
+  Foreign recipients/instances, changed pins/snapshots, unsafe paths, stopped-writer
+  loss and oversized records refuse without business mutation. All ten static
+  checks pass. The five-site CLI/cluster, account, Event and ordinary-host
+  regression suite passes 18 tests with 485 assertions across 14 files in 385
+  seconds. Exact candidate images, native release
+  upgrade/rollback/recovery, Source-only startup and remaining runtime boundaries
+  remain separate gates; this is not production deployment acceptance.
+- The 172-line physical record reader and 164-line recovery seed stay cohesive;
+  splitting their fixed table projections or interrupted domain fixture would add
+  indirection without separating an independent responsibility.
 
 ## Native Events runtime and Access facts — 13 December 2026
 

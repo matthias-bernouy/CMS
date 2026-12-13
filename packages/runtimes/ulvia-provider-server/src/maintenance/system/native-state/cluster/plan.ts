@@ -16,7 +16,12 @@ export async function officialSourceClusterPlan(
     for await (const row of scanOfficialSourceCluster(options)) {
         const prepared = await prepareOfficialSourceState({ ...options, ...row });
         hash.update(
-            canonicalizeIJson({ instance: row.instance, proposal: row.proposal, accounts: prepared.accounts.digest }),
+            canonicalizeIJson({
+                instance: row.instance,
+                proposal: row.proposal,
+                accounts: prepared.accounts.digest,
+                events: prepared.events.digest,
+            }),
         );
         instances++;
         installations += row.proposal.installations.length;

@@ -1,3 +1,4 @@
+import { applyEventSourceTransition } from "../events";
 import { MongoSourceInstallationMigration } from "@bernouy/repository/sources/runtime/migration/mongo";
 import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import type { OfficialSourceStateApplication } from "./interfaces";
@@ -12,6 +13,7 @@ export async function applyOfficialSourceState(options: OfficialSourceStateAppli
     const prepared = await prepareOfficialSourceState(options);
     if (prepared.kind === "completed") {
         await applyAccountSourceTransition(prepared.accounts);
+        await applyEventSourceTransition(prepared.events);
         return prepared.stored;
     }
     const {
@@ -35,6 +37,7 @@ export async function applyOfficialSourceState(options: OfficialSourceStateAppli
         throw new Error("SYSTEM_SOURCE_STATE_CONCURRENT_APPLICATION");
     }
     await prepared.accounts.journal.prepare(prepared.accounts.plan);
+    await prepared.events.journal.prepare(prepared.events.plan);
     const migration = new MongoSourceInstallationMigration(db, scope, clock);
     await migration.init();
     if (!selected) {
@@ -61,6 +64,7 @@ export async function applyOfficialSourceState(options: OfficialSourceStateAppli
     }
     await inspectApplicationState(installations, credentials, expected, final, true, intent.approvedAt);
     await applyAccountSourceTransition(prepared.accounts, async () => progress?.("account-bindings"));
+    await applyEventSourceTransition(prepared.events, async () => progress?.("event-targets"));
     await assertMaintenance();
     await journal.complete(stored.digest);
     return (await journal.read())!;

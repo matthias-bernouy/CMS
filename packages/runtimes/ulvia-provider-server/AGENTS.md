@@ -12,6 +12,15 @@ Production runtime for the official Ulvia Provider.
   offline transition before release acceptance; never loosen target comparison,
   silently reassociate a queued recipient, or rewrite business state at startup.
 
+- `maintenance/system/native-state/execution/events` reviews and applies known
+  official Workflows event-recipient identities under the same stopped-writers
+  checkpoint as native metadata and account bindings. Its digest participates in
+  whole-cluster approval. Preserve subscription IDs/revisions, membership order,
+  frozen recipients, causal envelopes and receipt fingerprints. Convert retained
+  current/history rows, pending membership and both staged/handed-off copies.
+  Unknown recipients refuse before writes. Journals contain bounded coordinates,
+  never payloads, filters or keys; completed replay preserves later user changes.
+
 - Native Access messaging uses the code-bound Source machine caller for Templates
   and Emailer. Match the exact mounted code/account/runtime/endpoint and current
   return identity; never infer browser authority from background work. The offline
