@@ -7,8 +7,12 @@ export { compileImplementations } from "ulvia-sdk/compiler/implementations";
 
 export { compileWorkflow } from "ulvia-sdk/compiler/workflows/compile";
 
-export { compileSource, compileSourceDescriptions } from "ulvia-sdk/sources/compile";
-export type { CompiledSource } from "ulvia-sdk/sources/interfaces";
+export { compileSource, compileSources, compileSourceDescriptions } from "ulvia-sdk/sources/compile";
+export type { CompiledSource, CompiledSourceInventory } from "ulvia-sdk/sources/interfaces";
 
-export { createSourceImplementationArtifact, createSourceArtifact } from "ulvia-sdk/sources/artifacts/compile";
+export {
+    createSourceImplementationArtifact,
+    createSourceArtifact,
+    createSourceInventoryArtifact,
+} from "ulvia-sdk/sources/artifacts/compile";
 export type { SourceImplementationArtifact } from "ulvia-sdk/sources/artifacts/interfaces";

@@ -1161,3 +1161,45 @@ not its labels. Its acceptance must preserve these distinctions:
   pass. Shared registration/registry files remain cohesive at 161/172 lines; no
   new file crosses the 180-line review threshold. This does not replace full
   candidate-image upgrade, recovery, rollback or mTLS acceptance.
+
+### Native official inventory and single-Source mounting (2026-12-13)
+
+- SDK `compileSources`/`loadSources` share one verified metadata inventory with
+  separate opaque builds. `createSourceInventoryArtifact` verifies its code-owned
+  inventory brand. Duplicate executable coordinates, missing/reordered support and
+  mismatched policy refuse before service projection. A two-Source control measures
+  two metadata hashes at compilation/loading, none at artifact creation, and no
+  factory projection until one selected Source mounts.
+- Official descriptions now compile natively from the existing typed factory
+  inventory. All 21 canonical Source publications are byte-identical to the prior
+  assembly; all 19 executable claims retain their exact Source pins. The CLI
+  bootstrap emits the native inventory artifact with complete per-Source policies.
+  The temporary host description still supplies shared code-owned connection
+  settings; removing that configuration and the remaining feature type names is
+  separate from removing synthetic publication admission.
+- `@bernouy/ulvia-provider/sources` loads that shipped native inventory and mounts
+  one exact approved code pin through the native SDK. Content can mount without
+  initializing Access, Secrets, Authoring or the other Sources. Host authority,
+  adapter methods, official failure presentation and the cluster-log CMS exclusion
+  remain explicit. Unknown pins and templates have no execution claim.
+- The empty-directory bundled-loader journey passes without documentation/assets
+  or Zod compiler dependencies. Its child process measures exactly 21 Source hashes
+  for 21 descriptions and 19 executable builds, with no synthetic publication
+  hashing. The Content test creates a Page through native signed calls, refuses
+  foreign scope before authority IO, isolates two CMS credentials/data stores and
+  retains denial policy captured before asynchronous loading.
+- The ordinary aggregate host remains on its explicit adapter. It validates the
+  complete native inventory first, then reconstructs its private v1 per-feature
+  execution policies. It owns no additional public publications. These tests do
+  not claim that normal instance storage, deployment, report/pairing or transport
+  control has switched, or that Content already has an independent image/process.
+- All ten static checks pass. The affected suite passes 1,075 tests and 22,082
+  assertions across 337 files, including Mongo/HTTP journeys; one existing opt-in
+  authoring browser journey is skipped. Another 57 CLI Repository/bootstrap/release
+  tests pass with 376 assertions. The package-local test fixture avoids importing
+  another package's test source through its TypeScript project boundary.
+- Initial static findings (a nine-entry directory, stale build import and an
+  out-of-package test fixture) were resolved. Legacy compilation moved into its
+  explicit compatibility responsibility; no structural error remains. Candidate
+  image validation, native upgrade/recovery and the remaining runtime gates remain
+  required before release or production use.

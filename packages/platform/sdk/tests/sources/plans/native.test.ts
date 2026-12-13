@@ -3,9 +3,9 @@ import { defineSource, implementSource } from "@bernouy/ulvia-sdk";
 import { compileSource, createSourceArtifact } from "@bernouy/ulvia-sdk/build";
 import { createSource, loadSource } from "@bernouy/ulvia-sdk/runtime";
 import { signSourceInvocationToken } from "@bernouy/cms-gateway/source/protocol";
-import { compileNotes, notesSource } from "./support";
-import { sourceBuild } from "../../src/sources/plan";
-import { sourceRuntimeFixture } from "./runtime/fixture";
+import { compileNotes, notesSource } from "../support";
+import { sourceBuild } from "../../../src/sources/plan";
+import { sourceRuntimeFixture } from "../runtime/fixture";
 
 test("mismatched Source/code identities refuse before hashing descriptions or projecting services", async () => {
     const root = notesSource();

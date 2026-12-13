@@ -4,9 +4,23 @@ import { sourceExecutionProjection, sourceDelegationFromExecution } from "@berno
 import type { CompiledImplementations } from "ulvia-sdk/interfaces/providers";
 import { providerPlan } from "ulvia-sdk/compiler/plan";
 import type { SourceImplementationArtifact } from "./interfaces";
-import type { CompiledSource } from "../interfaces";
-import { sourceBuild } from "../plan";
+import type { CompiledSource, CompiledSourceInventory } from "../interfaces";
+import { sourceBuild, assertSourceInventory } from "../plan";
 import { parseSourceArtifact } from "./protocol";
+
+/** A native inventory shares metadata without merging the Sources' executable identities. */
+export function createSourceInventoryArtifact<Dependencies>(
+    inventory: CompiledSourceInventory<Dependencies>,
+): SourceImplementationArtifact {
+    assertSourceInventory(inventory);
+    return deepFreeze(
+        parseSourceArtifact({
+            kind: "ulvia-sdk-source-runtime/v1",
+            sources: inventory.sources.map(({ canonicalJson, digest }) => ({ canonicalJson, digest })),
+            implementations: inventory.implementations.map((build) => sourceBuild(build).claim),
+        }),
+    );
+}
 
 export async function createSourceImplementationArtifact<Dependencies>(
     build: CompiledImplementations<Dependencies>,

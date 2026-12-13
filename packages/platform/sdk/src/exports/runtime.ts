@@ -22,6 +22,7 @@ export { selectImplementationBuilds } from "ulvia-sdk/provider/selection";
 export { createSource } from "ulvia-sdk/sources/receiver";
 export type {
     CompiledSource,
+    CompiledSourceInventory,
     SourceRuntime,
     SourceRuntimeOptions,
     SourceAuthorizationRequest,
@@ -30,4 +31,4 @@ export type {
 
 export { loadSourceImplementations } from "ulvia-sdk/sources/artifacts/load";
 export type { SourceImplementationArtifact } from "ulvia-sdk/sources/artifacts/interfaces";
-export { loadSource } from "ulvia-sdk/sources/artifacts/runtime";
+export { loadSource, loadSources } from "ulvia-sdk/sources/artifacts/runtime";

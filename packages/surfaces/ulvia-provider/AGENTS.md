@@ -40,6 +40,10 @@ behavior.
   capability list while announcing the same contract.
 
 - `src/capabilities/features/inventory.ts` is the single SDK implementation/template inventory.
+  Native descriptions and code bindings live in `features/sources/`; the retained
+  host compiler lives in `features/compatibility/compile.ts`. Official Source
+  publication and bootstrap runtime artifacts compile natively. Preserve exact
+  published Source bytes while changing their assembly path.
   `compileOfficialFeatures` is build-only. Bootstrap emits the runtime artifact at
   `dist/generated/runtime.json`; it is ignored by Git and must be generated before
   typechecking or bundling. Do not edit it by hand. Historical admitted releases
@@ -47,6 +51,14 @@ behavior.
   `loadOfficialFeatures` verifies and attaches that shipped metadata once per process.
   Runtime mounting must not import the build entry or require authored docs/fixtures.
   Add a migrated feature to the inventory, without a family-specific registrar.
+- `./sources` exposes `loadOfficialSourceInventory` and `createOfficialSource`.
+  Verify the shipped native inventory once without authored IO or Zod compilation.
+  Mount only one exact supported Source pin and only its injected service factories.
+  Capture host authority/options and adapter methods before asynchronous loading.
+  Preserve the cluster-log CMS exclusion and official error presentation. This
+  facade owns no database, environment, listeners, runtime report or pairing.
+  The normal aggregate host temporarily projects only after validating the complete
+  native inventory; that adapter does not constitute a cluster cutover.
 - `registerOfficialFeatures` receives exact approved implementation pins from the
   runtime installation plan. Reject every unknown or reserved-template claim, and any
   selected SDK family with an unsupported version/digest or missing service. Do not

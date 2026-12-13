@@ -8,7 +8,8 @@
         ".": "./src/exports/index.ts",
         "./capabilities": "./src/capabilities/index.ts",
         "./sdk/node": "./src/client/index.ts",
-        "./build": "./src/exports/provider/index.ts"
+        "./build": "./src/exports/provider/index.ts",
+        "./sources": "./src/exports/sources.ts"
     },
     "architecture": {
         "layer": "surfaces"

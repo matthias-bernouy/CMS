@@ -38,6 +38,11 @@ Typed authoring and Provider assembly SDK. Depend only on Platform and Foundatio
   executor contexts retain reviewed v1 durable labels; do not rekey receipts.
   `loadSourceImplementations` is the explicit temporary aggregate-host projection
   adapter; the standalone loader must never route through it.
+  `compileSources`/`loadSources` retain one verified shared metadata inventory and
+  a separate opaque build per executable Source. `createSourceInventoryArtifact`
+  accepts only the verified inventory, without merging execution scopes. Capture
+  every binding before awaits, reject duplicate executable coordinates, verify
+  complete support before any factory projection, and mount only selected builds.
   Supply explicit CMS instance/site, remote runtime/account, stable authority and
   current installation/body and authority-metadata readers. Snapshot host callbacks
   and adapter methods before asynchronous mounting. Native signed scope and binding

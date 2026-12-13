@@ -9,6 +9,8 @@ import type { UlviaProviderFeatureServices } from "../../ports/index";
 import { officialFeatureImplementations } from "./inventory";
 import artifact from "../../../dist/generated/runtime.json";
 import { formatOfficialCapabilityFailure } from "./errors";
+import { loadOfficialSourceInventory } from "./sources/runtime";
+import { sourceDelegationFromExecution } from "@bernouy/ulvia-sources/execution";
 import {
     CLUSTER_LOGS_CONTRACT_ID,
     CLUSTER_LOGS_SITE_ID,
@@ -19,7 +21,31 @@ let loaded: ReturnType<typeof loadSourceImplementations<UlviaProviderFeatureServ
 
 /** Shipped metadata is verified once; no source compilation or authored-asset IO occurs here. */
 export function loadOfficialFeatures() {
-    return (loaded ??= loadSourceImplementations(officialFeatureImplementations, artifact));
+    return (loaded ??= loadProjectedOfficialFeatures());
+}
+
+/** Temporary host adapter: validate complete native support first, then retain the host's v1 execution policy labels. */
+async function loadProjectedOfficialFeatures() {
+    const claims = officialFeatureImplementations.map((implementation) => ({
+        sourceId: implementation.feature.contractId,
+        requires: structuredClone(
+            (implementation.requires ?? []).map(({ contractId: sourceId, ...entry }) => ({ ...entry, sourceId })),
+        ),
+        delegation: sourceDelegationFromExecution(implementation.delegation),
+    }));
+    await loadOfficialSourceInventory();
+    return loadSourceImplementations(officialFeatureImplementations, {
+        ...artifact,
+        implementations: artifact.implementations.map((claim) => {
+            const policy = claims.find(({ sourceId }) => sourceId === claim.sourceId)!;
+            const { delegation: _delegation, ...identity } = claim;
+            return {
+                ...identity,
+                requires: policy.requires,
+                ...(policy.delegation ? { delegation: policy.delegation } : {}),
+            };
+        }),
+    });
 }
 
 /** Mount only exact host-approved releases from the same inventory used to build the manifest. */

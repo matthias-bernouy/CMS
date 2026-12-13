@@ -1,9 +1,8 @@
 import {
     compileOfficialFeatures,
     compileOfficialManifest,
-    compileOfficialSources,
+    compileOfficialSourceArtifact,
 } from "@bernouy/ulvia-provider/build";
-import { createSourceImplementationArtifact } from "@bernouy/ulvia-sdk/build";
 import type { SourceImplementationArtifact } from "@bernouy/ulvia-sdk/build";
 import { InMemoryReleaseCatalogue, publishContractSet } from "@bernouy/repository/contracts/catalogue";
 import { prepareOfficialResources } from "./resources";
@@ -46,7 +45,7 @@ export async function buildOfficialBootstrapArtifacts(): Promise<OfficialBootstr
         }
     }
     return {
-        runtimeArtifact: await createSourceImplementationArtifact(features, await compileOfficialSources()),
+        runtimeArtifact: await compileOfficialSourceArtifact(),
         sources,
         workflows,
         sourceAssets,

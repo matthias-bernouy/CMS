@@ -61,6 +61,13 @@ export interface CompiledSource<Dependencies> {
     readonly [compiledSource]: Dependencies;
 }
 
+declare const compiledSourceInventory: unique symbol;
+export interface CompiledSourceInventory<Dependencies> {
+    readonly sources: readonly AdmittedSourceRelease[];
+    readonly implementations: readonly CompiledSource<Dependencies>[];
+    readonly [compiledSourceInventory]: Dependencies;
+}
+
 export interface SourceAuthorizationRequest extends SourceInvocationTarget {
     /** Claims retain the signed root capability; only a declared schema resolver may differ here. */
     readonly internalResolver: boolean;

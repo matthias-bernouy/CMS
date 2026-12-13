@@ -1,4 +1,4 @@
-import type { CompiledSource } from "./interfaces";
+import type { CompiledSource, CompiledSourceInventory } from "./interfaces";
 import type { ResolvedSource } from "@bernouy/ulvia-sources";
 import type { RuntimeCapabilityPlan } from "ulvia-sdk/compiler/plan";
 import type { SourceImplementationArtifact } from "./artifacts/interfaces";
@@ -10,6 +10,16 @@ export interface SourceRuntimeBuild<Dependencies> {
 }
 
 const plans = new WeakMap<object, unknown>();
+const inventories = new WeakSet<object>();
+
+export function retainSourceInventory<Dependencies>(value: CompiledSourceInventory<Dependencies>): void {
+    inventories.add(value);
+}
+export function assertSourceInventory<Dependencies>(value: CompiledSourceInventory<Dependencies>): void {
+    if (!inventories.has(value)) {
+        throw new TypeError("Source inventory requires a verified code-owned build");
+    }
+}
 
 export function retainSourceBuild<Dependencies>(
     build: CompiledSource<Dependencies>,
