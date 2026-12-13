@@ -1,4 +1,5 @@
-import { admitContractRelease, resolveContract } from "@bernouy/ulvia-sources/language";
+import { admitSourceRelease, resolveSource, sourceHostname } from "@bernouy/ulvia-sources";
+import type { ResolvedSource } from "@bernouy/ulvia-sources";
 import type { UlviaSchema } from "@bernouy/ulvia-sources/language/schema";
 import { createHmac } from "node:crypto";
 import type { Db } from "mongodb";
@@ -13,28 +14,41 @@ export async function fixture(
     db: Db,
     overrides: Record<string, UlviaSchema> = {},
     filterKeys: Record<string, readonly string[]> = {},
+    siteId = "site-a",
 ) {
-    const admission = await admitContractRelease({
-        kind: "contract",
-        protocol: "ulvia-provider/v1",
-        schemaDialect: "ulvia-schema/v1",
-        contractId: "test/payments",
-        publisherId: "test",
-        name: "Payments",
-        version: "1.0.0",
-        capabilities: [],
-        events: ["payment.succeeded", "order.paid", "one", "two", "three", ...Object.keys(overrides)]
-            .map((id) => ({
-                id,
-                schema: overrides[id] ?? schema,
-                sensitive: false,
-                ...(filterKeys[id] ? { filterKeys: filterKeys[id] } : {}),
-            }))
-            .filter((entry, index, rows) => rows.findIndex((other) => other.id === entry.id) === index),
-    });
-    const contract = await resolveContract({ get: async () => null }, admission);
+    const admission = await admitSourceRelease(
+        {
+            kind: "source",
+            protocol: "ulvia-source/v1",
+            schemaDialect: "ulvia-schema/v1",
+            sourceId: "test/payments",
+            hostname: await sourceHostname("test/payments"),
+            publishedAt: "2026-12-13T00:00:00Z",
+            requires: [],
+            connection: {
+                buildVersionRange: "^1.0.0",
+                configuration: { type: "object", properties: {}, required: [] },
+                credentialSlots: [],
+                endpoint: { allowedOrigins: ["https://payments.example"] },
+            },
+            publisherId: "test",
+            name: "Payments",
+            version: "1.0.0",
+            capabilities: [],
+            events: ["payment.succeeded", "order.paid", "one", "two", "three", ...Object.keys(overrides)]
+                .map((id) => ({
+                    id,
+                    schema: overrides[id] ?? schema,
+                    sensitive: false,
+                    ...(filterKeys[id] ? { filterKeys: filterKeys[id] } : {}),
+                }))
+                .filter((entry, index, rows) => rows.findIndex((other) => other.id === entry.id) === index),
+        },
+        { get: async () => null },
+    );
+    const source = await resolveSource({ get: async () => null }, admission);
     let now = Date.now();
-    const store = new MongoEventsStore(db, "site-a");
+    const store = new MongoEventsStore(db, siteId);
     await store.init();
     const outbox = await new MongoEventOutbox<EventMessageContent, EventSubscription>(
         db,
@@ -42,8 +56,8 @@ export async function fixture(
         eventHash,
         ({ payloadJson: _payload, ...metadata }) => metadata,
     ).init();
-    const producer = { siteId: "site-a", installationId: "producer", namespace: "test/payments" };
-    const receiver = { siteId: "site-a", installationId: "receiver", consumerContractId: "test/automation" };
+    const producer = { siteId, installationId: "producer", namespace: "test/payments" };
+    const receiver = { siteId, installationId: "receiver", consumerContractId: "test/automation" };
     const services: EventServices = {
         store,
         outbox,
@@ -59,7 +73,7 @@ export async function fixture(
         },
         authority: {
             source: async () => producer,
-            contract: async () => contract,
+            metadata: async () => eventMetadata(source),
             schema: async () => {
                 throw new EventsError("INVALID_INPUT");
             },
@@ -67,7 +81,7 @@ export async function fixture(
             reader: async () => producer,
             subscriber: async () => receiver,
             assertSource: async (definition) => {
-                if (definition.owner.siteId !== "site-a") {
+                if (definition.owner.siteId !== siteId) {
                     throw new EventsError("FORBIDDEN");
                 }
             },
@@ -86,7 +100,7 @@ export async function fixture(
     };
     const worker = (send: (event: EventMessage) => Promise<unknown>) =>
         new DurableDeliveryWorker({
-            siteId: "site-a",
+            siteId,
             events: outbox,
             policy: services.policy,
             now: services.now,
@@ -107,6 +121,7 @@ export async function fixture(
         });
     return {
         db,
+        source,
         services,
         store,
         outbox,
@@ -120,6 +135,9 @@ export async function fixture(
             now += ms;
         },
     };
+}
+export function eventMetadata(value: ResolvedSource) {
+    return { version: value.release.version, capabilities: value.capabilities, events: value.events };
 }
 export const schema = {
     type: "object",

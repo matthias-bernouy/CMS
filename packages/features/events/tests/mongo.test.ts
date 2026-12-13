@@ -1,9 +1,9 @@
-import { admitContractRelease, resolveContract } from "@bernouy/ulvia-sources/language";
+import { admitSourceRelease, resolveSource } from "@bernouy/ulvia-sources";
 import { beforeAll, afterAll, describe, expect, test } from "bun:test";
 import { contentMongo } from "../../../../tests/integration/content/mongo";
 import { MongoEventsStore } from "@bernouy/cms-events/mongo";
 import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
-import { fixture, schema } from "./support/fixture";
+import { fixture, schema, eventMetadata } from "./support/fixture";
 const enabled = process.env.ULVIA_RUN_EVENTS_MONGO === "1";
 describe.skipIf(!enabled)("domain event standalone Mongo durability", () => {
     let mongo: Awaited<ReturnType<typeof contentMongo>>;
@@ -14,7 +14,7 @@ describe.skipIf(!enabled)("domain event standalone Mongo durability", () => {
         await mongo?.close();
     }, 30000);
     const setup = () => fixture(mongo.client.db(`events_${crypto.randomUUID().replaceAll("-", "")}`));
-    test("only declared contract events resolve and foreign ownership is refused without writes", async () => {
+    test("only declared Source events resolve and foreign ownership is refused without writes", async () => {
         const f = await setup();
         const definition = await f.definitions.resolve(f.producer, "payment.succeeded");
         expect(await f.definitions.resolve(f.producer, "payment.succeeded")).toEqual(definition);
@@ -100,7 +100,7 @@ describe.skipIf(!enabled)("domain event standalone Mongo durability", () => {
         expect(complete!.record.event.payloadJson).toBeUndefined();
         expect(await f.worker(send).runOne()).toBe(false);
     });
-    test("retries across selected contract releases keep one occurrence and never add new recipients", async () => {
+    test("retries across selected Source releases keep one occurrence and never add new recipients", async () => {
         const f = await setup();
         const before = await f.definitions.resolve(f.producer, "payment.succeeded");
         const first = await f.publications.publish(
@@ -109,14 +109,17 @@ describe.skipIf(!enabled)("domain event standalone Mongo durability", () => {
             "stable-payment",
             '{"id":"order","secret":"private"}',
         );
-        const original = await f.services.authority.contract(f.producer);
-        const admission = await admitContractRelease({
-            ...original.release,
-            version: "1.1.0",
-            description: "Compatible selected release",
-        });
-        const current = await resolveContract({ get: async () => null }, admission);
-        f.services.authority.contract = async () => current;
+        const original = f.source;
+        const admission = await admitSourceRelease(
+            {
+                ...original.release,
+                version: "1.1.0",
+                description: "Compatible selected release",
+            },
+            { get: async () => null },
+        );
+        const current = await resolveSource({ get: async () => null }, admission);
+        f.services.authority.metadata = async () => eventMetadata(current);
         const after = await f.definitions.resolve(f.producer, "payment.succeeded");
         expect(after.id).toBe(before.id);
         expect(after.digest).toBe(before.digest);

@@ -15,7 +15,14 @@ test("selected native API metadata remains readable without runtime readiness an
         digest: source.digest,
     });
     expect(api.capabilities.map(({ definition }) => definition.id)).toContain("notes.available");
-    expect(Object.keys(api).sort()).toEqual(["capabilities", "instanceId", "requested", "selectionState", "siteId"]);
+    expect(Object.keys(api).sort()).toEqual([
+        "capabilities",
+        "events",
+        "instanceId",
+        "requested",
+        "selectionState",
+        "siteId",
+    ]);
     expect(f.calls.installation).toBe(0);
     expect(f.calls.authority).toBe(0);
     f.reset();
@@ -37,18 +44,34 @@ test("native API description validates scope and identifiers before catalogue or
 
 test("selected API metadata retains exact ancestor owners and refuses a changed selection head", async () => {
     const f = await routingFixture();
-    const base = await f.add("example/base", {}, false);
+    const declaration = (id: string) => ({ id, sensitive: false, schema: { type: "string", maxLength: 64 } });
+    const base = await f.add("example/base", { events: [declaration("base.changed")] }, false);
     const pin = { sourceId: base.release.sourceId, version: base.release.version, digest: base.digest };
-    const middle = await f.add("example/middle", { extends: pin, capabilities: [] }, false);
-    await f.add("example/leaf", {
+    const middle = await f.add(
+        "example/middle",
+        { extends: pin, capabilities: [], events: [declaration("middle.changed")] },
+        false,
+    );
+    const leaf = await f.add("example/leaf", {
         extends: { sourceId: middle.release.sourceId, version: middle.release.version, digest: middle.digest },
         capabilities: [],
+        events: [declaration("leaf.changed")],
     });
     await f.review();
     expect(await f.resolver.describe(f.scope, "example/base")).toMatchObject({
         requested: pin,
         capabilities: [{ owner: pin, definition: { id: "notes.available" } }],
+        events: [{ owner: pin, definition: { id: "base.changed" } }],
     });
+    const leafApi = (await f.resolver.describe(f.scope, "example/leaf"))!;
+    expect(leafApi.events.map(({ owner, definition }) => [definition.id, owner])).toEqual([
+        ["base.changed", pin],
+        ["middle.changed", { sourceId: "example/middle", version: middle.release.version, digest: middle.digest }],
+        ["leaf.changed", { sourceId: "example/leaf", version: leaf.release.version, digest: leaf.digest }],
+    ]);
+    expect(
+        (await f.resolver.describe(f.scope, "example/middle"))!.events.map(({ definition }) => definition.id),
+    ).toEqual(["base.changed", "middle.changed"]);
     let reads = 0;
     const resolver = new CatalogueSourceRouteResolver({
         scope: f.scope,

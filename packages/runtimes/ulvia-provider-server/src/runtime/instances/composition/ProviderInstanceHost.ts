@@ -1,3 +1,6 @@
+import { composeNativeEvents } from "../../recovery/events/native/composition";
+import { composeNativeAccountEvents } from "../../recovery/accounts/native";
+import type { SourceMachineCallerOptions } from "../../gateway/native/sources/caller/interfaces";
 import { createNativeContentDelivery } from "../../content/native/delivery";
 import { configureNativeMaintenancePages } from "../../content/native/maintenance";
 import { nativeContentRepository } from "../../content/native/repository";
@@ -510,14 +513,41 @@ export class ProviderInstanceHost {
                 },
                 network: this.native.network,
             });
+            const nativeSelected = await sourceGateway.selections.current(sourceScope);
+            const nativeCode = this.support.sources.map(parseSourceReference);
+            const accessCode = nativeCode.find(({ sourceId }) => sourceId === "ulvia/cms.access");
+            if (nativeSelected && !accessCode) {
+                throw new Error("Native Access code is unavailable");
+            }
+            const accessMachine: SourceMachineCallerOptions | undefined = accessCode
+                ? {
+                      scope: sourceScope,
+                      source: accessCode,
+                      routes: sourceGateway.routes,
+                      invoker: sourceGateway.invoker,
+                      credentials: this.native.credentials,
+                      receiver: {
+                          authorityId: this.support.providerId,
+                          accountId: instance.id,
+                          endpoint: this.env.ULVIA_PROVIDER_PUBLIC_URL,
+                          runtimeInstanceId: officialSourceIdentity({
+                              ...sourceScope,
+                              sourceId: "ulvia/cms.access",
+                              installationId: "mounted",
+                          }).runtimeInstanceId,
+                      },
+                  }
+                : undefined;
             if (plan.contracts.some((pin) => pin.contractId === "ulvia/cms.events")) {
-                eventRuntime = await composeEvents({
-                    stores,
-                    gateway,
-                    instanceId: instance.id,
-                    providerId: this.support.providerId,
-                    administrator: workflowAuthority(gateway, instance.id, this.support.providerId).administrator,
-                });
+                eventRuntime = nativeSelected
+                    ? await composeNativeEvents(stores, sourceGateway, this.support.providerId)
+                    : await composeEvents({
+                          stores,
+                          gateway,
+                          instanceId: instance.id,
+                          providerId: this.support.providerId,
+                          administrator: workflowAuthority(gateway, instance.id, this.support.providerId).administrator,
+                      });
             }
             const accessEvents =
                 contracts
@@ -528,13 +558,15 @@ export class ProviderInstanceHost {
                 if (!eventRuntime) {
                     throw new Error("Access business Events require selected Events");
                 }
-                accountEventsRuntime = composeAccountEvents({
-                    stores,
-                    gateway,
-                    events: eventRuntime.services,
-                    instanceId: instance.id,
-                    providerId: this.support.providerId,
-                });
+                accountEventsRuntime = nativeSelected
+                    ? composeNativeAccountEvents(stores, sourceGateway, accessMachine!)
+                    : composeAccountEvents({
+                          stores,
+                          gateway,
+                          events: eventRuntime.services,
+                          instanceId: instance.id,
+                          providerId: this.support.providerId,
+                      });
             }
             if (plan.contracts.some((pin) => pin.contractId === "ulvia/cms.workflows")) {
                 if (!eventRuntime) {
@@ -622,35 +654,8 @@ export class ProviderInstanceHost {
                 },
                 this.transport?.network,
             );
-            const nativeSelected = await sourceGateway.selections.current(sourceScope);
-            const nativeCode = this.support.sources.map(parseSourceReference);
-            const accessCode = nativeCode.find(({ sourceId }) => sourceId === "ulvia/cms.access");
-            if (nativeSelected && !accessCode) {
-                throw new Error("Native Access code is unavailable");
-            }
             const accountTemplates = nativeSelected
-                ? composeNativeAccountTemplates(
-                      stores,
-                      sourceGateway,
-                      {
-                          scope: sourceScope,
-                          source: accessCode!,
-                          routes: sourceGateway.routes,
-                          invoker: sourceGateway.invoker,
-                          credentials: this.native.credentials,
-                          receiver: {
-                              authorityId: this.support.providerId,
-                              accountId: instance.id,
-                              endpoint: this.env.ULVIA_PROVIDER_PUBLIC_URL,
-                              runtimeInstanceId: officialSourceIdentity({
-                                  ...sourceScope,
-                                  sourceId: "ulvia/cms.access",
-                                  installationId: "mounted",
-                              }).runtimeInstanceId,
-                          },
-                      },
-                      nativeCode,
-                  )
+                ? composeNativeAccountTemplates(stores, sourceGateway, accessMachine!, nativeCode)
                 : composeAccountTemplates(stores, gateway, providerConnections, instance.id);
             const authentication = await createInstanceAuth(
                 stores,

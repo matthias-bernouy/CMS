@@ -1,5 +1,5 @@
 import type { EventInitiators } from "./initiators";
-import type { ResolvedContract } from "@bernouy/ulvia-sources/language";
+import type { ResolvedSource } from "@bernouy/ulvia-sources";
 import type { ProviderCapabilityInvocationContext } from "@bernouy/cms-gateway/provider/server";
 import type {
     DurableEventStore,
@@ -11,8 +11,13 @@ import type {
 import type { EventOwner, EventReadScope, EventDefinition } from "./definition";
 import type { EventsStore } from "./store";
 import type { EventSubscription, EventSubscriptionConfiguration } from "./subscription";
+export interface EventSourceMetadata {
+    readonly version: string;
+    readonly capabilities: ResolvedSource["capabilities"];
+    readonly events: ResolvedSource["events"];
+}
 export interface EventsAuthority {
-    contract(owner: EventOwner): Promise<ResolvedContract>;
+    metadata(owner: EventOwner): Promise<EventSourceMetadata>;
     schema(
         definition: EventDefinition,
         resolverId: string,

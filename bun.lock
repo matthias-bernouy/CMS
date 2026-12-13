@@ -8,6 +8,7 @@
         "@bernouy/auth": "workspace:*",
         "@bernouy/binary-media": "workspace:*",
         "@bernouy/cms-edge": "workspace:*",
+        "@bernouy/cms-events": "workspace:*",
         "@bernouy/cms-gateway": "workspace:*",
         "@bernouy/content": "workspace:*",
         "@bernouy/email-smtp": "workspace:*",

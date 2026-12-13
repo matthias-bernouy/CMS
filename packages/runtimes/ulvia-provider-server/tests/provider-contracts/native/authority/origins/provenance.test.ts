@@ -94,11 +94,20 @@ test("causal republication retains the initiating user through one owner-scoped 
     const f = originFixture();
     const proof = await f.api.capture(user, definition, "original");
     f.parent({
-        record: {
-            event: { initiator: { kind: "user", reference: proof } },
-            deliveries: [
-                { id: "delivery", subscription: { id: "subscription", owner: { installationId: "commerce" } } },
-            ],
+        valid: true,
+        metadata: {
+            initiator: { kind: "user", reference: proof },
+            delivery: {
+                id: "delivery",
+                subscription: {
+                    id: "subscription",
+                    owner: {
+                        siteId: "default",
+                        installationId: "commerce",
+                        consumerContractId: "example/commerce",
+                    },
+                },
+            },
         },
     });
     const next = {

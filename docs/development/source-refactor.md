@@ -33,7 +33,7 @@ production deployment are separate operations requiring the exact release proof.
 | 6 | Stable namespace/Source DNS and external origins | Existing implementation; review in final model |
 | 7 | Explicit known-installation migration, including collection draft exports | Known semantic recipe, native offline cluster/CLI migration and ordinary-host native activation validated; Source-only startup and archive cutover pending |
 | 8 | Repository-first and cluster upgrade, crash/recovery and cold rollback | Pending new candidate |
-| 9 | Runtime boundaries and cross-Source dependency audit | Native Content and Access messaging wired and exercised; remaining business callers pending |
+| 9 | Runtime boundaries and cross-Source dependency audit | Native Content, Access messaging/facts and Events delivery wired and exercised; retained Event target migration and remaining business callers pending |
 | 10 | Independent Content runtime, jobs and browser assets | Pending |
 | 11 | mTLS and separate build/publication/deployment artifacts | Pending |
 | 12 | Content-only deployment, restart/recovery and remaining runtimes | Pending |
@@ -41,6 +41,57 @@ production deployment are separate operations requiring the exact release proof.
 Each executable gate requires focused tests and review. Final acceptance also
 requires full verification and native upgrade/recovery journeys for the changed
 candidate. Earlier integration evidence does not validate this new implementation.
+
+## Native Events runtime and Access facts — 13 December 2026
+
+- The ordinary native host now composes Events with selected Source metadata and
+  native schema/delivery invocation. The feature consumes exact native declaration
+  owners instead of a resolved aggregate Contract. Selected API descriptions expose
+  inherited events alongside capabilities, restricted to the requested ancestor;
+  both alias expansions have an 8,192-entry graph bound. Warm metadata retains its
+  two projected head reads and no installation/observation reads.
+- Publication and subscription ownership bind the concrete Source pin as well as
+  CMS/site and installation. Two Sources sharing the predecessor opaque installation
+  ID cannot publish for each other. Reader scopes retain the Source namespace;
+  admitted schema discovery remains separate from publishing another Source's facts.
+  Parent-delivery lookup additionally binds the consumer Source and refuses malformed
+  or exhausted ancestry before creating a new publication.
+- Access background facts invoke Events through the code-bound native machine
+  caller, preserving captured ancestry without fabricating an SDK/browser context.
+  Events delivery and schema calls currently use the existing private Core service
+  roles with fresh native target/grant checks. They are not yet independently
+  deployed Events process credentials or a completed cross-Source dependency audit.
+- Domain store fences, receipt framing, payload separation, immutable recipient
+  snapshots and worker policy are shared by the aggregate intermediate composition
+  and the native composition. No normal startup conversion is performed. Retained
+  aggregate subscription/history/pending-membership/fanout/outbox transport targets
+  still require the explicit reviewed offline recipe before upgrade acceptance.
+  A mismatched target refuses delivery rather than silently selecting a new recipient.
+- The actual Mongo/HTTP host journey removes the aggregate selection record after
+  composition, resolves an Access declaration through Workflows, creates a native
+  subscription, publishes and replays one occurrence, refuses changed content and
+  foreign namespace ownership, then receives the native acknowledgement from a
+  previously active, now suspended Workflows consumer. It proves receipt handling
+  without claiming that the remaining Workflow execution ports have been converted.
+  A real anonymous Access signup also commits its account fact, publishes it over
+  native HTTP, retains its exact Events receipt and removes the acknowledged intent.
+- Current scoped evidence: the prior Event/ordinary-host suite passed 19 tests with
+  275 assertions; native metadata/caller/ownership controls passed 69 tests with 389
+  assertions; the native publication/delivery journey passed one test with 14
+  assertions. The final Source-native Event/host/ancestry suite passes 25 tests and
+  273 assertions; 70 subsequent metadata/caller/parent controls pass with 400
+  assertions. Source event fixtures no longer admit Contract publications. All ten
+  static checks and frozen offline dependencies pass. These suites overlap and do
+  not replace full verification or exact-image upgrade proof.
+- Parent lookup now uses a supported bounded Mongo projection instead of nested
+  `$elemMatch` projection. It performs one scoped indexed lookup, validates the
+  complete consumer owner and at most 31 prior hashes, and transfers at most 8 KiB
+  of projected metadata. Real Mongo tests leave an unrelated 8 MiB payload in the
+  database and observe replies below 2 KiB; oversized metadata is suppressed and
+  refused. Aggregation comparisons preserve opaque values as literals.
+- The 174-line native authority remains cohesive around its single authorization
+  port. The large ordinary host and retained aggregate authority remain intermediate
+  assembly responsibilities, pending the Source-only startup cutover.
 
 ## Native Access messaging and association migration — 13 December 2026
 

@@ -4,13 +4,13 @@ import { eventHash, eventDefinitionDigest, pageSize } from "./identity";
 import { EventsError } from "./errors";
 export { isJsonEventSchema as jsonEventSchema } from "@bernouy/ulvia-sources/language";
 
-/** Stored definitions are immutable projections of admitted installed contracts, never authored schemas. */
+/** Stored definitions project admitted selected Source declarations, never authored schemas. */
 export class EventDefinitions {
     constructor(private readonly services: EventServices) {}
     async resolve(owner: EventOwner, eventType: string) {
-        const contract = await this.services.authority.contract(owner);
-        const event = contract.events.find(({ definition }) => definition.id === eventType);
-        if (!event || event.owner.contractId !== owner.namespace) {
+        const api = await this.services.authority.metadata(owner);
+        const event = api.events.find(({ definition }) => definition.id === eventType);
+        if (!event || event.owner.sourceId !== owner.namespace) {
             throw new EventsError("NOT_FOUND");
         }
         const digest = eventDefinitionDigest(event.definition);
@@ -18,9 +18,13 @@ export class EventDefinitions {
             id: eventHash({ owner, eventType, eventDigest: digest }),
             owner: structuredClone(owner),
             eventType,
-            version: contract.release.version,
+            version: api.version,
             digest,
-            declaringContract: event.owner,
+            declaringContract: {
+                contractId: event.owner.sourceId,
+                version: event.owner.version,
+                digest: event.owner.digest,
+            },
             schema: event.definition.schema,
             sensitive: event.definition.sensitive,
             ...(event.definition.filterKeys ? { filterKeys: event.definition.filterKeys } : {}),

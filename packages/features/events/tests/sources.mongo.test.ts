@@ -1,10 +1,10 @@
 import { beforeAll, afterAll, describe, expect, test } from "bun:test";
-import { admitContractRelease, resolveContract } from "@bernouy/ulvia-sources/language";
+import { admitSourceRelease, resolveSource } from "@bernouy/ulvia-sources";
 import { eventDefinitionDigest } from "@bernouy/cms-events";
 import { contentMongo } from "../../../../tests/integration/content/mongo";
-import { fixture } from "./support/fixture";
+import { fixture, eventMetadata } from "./support/fixture";
 const enabled = process.env.ULVIA_RUN_EVENTS_MONGO === "1";
-describe.skipIf(!enabled)("Event declaration identity across contract releases", () => {
+describe.skipIf(!enabled)("Event declaration identity across Source releases", () => {
     let mongo: Awaited<ReturnType<typeof contentMongo>>;
     beforeAll(async () => {
         mongo = await contentMongo();
@@ -21,25 +21,28 @@ describe.skipIf(!enabled)("Event declaration identity across contract releases",
             enabled: true,
             delivery: { contractId: "test/automation", capabilityId: "events.receive" },
         });
-        const original = await f.services.authority.contract(f.producer);
+        const original = f.source;
         let current = original;
-        f.services.authority.contract = async () => current;
+        f.services.authority.metadata = async () => eventMetadata(current);
         f.services.authority.assertSource = async (source) => {
             const declaration = current.events.find(({ definition }) => definition.id === source.eventType);
             if (!declaration || eventDefinitionDigest(declaration.definition) !== source.digest) {
                 throw new Error("Stale declaration");
             }
         };
-        const admitted = await admitContractRelease({
-            ...original.release,
-            version: "1.1.0",
-            description: "Unrelated contract update",
-            events: original.release.events!.map((event) => ({
-                ...event,
-                description: "Updated display documentation",
-            })),
-        });
-        current = await resolveContract({ get: async () => null }, admitted);
+        const admitted = await admitSourceRelease(
+            {
+                ...original.release,
+                version: "1.1.0",
+                description: "Unrelated Source update",
+                events: original.release.events!.map((event) => ({
+                    ...event,
+                    description: "Updated display documentation",
+                })),
+            },
+            { get: async () => null },
+        );
+        current = await resolveSource({ get: async () => null }, admitted);
         const after = await f.definitions.resolve(f.producer, "order.paid");
         expect(after.id).toBe(before.id);
         expect(after.digest).toBe(before.digest);
@@ -47,14 +50,17 @@ describe.skipIf(!enabled)("Event declaration identity across contract releases",
         await f.publications.publish(f.producer, after.id, "new-release-event", '{"id":"order","secret":"hidden"}');
         const sent = await f.db.collection("domain_event_outbox").findOne({});
         expect(sent!.record.deliveries[0].subscription.id).toBe("existing");
-        const changed = await admitContractRelease({
-            ...original.release,
-            version: "2.0.0",
-            events: original.release.events!.map((event) =>
-                event.id === "order.paid" ? { ...event, schema: { type: "boolean" } } : event,
-            ),
-        });
-        current = await resolveContract({ get: async () => null }, changed);
+        const changed = await admitSourceRelease(
+            {
+                ...original.release,
+                version: "2.0.0",
+                events: original.release.events!.map((event) =>
+                    event.id === "order.paid" ? { ...event, schema: { type: "boolean" } } : event,
+                ),
+            },
+            { get: async () => null },
+        );
+        current = await resolveSource({ get: async () => null }, changed);
         const incompatible = await f.definitions.resolve(f.producer, "order.paid");
         expect(incompatible.id).not.toBe(before.id);
         expect(incompatible.digest).not.toBe(before.digest);

@@ -2,6 +2,16 @@
 
 Production runtime for the official Ulvia Provider.
 
+- Native Events uses selected Source declarations, exact origin ownership and the
+  native Gateway for schema resolution and delivery. A shared opaque installation
+  ID never grants another Source's namespace or parent delivery. Background Access
+  facts use their code-bound machine caller and retain captured bounded causation;
+  they cannot invent browser authority. Schema discovery and publication ownership
+  are separate permissions. Keep private v1 event/receipt identities unchanged.
+  Retained aggregate subscription/delivery targets still need their explicit
+  offline transition before release acceptance; never loosen target comparison,
+  silently reassociate a queued recipient, or rewrite business state at startup.
+
 - Native Access messaging uses the code-bound Source machine caller for Templates
   and Emailer. Match the exact mounted code/account/runtime/endpoint and current
   return identity; never infer browser authority from background work. The offline

@@ -14,7 +14,25 @@ export function createSourceMachineCaller(value: SourceMachineCallerOptions) {
     const state = value.credentials.state.bind(value.credentials);
     const invoke = value.invoker.invoke.bind(value.invoker);
     return Object.freeze({
-        async invoke(sourceId: string, capabilityId: string, input: unknown, supplied: ScopedSourceCallOptions) {
+        async invoke(
+            sourceId: string,
+            capabilityId: string,
+            input: unknown,
+            supplied: ScopedSourceCallOptions,
+            causation?: readonly string[],
+        ) {
+            const eventCausation =
+                causation === undefined
+                    ? undefined
+                    : deepFreeze(parseStrictJson(canonicalizeIJson(causation, 4), 8192, 4));
+            if (
+                eventCausation !== undefined &&
+                (!Array.isArray(eventCausation) ||
+                    eventCausation.length > 32 ||
+                    eventCausation.some((hash) => typeof hash !== "string" || !/^[a-f0-9]{64}$/u.test(hash)))
+            ) {
+                throw new TypeError("Invalid background Event ancestry");
+            }
             const activeTrace = currentTraceContext();
             const trace = activeTrace ? Object.freeze({ ...activeTrace }) : undefined;
             const body = deepFreeze(parseStrictJson(canonicalizeIJson(input, 64), 64 * 1024 * 1024, 64));
@@ -64,6 +82,7 @@ export function createSourceMachineCaller(value: SourceMachineCallerOptions) {
                     credentialFingerprint: credential.fingerprint,
                 },
                 ...(trace ? { trace } : {}),
+                ...(eventCausation ? { eventCausation: eventCausation as readonly string[] } : {}),
             });
         },
     });

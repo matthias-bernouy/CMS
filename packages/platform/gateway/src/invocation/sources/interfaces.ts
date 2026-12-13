@@ -38,6 +38,7 @@ export interface SourceGatewayRoute extends SourceScope {
 export interface SelectedSourceApi extends SourceScope {
     readonly requested: SourceReference;
     readonly capabilities: ResolvedSource["capabilities"];
+    readonly events: ResolvedSource["events"];
     readonly selectionState: SourceSelectionStateHead;
 }
 export interface SourceGatewayRouteResolver {

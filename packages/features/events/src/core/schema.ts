@@ -12,9 +12,9 @@ export async function resolveEventSchema(
         return { schema: definition.schema, bindings: [] };
     }
     await services.authority.assertSource(definition);
-    const contract = await services.authority.contract(definition.owner);
+    const api = await services.authority.metadata(definition.owner);
     return resolveSchema(definition.schema, value, {
-        capabilities: contract.capabilities.map(({ definition }) => definition),
+        capabilities: api.capabilities.map(({ definition }) => definition),
         allowLatest,
         invoke: (resolver, input) => services.authority.schema(definition, resolver.id, input),
         // The authenticated resolver receiver owns the durable version seal.

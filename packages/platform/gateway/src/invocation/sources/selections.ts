@@ -18,6 +18,7 @@ interface SourceRouteAlias {
     readonly selection: SourceSelection;
     readonly requested: SourceReference;
     readonly capabilities: SourceMetadataEntry["resolved"]["capabilities"];
+    readonly events: SourceMetadataEntry["resolved"]["events"];
 }
 export interface SourceRouteGraph {
     readonly state: StoredSourceSelections;
@@ -71,6 +72,7 @@ export class SourceRouteSelections {
         let bytes = 0;
         let nodes = 0;
         let capabilities = 0;
+        let events = 0;
         for (const selection of state.selections) {
             const entry = await this.metadata.get({
                 sourceId: selection.sourceId,
@@ -92,10 +94,14 @@ export class SourceRouteSelections {
                     entry.resolved.capabilities.filter(({ owner }) => owners.has(owner.digest)),
                 );
                 capabilities += effective.length;
-                if (capabilities > 8192) {
+                const declarations = Object.freeze(
+                    entry.resolved.events.filter(({ owner }) => owners.has(owner.digest)),
+                );
+                events += declarations.length;
+                if (capabilities > 8192 || events > 8192) {
                     throw new SourceGatewayError(
                         "limit_exceeded",
-                        "Selected Source aliases exceed their capability bound",
+                        "Selected Source aliases exceed their declaration bound",
                     );
                 }
                 aliases.set(
@@ -104,6 +110,7 @@ export class SourceRouteSelections {
                         entry,
                         selection,
                         capabilities: effective,
+                        events: declarations,
                         requested: Object.freeze({
                             sourceId: id,
                             version: ancestor.release.version,

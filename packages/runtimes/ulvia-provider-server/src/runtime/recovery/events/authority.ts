@@ -120,20 +120,32 @@ export function eventsAuthority(options: {
             await route(consumerContractId, installationId);
             return { siteId: gateway.siteId, installationId, consumerContractId };
         },
-        async contract(owner) {
+        async metadata(owner) {
             if (owner.siteId !== gateway.siteId) {
                 throw new EventsError("FORBIDDEN");
             }
             const selected = await route(owner.namespace, owner.installationId);
-            return resolveContract(stores.releases, selected.requestedRelease.admission);
+            const resolved = await resolveContract(stores.releases, selected.requestedRelease.admission);
+            const convert = <T>(entry: {
+                definition: T;
+                owner: { contractId: string; version: string; digest: `sha256:${string}` };
+            }) => ({
+                definition: entry.definition,
+                owner: { sourceId: entry.owner.contractId, version: entry.owner.version, digest: entry.owner.digest },
+            });
+            return {
+                version: resolved.release.version,
+                capabilities: resolved.capabilities.map(convert),
+                events: resolved.events.map(convert),
+            };
         },
         async assertSource(definition) {
-            const resolved = await authority.contract(definition.owner);
+            const resolved = await authority.metadata(definition.owner);
             if (
                 !resolved.events.some(
                     ({ definition: event, owner }) =>
                         event.id === definition.eventType &&
-                        owner.contractId === definition.owner.namespace &&
+                        owner.sourceId === definition.owner.namespace &&
                         eventDefinitionDigest(event) === definition.digest,
                 )
             ) {

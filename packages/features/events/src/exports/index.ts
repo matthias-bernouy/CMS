@@ -11,7 +11,7 @@ export type {
     EventDefinitionReference,
 } from "cms-events/interfaces/definition";
 export type { EventSubscription, EventSubscriptionConfiguration } from "cms-events/interfaces/subscription";
-export type { EventServices, EventsAuthority } from "cms-events/interfaces/services";
+export type { EventServices, EventsAuthority, EventSourceMetadata } from "cms-events/interfaces/services";
 export type { EventsStore, EventPublication, EventPage } from "cms-events/interfaces/store";
 
 export { resolveEventSchema } from "cms-events/core/schema";

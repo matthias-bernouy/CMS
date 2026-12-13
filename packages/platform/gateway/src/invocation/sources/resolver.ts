@@ -77,6 +77,7 @@ export class CatalogueSourceRouteResolver implements SourceGatewayRouteResolver 
             ...this.options.scope,
             requested: alias.requested,
             capabilities: alias.capabilities,
+            events: alias.events,
             selectionState: head,
         });
     }

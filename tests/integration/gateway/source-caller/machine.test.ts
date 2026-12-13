@@ -82,3 +82,21 @@ test("code-bound machine calls retain the active parent trace without acquiring 
     expect(f.invoke.mock.calls[0]![0]).toMatchObject({ trace: expected, actor: { kind: "source" } });
     expect(f.invoke.mock.calls[0]![0].actor).not.toHaveProperty("subjectId");
 });
+
+test("background facts snapshot bounded Event ancestry before authority IO without changing principal identity", async () => {
+    const f = await fixture();
+    const ancestry = ["a".repeat(64)];
+    const pending = f.caller.invoke("example/target", "publish", {}, { authority: "source" }, ancestry);
+    ancestry[0] = "b".repeat(64);
+    await pending;
+    expect(f.invoke.mock.calls[0]![0]).toMatchObject({ eventCausation: ["a".repeat(64)], actor: { kind: "source" } });
+    f.state.mockClear();
+    await expect(
+        f.caller.invoke("example/target", "publish", {}, { authority: "source" }, ["invalid"]),
+    ).rejects.toThrow("ancestry");
+    await expect(
+        f.caller.invoke("example/target", "publish", {}, { authority: "source" }, Array(33).fill("a".repeat(64))),
+    ).rejects.toThrow("ancestry");
+    expect(f.state).not.toHaveBeenCalled();
+    expect(f.invoke).toHaveBeenCalledTimes(1);
+});
