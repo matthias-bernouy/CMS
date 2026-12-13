@@ -29,9 +29,9 @@ production deployment are separate operations requiring the exact release proof.
 | 2 | Official inventory and version constraints | Reviewed; production inventory remains a deployment preflight |
 | 3 | Consolidate Platform language/execution engines in Sources | Validated; native model removal continues in step 4 |
 | 4 | Source-native SDK and execution without mandatory projections | Native standalone plans/artifacts/receiver and generic Gateway validated; aggregate authoring/runtime conversion pending |
-| 5 | Source-only public APIs and current storage | Native authoring/catalogue/stores and ordinary-host native ingress validated; remaining business ports, Source-only startup/provisioning and predecessor archive pending |
+| 5 | Source-only public APIs and current storage | Native installation, selection, provisioning, cold opening and Edge ingress exercised. Retired management API removal and predecessor archive cleanup remain open. |
 | 6 | Stable namespace/Source DNS and external origins | Existing implementation; review in final model |
-| 7 | Explicit known-installation migration, including collection draft exports | Known semantic recipe, native offline cluster/CLI migration and ordinary-host native activation validated; Source-only startup and archive cutover pending |
+| 7 | Explicit known-installation migration, including collection draft exports | Native offline cluster migration and cold opening exercised. Historical release bytes are retained for recovery. |
 | 8 | Repository-first and cluster upgrade, crash/recovery and cold rollback | Pending new candidate |
 | 9 | Runtime boundaries and cross-Source dependency audit | Native Content, Access messaging/facts, Events, Workflows, Forms, documentation and business identity ports wired; retained Event target migration has scoped recovery evidence; remaining business callers pending |
 | 10 | Independent Content runtime, jobs and browser assets | Pending |
@@ -2007,3 +2007,34 @@ not its labels. Its acceptance must preserve these distinctions:
   explicit compatibility responsibility; no structural error remains. Candidate
   image validation, native upgrade/recovery and the remaining runtime gates remain
   required before release or production use.
+
+### Native Installations and instance startup (2026-12-13)
+
+- Fresh provisioning admits the bundled Sources under the instance transition
+  lease. Each local installation gets its own runtime identity and directional
+  keys. An interrupted attempt reuses committed keys. Forms is available but
+  unselected until the administrator reviews and replaces the selection.
+- The retention reader and ordinary instance host require a complete transition,
+  the native selection head and exact local approvals. A missing head requires
+  explicit migration, even if predecessor data still exists. Startup never
+  reconstructs the missing head. The cold Mongo test also removes the old
+  selection, installation and manifest records and reopens without recreating
+  them.
+- Edge binds the request to a tenant lease. The shared server currently runs
+  the Source Gateway for browser calls, queries, mutations and discovery.
+  The Gateway checks the selected target, actor and grants. An identical
+  heartbeat permits one bounded recheck. Authority changes, key revocation
+  and a second concurrent change still refuse the operation.
+- Registry enablement and collection initialization use the reviewed Source
+  state. The repository configuration readback checks the new route, actor,
+  authorization revision, target and saved settings without replaying the
+  command.
+- Evidence lives in `tests/integration/gateway/source-startup/` and
+  `packages/platform/gateway/tests/{access/sources/credentials,invocation/sources}/`.
+  The tests cover cold opening, interrupted provisioning, Registry recovery,
+  browser access, installation isolation and key rotation.
+- The private v1 system plan still contains API and host witnesses. The shared
+  runtime retains aggregate management code and the Installations definition
+  still includes older operations. The native startup path does not require
+  those historical Mongo records. Independent runtimes, moving Gateway execution
+  into Edge and removal of the older surface are separate milestones.
