@@ -1083,3 +1083,10 @@ not its labels. Its acceptance must preserve these distinctions:
   and 208 assertions. An initial run overlapped bootstrap regeneration from `check`
   and failed on a disappearing generated Source; the sequential rerun passes.
   Rebuilt-image acceptance is still required; this is not full migration evidence.
+
+- Rebuilt images at `b576055ab`, tagged `0.1.0-source-website-b576055ab`, pass the
+  actual Repository website journey: one test, 93 assertions, 115.48 seconds.
+  This includes ordinary publication accounts, Source publication, foreign-instance
+  credential refusals, protected namespace ownership, persisted authored Pages and
+  account/PAT retention after Provider restart. Images remain local; this is fresh
+  installation/restart acceptance, not predecessor upgrade or rollback proof.
