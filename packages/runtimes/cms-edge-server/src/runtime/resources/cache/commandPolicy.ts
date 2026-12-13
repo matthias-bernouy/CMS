@@ -141,6 +141,8 @@ const COMMANDS: Readonly<Record<string, Readonly<Record<string, "purge" | "neutr
         "site-blocs.archive": "purge",
     },
     "ulvia/cms.installations": {
+        "sources.installations.set-status": "purge",
+        "sources.selections.replace": "purge",
         "uninstall-collection": "purge",
         "uninstall-contract": "purge",
         "select-contract": "purge",

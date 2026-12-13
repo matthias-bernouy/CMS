@@ -45,6 +45,7 @@ test("the HTTP manifest claims the exact SDK inventory and preserves required do
             })),
     ).toEqual([
         { contractId: "ulvia/cms.events", capabilityId: "events.publish", versionRange: "^1.0.0", optional: false },
+        { contractId: "ulvia/cms.events", capabilityId: "initiators.capture", versionRange: "^1.0.0", optional: false },
     ]);
     for (const implementation of manifest.manifest.implementations) {
         expect(String(implementation.digest)).toBe(expected[implementation.contractId as keyof typeof expected].digest);

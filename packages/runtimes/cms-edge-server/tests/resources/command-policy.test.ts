@@ -23,6 +23,9 @@ test("every official command has a deliberate cache classification; logs and aut
         expect(commandCacheEffect("ulvia/cms.hosting", id)).toBe("neutral");
     }
     expect(commandCacheEffect("ulvia/cms.files", "files.make-private")).toBe("purge");
+    for (const id of ["sources.installations.set-status", "sources.selections.replace"]) {
+        expect(commandCacheEffect("ulvia/cms.installations", id)).toBe("purge");
+    }
     expect(commandCacheEffect("ulvia/cms.content", "pages.publish")).toBe("purge");
     expect(commandCacheEffect("ulvia/cms.content", "pages.update-indexing")).toBe("purge");
     expect(commandCacheEffect("ulvia/cms.content", "site-blocs.update")).toBe("neutral");
