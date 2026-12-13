@@ -69,7 +69,8 @@ export function mountSourceEdge(
                         return {
                             response: delivered,
                             tags: resource.cacheTags,
-                            cacheControl: delivered.headers.get("cache-control"),
+                            // The browser response deliberately strips the shared s-maxage directive.
+                            cacheControl: anonymous ? (resource.headers["cache-control"] ?? null) : null,
                         };
                     } catch (error) {
                         if (!response.body?.locked) {
