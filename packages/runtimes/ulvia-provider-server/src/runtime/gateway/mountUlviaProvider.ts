@@ -1,3 +1,4 @@
+import { repositoryReadback } from "./native/sources/edge/repository";
 import { nativeEdgeRequest } from "./native/sources/edge";
 import { retainResponseResource } from "@bernouy/http-runner";
 import { maintenancePaused } from "../recovery/maintenance";
@@ -67,7 +68,12 @@ export function mountUlviaProvider(options: {
             }
             const lease = await host.sourceGateway(instance);
             try {
-                const response = await nativeEdgeRequest(lease.resource, request, route.origin);
+                const response = await nativeEdgeRequest(
+                    lease.resource,
+                    request,
+                    route.origin,
+                    repositoryReadback(route, routing, host, request),
+                );
                 return retainResponseResource(response, lease.release, request.signal);
             } catch (error) {
                 lease.release();

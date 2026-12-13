@@ -1,3 +1,4 @@
+import type { repositoryReadback } from "./repository";
 import { GatewayError } from "@bernouy/cms-gateway";
 import type { GatewayActor } from "@bernouy/cms-gateway";
 import type { GatewayHttpInvoker } from "@bernouy/cms-gateway/http";
@@ -13,7 +14,13 @@ import type { createNativeSourceGateway } from "..";
 export type NativeGateway = Awaited<ReturnType<typeof createNativeSourceGateway>>;
 
 /** One authenticated Edge request owns its API views. The Source Gateway rechecks every target before dispatch. */
-export function browserGateway(gateway: NativeGateway, request: Request, origin: string, telemetry: boolean) {
+export function browserGateway(
+    gateway: NativeGateway,
+    request: Request,
+    origin: string,
+    telemetry: boolean,
+    readback?: ReturnType<typeof repositoryReadback>,
+) {
     const { scope, routes } = gateway;
     const load = async (sourceId: string) => {
         const route = await routes.resolve(scope, sourceId);
@@ -78,6 +85,14 @@ export function browserGateway(gateway: NativeGateway, request: Request, origin:
                 });
             } catch (error) {
                 if (error instanceof SourceGatewayError) {
+                    if (error.code === "outcome_unknown" && readback && !telemetry) {
+                        const observed = await readback(actor, route, value.capabilityId, value.input).catch(
+                            () => undefined,
+                        );
+                        if (observed) {
+                            return { ...observed, requestId: error.requestId ?? observed.requestId };
+                        }
+                    }
                     const code =
                         error.code === "invalid_source_response"
                             ? "invalid_provider_response"

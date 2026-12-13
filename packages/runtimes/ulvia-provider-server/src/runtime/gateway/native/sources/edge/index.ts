@@ -1,3 +1,4 @@
+import type { repositoryReadback } from "./repository";
 import {
     createCapabilityHttpHandler,
     createCapabilityQueryHandler,
@@ -7,7 +8,12 @@ import { collectClientContracts, createCmsClientHandler } from "@bernouy/cms-gat
 import { SOURCE_RUNTIME_REPORT_PATH } from "@bernouy/ulvia-sources/runtime";
 import { browserGateway, type NativeGateway } from "./browser";
 
-export async function nativeEdgeRequest(gateway: NativeGateway, request: Request, origin: string) {
+export async function nativeEdgeRequest(
+    gateway: NativeGateway,
+    request: Request,
+    origin: string,
+    readback: ReturnType<typeof repositoryReadback>,
+) {
     const url = new URL(request.url);
     const path = url.pathname;
     if (path === SOURCE_RUNTIME_REPORT_PATH && request.method === "GET" && !url.search) {
@@ -41,7 +47,7 @@ export async function nativeEdgeRequest(gateway: NativeGateway, request: Request
     ) {
         return gateway.fetch(request);
     }
-    const config = browserGateway(gateway, request, origin, telemetry);
+    const config = browserGateway(gateway, request, origin, telemetry, readback);
     if (path.startsWith("/.cms/call/")) {
         return createCapabilityHttpHandler(config)(request);
     }

@@ -68,6 +68,50 @@ integration(
                     });
                     expect(pages.status).toBe(200);
                     expect(f.sourceRequests).toContain("/pages/list");
+                    const settings = "/.cms/call/ulvia/cms.installations/initialization/repository";
+                    const before = await (await call(settings, { headers })).json();
+                    const url = "https://registry.example.test";
+                    const changed = await call(settings, {
+                        method: "POST",
+                        headers: { ...headers, "content-type": "application/json" },
+                        body: JSON.stringify({ expectedRevision: before.revision, url }),
+                    });
+                    const current = (await f.instances.get(f.instance.id))!;
+                    expect(current.repository).toEqual({ configured: true, url });
+                    expect(current.revision).toBe(before.revision + 1);
+                    expect(changed.status, await changed.clone().text()).toBe(200);
+                    expect(await changed.json()).toMatchObject({ configured: true, url, revision: current.revision });
+                    const stale = await fetch(f.origin + settings, {
+                        headers: { ...headers, "x-ulvia-edge-lease": route.controlLease },
+                    });
+                    expect(stale.status).toBe(401);
+                    const renewed = (await f.hosting.routing.resolve("control.localhost"))!;
+                    const next = await createTenantContext(env, renewed, f.hosting.routing);
+                    try {
+                        f.nativeHost().repositoryCreation = {
+                            read: (instance) => f.provisioner.repositoryCreation(instance),
+                            create: async (instance, revision, sub) => {
+                                const { source, target } = await f.nativeHost().registryPlan(instance);
+                                return f.provisioner.createRepository(instance.id, source, target, revision, sub);
+                            },
+                        };
+                        const created = await next.handle(
+                            new Request(route.origin + settings + "/create", {
+                                method: "POST",
+                                headers: { ...headers, "content-type": "application/json" },
+                                body: JSON.stringify({ expectedRevision: current.revision }),
+                            }),
+                        );
+                        expect(created.status, await created.clone().text()).toBe(200);
+                        expect(await created.json()).toMatchObject({
+                            configured: true,
+                            url: route.origin,
+                            repositoryEnabled: true,
+                            creationStatus: "succeeded",
+                        });
+                    } finally {
+                        await next.close();
+                    }
                 } finally {
                     await edge.close();
                 }
