@@ -97,6 +97,9 @@
             ],
             "ulvia-sources/*": [
                 "./packages/platform/sources/src/*"
+        ],
+                    "resource-quotas/*": [
+                "./packages/features/resource-quotas/src/*"
             ]
         }
     }

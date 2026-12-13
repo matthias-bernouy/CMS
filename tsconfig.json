@@ -126,6 +126,33 @@
         },
         {
             "path": "packages/platform/sources"
+        },
+        {
+            "path": "packages/foundation/agent-runtime"
+        },
+        {
+            "path": "packages/foundation/sandbox"
+        },
+        {
+            "path": "packages/features/resource-quotas"
+        },
+        {
+            "path": "packages/foundation/network-egress"
+        },
+        {
+            "path": "packages/features/system-jobs"
+        },
+        {
+            "path": "packages/features/agents"
+        },
+        {
+            "path": "packages/features/sandbox"
+        },
+        {
+            "path": "packages/features/llm"
+        },
+        {
+            "path": "packages/runtimes/sandbox-worker"
         }
     ]
 }

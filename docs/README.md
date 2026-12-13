@@ -62,13 +62,10 @@ The development index links the remaining focused implementation guides.
 - [Edge routing](surfaces/edge.md), [Page routes](surfaces/page-routes.md),
   [indexing](surfaces/page-indexing.md) and [authentication](surfaces/access-authentication.md).
 
-## Proposed work
+## Instance agents
 
-- [Instance agent platform proposal](architecture/agent-platform/README.md):
-  planned Sandbox, Browser and LLM contracts, private persistent environments,
-  Control allocations and the complete 81-capability implementation plan.
-
-This proposal describes future work, not currently mounted capabilities.
+- [Instance agent Sources](architecture/agent-platform/sources.md) documents the mounted capabilities, execution profile and operator scope.
+- The [architecture proposal](architecture/agent-platform/README.md) records the initial 81-capability target and later design decisions.
 
 ## Historical evidence
 

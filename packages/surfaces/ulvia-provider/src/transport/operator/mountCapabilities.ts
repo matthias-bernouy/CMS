@@ -1,3 +1,4 @@
+import { AGENT_OPERATOR_CONTRACT } from "@bernouy/agents/diagnostics/operator";
 import { randomUUID } from "node:crypto";
 import type { Runner } from "@bernouy/http-runner";
 import { NOOP_LOGGER } from "@bernouy/logging";
@@ -18,15 +19,24 @@ export function mountOperatorCapabilities(
     runner: Runner,
     runtime: UlviaProviderInstanceRuntime,
     token: string,
+    agentToken?: string,
 ): (credential: string) => UlviaProviderInstanceLease | null {
     assertProviderConnectionToken(token);
+    if (agentToken !== undefined) {
+        assertProviderConnectionToken(agentToken);
+        if (operatorTokenMatches(agentToken, token)) {
+            throw new TypeError("Agent diagnostics require a separate credential");
+        }
+    }
     if (
         runtime.siteId !== CLUSTER_LOGS_SITE_ID ||
         runtime.report.instanceId !== CLUSTER_LOGS_INSTANCE_ID ||
-        runtime.contracts.length !== 1 ||
-        runtime.contracts[0]!.release.contractId !== CLUSTER_LOGS_CONTRACT_ID ||
-        runtime.report.implementations.length !== 1 ||
-        runtime.report.implementations[0]!.digest !== runtime.contracts[0]!.digest
+        !runtime.contracts.length ||
+        runtime.contracts.some(
+            (item) => ![CLUSTER_LOGS_CONTRACT_ID, AGENT_OPERATOR_CONTRACT].includes(item.release.contractId),
+        ) ||
+        runtime.report.implementations.length !== runtime.contracts.length ||
+        runtime.contracts.some((item) => !runtime.report.implementations.some((pin) => pin.digest === item.digest))
     ) {
         throw new TypeError("Operator runtime requires the exact isolated cluster logs contract");
     }
@@ -52,7 +62,8 @@ export function mountOperatorCapabilities(
     let active = 0;
     for (const route of routes) {
         runner.addEndpoint("QUERY", route.capability.binding.path, async (request) => {
-            if (!operatorAuthorized(request, token)) {
+            const required = route.contractId === AGENT_OPERATOR_CONTRACT ? agentToken : token;
+            if (!required || !operatorAuthorized(request, required)) {
                 return new Response(null, {
                     status: 401,
                     headers: { "www-authenticate": "Bearer", "cache-control": "no-store" },
@@ -86,7 +97,7 @@ export function mountOperatorCapabilities(
                         version: 1,
                         requestId,
                         instanceId: CLUSTER_LOGS_INSTANCE_ID,
-                        contractId: CLUSTER_LOGS_CONTRACT_ID,
+                        contractId: route.contractId,
                         contractVersion: route.contractVersion,
                         capabilityId: route.capability.id,
                         systemServiceId: CLUSTER_OPERATOR_SERVICE,

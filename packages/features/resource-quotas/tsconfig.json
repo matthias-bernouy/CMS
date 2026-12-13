@@ -1,0 +1,1 @@
+{"extends":"../../../tsconfig.base.json","compilerOptions":{"outDir":"dist","rootDir":"./src","paths":{"resource-quotas/*":["./src/*"]}},"include":["src/**/*.ts"]}

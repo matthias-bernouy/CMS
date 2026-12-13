@@ -15,6 +15,10 @@ test("the surface shares one compiled feature inventory for releases, manifest c
         build.contracts.map(({ canonicalJson }) => canonicalJson).sort(),
     );
     expect(build.contracts.map(({ release }) => release.contractId)).toEqual([
+        "ulvia/sandbox",
+        "ulvia/llm",
+        "ulvia/agents",
+        "ulvia/agents.operator",
         "ulvia/cms.emailer",
         "ulvia/cms.emailer.smtp",
         "ulvia/cms.email-templates",
@@ -38,6 +42,10 @@ test("the surface shares one compiled feature inventory for releases, manifest c
         "ulvia/provider.cms-instances",
     ]);
     expect(build.implementations.map(({ contractId }) => contractId)).toEqual([
+        "ulvia/sandbox",
+        "ulvia/llm",
+        "ulvia/agents",
+        "ulvia/agents.operator",
         "ulvia/cms.emailer.smtp",
         "ulvia/cms.email-templates",
         "ulvia/cms.forms",
@@ -58,11 +66,12 @@ test("the surface shares one compiled feature inventory for releases, manifest c
         "ulvia/cluster.logs",
         "ulvia/provider.tls",
     ]);
-    expect(build.implementedContracts[0]!.capabilities.map(({ definition }) => definition.id).sort()).toEqual([
-        "emailer.send",
-        "smtp.configuration.get",
-        "smtp.configuration.update",
-    ]);
+    expect(
+        build.implementedContracts
+            .find((entry) => entry.release.contractId === "ulvia/cms.emailer.smtp")!
+            .capabilities.map(({ definition }) => definition.id)
+            .sort(),
+    ).toEqual(["emailer.send", "smtp.configuration.get", "smtp.configuration.update"]);
 });
 
 test("disabled Emailer needs neither services nor execution adapters and mounts no handlers", async () => {

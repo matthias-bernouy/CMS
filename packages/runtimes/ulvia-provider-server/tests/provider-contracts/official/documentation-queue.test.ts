@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { DocumentationPreparationQueue } from "../../../src/runtime/instances/composition/DocumentationPreparationQueue";
+import { DocumentationPreparationQueue } from "../../../src/runtime/instances/composition/documentation/DocumentationPreparationQueue";
 import { observeSelectionCommits } from "../../../src/runtime/stores/selections/notifications";
 import type { StoredContractSelections } from "@bernouy/ulvia-providers/selections";
 import { NOOP_LOGGER } from "@bernouy/logging";

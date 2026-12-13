@@ -149,6 +149,10 @@ async function selectContracts(
             ),
     );
     if (
+        selected?.plan.authority.providers.some(
+            (provider) =>
+                provider.installationId === installation.id && provider.manifestDigest === installation.manifestDigest,
+        ) &&
         selectable.every((contract) =>
             state.selected.some(
                 (current) =>

@@ -77,8 +77,7 @@ recovery rules in [deployment lifecycle](../development/deployment-lifecycle.md)
 [Events/Workflows](events-workflows.md), [contract documentation](contract-documentation.md)
 and [observability](observability.md) describe their feature boundaries.
 
-## Proposed work
+## Instance agents
 
-The [instance agent platform proposal](agent-platform/README.md) specifies planned
-Sandbox, Browser, LLM and Agents contracts, Control allocations and implementation
-gates. It describes future work, not currently mounted runtime behavior.
+See [Instance agent Sources](agent-platform/sources.md) for the current inventory, private conversations and operator diagnostics.
+The [original design](agent-platform/README.md) records the broader proposal.

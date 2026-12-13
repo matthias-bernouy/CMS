@@ -64,6 +64,7 @@ export async function migrationFixture(mongo: MongoClient, version: "1.0.0" | "1
             (pin) =>
                 ![
                     "ulvia/cluster.logs",
+                    "ulvia/agents.operator",
                     "ulvia/provider.routing",
                     "ulvia/provider.tls",
                     "ulvia/cms.hosting",

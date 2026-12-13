@@ -77,3 +77,23 @@ async function waitUntil(predicate: () => boolean): Promise<void> {
         await Bun.sleep(2);
     }
 }
+
+test("draining visits active retained resources before disposal and preserves existing request leases", async () => {
+    const events: string[] = [];
+    const pool = new InstanceResourcePool(
+        async (key) => key,
+        async (key) => {
+            events.push(`close:${key}`);
+        },
+        { maxEntries: 2, idleMs: 60000 },
+    );
+    const lease = await pool.acquire("active");
+    await pool.visit(async (key) => {
+        events.push(`drain:${key}`);
+    });
+    expect(events).toEqual(["drain:active"]);
+    expect(lease.resource).toBe("active");
+    lease.release();
+    await pool.close();
+    expect(events).toEqual(["drain:active", "close:active"]);
+});

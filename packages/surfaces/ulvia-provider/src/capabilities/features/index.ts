@@ -1,3 +1,4 @@
+import { AGENT_OPERATOR_CONTRACT } from "@bernouy/agents/diagnostics/operator";
 import {
     loadSourceImplementations,
     selectImplementationBuilds,
@@ -37,8 +38,12 @@ export async function registerOfficialFeatures(
         throw new TypeError("Feature registration requires exact scope and durable execution options");
     }
     if (
-        implementations.some(({ contractId }) => contractId === CLUSTER_LOGS_CONTRACT_ID) &&
-        (implementations.length !== 1 ||
+        implementations.some(({ contractId }) =>
+            [CLUSTER_LOGS_CONTRACT_ID, AGENT_OPERATOR_CONTRACT].includes(contractId),
+        ) &&
+        (implementations.some(
+            ({ contractId }) => ![CLUSTER_LOGS_CONTRACT_ID, AGENT_OPERATOR_CONTRACT].includes(contractId),
+        ) ||
             options.scope.siteId !== CLUSTER_LOGS_SITE_ID ||
             options.scope.instanceId !== CLUSTER_LOGS_INSTANCE_ID)
     ) {

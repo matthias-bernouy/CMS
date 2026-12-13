@@ -16,6 +16,7 @@ test("the explicit provisioning contracts stage initializes account publications
     const templates = new EmailTemplates(new MemoryTemplateStore());
     let selected = review.source.contracts;
     let replacements = 0;
+    let authorityDigest: string | null = null;
     let pairs = 0;
     let checkpoints = 0;
     let interrupted = true;
@@ -30,7 +31,19 @@ test("the explicit provisioning contracts stage initializes account publications
             runtime: { report: { instanceId: f.instance.id } },
             gateway: {
                 siteId: "default",
-                selections: { get: async () => ({ revision: 1, plan: { selections: [] } }) },
+                selections: {
+                    get: async () => ({
+                        revision: 1,
+                        plan: {
+                            selections: selected.map((pin) => ({ ...pin, installationId: "installation:own" })),
+                            authority: {
+                                providers: authorityDigest
+                                    ? [{ installationId: "installation:own", manifestDigest: authorityDigest }]
+                                    : [],
+                            },
+                        },
+                    }),
+                },
             },
             management: {
                 list: async () => ({
@@ -39,6 +52,7 @@ test("the explicit provisioning contracts stage initializes account publications
                             id: "installation:own",
                             providerId: review.target.manifest.providerId,
                             accountId: f.instance.id,
+                            manifestDigest: review.target.manifest.digest,
                         },
                     ],
                     selected: selected.map((pin) => ({ ...pin, installationId: "installation:own" })),
@@ -46,6 +60,7 @@ test("the explicit provisioning contracts stage initializes account publications
                 replaceSelections: async (input: { selections: typeof selected }) => {
                     replacements++;
                     selected = input.selections;
+                    authorityDigest = review.target.manifest.digest;
                 },
             },
             pairOfficialProvider: async () => {

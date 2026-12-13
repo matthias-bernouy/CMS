@@ -5,7 +5,7 @@ import { MongoClient } from "mongodb";
 import { readProviderRuntimeEnv } from "../runtimeEnv";
 import { bundledBootstrapSources } from "../runtime/instances/system/bootstrap";
 import { loadSystemArtifacts } from "../runtime/instances/system/artifacts";
-import { releaseMaintenancePlan, applyReleaseMaintenance } from "./release";
+import { releaseMaintenancePlan, applyReleaseMaintenance } from "./system/release";
 async function main() {
     const [mode, digest, directory] = process.argv.slice(2);
     if (

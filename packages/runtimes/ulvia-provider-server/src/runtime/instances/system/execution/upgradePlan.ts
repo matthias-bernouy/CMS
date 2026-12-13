@@ -16,7 +16,9 @@ export function systemUpgradePlan(
     }
     const candidates = artifacts.contracts.filter(
         ({ release }) =>
-            !["ulvia/cluster.logs", "ulvia/provider.routing", "ulvia/provider.tls"].includes(release.contractId) &&
+            !["ulvia/cluster.logs", "ulvia/agents.operator", "ulvia/provider.routing", "ulvia/provider.tls"].includes(
+                release.contractId,
+            ) &&
             (enabled.has(release.contractId) ||
                 !["ulvia/repository", "ulvia/cms.hosting"].includes(release.contractId)),
     );

@@ -49,6 +49,95 @@ The Bloc's `root.accepts` describes the native Page element carrying `cms-bloc`;
 
 Translation keys used by labels, descriptions, category, subcategory and tags must exist in the locale catalogue. This deliberately small learning example has literal Page copy. Production reusable copy can use collection texts or business-data bindings; follow the collection's conventions. Site-specific copy may be edited after copying an example into a Page.
 
+## Add theme colors and responsive styles
+
+Extend the complete example above with the files below. Add the listed metadata
+translations to `translations/en/base.json`; do not replace its existing keys.
+Each `content` below is still a string. `theme/definition.json` lists category
+IDs in order; `theme/colors.json` is named after its `id` and declares `entries`,
+not `tokens`. Literal palette values belong in `defaults`, not Bloc paint CSS.
+
+```json
+{
+  "translations": {
+    "theme.label": "Guide theme",
+    "theme.colors.label": "Colors",
+    "theme.surface.label": "Surface",
+    "theme.ink.label": "Text",
+    "theme.accent.label": "Accent",
+    "theme.on-accent.label": "Text on accent"
+  },
+  "files": [
+    {
+      "path": "theme/definition.json",
+      "content": "{\"label\":\"theme.label\",\"categories\":[\"colors\"]}"
+    },
+    {
+      "path": "theme/colors.json",
+      "content": "{\"id\":\"colors\",\"label\":\"theme.colors.label\",\"entries\":[{\"id\":\"surface\",\"label\":\"theme.surface.label\",\"type\":\"color\",\"defaults\":{\"light\":\"#fff8ed\",\"dark\":\"#172822\"}},{\"id\":\"ink\",\"label\":\"theme.ink.label\",\"type\":\"color\",\"defaults\":{\"light\":\"#172822\",\"dark\":\"#fff8ed\"}},{\"id\":\"accent\",\"label\":\"theme.accent.label\",\"type\":\"color\",\"defaults\":{\"light\":\"#b84d31\",\"dark\":\"#efaa8d\"}},{\"id\":\"on-accent\",\"label\":\"theme.on-accent.label\",\"type\":\"color\",\"defaults\":{\"light\":\"#ffffff\",\"dark\":\"#172822\"}}]}"
+    },
+    {
+      "path": "blocs/your-hnamespace--guide-kit--panel/style.css",
+      "content": ":scope { display: block; padding: 3rem; background: var(--your-hnamespace--guide-kit--surface); color: var(--your-hnamespace--guide-kit--ink); font-family: sans-serif; } section { max-width: 70rem; margin-inline: auto; } p { font-size: clamp(1rem, 3vw, 1.5rem); line-height: 1.5; } @media (max-width: 600px) { :scope { padding: 1.25rem; } }"
+    }
+  ]
+}
+```
+
+This extension object is a guide convenience: merge `translations` into the
+existing translation file and append `files` to the snapshot before serializing
+`sourceJson`. Do not send the extension object as the collection snapshot.
+Add another named category file and list its ID when grouping other tokens.
+Every metadata label must resolve in the collection's default locale.
+
+For `publisherId: "your-namespace"` and `collectionId: "your-namespace/guide-kit"`,
+the runtime prefix is `your-hnamespace--guide-kit`: publisher hyphens become
+`-h` and publisher dots become `-d`; the collection name stays unchanged.
+Use that exact prefix for local token variables and Bloc IDs. For example,
+`courtside-lab/reference` uses `courtside-hlab--reference`. A local token is
+available to that collection's Bloc CSS; importing another collection requires
+explicit dependencies and exact exported token IDs.
+
+Use native roots and declared slots for editable copy. Component CSS may style
+its fixed markup and its owned root with `:scope`; it is automatically scoped.
+Do not use `:host`, inline styles, document-wide overrides or injected style
+scripts. Add desktop and mobile entries to an example's `previews` array, each
+with an explicit `id` and `{width,height}` frame. Prepare the smallest candidate
+once the format is known, then use actual diagnostics to correct it; repeatedly
+searching the same guide is not a validation step.
+
+## Editable headings and layout slots
+
+A retained Heading component can use `root.accepts: ["h1", "h2", "h3"]`,
+`markup.html` containing `<slot></slot>`, and this default slot:
+
+```json
+{"slots":{"":{"accepts":[{"kind":"native-content","profile":"phrasing"}],"min":1}}}
+```
+
+Keep the component's ordinary metadata, translations, examples and empty
+`requires`/`uses` lists as in the complete example. A layout can accept that
+Heading through a named slot with
+`accepts: [{"kind":"component","tag":"your-hnamespace--guide-kit--heading"}]`.
+The Page/example then owns the actual wording:
+`<h1 slot="heading" cms-bloc="your-hnamespace--guide-kit--heading">Editable title</h1>`.
+A retained component has `kind: "component"`; a composition replaces its host
+and does not carry its own styles or settings.
+
+Use `{"kind":"native-content","profile":"prose"}` for rich prose and
+`{"kind":"native-content","profile":"inline"}` for inline actions.
+A layout accepting arbitrary retained components uses `{"kind":"any-component"}`.
+A slot with `min: 1, max: 1` requires exactly one accepted child; omitted bounds
+allow the domain defaults. Define a contract for each editable child rather than
+placing headings directly in a composition's fixed markup.
+
+Declare `uses` for Bloc references in fixed `markup.html`; do not turn an
+accepted Page-authored child into a fixed instance merely to satisfy `uses`.
+Keep Page copy, URLs and repeated item order in the example/Page document.
+For mobile navigation, a native `details`/`summary` disclosure can avoid a browser
+script when its interaction and accessibility suit the design. Capture actual
+examples at both declared widths; a valid preparation alone proves no fidelity.
+
 ## Optional JavaScript behavior
 
 Official and third-party collections use the same behavior source format. For a

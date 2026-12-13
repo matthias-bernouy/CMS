@@ -8,7 +8,8 @@ test("repository respects the workspace architecture policy", async () => {
     const rootDir = resolve(import.meta.dir, "../../..");
     const violations = await checkWorkspaceArchitecture(repositoryArchitectureOptions(rootDir));
     expect(formatArchitectureViolations(violations)).toBe("");
-}, 15_000);
+    // The complete workspace scan takes about 18 seconds here; keep a bounded margin for CI load.
+}, 30_000);
 
 test("embedding backends are production dependencies only of runtimes that execute inference", async () => {
     const root = resolve(import.meta.dir, "../../..");

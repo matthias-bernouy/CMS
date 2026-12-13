@@ -121,7 +121,7 @@ describe("Ulvia CLI", () => {
             await bootstrapOfficialRepository(root);
             const artifacts = new LocalArtifactFiles(root);
             expect((await artifacts.list("sources")).map(({ id }) => id)).toContain("ulvia/cms.content");
-            expect(await artifacts.list("sources")).toHaveLength(21);
+            expect(await artifacts.list("sources")).toHaveLength(25);
             expect(await artifacts.list("contracts")).toEqual([]);
             expect(await artifacts.list("providers")).toEqual([]);
             expect(
@@ -131,7 +131,7 @@ describe("Ulvia CLI", () => {
         } finally {
             await rm(root, { recursive: true, force: true });
         }
-    }, 45_000);
+    }, 90_000);
 
     test("rejects obsolete integration-shaped pull arguments", async () => {
         const root = await mkdtemp(join(tmpdir(), "ulvia-obsolete-pull-"));

@@ -23,6 +23,8 @@ export interface ProviderCapabilityInvocationContext {
     /** Present on authenticated HTTP invocations; never parsed from application headers. */
     readonly invocation?: Readonly<{
         contractId: string;
+        /** Verified capability identity, retained independently of transport headers. */
+        capabilityId?: string;
         instanceId: string;
         /** Receiver-selected binding evidence retained by durable operation contexts. */
         bindingId?: string;

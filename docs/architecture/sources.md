@@ -40,10 +40,12 @@ from mutable publication withdrawal. `@bernouy/repository/sources/execution` is 
 host-facing execution projection boundary. Installed and locally published Source
 API witnesses are combined without falling back to an old contract catalogue.
 
-The official bootstrap publishes 21 Sources and three workflows. The grouped
+The official bootstrap publishes 25 Sources and three workflows, including the
+[instance agent Sources](agent-platform/sources.md). The grouped
 `execution-host.json` is private image metadata. The first Source epoch keeps the
 existing physical Provider process, authority IDs, Gateway routes and receipts.
-Independent Source processes, PostgreSQL, mTLS and sandbox hosting are later work.
+Independent Source processes, PostgreSQL and mTLS are later work. The optional
+agent execution profile uses separate sandbox workers.
 The retained explicit contract/provider authoring and artifact-transfer tools do
 not create executable Sources automatically. New official publication and ordinary
 runtime import use complete Sources.

@@ -1,3 +1,5 @@
+import { providerResponseTimeout } from "../../../src/runtime/gateway/providers/transport";
+import { gatewayRoute } from "../../../../../../tests/integration/gateway/fixtures";
 import { expect, test } from "bun:test";
 import { CapabilityGateway } from "@bernouy/cms-gateway";
 import { HttpGatewayTransport } from "@bernouy/cms-gateway/http";
@@ -98,4 +100,54 @@ test("inherited calls cross the HTTP token broker with parent pins and concrete 
             capabilityId: "item.list",
         }),
     ).rejects.toMatchObject({ code: "route_not_found" });
+});
+
+test("only source-authenticated synchronous workspace transitions get the long internal response budget", async () => {
+    const f = await gatewayRoute();
+    for (const id of [
+        "workspaces.create",
+        "workspaces.resume",
+        "workspaces.suspend",
+        "workspaces.recover",
+        "workspaces.delete",
+    ]) {
+        const request = {
+            release: { ...f.requestedRelease.admission.release, contractId: "ulvia/sandbox" },
+            capability: {
+                ...f.requestedRelease.admission.release.capabilities[0]!,
+                id,
+                behavior: {
+                    effect: "command" as const,
+                    execution: "sync" as const,
+                    idempotency: "keyed" as const,
+                    sensitive: true,
+                },
+            },
+            sourceInstallationId: "source",
+            sourceCredentialFingerprint: "a".repeat(64),
+        };
+        expect(providerResponseTimeout(request)).toBe(360_000);
+        expect(providerResponseTimeout({ ...request, sourceInstallationId: undefined })).toBe(15_000);
+        expect(providerResponseTimeout({ ...request, sourceCredentialFingerprint: undefined })).toBe(15_000);
+        expect(
+            providerResponseTimeout({ ...request, release: { ...request.release, contractId: "other/sandbox" } }),
+        ).toBe(15_000);
+        expect(
+            providerResponseTimeout({
+                ...request,
+                capability: { ...request.capability, behavior: { ...request.capability.behavior, effect: "query" } },
+            }),
+        ).toBe(15_000);
+        expect(
+            providerResponseTimeout({
+                ...request,
+                capability: { ...request.capability, behavior: { ...request.capability.behavior, execution: "async" } },
+            }),
+        ).toBe(15_000);
+        for (const capability of ["workspaces.get", "workspaces.executions.start", "workspaces.executions.get"]) {
+            expect(providerResponseTimeout({ ...request, capability: { ...request.capability, id: capability } })).toBe(
+                15_000,
+            );
+        }
+    }
 });

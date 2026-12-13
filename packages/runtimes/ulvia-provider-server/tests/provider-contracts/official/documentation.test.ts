@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { sha256Digest } from "@bernouy/binary-media";
 import { admitContractBundle, admitContractRelease } from "@bernouy/ulvia-contracts";
-import { createInstanceDocumentation } from "../../../src/runtime/instances/composition/documentation";
+import { createInstanceDocumentation } from "../../../src/runtime/instances/composition/documentation/documentation";
 
 test("the instance documentation scope follows exact ancestors and rejects substituted parent bytes", async () => {
     const bytes = new TextEncoder().encode("# Shared reference\n\nA parent owns this guide.\n");

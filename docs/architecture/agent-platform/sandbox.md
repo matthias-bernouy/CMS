@@ -1,6 +1,11 @@
 # `ulvia/sandbox` — 20 proposed capabilities
 
-Status: proposed first release `1.0.0`, subject to SDK admission. All capabilities
+Status: full target proposal. The mounted `1.0.0` has five capabilities; see
+[application integration](../../development/agent-platform-application.md).
+The complete target below requires new SDK admission and reviewed version
+evolution, without changing admitted release bytes. The
+[persistent workstation design](workstation/README.md) specifies the proposed
+image, CLI, dependency installation and durable workspace lifecycle. All target capabilities
 use the [shared protocol](policy.md), `access: admin` and guard P. Ownership is
 the site and source installation; there is no caller-supplied owner or contract
 scope. All referenced environments, executions and paths must belong to it.

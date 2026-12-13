@@ -90,6 +90,27 @@ export class InstanceResourcePool<T> {
         };
     }
 
+    /** Visit the bounded currently opened resources without acquiring or disposing tenant state. */
+    async visit(visitor: (resource: T) => Promise<void>): Promise<void> {
+        const results = await Promise.allSettled(
+            [...this.#entries.entries()].map(async ([key, entry]) => {
+                const release = this.#retain(key, entry);
+                try {
+                    await visitor(await entry.resource);
+                } finally {
+                    release();
+                }
+            }),
+        );
+        const failures = results.filter((result): result is PromiseRejectedResult => result.status === "rejected");
+        if (failures.length) {
+            throw new AggregateError(
+                failures.map((result) => result.reason),
+                "Instance resource drain failed",
+            );
+        }
+    }
+
     async close(): Promise<void> {
         const entries = [...this.#entries.entries()];
         this.#entries.clear();

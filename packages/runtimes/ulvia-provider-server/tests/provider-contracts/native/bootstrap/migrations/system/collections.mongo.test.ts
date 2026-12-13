@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { contentMongo } from "../../../../../../../../../tests/integration/content/mongo";
 import { systemFixture } from "./fixture";
-import { releaseMaintenancePlan, applyReleaseMaintenance } from "../../../../../../src/maintenance/release";
+import { releaseMaintenancePlan, applyReleaseMaintenance } from "../../../../../../src/maintenance/system/release";
 import { collectionSourceMigrationPlan } from "../../../../../../src/maintenance/collections/sources";
 
 test.skipIf(process.env.ULVIA_RUN_FORMS_MIGRATION_MONGO !== "1")(

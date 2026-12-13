@@ -151,7 +151,7 @@ function validateNativeDocument(
     }
     const securityIssue = storedMarkupSecurityIssue(value);
     if (securityIssue) {
-        throw new ContentValidationError(field, securityIssue, { code: "page.html_invalid", parameters: { field } });
+        throw htmlRefusal(field, securityIssue);
     }
     const hardened = hardenStoredHtml(value);
     const { document } = parseHTML("<!DOCTYPE html><html><head></head><body></body></html>");
@@ -166,7 +166,7 @@ function validateNativeDocument(
     }
     const issue = nativeDomTreeIssue(document.body, { ...options, rootParentTag });
     if (issue) {
-        throw new ContentValidationError(field, issue, { code: "page.html_invalid", parameters: { field } });
+        throw htmlRefusal(field, issue);
     }
     validateNativeDocumentReferences(document, field);
     return document;
@@ -179,4 +179,17 @@ function containsComment(root: Node): boolean {
         }
     }
     return false;
+}
+
+/** Keep actionable grammar details in the existing bounded public diagnostic channel. */
+function htmlRefusal(field: string, message: string): ContentValidationError {
+    return new ContentValidationError(field, message, { code: "page.html_invalid", parameters: { field } }, [
+        {
+            code: "page.html_invalid",
+            severity: "error",
+            message: message.slice(0, 2048),
+            location: { path: field.slice(0, 2048) },
+            suggestion: "Correct this grammar violation before submitting the Page again.",
+        },
+    ]);
 }

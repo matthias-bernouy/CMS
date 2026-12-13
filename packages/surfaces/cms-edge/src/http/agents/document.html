@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>Ulvia · Agents</title>
+    <link rel="stylesheet" href="/.cms/agents/style.css">
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="./agents"><span class="brand-mark" aria-hidden="true">⌘</span> ulvia</a>
+        <span class="breadcrumb">Agent workspace</span>
+        <span class="instance-badge"><span aria-hidden="true">●</span> Current instance</span>
+        <button id="logout" class="quiet" hidden>Sign out</button>
+    </header>
+    <main>
+        <form id="login">
+            <span class="eyebrow">YOUR CMS WORKSPACE</span>
+            <h1>Sign in to Ulvia</h1>
+            <p>Continue your private conversations in this instance.</p>
+            <label for="email">Email</label>
+            <input id="email" type="email" autocomplete="username" required>
+            <label for="password">Password</label>
+            <input id="password" type="password" autocomplete="current-password" required>
+            <button class="primary">Sign in</button>
+        </form>
+        <div id="application" hidden>
+            <aside id="history" class="history" aria-label="Conversation history">
+                <button id="new" class="new-conversation">＋ New conversation</button>
+                <h2 class="eyebrow">RECENT</h2>
+                <nav id="conversations" aria-label="Conversations"></nav>
+                <footer><span id="instance-name"></span><span>Private conversations</span></footer>
+            </aside>
+            <section class="conversation" aria-label="Conversation">
+                <div class="conversation-heading">
+                    <div><h1 id="conversation-title">New conversation</h1><p id="conversation-meta">Private conversation</p></div>
+                    <button id="archives" type="button" class="quiet" hidden>Archives</button>
+                    <dialog id="archive-dialog" aria-labelledby="archive-title">
+                        <button id="archive-close" type="button" autofocus>Close</button>
+                        <h2 id="archive-title">Saved conversation snapshots</h2>
+                        <p id="archive-status" role="status"></p>
+                        <button id="archive-next" type="button" hidden>Next snapshot</button>
+                        <div id="archive-messages"></div>
+                        <label>Run activity <select id="archive-runs"></select></label>
+                        <button id="archive-events" type="button">Load activity</button>
+                        <pre id="archive-results"></pre>
+                    </dialog>
+                    <button id="toggle-history" class="quiet history-toggle" aria-controls="history" aria-expanded="false">History</button>
+                </div>
+                <div id="messages" aria-label="Messages and activity">
+                    <div id="empty" class="welcome">
+                        <span class="agent-mark" aria-hidden="true">✦</span>
+                        <h2>What would you like to work on?</h2>
+                        <p>I can discover this instance’s capabilities, inspect reference sites and work in a private workspace.</p>
+                        <div class="suggestions">
+                            <button type="button" data-prompt="Inspecte cette instance et résume les pages et les capacités disponibles. Ne modifie rien.">Explore this instance <span>Discover pages and capabilities</span></button>
+                            <button type="button" data-prompt="Vérifie ton workspace : écris puis relis un petit fichier, et montre-moi le résultat. Ne modifie aucune ressource CMS.">Try the workspace <span>Run code and verify a file</span></button>
+                            <button type="button" data-prompt="Ouvre https://court-side.fr et examine une capture desktop depuis ton workspace. Décris uniquement ce que tu as réellement observé, sans modifier ce CMS.">Inspect a reference <span>Inspect a site visually</span></button>
+                        </div>
+                    </div>
+                    <div id="message-list"></div>
+                    <section id="activity-panel" class="activity-panel" hidden aria-label="Actual agent activity">
+                        <div class="activity-heading"><h2>Activity</h2><span id="activity-state"></span></div>
+                        <div id="activity"></div>
+                        <details id="activity-history" hidden><summary>Detailed activity history</summary><p id="activity-history-status" role="status"></p><button id="activity-history-start" type="button">Start of retained history</button><button id="activity-history-next" type="button">Load activity page</button><div id="activity-history-items"></div></details>
+                    </section>
+                </div>
+                <p id="status" role="status"></p>
+                <form id="composer">
+                    <label class="sr-only" for="prompt">Your request</label>
+                    <textarea id="prompt" maxlength="8000" required placeholder="Ask Ulvia to build, inspect, or change something…"></textarea>
+                    <div class="composer-footer">
+                        <span class="access-note">◇ Using your current access</span>
+                        <button id="send" class="primary" aria-label="Send message">Send ↑</button>
+                    </div>
+                </form>
+                <p class="composer-caption">Changes stay visible. Your instance permissions still apply.</p>
+            </section>
+            <aside class="inspector" aria-label="Run statistics and workspace">
+                <section class="run-section">
+                    <div class="section-heading"><h2>This run</h2><span id="run-state" class="state-badge">Ready</span></div>
+                    <p id="run-detail" class="muted">Send a message to begin</p>
+                    <div class="run-numbers"><div><span>Elapsed</span><strong id="run-elapsed">—</strong></div><div><span>Tool calls</span><strong id="run-calls">0</strong></div></div>
+                    <button type="button" id="cancel" class="full" hidden>□ Stop run</button>
+                </section>
+                <section class="run-section">
+                    <h2>Model usage</h2>
+                    <dl><div><dt>Model</dt><dd id="run-model">—</dd></div><div><dt>Input tokens</dt><dd id="tokens-input">0</dd></div><div><dt>Output tokens</dt><dd id="tokens-output">0</dd></div><div><dt>Cost</dt><dd>Not metered</dd></div></dl>
+                    <progress id="token-progress" max="100" value="0" aria-label="Known token budget used"></progress>
+                    <p id="token-budget" class="muted">No run yet</p>
+                </section>
+                <section id="workspace" class="run-section" hidden>
+                    <h2>Workspace</h2>
+                    <p class="muted">Private to this conversation</p>
+                    <p id="workspace-status" role="status"></p>
+                    <dl><div><dt>Saved data</dt><dd id="workspace-saved">—</dd></div><div><dt>Generation</dt><dd id="workspace-generation">—</dd></div></dl>
+                    <button id="workspace-suspend" type="button" class="full" disabled>Save and stop</button>
+                    <button id="workspace-recover" type="button" class="full" hidden>Recover files after interruption</button>
+                    <details class="workspace-options"><summary>Workspace options</summary><button id="workspace-delete" type="button" class="danger full" disabled>Delete workspace</button></details>
+                    <p class="muted">Automatically saves and stops after 15 min idle.</p>
+                </section>
+                <section id="diagnostics" class="run-section" hidden>
+                    <h2>Feedback and diagnostics</h2>
+                    <details><summary>Give feedback</summary>
+                    <form id="feedback-form">
+                        <label>Execution<select name="runId"></select></label>
+                        <label>Result<select name="rating"><option value="failure">Failed</option><option value="partial">Partially successful</option><option value="success">Successful</option></select></label>
+                        <label>What happened?<textarea name="comment" maxlength="8000" rows="3"></textarea></label>
+                        <label>Expected result<textarea name="expected" maxlength="8000" rows="3"></textarea></label>
+                        <button type="submit">Save feedback</button>
+                    </form></details>
+                    <button id="export-diagnostics" type="button" class="full">Export diagnostic manifest</button>
+                    <p id="feedback-status" class="muted" role="status"></p>
+                </section>
+                <footer class="identity"><h2>Acting with your access</h2><p>Signed-in administrator<br>Scoped to this instance</p></footer>
+            </aside>
+        </div>
+        <p id="error" role="alert" hidden></p>
+    </main>
+    <script type="module" src="/.cms/agents/app.asset.js"></script>
+</body>
+</html>

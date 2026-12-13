@@ -8,6 +8,7 @@ export type ProviderRuntimeEnv = Readonly<{
     ULVIA_PROVIDER_HOST: string;
     ULVIA_PROVIDER_PUBLIC_URL: string;
     ULVIA_PROVIDER_OPERATOR_TOKEN: string;
+    ULVIA_AGENT_DIAGNOSTICS_TOKEN?: string;
     MONGO_URL: string;
     CMS_FILES_DIR: string;
     CMS_SESSION_SECRET: string;
@@ -16,6 +17,7 @@ export type ProviderRuntimeEnv = Readonly<{
     ULVIA_BOOTSTRAP_DIR?: string;
     ULVIA_CAPTURE_SOCKET?: string;
     ULVIA_REPOSITORY_ARCHIVE_RETENTION_DAYS?: number;
+    ULVIA_EXECUTION_PROFILE_FILE?: string;
     ULVIA_MAINTENANCE_FILE?: string;
 }>;
 
@@ -38,10 +40,15 @@ export function readProviderRuntimeEnv(source: RuntimeEnvSource): ProviderRuntim
     if (maintenanceFile && !isAbsolute(maintenanceFile)) {
         throw new Error("ULVIA_MAINTENANCE_FILE must be absolute");
     }
+    const executionProfile = source.ULVIA_EXECUTION_PROFILE_FILE?.trim();
+    if (executionProfile && !isAbsolute(executionProfile)) {
+        throw new Error("ULVIA_EXECUTION_PROFILE_FILE must be absolute");
+    }
     const captureSocket = source.ULVIA_CAPTURE_SOCKET?.trim();
     if (captureSocket && (!isAbsolute(captureSocket) || Buffer.byteLength(captureSocket) > 100)) {
         throw new Error("ULVIA_CAPTURE_SOCKET must be an absolute Unix path of at most 100 bytes");
     }
+    const diagnostics = source.ULVIA_AGENT_DIAGNOSTICS_TOKEN;
     const token = source.ULVIA_PROVIDER_OPERATOR_TOKEN;
     requiredEnv(source, "ULVIA_PROVIDER_OPERATOR_TOKEN");
     try {
@@ -59,8 +66,16 @@ export function readProviderRuntimeEnv(source: RuntimeEnvSource): ProviderRuntim
     ) {
         throw new Error("ULVIA_REPOSITORY_ARCHIVE_RETENTION_DAYS must be between 1 and 3650");
     }
+    if (diagnostics !== undefined) {
+        if (diagnostics !== diagnostics.trim() || diagnostics === token) {
+            throw new Error("ULVIA_AGENT_DIAGNOSTICS_TOKEN requires a distinct credential");
+        }
+        assertProviderConnectionToken(diagnostics);
+    }
     return {
         ...(retention === undefined ? {} : { ULVIA_REPOSITORY_ARCHIVE_RETENTION_DAYS: Number(retention) }),
+
+        ...(diagnostics !== undefined ? { ULVIA_AGENT_DIAGNOSTICS_TOKEN: diagnostics } : {}),
         ULVIA_PROVIDER_PORT,
         ULVIA_PROVIDER_HOST: parseListenerHost(source.ULVIA_PROVIDER_HOST),
         ULVIA_PROVIDER_PUBLIC_URL,
@@ -71,6 +86,7 @@ export function readProviderRuntimeEnv(source: RuntimeEnvSource): ProviderRuntim
         CMS_KEK: parseRuntimeKekConfig(source),
         ...(modelDirectory ? { ULVIA_EMBEDDING_MODEL_DIR: modelDirectory } : {}),
         ...(bootstrapDirectory ? { ULVIA_BOOTSTRAP_DIR: bootstrapDirectory } : {}),
+        ...(executionProfile ? { ULVIA_EXECUTION_PROFILE_FILE: executionProfile } : {}),
         ...(captureSocket ? { ULVIA_CAPTURE_SOCKET: captureSocket } : {}),
         ...(maintenanceFile ? { ULVIA_MAINTENANCE_FILE: maintenanceFile } : {}),
     };

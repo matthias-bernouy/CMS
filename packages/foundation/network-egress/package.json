@@ -1,0 +1,13 @@
+{
+    "name": "@bernouy/network-egress",
+    "version": "1.0.0",
+    "type": "module",
+    "license": "MIT",
+    "description": "Public-only HTTPS egress for isolated execution environments.",
+    "exports": {
+        ".": "./src/exports/index.ts"
+    },
+    "peerDependencies": {
+        "typescript": "^7.0.2"
+    }
+}

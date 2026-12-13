@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { contentMongo } from "../../../../../../../../../tests/integration/content/mongo";
-import { releaseMaintenancePlan, applyReleaseMaintenance } from "../../../../../../src/maintenance/release";
+import { releaseMaintenancePlan, applyReleaseMaintenance } from "../../../../../../src/maintenance/system/release";
 import { readInstalledExecution } from "../../../../../../src/runtime/instances/system/execution/installed";
 import { ProviderExecutionSupport } from "../../../../../../src/runtime/instances/system/execution/validation/support";
 import { systemFixture } from "./fixture";
