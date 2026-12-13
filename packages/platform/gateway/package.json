@@ -21,6 +21,8 @@
         "./source": "./src/exports/protocol/source-routing.ts",
         "./source/audit/mongo": "./src/exports/audit/source-mongo.ts",
         "./source/schema/mongo": "./src/exports/protocol/source-schema-mongo.ts",
+        "./source/credentials": "./src/exports/access/source-credentials.ts",
+        "./source/credentials/mongo": "./src/exports/access/source-credentials-mongo.ts",
         "./source/http": "./src/exports/http/source/index.ts",
         "./source/node": "./src/exports/http/source/node.ts",
         "./source/connections": "./src/exports/http/source/connections.ts",

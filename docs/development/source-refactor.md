@@ -167,6 +167,40 @@ candidate. Earlier integration evidence does not validate this new implementatio
   cutover, independent processes/images and mTLS remain unfinished. These tests
   do not constitute the final candidate's native cluster upgrade proof.
 
+## Scoped Source credential registry — 13 December 2026
+
+- `./source/credentials` and optional `./source/credentials/mongo` supply private
+  host key lifecycle and lookup. `cms_source_credentials` has strict native records
+  keyed by CMS/site/Source/installation, direction and immutable secret reference.
+  Forward selectors use the native HMAC key ID; return selectors use the native
+  actor's SHA-256 token fingerprint. Selector hashes themselves are not bearer
+  credentials. The key store grants no actor, installation or capability authority.
+- Keys are encrypted with an identity-specific crypto scope; only metadata is
+  indexed. Unique selector and fingerprint indexes are mandatory before creation,
+  preventing reuse across scopes or directions, including after revocation.
+  Revocation retains an immutable-reference tombstone without an encrypted value.
+  Exact retries are idempotent; competing values and reactivation refuse.
+- Active metadata lookup performs one bounded projected read without decryption.
+  Material lookup performs header/body/final-header reads, with at most 4 KiB of
+  encrypted plaintext and three bounded attempts when metadata changes. Four-MiB
+  unrelated fields are not loaded. A revoke during decryption invalidates the
+  material before return. Writes use majority/journal acknowledgement; reads use
+  primary/majority semantics. DEK repository IO is separate from these counts.
+- Nine real-Mongo controls passed with 120 assertions: concurrent creates and
+  revokes, immutable references, directional/tenant/Source isolation, absent keys,
+  stale clocks/revisions, mutable caller input, zero-IO invalid input, bounded
+  reads, partial/oversized metadata, decimal counters, ciphertext damage and lost
+  DEKs without key recreation or record repair. Source credential documents remain
+  unchanged on refusal. Competing cross-identity inserts may allocate unused
+  envelope-key metadata before the unique index refuses activation; no credential
+  becomes active and no plaintext is stored outside its encrypted envelope.
+- Gateway and native HTTP/Mongo callers: 418 passed, zero failed, 3,580 assertions
+  across 111 files. All ten static checks passed. The cohesive 182-line store keeps lifecycle and selectors for
+  one private indexed entity together; the 171-line boundary fixture remains
+  below the warning threshold after review. The registry still needs composition
+  into current installation-reference checks, host authentication and pairing;
+  normal production continues using the aggregate host until that explicit cutover.
+
 ## Initial evidence
 
 - `bun install --frozen-lockfile`: passed without dependency changes.

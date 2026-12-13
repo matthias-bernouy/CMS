@@ -72,6 +72,19 @@ release/build, credentials and actor revisions. Retain the immutable v1 hash lab
 for existing seals without adding historical readers. Duplicate validation projects
 only an exact scalar checksum; missing, malformed or conflicting records refuse
 without repair. Never hydrate whole schema documents or unrelated database fields.
+`./source/credentials` defines private scoped key metadata and fingerprints;
+`./source/credentials/mongo` supplies the encrypted global key index. Bind keys
+to CMS/site/Source/installation, direction and immutable secret reference. Initialize
+unique selector/fingerprint indexes before creation. Never reuse a secret across
+identities/directions or reactivate a revoked reference; use a new reviewed reference.
+Decrypt only bounded projected envelopes under identity-specific crypto scopes and
+fence metadata again after decryption. Preserve terminal tombstones without payloads.
+Missing DEKs and malformed/corrupt state refuse without repair. No read initializes
+credentials or keys. Active selector metadata contains no secret and is not a bearer
+proof: hosts must verify the actual token/signature, current installation reference,
+realm activity and grants, then repeat applicable current-authority fences. Never
+derive actor/tenant authority from an unverified key selector or request headers.
+This store exposes no public endpoint or pairing workflow and has no legacy reader.
 `createSourceHttpHandler` in `./source/http` is the native inbound binding adapter.
 Bind its CMS/site and supply host authentication plus a native route resolver and
 invoker. Null authentication refuses; even anonymous authority is explicit. Capture
