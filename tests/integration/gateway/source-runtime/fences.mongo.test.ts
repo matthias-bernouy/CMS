@@ -40,7 +40,8 @@ describe.skipIf(process.env.ULVIA_RUN_SOURCES_MIGRATION_MONGO !== "1")("native r
             expect((await f.gateway().invoker.invoke(query)).kind).toBe("success");
             mongo.client.on("commandStarted", record);
             expect((await f.gateway().invoker.invoke(query)).kind).toBe("success");
-            expect(counts).toEqual({ reads: 47, writes: 0, sourceMetadata: 0 });
+            // Independent SDK receiver grants add one fresh route (5 reads) and its final fence (2).
+            expect(counts).toEqual({ reads: 54, writes: 0, sourceMetadata: 0 });
             const snapshot = { ...counts };
             await expect(f.gateway().invoker.invoke({ ...query, instanceId: "foreign:cms" })).rejects.toThrow();
             expect(counts).toEqual(snapshot);

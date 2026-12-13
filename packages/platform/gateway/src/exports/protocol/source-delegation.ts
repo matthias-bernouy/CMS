@@ -14,6 +14,7 @@ export type {
 export type {
     SourceDelegationIssue,
     SourceDelegationCall,
+    SourceDelegationReceiverIntent,
     SourceDelegationLease,
     SourceDelegationProof,
     SourceDelegationAuthorityPort,

@@ -12,6 +12,7 @@ import { nativeSourceGatewayStores } from "./stores";
 import { nativeSourceGatewayAccess } from "./access";
 import { nativeSourceLeaseBroker } from "./broker";
 import { NativeSourceMachineBudget } from "./budget";
+import { nativeSourceReceiverAuthority } from "./receiver";
 
 /** Production adapters for one native realm. Construction never provisions keys, releases or installations. */
 export async function createNativeSourceGateway(value: NativeSourceGatewayOptions) {
@@ -106,5 +107,13 @@ export async function createNativeSourceGateway(value: NativeSourceGatewayOption
         authentication,
         fetch,
         inspectActor: access.inspectActor,
+        receiverAuthority: nativeSourceReceiverAuthority({
+            scope,
+            active,
+            clock,
+            identities: stores.identities,
+            invoker,
+            delegations,
+        }),
     });
 }

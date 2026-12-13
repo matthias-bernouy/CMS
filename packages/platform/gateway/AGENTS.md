@@ -62,6 +62,15 @@ signed claims, command audit and queued intent after dropping the onward bearer.
 Missing witness fields refuse without defaults. Provenance is not a delegation
 ticket or a fresh grant: receivers/workers must still check current root/target
 policy, browser membership and origin authority before executing trusted intent.
+`SourceCapabilityGateway.assertCapabilityAuthority` inspects an exact current
+target and actor without input/receipt framing, identity creation, audit or
+dispatch. It accepts only the closed authority DTO and returns no execution permit.
+Normal `invoke`/`assertAuthorized` retain their full framing and opaque-ticket
+requirements. `SourceDelegationAuthority.assertReceiverAuthority` separately
+checks a host-verified receiver's durable root witness against current root/target
+selections, denials, policy, membership and origin credential. It never revives or
+consumes a transient ledger entry. Bind these methods behind a verified SDK target,
+never to unauthenticated caller JSON or as a replacement for live delegation.
 `./source/audit/mongo` supplies the native append-only command journal. Bind a
 trusted CMS/site at construction; append only bounded current-format metadata,
 never business input/output or bearer credentials. Invalid or foreign records

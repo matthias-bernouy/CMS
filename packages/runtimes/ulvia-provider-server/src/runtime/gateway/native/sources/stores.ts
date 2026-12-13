@@ -33,6 +33,8 @@ export async function nativeSourceGatewayStores(db: Db, scope: SourceScope, cloc
         identities: {
             getOrCreate: (value: { authorityId: string }, subjectId: string) =>
                 aliases.getOrCreate({ providerId: value.authorityId }, subjectId),
+            resolve: (value: { authorityId: string }, alias: string) =>
+                aliases.resolve({ providerId: value.authorityId }, alias),
         },
     };
 }

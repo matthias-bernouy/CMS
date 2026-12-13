@@ -1,8 +1,13 @@
 import { assertSourceScope } from "@bernouy/ulvia-sources/runtime";
 import { requestId as parseRequestId } from "cms-gateway/protocol/source/fields";
 import type { SourceGatewayOptions } from "./interfaces/ports";
-import type { SourceGatewayInvocation, SourceGatewayInvoker } from "./interfaces/invocation";
+import type {
+    SourceGatewayInvocation,
+    SourceGatewayInvoker,
+    SourceCapabilityAuthorityRequest,
+} from "./interfaces/invocation";
 import { captureSourceInvocation } from "./capture/invocation";
+import { captureSourceCapabilityAuthority } from "./capture/authority";
 import { sourceGatewayOptions } from "./capture/runtime";
 import { SourceGatewayAuthorization } from "./authorization";
 import { sourceInvocationInput } from "./input";
@@ -26,6 +31,10 @@ export class SourceCapabilityGateway implements SourceGatewayInvoker {
         }
         const invocation = captureSourceInvocation({ ...value, input: {} });
         await prepareSourceDelegation(invocation, this.options, this.authorization);
+    }
+    /** Fresh target/actor grants for trusted receiver intent; delegation provenance needs its independent current root check. */
+    async assertCapabilityAuthority(value: SourceCapabilityAuthorityRequest): Promise<void> {
+        await this.authorization.prepare(captureSourceCapabilityAuthority(value), "receiver");
     }
     invoke(value: SourceGatewayInvocation) {
         return this.run(value, { calls: 0 }, 0);

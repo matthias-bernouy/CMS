@@ -30,6 +30,12 @@ Production runtime for the official Ulvia Provider.
   mandatory in the generic Gateway. Preserve authority-wide v1 identity aliases.
   The ordinary aggregate host remains to be cut over explicitly; constructing this
   native composition alone does not migrate or activate an existing instance.
+  Its `receiverAuthority` supplies the SDK live/recovered grant hooks. Bind it only
+  after SDK signature/recorded-intent verification; it is not an authentication
+  endpoint or a worker execution-mode/input validator. Resolve authority aliases
+  privately before inspecting the current Access Source. Keep current root/target
+  delegation grants separate from the short-lived onward ticket, and fail closed
+  on foreign scope, revoked membership/origin or changed target authority.
 
 - Read and validate Provider environment configuration here.
 - Compose only the persistence and provider-management adapters required by

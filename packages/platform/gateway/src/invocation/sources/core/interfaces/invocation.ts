@@ -71,3 +71,9 @@ export interface SourceGatewayTransport {
 export interface SourceGatewayInvoker {
     invoke(value: SourceGatewayInvocation): Promise<GatewayResult>;
 }
+/** Host-authenticated receiver intent. Inspection does not validate framing/input or create an execution permit. */
+export type SourceCapabilityAuthorityRequest = Pick<
+    SourceGatewayInvocation,
+    "instanceId" | "siteId" | "sourceId" | "capabilityId" | "actor" | "bindingId" | "bindingTransport"
+> &
+    Readonly<{ expectedTarget: SourceTargetPin }>;

@@ -532,6 +532,55 @@ candidate. Earlier integration evidence does not validate this new implementatio
   bypass the live opaque delegation lease. The production receiver's fresh
   root/target grant inspection and ordinary instance startup remain the next gate.
 
+## Production native receiver grant composition — 13 December 2026
+
+- The native Gateway exposes a closed, exact-target authority inspection for
+  host-verified receiver intent. It checks current selection, capability grants,
+  binding, actor and declared machine dependencies without input/receipt framing,
+  identity creation, command audit or dispatch. Ordinary invocation still requires
+  its real idempotency framing and opaque delegation ticket.
+- Receiver delegation inspection separately verifies the signed root witness
+  against current root/target selections, all relevant denials, declared policy,
+  browser membership and the origin's active credential fingerprint. Accepted
+  trusted intent can be checked after ticket expiry without reading, reviving or
+  consuming the transient ledger. Foreign/stale targets and grant-time revocation
+  refuse. These remain optimistic authority snapshots, not distributed transactions.
+- `createNativeSourceGateway().receiverAuthority` composes the SDK live/recovered
+  hooks with current scoped stores and private authority-alias resolution. CMS
+  subject IDs remain inside Core; the original alias remains in handler context.
+  Live checks retain lease expiry; trusted stored-target checks retain current
+  actor/realm/target authority independently of transport expiry. The SDK's separate
+  recorded verifier still owns worker execution mode and input authorization.
+- Actual Mongo/HTTP SDK receivers now use this production grant composition.
+  Membership/realm revocation after Gateway dispatch prevents the Source effect;
+  command audit conservatively records an unknown outcome after that wire dispatch.
+  Current actor/realm refusals also apply to the stored-target grant hook. That
+  focused hook test is not a full production queue/restart journey.
+- The focused run passed 78 tests with 914 assertions. The broader Gateway, SDK,
+  real HTTP and durable receipt/operation callers passed 346 tests with 2,821
+  assertions across 105 files. All ten static checks passed. The cohesive authority
+  workflow/shared host fixture remain 151/179 lines; no structural error remains.
+- Controlled warm measurements compare the prior committed SDK fixture policy
+  (`6220c8f84`) with these production receiver checks, using identical current
+  Gateway/storage code and admitted test Sources:
+
+  | Invocation | Mongo reads before → after | Writes before → after | Internal HTTP calls before → after |
+  | --- | --- | --- | --- |
+  | Anonymous query | 47 → 54 | 0 → 0 | 1 → 1 |
+  | Administrator query | 183 → 264 | 0 → 0 | 4 → 5 |
+  | Source command | 74 → 94 | 4 → 4 | 1 → 1 |
+
+  All six samples read zero Source catalogue metadata. The anonymous regression
+  now locks the seven additional reads: one fresh receiver route and its final
+  fence. Source command writes remain the two audit and two quota mutations. The
+  administrator path independently inspects Access again and remains expensive;
+  these counts are a limit to address during mounted-runtime performance work,
+  not evidence of optimized latency. Measurements are recorded under
+  `artifacts/source-refactor-2026-12-13/receiver-cost.jsonl`.
+- This closes the missing recipient grant primitive. Ordinary instance startup,
+  current Installations APIs, observation refresh/activation, runtime ownership,
+  mTLS and exact-image migration/rollback/forward-recovery acceptance remain pending.
+
 ## Initial evidence
 
 - `bun install --frozen-lockfile`: passed without dependency changes.

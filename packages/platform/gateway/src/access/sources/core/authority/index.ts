@@ -4,6 +4,7 @@ import type {
     SourceDelegationIssue,
     SourceDelegationCall,
     SourceDelegationProof,
+    SourceDelegationReceiverIntent,
 } from "../../interfaces/authority";
 import type { SourceScope } from "@bernouy/ulvia-sources/runtime";
 import { assertSourceScope } from "@bernouy/ulvia-sources/runtime";
@@ -26,6 +27,7 @@ import {
 } from "../records";
 import { sourceDelegationFence } from "./fence";
 import { issueSourceDelegation } from "./issue";
+import { assertReceiverDelegationAuthority } from "./receiver";
 
 /** Native browser delegation: exact Source origins and current CMS actor/credential authority stay separate. */
 export class SourceDelegationAuthority implements SourceDelegationAuthorityPort {
@@ -35,6 +37,10 @@ export class SourceDelegationAuthority implements SourceDelegationAuthorityPort 
     }
     issue(value: SourceDelegationIssue) {
         return issueSourceDelegation(this.options, value);
+    }
+    /** Trusted receiver context only; public delegation still requires authorize(ticket). */
+    assertReceiverAuthority(value: SourceDelegationReceiverIntent): Promise<void> {
+        return assertReceiverDelegationAuthority(this.options, value);
     }
     async authorize(value: SourceDelegationCall): Promise<SourceDelegationProof> {
         const row = fields(parseStrictJson(canonicalizeIJson(value, 12), 8192, 12), [

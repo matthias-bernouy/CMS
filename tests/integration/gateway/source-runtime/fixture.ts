@@ -2,6 +2,7 @@ import type { Db } from "mongodb";
 import { createNativeSourceGateway } from "../../../../packages/runtimes/ulvia-provider-server/src/runtime/gateway/native/sources";
 import { MongoSourceCredentialStore } from "@bernouy/cms-gateway/source/credentials/mongo";
 import { createSource } from "@bernouy/ulvia-sdk/runtime";
+import type { SourceAuthorizationRequest } from "@bernouy/ulvia-sdk/runtime";
 import { createSourceHostResource, createSourceHostHandler } from "@bernouy/ulvia-provider/sources";
 import type { SourceHostResource } from "@bernouy/ulvia-provider/sources";
 import type { SourceRuntimeReport } from "@bernouy/ulvia-sources/runtime";
@@ -18,16 +19,20 @@ export async function nativeRuntimeFixture(db: Db, unobserved = false) {
         writes: number;
         text: string;
         probes: number;
+        now: number;
         afterDns?: () => Promise<void>;
+        beforeReceiver?: (sourceId: string, capabilityId: string, target: SourceAuthorizationRequest) => Promise<void>;
     } = {
         active: true,
         browser: { enabled: true, administrator: true, revision: 1 },
         writes: 0,
         text: "before",
         probes: 0,
+        now: Date.parse(runtimeClock()),
     };
+    const clock = () => new Date(state.now).toISOString();
     const origin = `http://127.0.0.1:${server.port}`;
-    const credentials = new MongoSourceCredentialStore(db, credentialCrypto(db), runtimeClock);
+    const credentials = new MongoSourceCredentialStore(db, credentialCrypto(db), clock);
     try {
         await credentials.init();
         const options = {
@@ -35,7 +40,7 @@ export async function nativeRuntimeFixture(db: Db, unobserved = false) {
             scope: runtimeScope,
             credentials,
             active: async () => state.active,
-            clock: runtimeClock,
+            clock,
             network: {
                 allowPrivateAddresses: true,
                 resolveAddresses: async () => {
@@ -112,22 +117,17 @@ export async function nativeRuntimeFixture(db: Db, unobserved = false) {
             const runtime = await createSource(build, services, {
                 scope,
                 installations: gateway.installations,
-                nowSeconds: () => Date.parse(runtimeClock()) / 1000,
+                nowSeconds: () => Date.parse(clock()) / 1000,
                 authenticate: async (request) =>
                     (
                         await gateway.authentication.authenticateInvocation(
                             request.headers.get("authorization")!.slice(7),
                         )
                     )?.claims ?? null,
-                authorize: async ({ capability, claims }) =>
-                    state.active &&
-                    (capability.access === "public" ||
-                        claims.actor.kind === "administrator" ||
-                        claims.actor.kind === "source" ||
-                        (claims.actor.kind === "system" &&
-                            claims.actor.serviceId === "cms-gateway" &&
-                            pin.sourceId === "ulvia/cms.access" &&
-                            capability.id === "inspect-actor")),
+                authorize: async (request) => {
+                    await state.beforeReceiver?.(pin.sourceId, request.capability.id, request);
+                    return gateway.receiverAuthority.authorize(request);
+                },
             });
             resources.set(pin.sourceId, createSourceHostResource({ runtime, scope, readReport: async () => report }));
         }

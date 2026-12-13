@@ -1,7 +1,7 @@
 import type { SourceScope } from "@bernouy/ulvia-sources/runtime";
 import type { SourceGatewayRoute, SourceGatewayRouteResolver } from "cms-gateway/invocation/sources/interfaces";
 import type { SourceInvocationOrigin, SourceDelegatedInvocationOrigin } from "cms-gateway/protocol/source/interfaces";
-import type { SourceGatewayActor } from "cms-gateway/invocation/sources/core/interfaces/invocation";
+import type { SourceGatewayActor, SourceTargetPin } from "cms-gateway/invocation/sources/core/interfaces/invocation";
 import type { CapabilityDefinition } from "@bernouy/ulvia-sources/language";
 import type { SourceDelegationActor, SourceDelegationStore } from "./delegation";
 
@@ -16,6 +16,13 @@ export interface SourceDelegationCall extends SourceScope {
     readonly ticket: string;
     readonly origin: SourceInvocationOrigin;
     readonly sourceId: string;
+    readonly capabilityId: string;
+}
+/** Host-verified receiver intent only. This cannot replace the opaque ticket required for a live delegated call. */
+export interface SourceDelegationReceiverIntent extends SourceScope {
+    readonly origin: SourceDelegatedInvocationOrigin;
+    readonly actor: SourceDelegationActor;
+    readonly target: SourceTargetPin;
     readonly capabilityId: string;
 }
 export interface SourceDelegationLease {

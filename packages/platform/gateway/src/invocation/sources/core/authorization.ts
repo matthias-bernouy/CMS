@@ -22,7 +22,10 @@ export function sourceTarget(route: SourceGatewayRoute, requested = route.reques
 
 export class SourceGatewayAuthorization {
     constructor(private readonly options: SourceGatewayOptions) {}
-    async prepare(invocation: SourceGatewayInvocation): Promise<SourceAuthorizedInvocation> {
+    async prepare(
+        invocation: SourceGatewayInvocation,
+        intent: "invocation" | "receiver" = "invocation",
+    ): Promise<SourceAuthorizedInvocation> {
         assertSourceScope(invocation, this.options.scope);
         if (invocation.delegationTicket !== undefined) {
             throw new SourceGatewayError("not_authorized", "Native delegation authority is not mounted");
@@ -67,7 +70,7 @@ export class SourceGatewayAuthorization {
             throw new SourceGatewayError("not_authorized", "Actor does not meet the Source capability access level");
         }
         const keyed = capability.behavior.effect === "command" && capability.behavior.idempotency === "keyed";
-        if (keyed !== Boolean(invocation.idempotencyKey)) {
+        if (intent === "invocation" && keyed !== Boolean(invocation.idempotencyKey)) {
             throw new SourceGatewayError("invalid_input", "Idempotency key disagrees with Source behavior");
         }
         if (invocation.metadataOnly && capability.output.type !== "binary") {

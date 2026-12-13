@@ -15,6 +15,7 @@ export type {
     SourceGatewayInvoker,
     SourceGatewayTransport,
     SourceTargetPin,
+    SourceCapabilityAuthorityRequest,
 } from "cms-gateway/invocation/sources/core/interfaces/invocation";
 export type {
     SourceGatewayOptions,
