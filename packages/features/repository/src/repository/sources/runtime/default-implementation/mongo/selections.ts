@@ -20,7 +20,11 @@ const BODY = { ...HEADER, canonicalJson: 1 } as const;
 class MongoSourceSelectionRecords implements SourceSelectionRecords {
     private readonly rows;
     constructor(db: Db) {
-        this.rows = db.collection<SourceSelectionDocument>("cms_source_selections");
+        this.rows = db.collection<SourceSelectionDocument>("cms_source_selections", {
+            readPreference: "primary",
+            readConcern: { level: "majority" },
+            writeConcern: { w: "majority", j: true },
+        });
     }
     async current(scope: SourceScope) {
         const row = await this.rows.findOne(

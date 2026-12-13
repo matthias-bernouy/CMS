@@ -286,6 +286,25 @@ candidate. Earlier integration evidence does not validate this new implementatio
   journey, not yet selected by normal cluster startup. Full verification and the
   exact candidate's native upgrade/rollback/recovery proof remain outstanding.
 
+## Native authority persistence concerns — 13 December 2026
+
+- Native Mongo installation and selection records explicitly use primary reads,
+  majority read concern and majority/journal acknowledged writes. These settings
+  override weaker parent database options rather than inheriting eventual reads
+  or nonjournaled authority mutations. No reader, alias, backfill, query, index or
+  business mutation is added. Existing bounded metadata/body and CAS checks remain.
+- An actual Mongo journey starts from a database configured with secondary-preferred
+  reads, local concern and nonjournaled writes. Captured commands confirm primary/
+  majority authority reads and majority/journal writes; a disabled installation
+  remains disabled after reopening. This standalone-Mongo wire/configuration proof
+  is not a replica-set partition/failover or the sealed cluster crash proof.
+- The complete composed warm query remains 47 reads, zero writes and zero Source
+  metadata reads. Majority concern can wait for replication; no latency campaign
+  was run. The cohesive indexed installation record adapter is 160 lines and remains
+  intact after review. Affected native state, Gateway and actual Mongo/HTTP callers:
+  465 passed, zero failed, 4,088 assertions across 130 files. All ten static checks
+  passed.
+
 ## Initial evidence
 
 - `bun install --frozen-lockfile`: passed without dependency changes.

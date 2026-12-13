@@ -160,6 +160,12 @@ explicit offline migration/transfer tools and never an implicit Source fallback.
 
 ## Installations and selections
 
+- Native `./sources/runtime/mongo` installation and selection authority always
+  reads the primary with majority concern and uses majority/journal acknowledged
+  mutations. Do not inherit weaker database/client options or add a read fallback.
+  Indexed metadata/body fences, byte bounds and scoped revision CAS still apply;
+  these guarantees do not make a multi-record review a transaction.
+
 - V1 connection authentication is a dedicated Bearer token. Persist only an
   exact `${SECRET_KEY}` reference; manifest credential slots are not additional
   implemented connection mechanisms. Provider-hub business credentials stay there.

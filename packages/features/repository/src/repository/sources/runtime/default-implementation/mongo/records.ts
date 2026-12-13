@@ -32,7 +32,11 @@ const boundedBody = { $eq: [{ $strLenBytes: "$canonicalJson" }, "$bytes"] };
 export class MongoSourceInstallationRecords implements SourceInstallationRecords {
     private readonly rows;
     constructor(db: Db) {
-        this.rows = db.collection<SourceInstallationDocument>("cms_source_installations");
+        this.rows = db.collection<SourceInstallationDocument>("cms_source_installations", {
+            readPreference: "primary",
+            readConcern: { level: "majority" },
+            writeConcern: { w: "majority", j: true },
+        });
     }
     async init() {
         await this.rows.createIndex({ instanceId: 1, siteId: 1, _id: 1 });
