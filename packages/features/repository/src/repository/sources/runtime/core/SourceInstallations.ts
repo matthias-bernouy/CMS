@@ -1,3 +1,7 @@
+import { compareSourceReleases } from "@bernouy/ulvia-sources";
+import type { SourceReference } from "@bernouy/ulvia-sources";
+import { parseSourceReference } from "@bernouy/ulvia-sources/runtime";
+import { compareSemVer } from "@bernouy/ulvia-sources/language/compatibility";
 import type {
     SourceScope,
     SourceInstallation,
@@ -86,6 +90,54 @@ export class SourceInstallations implements SourceInstallationStore {
         assertMutable(previous, revision, proposal.installation.updatedAt);
         const record = await installationRecord(proposal.installation, revision + 1, proposal.observation);
         await beforeCommit?.();
+        return this.replace(reference, revision, record);
+    }
+    /** Only the reviewed transition can move a pin. Connection, account, keys and status stay unchanged. */
+    async upgrade(
+        input: SourceInstallationReference,
+        revision: number,
+        expected: SourceReference,
+        value: SourceApprovalCommand,
+        beforeCommit: () => Promise<void>,
+    ) {
+        const reference = parseSourceInstallationReference(input);
+        const pin = parseSourceReference(expected);
+        const command = captureSourceApproval(value);
+        assertSourceScope(command.installation, this.scope);
+        const next = command.installation.approval.source;
+        if (
+            typeof beforeCommit !== "function" ||
+            next.sourceId !== pin.sourceId ||
+            reference.sourceId !== pin.sourceId ||
+            compareSemVer(next.version, pin.version) <= 0 ||
+            command.report.status !== "ready"
+        ) {
+            throw new Error("SOURCE_UPGRADE_INVALID");
+        }
+        const previous = await this.current(reference, revision);
+        const connection = (row: SourceInstallation) => {
+            const { approval, status, createdAt, updatedAt, ...fields } = row;
+            return canonicalizeIJson(fields);
+        };
+        if (
+            canonicalizeIJson(previous.installation.approval.source) !== canonicalizeIJson(pin) ||
+            connection(previous.installation) !== connection(command.installation)
+        ) {
+            throw new Error("SOURCE_UPGRADE_IDENTITY_CHANGED");
+        }
+        const oldRelease = await this.catalogue.get(pin.sourceId, pin.version);
+        const newRelease = await this.catalogue.get(next.sourceId, next.version);
+        if (!oldRelease || oldRelease.digest !== pin.digest || !newRelease || newRelease.digest !== next.digest) {
+            throw new Error("SOURCE_UPGRADE_RELEASE_UNAVAILABLE");
+        }
+        const { api } = compareSourceReleases(oldRelease, newRelease);
+        if (!api.validEvolution || !api.consumerCompatible) {
+            throw new Error("SOURCE_UPGRADE_INCOMPATIBLE");
+        }
+        const proposal = await prepareSourceApproval(command, this.catalogue, this.clock, previous.installation);
+        assertMutable(previous, revision, proposal.installation.updatedAt);
+        const record = await installationRecord(proposal.installation, revision + 1, proposal.observation);
+        await beforeCommit();
         return this.replace(reference, revision, record);
     }
     async setStatus(

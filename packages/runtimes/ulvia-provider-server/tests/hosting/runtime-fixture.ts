@@ -1,3 +1,4 @@
+import { MongoAdministratorGrantStore } from "@bernouy/cms-gateway/access/mongo";
 import { PredecessorFixtureHost } from "./bootstrap/sources/predecessor";
 import { MongoSourceInstanceReader } from "../../src/runtime/authentication/sources/registry";
 import { ClusterLogs } from "@bernouy/observability/cluster";
@@ -96,6 +97,9 @@ export async function hostingRuntimeFixture(mongoUrl: string, predecessor = fals
             read: (id) => credentials.readAdministrator(id),
             clear: (id) => credentials.clearAdministrator(id),
             authorizeCreation: (actor) => authorizeHostedCreation(host, actor),
+            authorizeExtension: async (instance, sub) =>
+                (await new MongoAdministratorGrantStore(client.db(instanceDatabaseName(instance.storageKey))).get(sub))
+                    .enabled,
         },
     );
     const lifecycle = new ProviderInstanceLifecycle(

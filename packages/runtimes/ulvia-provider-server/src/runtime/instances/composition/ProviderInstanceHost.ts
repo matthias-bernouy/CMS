@@ -34,8 +34,7 @@ import { createCaptureServices } from "../../content/captures/services";
 import type { HostedTransport } from "../system/hosting/transport/HostedTransport";
 import type { MonitoringServices } from "@bernouy/monitoring/feature";
 import type { HostingServices } from "@bernouy/hosting/feature";
-import { registryInstallationPlan } from "../system/execution/registry";
-import { reviewSystemUpgrade } from "../system/execution/upgrades";
+import { nativeRegistryPlan, nativeUpgradeReview } from "../system/execution/sources/review";
 import type { SystemUpgradeInput } from "@bernouy/ulvia-provider";
 import type { InstanceTransitionRecord } from "@bernouy/ulvia-provider";
 import { installedSourcePlan, systemSourceApis } from "../system/execution/sources/installed";
@@ -283,11 +282,12 @@ export class ProviderInstanceHost {
     async registryPlan(instance: ProviderInstanceRecord) {
         const lease = await this.open(instance);
         try {
-            return await registryInstallationPlan(
+            return await nativeRegistryPlan(
                 instance,
-                lease.resource.stores,
+                lease.resource.sourceGateway,
                 this.support,
                 this.env.ULVIA_PROVIDER_PUBLIC_URL,
+                this.system,
             );
         } finally {
             lease.release();
@@ -302,10 +302,10 @@ export class ProviderInstanceHost {
                     status: 403,
                 });
             }
-            return await reviewSystemUpgrade(
+            return await nativeUpgradeReview(
                 instance,
                 input,
-                lease.resource.stores,
+                lease.resource.sourceGateway,
                 this.support,
                 this.system,
                 this.env.ULVIA_PROVIDER_PUBLIC_URL,

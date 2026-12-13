@@ -8,6 +8,9 @@ import type { OfficialBootstrapSources } from "../bootstrap";
 export class SystemBootstrap implements SystemInstallationSource {
     private pending?: Promise<LoadedSystemArtifacts>;
     constructor(private readonly sources: OfficialBootstrapSources) {}
+    async sourceInventory() {
+        return (await this.artifacts()).sources;
+    }
     async available(): Promise<SystemInstallationPlan> {
         return (await this.artifacts()).plan;
     }

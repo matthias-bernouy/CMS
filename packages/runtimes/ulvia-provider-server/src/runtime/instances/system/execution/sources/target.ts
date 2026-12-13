@@ -1,3 +1,5 @@
+import { parseSourceReference } from "@bernouy/ulvia-sources/runtime";
+import { retainedCandidate, upgradeLocalSource } from "./upgrade";
 import type { OfficialInstanceProvisioningTarget, InstanceTransitionRecord } from "@bernouy/ulvia-provider";
 import type { ProviderRepositorySource } from "@bernouy/repository/providers/sources";
 import type { InstanceComposition } from "../../../composition/ProviderInstanceHost";
@@ -21,6 +23,13 @@ export function sourceProvisioningTarget(options: {
     const { composition, credentials, endpoint, support, inventory, transition } = options;
     const { stores, sourceGateway } = composition;
     const { scope, selections, sources } = sourceGateway;
+    if (transition.kind === "upgrade" && !transition.sourcePlan?.sources?.length) {
+        throw new Error("Missing approved Source upgrade baseline");
+    }
+    const prior = (id: string) => {
+        const entry = transition.sourcePlan?.sources?.find((pin) => pin.sourceId === id);
+        return entry ? parseSourceReference(entry) : undefined;
+    };
     const additions = (plan: InstanceTransitionRecord["targetPlan"]) =>
         localCandidates(scope, plan, endpoint).filter(({ source }) =>
             transition.kind === "registry"
@@ -44,7 +53,12 @@ export function sourceProvisioningTarget(options: {
         async connectProvider(plan, execution) {
             await assertSystemSources(plan, sources, support);
             for (const candidate of additions(plan)) {
-                await provisionLocalSource(composition, credentials, candidate, execution);
+                const before = prior(candidate.source.sourceId);
+                if (before) {
+                    await upgradeLocalSource(composition, credentials, candidate, before, execution);
+                } else {
+                    await provisionLocalSource(composition, credentials, candidate, execution);
+                }
             }
         },
         async selectContracts(plan, execution) {
@@ -55,16 +69,43 @@ export function sourceProvisioningTarget(options: {
                 throw new Error("Cannot extend missing Source selections");
             }
             const candidates = additions(plan);
-            const next = candidates
-                .filter(
-                    ({ source }) =>
-                        source.sourceId !== "ulvia/cms.forms" ||
-                        previous?.selections.some((pin) => pin.sourceId === source.sourceId),
-                )
-                .map(({ source, id }) => ({ ...scope, ...source, installationId: id }));
-            const ids = new Set(next.map((pin) => pin.sourceId));
-            const selected = [...(previous?.selections ?? []).filter((pin) => !ids.has(pin.sourceId)), ...next];
+            const selected = [...(previous?.selections ?? [])];
+            for (const candidate of candidates) {
+                const { source } = candidate;
+                const before = prior(source.sourceId);
+                const index = selected.findIndex((row) => row.sourceId === source.sourceId);
+                let id = candidate.id;
+                if (before) {
+                    const retained = await retainedCandidate(composition, candidate, before);
+                    if (retained.stored.installation.approval.source.digest !== source.digest) {
+                        throw new Error("Source upgrade approval incomplete");
+                    }
+                    id = retained.candidate.id;
+                    if (index < 0 || selected[index]!.installationId !== id) {
+                        continue;
+                    }
+                } else if (source.sourceId === "ulvia/cms.forms" || index >= 0) {
+                    if (
+                        !fresh &&
+                        transition.kind === "registry" &&
+                        index >= 0 &&
+                        selected[index]!.installationId !== id
+                    ) {
+                        throw new Error("Conflicting Registry selection");
+                    }
+                    continue;
+                }
+                const entry = { ...scope, ...source, installationId: id };
+                if (index < 0) {
+                    selected.push(entry);
+                } else {
+                    selected[index] = entry;
+                }
+            }
             const grants = previous?.grants ?? { default: "allow-selected" as const, denied: [] };
+            const next = candidates
+                .filter(({ source }) => source.sourceId !== "ulvia/cms.forms")
+                .map(({ source, id }) => ({ ...scope, ...source, installationId: id }));
             if (
                 fresh &&
                 previous &&
@@ -84,7 +125,7 @@ export function sourceProvisioningTarget(options: {
                 );
             }
             const templates = candidates.find(({ source }) => source.sourceId === "ulvia/cms.email-templates");
-            if (templates) {
+            if (templates && !prior(templates.source.sourceId)) {
                 const identity = templateServiceIdentity({
                     installationId: templates.id,
                     endpoint,
