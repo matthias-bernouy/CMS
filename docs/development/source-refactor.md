@@ -392,6 +392,45 @@ candidate. Earlier integration evidence does not validate this new implementatio
 - This checkpoint does not apply the intent, provision credentials or activate a
   host. Partial-write application and the ordinary runtime cutover remain pending.
 
+## Offline native state application — 13 December 2026
+
+- The application helper recomputes the complete reviewed proposal from a freshly
+  read known-official snapshot before any mutation. Its caller must hold and
+  repeatedly validate the stopped-writers/closed-ingress checkpoint lease. Code
+  metadata, proposal and credential methods are captured before asynchronous work.
+- After recording the immutable intent, it creates independent 48-byte random
+  forward and return credentials for each full CMS/site/Source/installation
+  identity, adopts current-format installations without observations, then commits
+  the reviewed native selections and denials. It reads the already migrated native
+  Source catalogue; it does not republish or overwrite immutable artifacts.
+- Reopened partial attempts retain existing encrypted keys and the winning approval
+  timestamp. An already committed selection must exactly match the expected review;
+  observations may advance without another adoption. Final checks inspect all
+  installations, keys and selections before journal completion. Revoked keys,
+  occupied unrelated records, changed authority and loss of maintenance refuse.
+  These checks rely on the mandatory exclusive offline barrier, not a transaction
+  spanning the independent stores.
+- Five real-Mongo sites, including a disabled instance, passed interruptions after
+  one key, both direction keys, half the installations and the selection commit.
+  Adapter restart resumes without replacing retained keys; completed retries emit
+  zero business mutation commands and preserve subsequent status/selection changes.
+  Separate controls cover foreign/stale proposals, preoccupied state, mid-run key
+  revocation and maintenance loss. The combined application/journal suite passed
+  five tests with 238 assertions. Original aggregate metadata remains unchanged.
+- Final review added an observation between the selection commit and journal
+  completion. Resume retains that exact observation and authority digest. The
+  initial regression assertion compared a storage envelope with its DTO and was
+  corrected to include the persisted record format. The final focused application
+  run passed both tests with 187 assertions; the other 472 affected Gateway/native
+  runtime tests passed in the broad run. The cohesive five-site journey remains
+  170 lines, with refusal and observation setup in dedicated helpers.
+  All ten final static checks passed; no structural error was introduced.
+- This path runs only during offline maintenance, with at most 128 installations
+  and existing bounded/paginated native readers; no per-request work was added.
+  The operator coordinator/CLI mounting, ordinary Source startup and real runtime
+  reports, business-data/receipt preservation across the complete upgrade, cold
+  rollback and post-traffic forward recovery are still required.
+
 ## Initial evidence
 
 - `bun install --frozen-lockfile`: passed without dependency changes.

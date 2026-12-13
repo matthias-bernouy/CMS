@@ -2,6 +2,15 @@
 
 Production runtime for the official Ulvia Provider.
 
+- `maintenance/system/native-state/execution/application/` applies the reviewed
+  official native proposal only under an operator-owned stopped-writers and
+  closed-ingress checkpoint lease. Recompute the predecessor snapshot before
+  mutation, retain the journal's fixed approval time, generate independent scoped
+  forward/return keys, and adopt without observations. Missing/revoked/occupied
+  state must refuse rather than repair. A completed intent never rewrites later
+  installations, selections or keys. This helper does not activate a runtime or
+  replace the final exact-image upgrade and recovery proof.
+
 - `runtime/gateway/native/sources/` composes the native Source Gateway with Mongo
   installations/selections, encrypted scoped credential ports, durable command
   audit, schema seals and delegation. Its return HTTP ingress authenticates only
