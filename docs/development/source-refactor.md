@@ -305,6 +305,36 @@ candidate. Earlier integration evidence does not validate this new implementatio
   465 passed, zero failed, 4,088 assertions across 130 files. All ten static checks
   passed.
 
+## Explicit unobserved installation adoption — 13 December 2026
+
+- `@bernouy/repository/sources/runtime/migration/mongo` supplies the private offline
+  writer needed to convert reviewed official installation state without inventing
+  runtime readiness. It accepts only complete current-format installations and an
+  exact admitted Source. Scope, pin, connection policy, configuration and approval
+  timestamps are checked before database IO. It reads no predecessor documents and
+  adds no ordinary API fallback or live approval capability.
+- Adoption creates revision one without an observation. Equal concurrent/reopened
+  retries return that exact record; different intents, later observations, mutations
+  and terminal revocations refuse without overwriting existing state. Initial
+  adoption performs one absent-header read and one journaled insert; an exact
+  existing retry performs two bounded reads and no write. A losing insert may add
+  a duplicate attempt and one metadata/body reread. No runtime request gains IO.
+- Three real-Mongo controls passed with 55 assertions. Invalid/foreign/predecessor/
+  future records produce zero database operations. The composed native journey
+  adopts three Sources with identical opaque installation IDs, reopens the Gateway
+  and proves zero routing/audit/effects before observations. It then obtains actual
+  authenticated HTTP reports from the SDK hosts, records them without changing
+  authority hashes, reopens again and executes one authorized command. Replaying
+  adoption after activation refuses without changing state or adding an effect.
+- Affected Source state and Gateway callers: 468 passed, zero failed, 4,143
+  assertions across 132 files. All ten static checks passed. Test operator setup
+  now has its own responsibility; the shared host fixture is 179 lines.
+- This is the current-state writer and activation primitive. The complete reviewed
+  predecessor producer, credentials/selection transition, ordinary instance startup
+  switch and exact release upgrade/crash/rollback/forward-recovery proof are still
+  pending. The example Notes effect is test memory; this journey does not claim
+  business-data or completed-receipt preservation across the real cluster upgrade.
+
 ## Initial evidence
 
 - `bun install --frozen-lockfile`: passed without dependency changes.

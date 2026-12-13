@@ -165,6 +165,13 @@ explicit offline migration/transfer tools and never an implicit Source fallback.
   mutations. Do not inherit weaker database/client options or add a read fallback.
   Indexed metadata/body fences, byte bounds and scoped revision CAS still apply;
   these guarantees do not make a multi-record review a transaction.
+- `./sources/runtime/migration/mongo` is an explicit offline writer, not a
+  historical reader or an installation-approval capability. The operator owns the
+  reviewed plan and cold checkpoint. Adopt only complete current-format records
+  against exact admitted Source pins and connection policy. Create revision one
+  without an observation; exact retries may read that same record, but differing,
+  observed, mutated or revoked successors must never be overwritten. Normal routing
+  still requires a fresh native runtime report. Keep this port out of live services.
 
 - V1 connection authentication is a dedicated Bearer token. Persist only an
   exact `${SECRET_KEY}` reference; manifest credential slots are not additional

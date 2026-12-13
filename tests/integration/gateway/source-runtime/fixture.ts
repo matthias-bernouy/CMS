@@ -4,10 +4,12 @@ import { MongoSourceCredentialStore } from "@bernouy/cms-gateway/source/credenti
 import { createSource } from "@bernouy/ulvia-sdk/runtime";
 import { createSourceHostResource, createSourceHostHandler } from "@bernouy/ulvia-provider/sources";
 import type { SourceHostResource } from "@bernouy/ulvia-provider/sources";
+import type { SourceRuntimeReport } from "@bernouy/ulvia-sources/runtime";
 import { credentialCrypto } from "../source-http/credentials/fixture";
 import { nativeRuntimeDefinitions, runtimeScope, runtimeClock } from "./definitions";
+import { prepareRuntimeInstallation } from "./installations";
 
-export async function nativeRuntimeFixture(db: Db) {
+export async function nativeRuntimeFixture(db: Db, unobserved = false) {
     let receive = async (_request: Request): Promise<Response> => new Response(null, { status: 503 });
     const server = Bun.serve({ hostname: "127.0.0.1", port: 0, fetch: (request) => receive(request) });
     const state: {
@@ -68,7 +70,7 @@ export async function nativeRuntimeFixture(db: Db) {
                 returning = `source-runtime-return-secret-${index}-minimum32`;
             const credentialRef = `\${SOURCE_FORWARD_${index}}`,
                 gatewayCredentialRef = `\${SOURCE_RETURN_${index}}`;
-            const report = {
+            const report: SourceRuntimeReport = {
                 protocol: "ulvia-source-runtime/v1",
                 source: pin,
                 instanceId: `runtime:source-${index}`,
@@ -76,22 +78,13 @@ export async function nativeRuntimeFixture(db: Db) {
                 build: { version: "1.0.0", digest: `sha256:${"a".repeat(64)}` },
                 status: "ready",
             };
-            const row = await gateway.installations.approve({
-                candidate: {
-                    ...runtimeScope,
-                    id: reference.installationId,
-                    authorityId: "ulvia/primary-provider",
-                    source: pin,
-                    runtimeInstanceId: report.instanceId,
-                    accountId: report.account.id,
-                    endpoint: origin,
-                    credentialRef,
-                    gatewayCredentialRef,
-                    configuration: {},
-                },
-                report,
-                preparedAt: runtimeClock(),
-                approvedBy: "administrator",
+            const row = await prepareRuntimeInstallation(gateway, build.source, report, {
+                db,
+                origin,
+                installationId: reference.installationId,
+                credentialRef,
+                gatewayCredentialRef,
+                unobserved,
             });
             for (const [direction, ref, secret] of [
                 ["forward", credentialRef, forward],
@@ -168,6 +161,7 @@ export async function nativeRuntimeFixture(db: Db) {
         });
         return {
             db,
+            origin,
             scope: runtimeScope,
             state,
             keys,
