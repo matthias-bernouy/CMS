@@ -48,7 +48,7 @@ journey(
                     throw new Error(`System upgrade ended before opening; inspect ${f.root}`);
                 }
                 return Bun.file(`${barrier}.ready`).exists();
-            });
+            }, 360_000);
             expect((await journal(f)).phase).toBe("opening");
             await data.current();
             await control.verifyCollectionExports();

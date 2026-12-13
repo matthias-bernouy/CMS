@@ -1,9 +1,8 @@
 import { seedLegacyCollection } from "./collections";
-import { RemoteRepositoryClient } from "@bernouy/repository/repository/publication";
 import { expect } from "bun:test";
 import { chromium } from "playwright";
 import { join } from "node:path";
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile, writeFile, readdir } from "node:fs/promises";
 import { repositoryApi } from "../../../../../../../../tests/integration/instance/repository/client";
 import { formsCandidate, selectForms } from "../../../../../../../../tests/integration/instance/forms/selection";
 import { signInForSetup, selectEmptySite } from "../../../edgeSmoke/setup";
@@ -72,13 +71,15 @@ export async function seedSystem(f: UpgradeFixture) {
     const collections = await seedLegacyCollection(f, call);
     const info = await call("ulvia/repository", "/v1/info");
     const namespaces = await call("ulvia/repository", "/v1/namespaces");
-    const remote = new RemoteRepositoryClient(f.origin);
-    const bytes = async () =>
-        hash(
-            (await remote.pull({ kind: "contract", publisherId: "ulvia", id: "ulvia/cms.secrets", version: "1.1.0" }))
-                .canonicalJson,
-        );
-    const published = await bytes();
+    const legacyRelease = () =>
+        api.request("ulvia/repository", "/v1/releases/contract/ulvia/ulvia%2Fcms.secrets/1.1.0");
+    const release = await legacyRelease();
+    expect(release.status).toBe(200);
+    const published = hash(await release.text());
+    const roots = (await readdir(f.paths.cmsFiles)).filter((id) => id.startsWith("instance-"));
+    expect(roots).toHaveLength(1);
+    const retained = join(f.paths.cmsFiles, roots[0]!, "repository/contracts/ulvia/cms.secrets/1.1.0.json");
+    expect(hash(await readFile(retained, "utf8"))).toBe(published);
     const keys = hash(await readFile(join(f.paths.services, "runtime.json"), "utf8"));
     const file = join(f.paths.cmsFiles, "system-upgrade-retained-file");
     await writeFile(file, "historical file payload");
@@ -86,12 +87,23 @@ export async function seedSystem(f: UpgradeFixture) {
     const verify = async (name: "old" | "new") => {
         await f.assertImage(name);
         await collections.verify();
-        expect((await formsCandidate(f.origin, session.cookie)).version).toBe(
-            name === "old" ? f.predecessorFormsVersion : "3.0.0",
-        );
+        const previous = await legacyRelease();
+        if (name === "old") {
+            expect((await formsCandidate(f.origin, session.cookie)).version).toBe(f.predecessorFormsVersion);
+            expect(previous.status).toBe(200);
+            expect(hash(await previous.text())).toBe(published);
+        } else {
+            await previous.body?.cancel();
+            expect([400, 404, 422]).toContain(previous.status);
+            const state = await call("ulvia/cms.installations", "/sources/selections/get");
+            expect(state.selections).toContainEqual(
+                expect.objectContaining({ sourceId: "ulvia/cms.forms", version: "3.0.0" }),
+            );
+            expect(state.selections).toContainEqual(expect.objectContaining({ sourceId: "ulvia/repository" }));
+        }
         expect(await call("ulvia/repository", "/v1/info")).toEqual(info);
         expect(await call("ulvia/repository", "/v1/namespaces")).toEqual(namespaces);
-        expect(await bytes()).toBe(published);
+        expect(hash(await readFile(retained, "utf8"))).toBe(published);
         expect(await call("ulvia/cms.content", "/pages/list", "QUERY", { limit: 25 })).toEqual(pages);
         expect(await form("/submissions/v2/get", { receiptId: submission.attemptId }, "QUERY")).toEqual(before);
         expect(await form("/forms/v2/submit", submission)).toEqual(receipt);

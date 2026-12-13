@@ -1,3 +1,5 @@
+import { nativeEdgeRequest } from "./native/sources/edge";
+import { retainResponseResource } from "@bernouy/http-runner";
 import { maintenancePaused } from "../recovery/maintenance";
 import { EDGE_LEASE_PREFIX } from "@bernouy/hosting/routing";
 import type { RoutingAuthority } from "@bernouy/hosting/routing";
@@ -55,6 +57,22 @@ export function mountUlviaProvider(options: {
         const readinessRouting = request.method === "QUERY" && path === "/hosting/routing/resolve";
         if (maintenancePaused() && !readinessRouting && !["/healthz", "/readyz"].includes(path)) {
             return new Response("Installation maintenance", { status: 503, headers: { "retry-after": "1" } });
+        }
+        const token = request.headers.get("x-ulvia-edge-lease");
+        if (token !== null) {
+            const route = await routing.authority.authorizeControlToken(token);
+            const instance = route && (await routing.instances.get(route.instanceId));
+            if (!route || instance?.status !== "ready" || instance.revision !== route.instanceRevision) {
+                return new Response(null, { status: 401, headers: { "cache-control": "private, no-store" } });
+            }
+            const lease = await host.sourceGateway(instance);
+            try {
+                const response = await nativeEdgeRequest(lease.resource, request, route.origin);
+                return retainResponseResource(response, lease.release, request.signal);
+            } catch (error) {
+                lease.release();
+                throw error;
+            }
         }
         return (await options.nativeSources(request)) ?? next();
     });

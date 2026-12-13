@@ -80,6 +80,9 @@ export function nativeSourceGatewayAccess(options: {
         if (actor.kind === "system") {
             return (
                 eventServiceAuthorized(actor.serviceId, capability) ||
+                (actor.serviceId === "cms-edge" &&
+                    ((route.requested.sourceId === "ulvia/cms.observability" && capability.id === "logs.append") ||
+                        (route.requested.sourceId === "ulvia/cms.monitoring" && capability.id === "metrics.append"))) ||
                 (actor.serviceId === "cms-gateway" &&
                     route.requested.sourceId === "ulvia/cms.access" &&
                     capability.id === "inspect-actor") ||

@@ -39,6 +39,18 @@ export async function writeExecutionSupport(
             4,
         )}\n`,
     );
+    const installations = sources.find(({ release }) => release.sourceId === "ulvia/cms.installations");
+    if (!installations) {
+        throw new Error("Missing Installations Source");
+    }
+    await writeFile(
+        resolve(edge, "installations-source.json"),
+        JSON.stringify({
+            sourceId: installations.release.sourceId,
+            version: installations.release.version,
+            digest: installations.digest,
+        }),
+    );
     const routing = releases.find(({ contractId }) => contractId === "ulvia/provider.routing");
     if (!routing) {
         throw new Error("The official inventory has no host routing contract");

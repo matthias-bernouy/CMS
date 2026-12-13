@@ -8,3 +8,4 @@ export type {
 export { collectClientContracts } from "cms-gateway/invocation/client/contracts";
 
 export { searchCatalogue } from "cms-gateway/invocation/client/search";
+export { createCmsClientHandler } from "cms-gateway/invocation/client/handler";

@@ -1,17 +1,13 @@
 import type { RuntimeEnv } from "../../runtimeEnv";
 import type { EdgeRoute } from "@bernouy/hosting/routing";
 import type { RoutingClient } from "./client/RoutingClient";
-import { connectMetrics } from "./metrics";
+import { sourceMetrics } from "./metrics";
 import { RouteLease } from "./client/RouteLease";
 import { ResponseCache } from "../resources/cache/ResponseCache";
-import { commandCacheEffect, commandCacheTags } from "../resources/cache/commandPolicy";
-import { InstallationsProviderTransport } from "../gateway/InstallationsProviderTransport";
-import { fetchInstallationsProviderReport, installationsControlContract } from "../gateway/control";
-import { ControlProviderClient } from "../gateway/ControlProviderClient";
-import { createEdgeGateway } from "../gateway/createEdgeGateway";
-import { createTenantEdge } from "../mountEdge";
-import { createEdgeDiagnostics, connectEdgeDiagnostics } from "../diagnostics";
-
+import { mountSourceEdge } from "./sources/edge";
+import { sourceTransport } from "./sources/transport";
+import { createEdgeDiagnostics } from "../diagnostics";
+import { assertLogAcknowledgement } from "@bernouy/observability";
 export async function createTenantContext(env: RuntimeEnv, route: EdgeRoute, client: Pick<RoutingClient, "resolve">) {
     const lease = new RouteLease(route, client);
     let resourceRevision = route.resourceRevision;
@@ -31,28 +27,16 @@ export async function createTenantContext(env: RuntimeEnv, route: EdgeRoute, cli
         event: (outcome) => logger.debug("edge.resource.cache", { outcome }),
     });
     try {
-        const transport = new InstallationsProviderTransport(
-            env.CMS_HOSTING_PROVIDER_URL,
-            () => lease.token(),
-            fetch,
-            () => lease.refresh(),
+        const transport = sourceTransport(env.CMS_HOSTING_PROVIDER_URL, lease);
+        await transport.verify(route.instanceId);
+        diagnostics.collector.connect(async (entries) => {
+            const result = await transport.telemetry("cms.observability/observability/logs/append", { entries });
+            assertLogAcknowledgement(result, entries.length);
+        });
+        const edge = mountSourceEdge(env, route.origin, logger, cache, transport);
+        const metrics = sourceMetrics((batch) =>
+            transport.telemetry("cms.monitoring/monitoring/metrics.append", batch),
         );
-        const report = await fetchInstallationsProviderReport(transport);
-        if (report.instanceId !== route.instanceId || report.account.id !== route.instanceId) {
-            throw new Error("The Provider report does not match the resolved instance");
-        }
-        const gateway = createEdgeGateway(
-            new ControlProviderClient(transport, logger, installationsControlContract(report)),
-            logger,
-            (contractId, capabilityId) => {
-                if (commandCacheEffect(contractId, capabilityId) !== "neutral") {
-                    cache.purge(commandCacheTags(contractId));
-                }
-            },
-        );
-        await connectEdgeDiagnostics(diagnostics, gateway);
-        const metrics = await connectMetrics(gateway, report, env.CMS_HOSTING_PROVIDER_URL);
-        const edge = createTenantEdge({ env: { ...env, CMS_PUBLIC_URL: route.origin }, gateway, logger, cache });
         return {
             handle: async (request: Request) => {
                 const started = performance.now();

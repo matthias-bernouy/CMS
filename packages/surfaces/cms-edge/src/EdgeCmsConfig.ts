@@ -9,6 +9,7 @@ export type EdgeCmsConfig = {
     resolveActor(request: Request): Promise<GatewayActor>;
     resourceHandler(request: Request, actor: GatewayActor): Promise<Response>;
     sessionCookie?: { readonly secure?: boolean };
+    setupPending?(signal: AbortSignal): Promise<boolean>;
     capabilityGateway?: {
         readonly siteId: string;
         readonly invoker: CapabilityHttpHandlerConfig["invoker"];

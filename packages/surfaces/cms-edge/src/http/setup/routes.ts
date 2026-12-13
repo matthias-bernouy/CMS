@@ -55,29 +55,11 @@ export function mountSetupRoutes(edge: EdgeCms) {
 
 /** One extra Gateway query on a missing home page only; ordinary content keeps its existing call count. */
 export async function setupEntryResponse(edge: EdgeCms, request: Request, response: Response) {
-    if (response.status !== 404 || new URL(request.url).pathname !== `${edge.basePath}/` || !edge.capabilityGateway) {
+    if (response.status !== 404 || new URL(request.url).pathname !== `${edge.basePath}/`) {
         return response;
     }
     try {
-        const result = await edge.capabilityGateway.invoker.invoke({
-            siteId: edge.capabilityGateway.siteId,
-            contractId: "ulvia/cms.installations",
-            capabilityId: "initialization.entry",
-            input: {},
-            actor: { kind: "anonymous" },
-            signal: request.signal,
-            requestContext: readGatewayRequestContext(request),
-        });
-        if (result.kind === "binary") {
-            await result.stream.cancel();
-        }
-        if (
-            result.kind === "success" &&
-            result.output &&
-            typeof result.output === "object" &&
-            "pending" in result.output &&
-            result.output.pending === true
-        ) {
+        if (await (edge.setupPending?.(request.signal) ?? gatewayPending(edge, request))) {
             await response.body?.cancel();
             return new Response(null, {
                 status: 303,
@@ -88,4 +70,29 @@ export async function setupEntryResponse(edge: EdgeCms, request: Request, respon
         /* Older selected installations contracts have no setup entry capability. */
     }
     return response;
+}
+
+async function gatewayPending(edge: EdgeCms, request: Request) {
+    if (!edge.capabilityGateway) {
+        return false;
+    }
+    const result = await edge.capabilityGateway.invoker.invoke({
+        siteId: edge.capabilityGateway.siteId,
+        contractId: "ulvia/cms.installations",
+        capabilityId: "initialization.entry",
+        input: {},
+        actor: { kind: "anonymous" },
+        signal: request.signal,
+        requestContext: readGatewayRequestContext(request),
+    });
+    if (result.kind === "binary") {
+        await result.stream.cancel();
+    }
+    return Boolean(
+        result.kind === "success" &&
+            result.output &&
+            typeof result.output === "object" &&
+            "pending" in result.output &&
+            result.output.pending === true,
+    );
 }

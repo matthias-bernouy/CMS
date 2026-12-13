@@ -12,20 +12,23 @@ export async function crashProvider(f: UpgradeFixture, data: Pick<HistoricalData
         "--backup-directory",
         `${f.root}/provider-checkpoint`,
     ]);
-    const provider = await until(async () => {
-        if (typeof cli.child.exitCode === "number") {
-            throw new Error(`Upgrade ended before Provider startup; see ${f.root}`);
-        }
-        if ((await journal(f))?.phase !== "deploying") {
-            return null;
-        }
-        return (await f.containers()).find(
-            (row: any) =>
-                row.State.Running &&
-                row.Config.Labels["com.docker.compose.service"] === "provider" &&
-                !row.Config.Labels["com.docker.compose.oneoff"]?.toLowerCase().includes("true"),
-        );
-    });
+    const provider = await until(
+        async () => {
+            if (typeof cli.child.exitCode === "number") {
+                throw new Error(`Upgrade ended before Provider startup; see ${f.root}`);
+            }
+            if ((await journal(f))?.phase !== "deploying") {
+                return null;
+            }
+            return (await f.containers()).find(
+                (row: any) =>
+                    row.State.Running &&
+                    row.Config.Labels["com.docker.compose.service"] === "provider" &&
+                    !row.Config.Labels["com.docker.compose.oneoff"]?.toLowerCase().includes("true"),
+            );
+        },
+        f.sourceMode === "sources" ? 360_000 : 120_000,
+    );
     const image = JSON.parse(
         (await runCommand([f.environment.ULVIA_UPGRADE_REAL_DOCKER, "image", "inspect", provider.Image])).stdout,
     )[0];

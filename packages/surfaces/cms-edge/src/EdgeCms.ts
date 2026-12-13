@@ -10,6 +10,7 @@ export default class EdgeCms {
     readonly sessionCookie;
     readonly clientHandler;
     readonly capabilityGateway;
+    readonly setupPending;
     readonly capabilityHandler;
     readonly mutationHandler;
     readonly queryHandler;
@@ -22,6 +23,7 @@ export default class EdgeCms {
         this.sessionCookie = config.sessionCookie;
         this.clientHandler = config.clientHandler;
         this.capabilityGateway = config.capabilityGateway;
+        this.setupPending = config.setupPending;
         this.capabilityHandler = config.capabilityHandler;
         this.mutationHandler = config.mutationHandler;
         this.queryHandler = config.queryHandler;

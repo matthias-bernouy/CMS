@@ -87,3 +87,18 @@ export async function connectMetrics(
             }),
     );
 }
+
+export function sourceMetrics(append: (input: unknown) => Promise<unknown>) {
+    return runWithoutRequestContext(
+        () =>
+            new MetricCollector({
+                process: processSample,
+                send: async (batch) => {
+                    const result = await append(batch);
+                    if (!result || typeof result !== "object" || !("accepted" in result) || result.accepted !== true) {
+                        throw new Error("Metric batch was not acknowledged");
+                    }
+                },
+            }),
+    );
+}

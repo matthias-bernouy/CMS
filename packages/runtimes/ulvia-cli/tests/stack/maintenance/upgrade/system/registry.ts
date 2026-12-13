@@ -6,7 +6,7 @@ import { writeSdkContractFixture } from "./legacyAuthoringFixture";
 
 export const hash = (value: string) => createHash("sha256").update(value).digest("hex");
 
-/** Publish actual immutable bytes with the candidate CLI into the historical Registry. */
+/** Publish actual immutable bytes with the predecessor CLI into the historical Registry. */
 export async function publishRegistryFixture(f: UpgradeFixture, token: string) {
     const bridge = Bun.serve({
         hostname: "127.0.0.1",
@@ -32,13 +32,13 @@ export async function publishRegistryFixture(f: UpgradeFixture, token: string) {
     });
     try {
         const source = await writeSdkContractFixture(join(f.root, "cms.secrets"), "ulvia/cms.secrets");
-        expect(await f.run("new", ["release", source])).toBe(0);
-        expect(await f.run("new", ["repository", "login", bridge.url.origin], { ULVIA_REPOSITORY_TOKEN: token })).toBe(
+        expect(await f.run("old", ["release", source])).toBe(0);
+        expect(await f.run("old", ["repository", "login", bridge.url.origin], { ULVIA_REPOSITORY_TOKEN: token })).toBe(
             0,
         );
-        expect(await f.run("new", ["namespace", "claim", "ulvia"], { ULVIA_REPOSITORY_TOKEN: token })).toBe(0);
-        expect(await f.run("new", ["push", "ulvia/cms.secrets@1.1.0"], { ULVIA_REPOSITORY_TOKEN: token })).toBe(0);
-        expect(await f.run("new", ["repository", "logout"])).toBe(0);
+        expect(await f.run("old", ["namespace", "claim", "ulvia"], { ULVIA_REPOSITORY_TOKEN: token })).toBe(0);
+        expect(await f.run("old", ["push", "ulvia/cms.secrets@1.1.0"], { ULVIA_REPOSITORY_TOKEN: token })).toBe(0);
+        expect(await f.run("old", ["repository", "logout"])).toBe(0);
     } finally {
         bridge.stop(true);
     }
