@@ -42,6 +42,30 @@ Each executable gate requires focused tests and review. Final acceptance also
 requires full verification and native upgrade/recovery journeys for the changed
 candidate. Earlier integration evidence does not validate this new implementation.
 
+## Catalogue epoch migration review — 13 December 2026
+
+- The offline predecessor compatibility review explicitly accounts for replacing
+  catalogue kinds with `source`, renaming search filters/results to `sourceId` and
+  `sourceIds`, and reducing the full category list from five entries to four.
+  This comparison-only conversion is restricted to Repository, Installations and
+  Authoring. It exposes no predecessor reader or public API alias.
+- The recipe still checks surviving routes, declared retirements and all other
+  schema constraints. Focused controls reject unknown catalogue kinds, additional
+  required inputs and narrowed search filters. Failure diagnostics include at most
+  eight incompatible schema paths.
+- Eleven tests passed with 249 assertions, including real Mongo migration and
+  reopening of five isolated demo states, known predecessor system recipes,
+  selection-change refusal, missing ancestor refusal, workflow-use refusal,
+  selected collection exports and immutable archive preservation. The runtime
+  metadata control now verifies the actual native bootstrap artifact and its
+  Source pins separately from the aggregate host's remaining private API witnesses.
+- All ten static checks passed. The changes add no network or persistence operation;
+  they run only during explicit offline migration planning, not live invocation.
+- These fixtures still exercise the aggregate instance migration. Their preserved
+  receipt-shaped business witnesses do not prove execution/replay of real durable
+  command receipts through the future independent Source runtime. Native host
+  cutover and the exact candidate's full cluster upgrade proof remain required.
+
 ## Initial evidence
 
 - `bun install --frozen-lockfile`: passed without dependency changes.

@@ -1,8 +1,8 @@
 import type { CapabilityDefinition } from "@bernouy/ulvia-sources/language";
 
-/** Reviewed epoch conversion: the new kind is opt-in; all prior fields/bindings retain their shapes. */
+/** Offline epoch review only: expand the unified catalogue kind to its two predecessor kinds. */
 export function priorSourceKinds(capabilities: readonly CapabilityDefinition[]): readonly CapabilityDefinition[] {
-    const known = new Set(["source", "collection", "bloc", "contract", "provider-manifest", "workflow"]);
+    const known = new Set(["source", "collection", "bloc", "workflow"]);
     function walk(value: unknown): unknown {
         if (Array.isArray(value)) {
             return value.map(walk);
@@ -14,9 +14,9 @@ export function priorSourceKinds(capabilities: readonly CapabilityDefinition[]):
                     key === "enum" &&
                     Array.isArray(entry) &&
                     entry.includes("source") &&
-                    entry.includes("collection") &&
+                    entry.length > 1 &&
                     entry.every((kind) => typeof kind === "string" && known.has(kind))
-                        ? entry.filter((kind) => kind !== "source")
+                        ? entry.flatMap((kind) => (kind === "source" ? ["contract", "provider-manifest"] : [kind]))
                         : walk(entry),
                 ]),
             );

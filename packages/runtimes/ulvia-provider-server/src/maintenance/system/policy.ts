@@ -1,5 +1,6 @@
 import { readRetainedContracts } from "@bernouy/ulvia-provider/build";
 import { priorSourceKinds } from "./sourceKinds";
+import { priorSearchFields } from "./searchFields";
 import { compareContractReleases } from "@bernouy/ulvia-sources/language/compatibility";
 import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { resolveContract } from "@bernouy/ulvia-sources/language";
@@ -93,18 +94,24 @@ export async function assertSystemMigrationSemantics(
         }
         const { extends: _beforeParent, ...before } = previous.release;
         const { extends: _afterParent, ...next } = target.release;
-        if (
-            !compareContractReleases(
-                { ...before, capabilities: kept },
-                {
-                    ...next,
-                    capabilities: ["ulvia/repository", "ulvia/cms.installations"].includes(pin.contractId)
-                        ? priorSourceKinds(after)
-                        : after,
-                },
-            ).consumerCompatible
-        ) {
-            throw new Error(`SYSTEM_MIGRATION_DOMAIN_CHANGED:${pin.contractId}`);
+        const comparison = compareContractReleases(
+            { ...before, capabilities: kept },
+            {
+                ...next,
+                capabilities: ["ulvia/repository", "ulvia/cms.installations", "ulvia/cms.authoring"].includes(
+                    pin.contractId,
+                )
+                    ? priorSearchFields(priorSourceKinds(after))
+                    : after,
+            },
+        );
+        if (!comparison.consumerCompatible) {
+            const paths = comparison.issues
+                .filter(({ requiredBump }) => requiredBump === "major")
+                .slice(0, 8)
+                .map(({ path, code }) => path ?? code)
+                .join(",");
+            throw new Error(`SYSTEM_MIGRATION_DOMAIN_CHANGED:${pin.contractId}:${paths}`);
         }
     }
 }

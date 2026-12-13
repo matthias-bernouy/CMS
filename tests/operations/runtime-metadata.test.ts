@@ -6,9 +6,8 @@ import { dirname, join, resolve } from "node:path";
 import {
     compileOfficialFeatures,
     compileOfficialManifest,
-    compileOfficialSources,
+    compileOfficialSourceArtifact,
 } from "@bernouy/ulvia-provider/build";
-import { createSourceImplementationArtifact } from "@bernouy/ulvia-sdk/build";
 import { InMemoryReleaseCatalogue, publishContractSet } from "@bernouy/repository/contracts/catalogue";
 import { writeExecutionSupport } from "../../infra/execution-support";
 
@@ -35,7 +34,7 @@ test("runtime metadata is reproducible from SDK sources in an empty output tree 
     const catalogue = new InMemoryReleaseCatalogue();
     await publishContractSet(catalogue, compiled.contracts);
     const provider = await compileOfficialManifest(catalogue, compiled);
-    const runtimeArtifact = await createSourceImplementationArtifact(compiled, await compileOfficialSources());
+    const runtimeArtifact = await compileOfficialSourceArtifact();
     const routingContract = compiled.contracts.find(({ release }) => release.contractId === "ulvia/provider.routing")!;
     for (const [path, value] of [
         ["execution-host.json", provider.canonicalJson],
@@ -61,11 +60,15 @@ test("runtime metadata is reproducible from SDK sources in an empty output tree 
         expect(runtime).toEqual(runtimeArtifact);
         expect(support.buildVersion).toBe("test-build");
         for (const pin of runtime.implementations) {
-            expect(support.releases).toContainEqual({
-                contractId: pin.sourceId,
+            expect(support.sources).toContainEqual({
+                sourceId: pin.sourceId,
                 version: pin.version,
-                digest: pin.apiDigest,
+                digest: pin.sourceDigest,
             });
+            expect(Object.hasOwn(pin, "apiDigest")).toBe(false);
+        }
+        for (const { contractId, version, digest } of compiled.implementations) {
+            expect(support.releases).toContainEqual({ contractId, version, digest });
         }
         const routing = JSON.parse(bytes[3]!.toString());
         expect(routing.canonicalJson).toBe(routingContract.canonicalJson);
