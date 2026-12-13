@@ -105,16 +105,22 @@ export class DefaultProviderCapabilityDispatcher implements ProviderCapabilityRe
     }
 
     seal(contracts: readonly ResolvedContract[]): void {
+        this.sealCapabilities(
+            contracts.flatMap((contract) =>
+                contract.capabilities.map(({ definition }) => ({
+                    apiId: contract.release.contractId,
+                    capabilityId: definition.id,
+                })),
+            ),
+        );
+    }
+
+    /** Seal native execution coverage without requiring a second admitted publication model. */
+    sealCapabilities(capabilities: readonly Readonly<{ apiId: string; capabilityId: string }>[]): void {
         if (this.#sealed) {
             throw new Error("The Provider capability registry is already sealed.");
         }
-        const declared = new Set(
-            contracts.flatMap((contract) =>
-                contract.capabilities.map(({ definition }) =>
-                    capabilityKey(contract.release.contractId, definition.id),
-                ),
-            ),
-        );
+        const declared = new Set(capabilities.map(({ apiId, capabilityId }) => capabilityKey(apiId, capabilityId)));
         const missing = [...declared].filter((key) => !this.#handlers.has(key));
         const unexpected = [...this.#handlers.keys()].filter((key) => !declared.has(key));
         if (missing.length || unexpected.length) {

@@ -1,6 +1,4 @@
 import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
-import { verifyStoredSourceReleaseJson } from "@bernouy/ulvia-sources";
-import type { AdmittedSourceRelease } from "@bernouy/ulvia-sources";
 import {
     sourceExecutionProjection,
     verifySourceReferences,
@@ -11,45 +9,25 @@ import {
 import type { ContractImplementation, CompiledImplementations } from "ulvia-sdk/interfaces/providers";
 import { captureImplementations } from "ulvia-sdk/compiler/implementations/capture";
 import { linkImplementations } from "ulvia-sdk/compiler/implementations/link";
-import { parseSourceArtifact } from "./protocol";
+import { readSourceArtifact } from "./read";
 
-/** Attach captured executors without compiling Zod schemas or reading source documents. */
-export async function loadSourceBuild<Dependencies>(
+/** Temporary aggregate-host adapter. Native loadSource uses readSourceArtifact and linkSource directly. */
+async function loadProjectedSourceBuild<Dependencies>(
     implementations: readonly ContractImplementation<Dependencies>[],
     value: unknown,
 ) {
     const captured = captureImplementations(implementations);
-    const artifact = parseSourceArtifact(value);
-    const sources: AdmittedSourceRelease[] = [];
-    const coordinates = new Set<string>();
-    const reader = {
-        get: async (id: string, version: string) =>
-            sources.find(({ release }) => release.sourceId === id && release.version === version) ?? null,
-    };
-    for (const metadata of artifact.sources) {
-        const source = await verifyStoredSourceReleaseJson(metadata.canonicalJson, metadata.digest, reader);
-        const key = `${source.release.sourceId}@${source.release.version}`;
-        if (coordinates.has(key)) {
-            throw new TypeError("Duplicate runtime source coordinate");
-        }
-        coordinates.add(key);
-        sources.push(source);
-    }
+    const { artifact, sources } = await readSourceArtifact(value);
     const build = await linkImplementations(
         captured,
         await Promise.all(sources.map(async (source) => (await sourceExecutionProjection(source)).api)),
     );
     const claims = await Promise.all(
-        artifact.implementations.map(async ({ sourceId: contractId, sourceDigest, apiDigest: digest, ...claim }) => {
+        artifact.implementations.map(async ({ sourceId: contractId, sourceDigest, ...claim }) => {
             const source = sources.find(
                 ({ release }) => release.sourceId === contractId && release.version === claim.version,
             );
-            if (
-                !source ||
-                !source.release.connection ||
-                source.digest !== sourceDigest ||
-                (await sourceExecutionProjection(source)).api.digest !== digest
-            ) {
+            if (!source || !source.release.connection || source.digest !== sourceDigest) {
                 throw new TypeError("Source runtime claims do not match exact verified declarations");
             }
             const required = normalizeSourceRequirements(claim.requires);
@@ -70,6 +48,7 @@ export async function loadSourceBuild<Dependencies>(
             }
             await verifySourceReferences(source, sources);
             const { requires, delegation, ...identity } = claim;
+            const digest = (await sourceExecutionProjection(source)).api.digest;
             return {
                 ...identity,
                 contractId,
@@ -90,5 +69,5 @@ export async function loadSourceImplementations<Dependencies>(
     implementations: readonly ContractImplementation<Dependencies>[],
     value: unknown,
 ): Promise<CompiledImplementations<Dependencies>> {
-    return (await loadSourceBuild(implementations, value)).build;
+    return (await loadProjectedSourceBuild(implementations, value)).build;
 }

@@ -1,6 +1,6 @@
 import { sourceBuild } from "../plan";
-import { createImplementationHandler } from "ulvia-sdk/provider/receiver";
-import { compileProviderRoutes } from "@bernouy/cms-gateway/provider/server";
+import { createCapabilityImplementationHandler } from "ulvia-sdk/provider/receiver";
+import { compileSourceReceiverRoutes } from "@bernouy/cms-gateway/source/http";
 import {
     prepareSourceInvocationVerifier,
     sourceInvocationIsCurrent,
@@ -36,7 +36,7 @@ export async function createSource<Dependencies>(
     );
     const now = options.nowSeconds ?? (() => Math.floor(Date.now() / 1000));
     const requests = new WeakMap<Request, SourceInvocationTarget>();
-    const routes = compileProviderRoutes(execution.implementedContracts);
+    const routes = compileSourceReceiverRoutes(execution.view);
     const assertDispatch = (context: ProviderCapabilityInvocationContext) => {
         const target = context.http?.transportRequest ? requests.get(context.http.transportRequest) : undefined;
         if (!target || !sourceInvocationIsCurrent(target.claims, now())) {
@@ -55,8 +55,8 @@ export async function createSource<Dependencies>(
         }
         throw new SourceInvocationRefused();
     };
-    const fetch = createImplementationHandler(
-        execution,
+    const fetch = createCapabilityImplementationHandler(
+        { plan: execution.plan, routes },
         options.scope.authorityId,
         dependencies,
         {

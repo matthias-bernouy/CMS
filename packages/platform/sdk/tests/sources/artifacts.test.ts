@@ -116,6 +116,7 @@ test("Source artifact loading rejects corrupt metadata and unsupported code befo
         { ...artifact, sources: [...artifact.sources, artifact.sources[0]] },
         { ...artifact, sources: [{ ...artifact.sources[0], digest: `sha256:${"a".repeat(64)}` }] },
         { ...artifact, implementations: [{ ...artifact.implementations[0], version: "9.0.0" }] },
+        { ...artifact, implementations: [{ ...artifact.implementations[0], apiDigest: built.source.digest }] },
     ]) {
         await expect(loadSource(binding, invalid)).rejects.toThrow();
     }
@@ -159,5 +160,5 @@ test("standalone Source loading rejects extra declared authority absent from its
     const digest = await sha256Digest(new TextEncoder().encode(canonicalJson));
     Object.assign(metadata, { canonicalJson, digest });
     Object.assign(artifact.implementations[0]!, { sourceDigest: digest });
-    await expect(loadSource(binding, artifact)).rejects.toThrow("differs from code-owned policy");
+    await expect(loadSource(binding, artifact)).rejects.toThrow("dependency policy differs from captured code");
 });

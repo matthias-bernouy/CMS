@@ -1,14 +1,51 @@
-import { createProviderHandler, DefaultProviderCapabilityDispatcher } from "@bernouy/cms-gateway/provider/server";
+import {
+    compileProviderRoutes,
+    createProviderContractRelay,
+    DefaultProviderCapabilityDispatcher,
+} from "@bernouy/cms-gateway/provider/server";
 import type { ProviderCapabilityInvocationContext } from "@bernouy/cms-gateway/provider/server";
+import type { ProviderRoute } from "@bernouy/cms-gateway/provider/server";
 import type { SourceSchemaSeal } from "@bernouy/cms-gateway/provider/server";
 import type { ProviderInvocationClaims } from "@bernouy/cms-gateway/protocol";
 import type { CompiledImplementations } from "ulvia-sdk/interfaces/providers";
 import type { ProviderRuntimeOptions, StoredOperationAuthorization } from "ulvia-sdk/interfaces/runtime";
-import { registerProviderHandlers } from "ulvia-sdk/provider/register";
+import { registerCapabilityPlans } from "ulvia-sdk/provider/register";
+import { providerPlan } from "ulvia-sdk/compiler/plan";
+import type { RuntimeCapabilityPlan } from "ulvia-sdk/compiler/plan";
+import { NOOP_LOGGER } from "@bernouy/logging";
+
+interface CapabilityReceiverBuild<Dependencies> {
+    readonly plan: readonly RuntimeCapabilityPlan<Dependencies>[];
+    readonly routes: readonly ProviderRoute[];
+}
 
 /** Reuses the Gateway receiver; hosts supply credentials, authorization and listening. */
 export function createImplementationHandler<Dependencies>(
     build: CompiledImplementations<Dependencies>,
+    providerId: string,
+    dependencies: Dependencies,
+    options: ProviderRuntimeOptions,
+    assertDispatch?: (context: ProviderCapabilityInvocationContext) => void,
+    sealSourceSchema?: SourceSchemaSeal,
+    authorizeStoredOperation?: StoredOperationAuthorization,
+): (request: Request) => Promise<Response> {
+    return createCapabilityImplementationHandler(
+        {
+            plan: providerPlan(build),
+            routes: compileProviderRoutes(build.implementedContracts),
+        },
+        providerId,
+        dependencies,
+        options,
+        assertDispatch,
+        sealSourceSchema,
+        authorizeStoredOperation,
+    );
+}
+
+/** Shared execution engine; native Sources supply their actual capability plans and exact routes. */
+export function createCapabilityImplementationHandler<Dependencies>(
+    build: CapabilityReceiverBuild<Dependencies>,
     providerId: string,
     dependencies: Dependencies,
     options: ProviderRuntimeOptions,
@@ -21,9 +58,7 @@ export function createImplementationHandler<Dependencies>(
         throw new TypeError("Provider scope and explicit authorization policy are required");
     }
     if (
-        build.implementedContracts.some(({ capabilities }) =>
-            capabilities.some(({ definition }) => definition.schemaResolver),
-        ) &&
+        build.plan.some(({ capability }) => capability.schemaResolver) &&
         !options.schemaVersions &&
         !sealSourceSchema
     ) {
@@ -42,26 +77,23 @@ export function createImplementationHandler<Dependencies>(
     const runtimeOptions = Object.freeze({ ...options, scope });
     const { authenticate, authorize, logger } = runtimeOptions;
     const dispatcher = new DefaultProviderCapabilityDispatcher();
-    registerProviderHandlers(
-        build,
+    registerCapabilityPlans(
+        build.plan,
+        build.routes,
         dispatcher,
         dependencies,
         {
             ...runtimeOptions,
             providerId: providerId,
-            implementations: build.implementations,
         },
         claimsFor,
         authorizeStoredOperation,
     );
-    const fetch = createProviderHandler({
-        contracts: build.implementedContracts,
-        dispatcher,
-        ...(logger ? { logger } : {}),
-        authorize,
-        schemaVersions: runtimeOptions.schemaVersions,
-        ...(sealSourceSchema ? { sealSourceSchema } : {}),
-        authenticate: async (request) => {
+    dispatcher.sealCapabilities(
+        build.plan.map(({ contractId: apiId, capability }) => ({ apiId, capabilityId: capability.id })),
+    );
+    return async (request) => {
+        const verified = await (async () => {
             try {
                 const verified = await authenticate(request);
                 if (
@@ -77,7 +109,20 @@ export function createImplementationHandler<Dependencies>(
             } catch {
                 return null;
             }
-        },
-    });
-    return fetch;
+        })();
+        if (!verified) {
+            return new Response(null, { status: 401, headers: { "cache-control": "no-store" } });
+        }
+        const relay = createProviderContractRelay(
+            build.routes,
+            dispatcher,
+            verified,
+            logger ?? NOOP_LOGGER,
+            (claims) => authorize(claims, request),
+            undefined,
+            runtimeOptions.schemaVersions,
+            sealSourceSchema,
+        );
+        return (await relay(request, verified.claims)) ?? new Response(null, { status: 404 });
+    };
 }

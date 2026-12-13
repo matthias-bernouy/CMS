@@ -53,8 +53,10 @@ test("native operation enqueue preserves provenance and rechecks authority after
                 ...f.options,
                 authorizeRecoveredOperation: async () => true,
                 operations: {
-                    register: () => {
+                    register: (registration) => {
                         registrations++;
+                        expect(registration.versions).toHaveLength(1);
+                        expect(registration.versions[0]!.digest).toBe(build.source.digest);
                     },
                     enqueue: async (invocation) => {
                         enqueues++;

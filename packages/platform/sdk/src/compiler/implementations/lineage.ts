@@ -1,5 +1,5 @@
 import type { CapabilitySource } from "ulvia-sdk/interfaces/capabilities";
-import type { ResolvedContract } from "@bernouy/ulvia-sources/language";
+import type { ResolvedContract, CapabilityApi } from "@bernouy/ulvia-sources/language";
 import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import type { FeatureDefinition } from "ulvia-sdk/interfaces/features";
 import { ownCapabilities } from "ulvia-sdk/compiler/contracts/capabilitySources";
@@ -43,12 +43,25 @@ export function assertSourceLineage(
     lineage: ReturnType<typeof captureLineage>["lineage"],
     view: ResolvedContract,
 ): void {
-    if (lineage.length !== view.lineage.length) {
+    assertCapturedLineage(
+        lineage,
+        view.lineage.map(({ release }) => release),
+        (release) => release.contractId,
+    );
+}
+
+/** Match captured code coverage against native or retained metadata without inventing another release. */
+export function assertCapturedLineage<Release extends Pick<CapabilityApi, "version" | "capabilities" | "events">>(
+    lineage: ReturnType<typeof captureLineage>["lineage"],
+    releases: readonly Release[],
+    identity: (release: Release) => string,
+): void {
+    if (lineage.length !== releases.length) {
         throw new SdkDefinitionError("Implementation lineage differs from its build artifact");
     }
-    for (const [index, { release }] of view.lineage.entries()) {
+    for (const [index, release] of releases.entries()) {
         const source = lineage[index]!;
-        if (source.contractId !== release.contractId || source.version !== release.version) {
+        if (source.contractId !== identity(release) || source.version !== release.version) {
             throw new SdkDefinitionError("Implementation lineage differs from its build artifact");
         }
         if (

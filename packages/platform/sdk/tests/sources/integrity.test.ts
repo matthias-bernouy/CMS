@@ -1,7 +1,8 @@
 import { sourceRuntimeFixture } from "./runtime/fixture";
 import { expect, spyOn, test } from "bun:test";
-import { compileSourceDescriptions, createSourceImplementationArtifact } from "@bernouy/ulvia-sdk/build";
-import { createSource } from "@bernouy/ulvia-sdk/runtime";
+import { compileSourceDescriptions, createSourceArtifact } from "@bernouy/ulvia-sdk/build";
+import { createSource, loadSource } from "@bernouy/ulvia-sdk/runtime";
+import { implementSource } from "@bernouy/ulvia-sdk";
 import { sourceBuild } from "../../src/sources/plan";
 import { sourceExecutionProjection } from "@bernouy/ulvia-sources/execution";
 import { compileNotes, notesSource } from "./support";
@@ -48,7 +49,9 @@ test("source descriptions publish connection and API as one canonical release wi
     expect(build.source.release.kind).toBe("source");
     const execution = sourceBuild(build);
     expect(Object.hasOwn(execution, "manifest")).toBe(false);
-    expect(execution.implementations[0]?.digest).toBe((await sourceExecutionProjection(build.source)).api.digest);
+    expect(execution.view.digest).toBe(build.source.digest);
+    expect(execution.claim.sourceDigest).toBe(build.source.digest);
+    expect(Object.hasOwn(execution, "contracts")).toBe(false);
     expect(() => sourceBuild({ ...build })).toThrow("code-owned build");
     expect(build.source.release.hostname).toBe("notes.example.cluster");
     expect((await sourceExecutionProjection(build.source)).api.release.capabilities).toHaveLength(2);
@@ -69,20 +72,49 @@ test("a source-only connection change changes its digest without changing its AP
     );
 });
 
-test("runtime artifact creation captures caller arrays and code claims before asynchronous verification", async () => {
+test("native runtime artifacts retain immutable Source support without a separate API digest", async () => {
     const build = await compileNotes();
     const execution = sourceBuild(build);
-    const sources = [build.source];
-    const claim = execution.implementations[0]!;
-    const pending = createSourceImplementationArtifact(execution, sources);
-    sources.length = 0;
-    expect(Reflect.set(claim, "version", "9.0.0")).toBe(true);
+    const pending = createSourceArtifact(build);
+    expect(Reflect.set(execution.claim, "version", "9.0.0")).toBe(false);
+    const artifact = await pending;
+    expect(artifact.sources).toHaveLength(1);
+    expect(artifact.implementations[0]?.version).toBe("1.0.0");
+    expect(artifact.implementations[0]?.sourceDigest).toBe(build.source.digest);
+    expect(Object.hasOwn(artifact.implementations[0]!, "apiDigest")).toBe(false);
+    expect(Reflect.set(artifact.implementations[0]!, "version", "9.0.0")).toBe(false);
+});
+
+test("native compilation, loading and mounting hash only Source metadata, without synthetic publications", async () => {
+    const digest = spyOn(crypto.subtle, "digest");
     try {
-        const artifact = await pending;
-        expect(artifact.sources).toHaveLength(1);
-        expect(artifact.implementations[0]?.version).toBe("1.0.0");
-        expect(artifact.implementations[0]?.sourceDigest).toBe(build.source.digest);
+        const build = await compileNotes();
+        expect(digest).toHaveBeenCalledTimes(1);
+        digest.mockClear();
+        const artifact = await createSourceArtifact(build);
+        expect(digest).not.toHaveBeenCalled();
+        const loaded = await loadSource(implementSource(notesSource()), artifact);
+        expect(digest).toHaveBeenCalledTimes(1);
+        const fixture = await sourceRuntimeFixture(loaded, "native-source-plan-secret-with-adequate-length");
+        digest.mockClear();
+        let executed = 0;
+        await createSource(
+            loaded,
+            {
+                notes: {
+                    read: () => {
+                        executed++;
+                        return "ready";
+                    },
+                    write: () => {},
+                },
+            },
+            fixture.options,
+        );
+        expect(digest).not.toHaveBeenCalled();
+        expect(executed).toBe(0);
+        expect(fixture.reads).toEqual({ full: 0, metadata: 0 });
     } finally {
-        Reflect.set(claim, "version", "1.0.0");
+        digest.mockRestore();
     }
 });

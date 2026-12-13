@@ -2,8 +2,8 @@ import type { GatewayRoute } from "@bernouy/cms-gateway";
 import type { CompiledProvider } from "@bernouy/ulvia-sdk";
 
 /** An explicit test-only approved selection and fresh observation. */
-export function observedRoute<Dependencies>(
-    build: CompiledProvider<Dependencies>,
+export function observedRoute(
+    build: Pick<CompiledProvider<unknown>, "contracts" | "implementedContracts" | "manifest">,
     origin: string,
     SITE: string,
     INSTANCE: string,

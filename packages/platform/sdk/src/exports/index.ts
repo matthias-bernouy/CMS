@@ -99,6 +99,7 @@ export type { WorkflowManifest, WorkflowDefinition, WorkflowStep, WorkflowExpres
 export { defineSource, implementSource } from "ulvia-sdk/sources/definition";
 export type {
     SourceDefinition,
+    SourceConnectionDefinition,
     SourceServices,
     SourceImplementation,
     SourceHandlers,

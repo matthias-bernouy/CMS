@@ -28,7 +28,7 @@ production deployment are separate operations requiring the exact release proof.
 | 1 | Model and migration constraints | Reviewed |
 | 2 | Official inventory and version constraints | Reviewed; production inventory remains a deployment preflight |
 | 3 | Consolidate Platform language/execution engines in Sources | Validated; native model removal continues in step 4 |
-| 4 | Source-native SDK and execution without mandatory projections | Native admission, compilation, standalone loading, receiver and generic Gateway validated; private receiver engine and normal host conversion pending |
+| 4 | Source-native SDK and execution without mandatory projections | Native standalone plans/artifacts/receiver and generic Gateway validated; aggregate authoring/runtime conversion pending |
 | 5 | Source-only public APIs and current storage | Native authoring, public catalogue, installation/selection stores validated; normal instance wiring and predecessor archive pending |
 | 6 | Stable namespace/Source DNS and external origins | Existing implementation; review in final model |
 | 7 | Explicit known-installation migration, including collection draft exports | Pending updated recipe |
@@ -1125,3 +1125,39 @@ not its labels. Its acceptance must preserve these distinctions:
 - Production report/control/pairing and normal runtime mounting remain open, along
   with explicit predecessor migration, independent runtime/build/publication and
   mTLS. This client and these local journeys do not establish full cluster cutover.
+
+### Direct native SDK execution plans (2026-12-13)
+
+- Standalone compilation links captured code directly to `ResolvedSource` and
+  complete exact native ancestry. It checks code identity, coverage, events,
+  behavior, dependencies and delegation without admitting a synthetic Contract
+  release or Provider manifest. The authored connection type now derives from
+  `SourceConnection`, independently of `ProviderDefinition`.
+- Standalone artifacts carry exact Source pins, without a second `apiDigest`.
+  Readers reject that removed field. Native loading verifies all Source metadata
+  in ancestor order, matches exact captured support and policy, and does not compile
+  Zod or inspect authored assets. The generated aggregate artifact uses the same
+  Source-only claim shape; its temporary explicit adapter derives private execution
+  witnesses. Normal aggregate mounting remains unconverted.
+- Shared registration/receiver code now accepts capability plans and admitted
+  native routes directly. Native inherited aliases retain their exact versions and
+  declaring owners; operation registrations carry native Source digests. Existing
+  v1 execution/receipt labels remain unchanged. The shared executor still has
+  predecessor type names internally; removing synthetic publications does not
+  assert that all retained aggregate APIs or serialized labels have been removed.
+- Focused evidence verifies three inheritance levels through loading and signed
+  execution, wrong code identities before any hashing/service projection, route
+  overlap refusal, immutable support claims and unchanged durable authorization
+  fences. A plain two-capability Source performs one metadata hash when compiling,
+  zero when creating its artifact, one when loading, and zero when mounting;
+  mounting performs no installation IO or business execution.
+- The first broad run correctly refused stale generated artifacts retaining
+  `apiDigest`; bootstrap regeneration is required for this code change. A later
+  broad run had only a new test's outdated error wording, corrected to the actual
+  earlier admission refusal. Final regenerated acceptance is recorded below.
+- Final regenerated acceptance passes 1,069 tests, zero failures and 21,974
+  assertions across 333 files, including real Mongo and signed HTTP journeys.
+  One existing opt-in authoring browser journey is skipped. All ten static checks
+  pass. Shared registration/registry files remain cohesive at 161/172 lines; no
+  new file crosses the 180-line review threshold. This does not replace full
+  candidate-image upgrade, recovery, rollback or mTLS acceptance.

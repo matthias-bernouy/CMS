@@ -8,7 +8,6 @@ export interface SourceImplementationArtifact {
         readonly sourceId: string;
         readonly version: string;
         readonly sourceDigest: string;
-        readonly apiDigest: string;
         readonly requires: readonly SourceRequirement[];
         readonly delegation?: SourceDelegationPolicy;
     }[];

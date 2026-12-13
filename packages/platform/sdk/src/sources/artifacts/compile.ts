@@ -47,7 +47,6 @@ export async function createSourceImplementationArtifact<Dependencies>(
                     ...claims,
                     sourceId,
                     sourceDigest: source.digest,
-                    apiDigest,
                     requires: requires.map(({ contractId: sourceId, ...entry }) => ({ ...entry, sourceId })),
                     ...(delegation ? { delegation: sourceDelegationFromExecution(delegation) } : {}),
                 };
@@ -96,5 +95,13 @@ export function createSourceArtifact<Dependencies>(
     for (const source of inventory.values()) {
         visit(source);
     }
-    return createSourceImplementationArtifact(execution, ordered);
+    return Promise.resolve(
+        deepFreeze(
+            parseSourceArtifact({
+                kind: "ulvia-sdk-source-runtime/v1",
+                sources: ordered.map(({ canonicalJson, digest }) => ({ canonicalJson, digest })),
+                implementations: [execution.claim],
+            }),
+        ),
+    );
 }

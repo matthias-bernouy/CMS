@@ -31,13 +31,10 @@ export function parseSourceArtifact(value: unknown): SourceImplementationArtifac
             typeof claim !== "object" ||
             Array.isArray(claim) ||
             Object.keys(claim).some(
-                (key) => !["sourceId", "version", "sourceDigest", "apiDigest", "requires", "delegation"].includes(key),
+                (key) => !["sourceId", "version", "sourceDigest", "requires", "delegation"].includes(key),
             ) ||
-            [claim.sourceId, claim.version, claim.sourceDigest, claim.apiDigest].some(
-                (value) => typeof value !== "string",
-            ) ||
-            !/^sha256:[a-f0-9]{64}$/u.test(claim.sourceDigest) ||
-            !/^sha256:[a-f0-9]{64}$/u.test(claim.apiDigest)
+            [claim.sourceId, claim.version, claim.sourceDigest].some((value) => typeof value !== "string") ||
+            !/^sha256:[a-f0-9]{64}$/u.test(claim.sourceDigest)
         ) {
             throw new TypeError("Invalid native Source runtime claim");
         }

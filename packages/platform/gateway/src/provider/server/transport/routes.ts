@@ -72,7 +72,7 @@ export function compileProviderRoutes(releases: readonly ResolvedContract[]): re
     return Object.freeze(routes);
 }
 
-function compileRoute(
+export function compileRoute(
     contractId: string,
     contractVersion: string,
     capability: HttpBoundCapability,

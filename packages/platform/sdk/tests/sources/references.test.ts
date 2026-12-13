@@ -122,7 +122,7 @@ test("Source compilation rejects unknown delegation origins and mismatched code-
                 delegation: { sources: ["*"], allow: [{ contractId: "*", capabilityId: "*", effect: "query" }] },
             },
         }),
-    ).rejects.toThrow("disagrees with its code-owned implementation");
+    ).rejects.toThrow("delegation policy differs from captured code");
 });
 
 test("description compilation deduplicates identical coordinates and refuses conflicting connection policy", async () => {

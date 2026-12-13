@@ -29,6 +29,15 @@ Typed authoring and Provider assembly SDK. Depend only on Platform and Foundatio
 - `./runtime` reuses the Gateway receiver. Hosts own authentication, explicit
   authorization, trusted site/instance scope, credentials, quotas and listeners.
 - Native `createSource` is asynchronous and accepts only Source invocation claims.
+  Standalone `compileSource`, `createSourceArtifact`, `loadSource` and `createSource`
+  link verified native Sources directly. They must not admit synthetic Contract or
+  Provider publications. Shipped `ulvia-sdk-source-runtime/v1` claims retain only
+  the exact `sourceDigest`; reject the removed `apiDigest` field without an alias.
+  Match captured implementation identity and complete ancestry/policy before
+  projecting services. Native operation registrations use Source digests. Shared
+  executor contexts retain reviewed v1 durable labels; do not rekey receipts.
+  `loadSourceImplementations` is the explicit temporary aggregate-host projection
+  adapter; the standalone loader must never route through it.
   Supply explicit CMS instance/site, remote runtime/account, stable authority and
   current installation/body and authority-metadata readers. Snapshot host callbacks
   and adapter methods before asynchronous mounting. Native signed scope and binding

@@ -5,7 +5,8 @@ import type {
     AdmittedSourceRelease,
 } from "@bernouy/ulvia-sources";
 import type { FeatureDefinition, FeatureServices } from "ulvia-sdk/interfaces/features";
-import type { ContractImplementation, ProviderDefinition, HandlerFactories } from "ulvia-sdk/interfaces/providers";
+import type { ContractImplementation, HandlerFactories } from "ulvia-sdk/interfaces/providers";
+import type { z } from "zod";
 import type { ContractHandlers } from "ulvia-sdk/interfaces/handlers";
 import type { ProviderRuntimeOptions } from "ulvia-sdk/interfaces/runtime";
 import type { SourceInstallationAuthorityReader } from "@bernouy/ulvia-sources/runtime";
@@ -16,12 +17,21 @@ import type {
     SourceReceiverScope,
 } from "@bernouy/cms-gateway/source/protocol";
 
+export interface SourceConnectionDefinition
+    extends Omit<SourceConnection, "configuration" | "buildVersionRange" | "recovery"> {
+    readonly configuration: z.ZodObject;
+    readonly buildVersionRange: string;
+    readonly recovery?: Omit<NonNullable<SourceConnection["recovery"]>, "compatibleBuildRange"> & {
+        readonly compatibleBuildRange: string;
+    };
+}
+
 export interface SourceDefinition extends Omit<FeatureDefinition, "contractId" | "extends"> {
     readonly sourceId: string;
     readonly hostname?: string;
     readonly publishedAt: string;
     readonly extends?: SourceDefinition;
-    readonly connection?: Pick<ProviderDefinition<never>, keyof SourceConnection>;
+    readonly connection?: SourceConnectionDefinition;
     readonly requires: readonly SourceRequirement[];
     readonly delegation?: SourceDelegationPolicy;
 }

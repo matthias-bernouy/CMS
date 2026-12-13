@@ -5,12 +5,14 @@ import { compileProviderRoutes } from "@bernouy/cms-gateway/provider/server";
 import type {
     ProviderCapabilityRegistry,
     ProviderCapabilityInvocationContext,
+    ProviderRoute,
 } from "@bernouy/cms-gateway/provider/server";
 import type { ProviderInvocationClaims } from "@bernouy/cms-gateway/protocol";
 import type { CompiledImplementations } from "ulvia-sdk/interfaces/providers";
 import type { ProviderRegistrationOptions, StoredOperationAuthorization } from "ulvia-sdk/interfaces/runtime";
 import { selectImplementations } from "ulvia-sdk/provider/selection";
 import { bindHandler } from "ulvia-sdk/provider/execution/handlers";
+import type { RuntimeCapabilityPlan } from "ulvia-sdk/compiler/plan";
 
 type RoutingClaims = Pick<ProviderInvocationClaims, "contractId" | "contractVersion">;
 
@@ -24,6 +26,27 @@ export function registerProviderHandlers<Dependencies>(
     authorizeStoredOperation?: StoredOperationAuthorization,
 ): void {
     const { plan, contracts } = selectImplementations(build, options.implementations);
+    registerCapabilityPlans(
+        plan,
+        compileProviderRoutes(contracts),
+        dispatcher,
+        dependencies,
+        options,
+        verifiedClaims,
+        authorizeStoredOperation,
+    );
+}
+
+/** Shared execution wiring; Source mounting passes native plans and routes, never projected publications. */
+export function registerCapabilityPlans<Dependencies>(
+    plan: readonly RuntimeCapabilityPlan<Dependencies>[],
+    routes: readonly ProviderRoute[],
+    dispatcher: Pick<ProviderCapabilityRegistry, "register">,
+    dependencies: Dependencies,
+    options: ProviderRegistrationOptions,
+    verifiedClaims?: (context: ProviderCapabilityInvocationContext) => RoutingClaims,
+    authorizeStoredOperation?: StoredOperationAuthorization,
+): void {
     const adapter = options.operations;
     if (adapter && (typeof adapter.register !== "function" || typeof adapter.enqueue !== "function")) {
         throw new TypeError("Invalid durable operation adapter");
@@ -91,7 +114,6 @@ export function registerProviderHandlers<Dependencies>(
         const recorded = storedClaimsFor(context);
         return verifiedClaims ? verifiedClaims(context) : recorded;
     };
-    const routes = compileProviderRoutes(contracts);
     const groups = new Map<string, (typeof plan)[number][]>();
     for (const entry of plan) {
         const key = `${entry.contractId}\0${entry.capability.id}`;
