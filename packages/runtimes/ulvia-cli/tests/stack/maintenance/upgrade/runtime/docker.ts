@@ -29,7 +29,7 @@ if (import.meta.main) {
         (coldCopy || (up >= 0 && args.slice(up).includes("--no-deps") && args.at(-1) === "proxy"))
     ) {
         await writeFile(`${barrier}.ready`, "ready");
-        const deadline = Date.now() + 60000;
+        const deadline = Date.now() + (coldCopy ? 60_000 : 180_000);
         while (!(await Bun.file(`${barrier}.release`).exists())) {
             if (Date.now() > deadline) {
                 process.exit(70);

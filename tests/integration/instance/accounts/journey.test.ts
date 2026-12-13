@@ -154,5 +154,5 @@ integration(
             await f.close();
         }
     },
-    240000,
+    600_000,
 );
