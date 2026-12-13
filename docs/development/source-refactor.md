@@ -33,7 +33,7 @@ production deployment are separate operations requiring the exact release proof.
 | 6 | Stable namespace/Source DNS and external origins | Existing implementation; review in final model |
 | 7 | Explicit known-installation migration, including collection draft exports | Known semantic recipe, native offline cluster/CLI migration and ordinary-host native activation validated; Source-only startup and archive cutover pending |
 | 8 | Repository-first and cluster upgrade, crash/recovery and cold rollback | Pending new candidate |
-| 9 | Runtime boundaries and cross-Source dependency audit | Native Content delivery/validation/maintenance wired and exercised; remaining business callers pending |
+| 9 | Runtime boundaries and cross-Source dependency audit | Native Content and Access messaging wired and exercised; remaining business callers pending |
 | 10 | Independent Content runtime, jobs and browser assets | Pending |
 | 11 | mTLS and separate build/publication/deployment artifacts | Pending |
 | 12 | Content-only deployment, restart/recovery and remaining runtimes | Pending |
@@ -41,6 +41,60 @@ production deployment are separate operations requiring the exact release proof.
 Each executable gate requires focused tests and review. Final acceptance also
 requires full verification and native upgrade/recovery journeys for the changed
 candidate. Earlier integration evidence does not validate this new implementation.
+
+## Native Access messaging and association migration — 13 December 2026
+
+- Access now reads Templates and invokes Emailer through the native Gateway when
+  native selections are installed. The private background caller binds an exact
+  code pin, CMS/site, authority, account, endpoint and logical runtime. It checks
+  the current originating installation and return-key metadata before invoking
+  the generic Gateway, which independently enforces dependencies and grants.
+  Background machine intent never acquires browser delegation. Request data and
+  metadata are captured before authority IO; active tracing is retained without
+  borrowing the parent actor.
+- Account email associations retain their private v1 target-hash framing, IDs and
+  exact template publication versions. The known offline recipe explicitly changes
+  the recipient runtime from the aggregate audience to the stable Templates Source
+  audience and increments the configuration revision once. It refuses unknown
+  service associations rather than silently reassociating them.
+- Account transition intent is immutable, bounded, scoped and separate from normal
+  reads. The whole-cluster reviewed fingerprint includes its digest before any
+  application. Metadata completion requires completed account transition proof.
+  A crash after the business write resumes from the exact stored outcome; completed
+  replay never overwrites later user changes. Missing account configuration is not
+  created by this recipe. The ordinary startup path performs no migration/backfill.
+- Both the business configuration and transition records have bounded projected
+  preflights before payload transfer, with primary/majority reads and journaled
+  writes. One fixed business record is read with two indexed lookups; a retained
+  transition is also read with two bounded lookups. Planning creates no records or
+  credentials. Corrupt, oversized, foreign and concurrently changed associations
+  refuse without changing business state.
+- The real ordinary-host journey verifies migrated associations, two actual
+  Templates version reads during Access configuration validation, anonymous signup,
+  native inherited Emailer dispatch, durable SMTP-disabled replay, return-key
+  revocation before another receipt claim, and configuration persistence after
+  reopening. Receipt error outcomes retain codes/statuses only, with no email body
+  or message payload. Official Source runtime presentation reconstructs localized
+  errors after every freshly authorized receipt replay. The native receivers also
+  receive the ordinary scoped logger, including the Source ID.
+- Validation: 29 migration/caller/Content regressions passed with 384 assertions;
+  69 Source SDK/surface/caller controls passed with 469 assertions; 35 existing
+  template/receipt/operation controls passed with 316 assertions. The subsequent
+  ordinary-host/account/queue suite passed 15 tests with 199 assertions, including
+  actual Mongo queue recovery. Nine focused trace/replay controls passed with 36
+  assertions. These suites overlap and are not an aggregate acceptance count.
+- The local SMTP-enabled configuration hint remains a composition port until
+  independent Emailer runtime extraction; remote refusal handling still uses the
+  actual admitted API. Account event publication and the remaining Event/Workflow/
+  Forms paths still require native wiring. Ordinary aggregate startup and fresh
+  provisioning remain separate pending gates.
+- A broad verification run passed 5,415 tests in its first stage and 277 Mongo
+  tests later. Its source-archive check raced with edits and passed its two tests
+  on focused rerun after the checkout stabilized. Verification then stopped at two retained
+  metadata performance fixtures publishing retired resource kinds. Convert their
+  actual catalogue/Installations journeys; changing kind literals is insufficient.
+  This run did not reach new candidate-image, browser stack or TLS acceptance and
+  is not a successful full verification or native upgrade proof.
 
 ## Native Content downstream calls — 13 December 2026
 

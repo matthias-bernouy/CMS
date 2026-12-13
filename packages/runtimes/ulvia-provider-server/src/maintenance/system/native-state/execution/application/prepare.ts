@@ -10,6 +10,7 @@ import type { OfficialSourceStateIntent } from "../intent";
 import type { OfficialSourceStateApplication } from "./interfaces";
 import { inspectApplicationState } from "./inspect";
 import { applicationState } from "./state";
+import { prepareAccountSourceTransition } from "../accounts";
 
 /** Read-only whole-realm preparation; no index creation, key generation or state repair. */
 export async function prepareOfficialSourceState(options: OfficialSourceStateApplication) {
@@ -44,8 +45,12 @@ export async function prepareOfficialSourceState(options: OfficialSourceStateApp
     if (previous && Date.parse(previous.intent.approvedAt) > Date.parse(now)) {
         throw new Error("SYSTEM_SOURCE_STATE_CLOCK_PREDATES_INTENT");
     }
+    const accounts = await prepareAccountSourceTransition(db, proposal, assertMaintenance);
     if (previous?.completed) {
-        return { kind: "completed" as const, stored: previous };
+        if (!accounts.previous?.completed) {
+            throw new Error("SYSTEM_ACCOUNT_SOURCE_COMPLETION_MISSING");
+        }
+        return { kind: "completed" as const, stored: previous, accounts };
     }
     const intent: OfficialSourceStateIntent = previous?.intent ?? {
         format: "ulvia-official-source-state-intent/v1",
@@ -88,5 +93,6 @@ export async function prepareOfficialSourceState(options: OfficialSourceStateApp
         selections,
         selected,
         credentials,
+        accounts,
     };
 }

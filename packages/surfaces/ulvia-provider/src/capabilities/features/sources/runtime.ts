@@ -12,6 +12,8 @@ import { officialSourceBindings } from "./definitions";
 import { captureOfficialSourceOptions } from "./options";
 import { formatOfficialCapabilityFailure } from "../errors";
 import artifact from "../../../../dist/generated/runtime.json";
+import { ProviderCapabilityDispatchError } from "@bernouy/cms-gateway/provider/server";
+import { localizeOfficialError } from "../../../dispatch/errors/localize";
 
 let loaded: ReturnType<typeof loadSources<UlviaProviderFeatureServices>> | undefined;
 
@@ -46,6 +48,26 @@ export async function createOfficialSource(
     }
     return createSource(build, dependencies, {
         ...options,
+        ...(options.executeKeyed
+            ? {
+                  executeKeyed: async (invocation, execute) => {
+                      try {
+                          return await options.executeKeyed!(invocation, execute);
+                      } catch (error) {
+                          // Private receipts retain codes/statuses only. Reconstruct presentation after every fresh grant/replay.
+                          if (error instanceof ProviderCapabilityDispatchError) {
+                              throw localizeOfficialError(
+                                  error,
+                                  invocation.contractId,
+                                  invocation.capabilityId,
+                                  invocation.context,
+                              );
+                          }
+                          throw error;
+                      }
+                  },
+              }
+            : {}),
         formatCapabilityFailure: options.formatCapabilityFailure ?? formatOfficialCapabilityFailure,
     });
 }

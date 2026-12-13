@@ -15,7 +15,7 @@ export interface NativeInstanceSourceHostOptions {
     readonly label: string;
     readonly build: { readonly version: string; readonly digest: string };
     readonly services: UlviaProviderFeatureServices;
-    readonly execution: Pick<SourceRuntimeOptions, "executeKeyed" | "operations" | "schemaVersions">;
+    readonly execution: Pick<SourceRuntimeOptions, "executeKeyed" | "operations" | "schemaVersions" | "logger">;
     /** Code-owned mounting; neither catalogue JSON nor a remote runtime supplies this factory. */
     mount(
         pin: SourceReference,

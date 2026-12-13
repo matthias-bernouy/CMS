@@ -9,6 +9,7 @@ export type {
 export { CatalogueSourceRouteResolver } from "cms-gateway/invocation/sources/resolver";
 export { SourceGatewayError, type SourceGatewayErrorCode } from "cms-gateway/invocation/sources/errors";
 export { SourceCapabilityGateway } from "cms-gateway/invocation/sources/core/Gateway";
+export { sourceTarget as sourceTargetPin } from "cms-gateway/invocation/sources/core/authorization";
 export type { GatewayResult } from "cms-gateway/invocation/interfaces/Invocation";
 export type {
     SourceGatewayActor,

@@ -15,6 +15,9 @@ export async function mountInstanceSource(options: NativeInstanceSourceHostOptio
     const runtime = await mount(installed.approval.source, services, {
         ...execution,
         scope,
+        ...(execution.logger
+            ? { logger: execution.logger.child({ sourceId: installed.approval.source.sourceId }) }
+            : {}),
         installations: gateway.installations,
         nowSeconds: () => Math.floor(Date.parse(clock()) / 1000),
         authenticate: async (request) =>

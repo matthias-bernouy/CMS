@@ -1,6 +1,7 @@
 import { parseSourceInvocationClaims } from "@bernouy/cms-gateway/source/protocol";
 import { assertSourceScope } from "@bernouy/ulvia-sources/runtime";
 import { canonicalizeIJson, parseStrictJson, deepFreeze } from "@bernouy/ulvia-sources/language/protocol";
+import { captureSourceCallOptions } from "./options";
 import type { ScopedSourceCallerOptions, ScopedSourceCallOptions, ScopedSourceCallContext } from "./interfaces";
 
 /** Co-located Sources still invoke the generic Gateway. The runtime binds identity; callers choose intent explicitly. */
@@ -18,47 +19,7 @@ export function createScopedSourceCaller(value: ScopedSourceCallerOptions) {
         if (claims.source.sourceId !== sourceId) {
             throw new Error("Source caller context crossed its code-owned identity");
         }
-        if (
-            !value ||
-            Object.values(Object.getOwnPropertyDescriptors(value)).some((field) => !Object.hasOwn(field, "value")) ||
-            Object.keys(value).some(
-                (key) =>
-                    ![
-                        "authority",
-                        "bindingId",
-                        "bindingTransport",
-                        "binaryBody",
-                        "idempotencyKey",
-                        "requestContext",
-                        "metadataOnly",
-                        "signal",
-                        "expectedTarget",
-                    ].includes(key),
-            )
-        ) {
-            throw new TypeError("Invalid Source caller options");
-        }
-        const { binaryBody, signal, ...data } = value;
-        if (
-            binaryBody &&
-            Object.values(Object.getOwnPropertyDescriptors(binaryBody)).some((field) => !("value" in field))
-        ) {
-            throw new TypeError("Accessor Source body metadata is forbidden");
-        }
-        const options = Object.freeze({
-            ...(deepFreeze(
-                parseStrictJson(
-                    canonicalizeIJson(
-                        Object.fromEntries(Object.entries(data).filter(([, field]) => field !== undefined)),
-                        16,
-                    ),
-                    64 * 1024,
-                    16,
-                ),
-            ) as Omit<ScopedSourceCallOptions, "binaryBody" | "signal">),
-            ...(binaryBody ? { binaryBody: Object.freeze({ ...binaryBody }) } : {}),
-            ...(signal ? { signal } : {}),
-        });
+        const options = captureSourceCallOptions(value);
         if (options.authority !== "source" && options.authority !== "delegated") {
             throw new TypeError("Source calls require explicit source or delegated authority");
         }

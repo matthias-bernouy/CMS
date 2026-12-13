@@ -2,6 +2,9 @@ import { createNativeContentDelivery } from "../../content/native/delivery";
 import { configureNativeMaintenancePages } from "../../content/native/maintenance";
 import { nativeContentRepository } from "../../content/native/repository";
 import { nativeSourceCapabilities } from "../../gateway/native/sources/catalogue";
+import { composeNativeAccountTemplates } from "../../authentication/templates/native/compose";
+import { parseSourceReference } from "@bernouy/ulvia-sources/runtime";
+import { officialSourceIdentity } from "../system/execution/sources/identity";
 import type { NativeSourceGatewayOptions } from "../../gateway/native/sources/interfaces";
 import type { SourceInstanceState } from "../../authentication/sources/registry";
 import {
@@ -619,7 +622,36 @@ export class ProviderInstanceHost {
                 },
                 this.transport?.network,
             );
-            const accountTemplates = composeAccountTemplates(stores, gateway, providerConnections, instance.id);
+            const nativeSelected = await sourceGateway.selections.current(sourceScope);
+            const nativeCode = this.support.sources.map(parseSourceReference);
+            const accessCode = nativeCode.find(({ sourceId }) => sourceId === "ulvia/cms.access");
+            if (nativeSelected && !accessCode) {
+                throw new Error("Native Access code is unavailable");
+            }
+            const accountTemplates = nativeSelected
+                ? composeNativeAccountTemplates(
+                      stores,
+                      sourceGateway,
+                      {
+                          scope: sourceScope,
+                          source: accessCode!,
+                          routes: sourceGateway.routes,
+                          invoker: sourceGateway.invoker,
+                          credentials: this.native.credentials,
+                          receiver: {
+                              authorityId: this.support.providerId,
+                              accountId: instance.id,
+                              endpoint: this.env.ULVIA_PROVIDER_PUBLIC_URL,
+                              runtimeInstanceId: officialSourceIdentity({
+                                  ...sourceScope,
+                                  sourceId: "ulvia/cms.access",
+                                  installationId: "mounted",
+                              }).runtimeInstanceId,
+                          },
+                      },
+                      nativeCode,
+                  )
+                : composeAccountTemplates(stores, gateway, providerConnections, instance.id);
             const authentication = await createInstanceAuth(
                 stores,
                 instance.cmsUrl,
@@ -761,7 +793,7 @@ export class ProviderInstanceHost {
                 this.native.credentials,
                 instance.cmsUrl,
             );
-            if (await sourceGateway.selections.current(sourceScope)) {
+            if (nativeSelected) {
                 configureNativeMaintenancePages(nativeStores, sourceGateway, instance.cmsUrl);
             }
             const nativeCaptures = createCaptureServices(
@@ -791,6 +823,7 @@ export class ProviderInstanceHost {
                     sourceCapabilities: nativeSourceCapabilities(sourceScope, sourceGateway.routes),
                 },
                 execution: {
+                    logger: instanceLogger,
                     executeKeyed: keyedExecution.execute,
                     operations: createSourceOperationAdapter(instanceOperations),
                     schemaVersions: new MongoSourceSchemaVersions(stores.db, sourceScope),

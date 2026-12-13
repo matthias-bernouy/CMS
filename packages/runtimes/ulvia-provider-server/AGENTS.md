@@ -2,6 +2,15 @@
 
 Production runtime for the official Ulvia Provider.
 
+- Native Access messaging uses the code-bound Source machine caller for Templates
+  and Emailer. Match the exact mounted code/account/runtime/endpoint and current
+  return identity; never infer browser authority from background work. The offline
+  account association transition is part of whole-cluster review, with immutable
+  bounded intent and crash-safe CAS. It changes only known official target hashes
+  and one configuration revision. Never repair/reassociate from normal startup or
+  overwrite later user configuration during completed replay. The local SMTP
+  enabled hint remains to be extracted with the independent Emailer runtime.
+
 - `content/native` wires native Content validation, delivery, captures and
   maintenance to selected Source metadata and the native Gateway. Keep collection
   v1 bytes unchanged. The private scoped caller accepts only a host-verified SDK

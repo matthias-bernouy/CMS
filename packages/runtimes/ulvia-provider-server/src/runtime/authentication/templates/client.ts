@@ -1,5 +1,5 @@
 import { EmailDeliveryDisabledError } from "@bernouy/email";
-import { createHash } from "node:crypto";
+import { templateServiceIdentity } from "./identity";
 import { providerCredentialFingerprint } from "@bernouy/cms-gateway/access/providers";
 import type { GatewayRoute } from "@bernouy/cms-gateway";
 import type { AccountTemplateClient } from "@bernouy/auth/email-templates";
@@ -99,7 +99,5 @@ function target(route: GatewayRoute) {
     return { installationId: installed.id, endpoint: installed.endpoint, accountId: installed.accountId, instanceId };
 }
 function sourceIdentity(route: GatewayRoute) {
-    return createHash("sha256")
-        .update(JSON.stringify(target(route)))
-        .digest("hex");
+    return templateServiceIdentity(target(route));
 }

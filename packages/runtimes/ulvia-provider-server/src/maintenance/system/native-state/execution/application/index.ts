@@ -4,12 +4,14 @@ import type { OfficialSourceStateApplication } from "./interfaces";
 import { ensureMigrationCredentials } from "./credentials";
 import { inspectApplicationState } from "./inspect";
 import { prepareOfficialSourceState } from "./prepare";
+import { applyAccountSourceTransition } from "../accounts";
 
 /** Offline current-state application only. Does not create observations, open traffic or rewrite completed successor state. */
 export async function applyOfficialSourceState(options: OfficialSourceStateApplication) {
     const progress = options.progress;
     const prepared = await prepareOfficialSourceState(options);
     if (prepared.kind === "completed") {
+        await applyAccountSourceTransition(prepared.accounts);
         return prepared.stored;
     }
     const {
@@ -32,6 +34,7 @@ export async function applyOfficialSourceState(options: OfficialSourceStateAppli
     if (stored.intent.approvedAt !== intent.approvedAt) {
         throw new Error("SYSTEM_SOURCE_STATE_CONCURRENT_APPLICATION");
     }
+    await prepared.accounts.journal.prepare(prepared.accounts.plan);
     const migration = new MongoSourceInstallationMigration(db, scope, clock);
     await migration.init();
     if (!selected) {
@@ -57,6 +60,7 @@ export async function applyOfficialSourceState(options: OfficialSourceStateAppli
         throw new Error("SYSTEM_SOURCE_STATE_SELECTION_CONFLICT");
     }
     await inspectApplicationState(installations, credentials, expected, final, true, intent.approvedAt);
+    await applyAccountSourceTransition(prepared.accounts, async () => progress?.("account-bindings"));
     await assertMaintenance();
     await journal.complete(stored.digest);
     return (await journal.read())!;

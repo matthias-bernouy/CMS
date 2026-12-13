@@ -14,5 +14,8 @@ export interface OfficialSourceStateApplication {
     readonly assertMaintenance: () => Promise<void>;
     readonly readSnapshot: () => Promise<OfficialSourceStateSnapshot>;
     /** Operator progress only; contains no key material. Throwing leaves the immutable intent resumable. */
-    readonly progress?: (step: "credentials" | "installation" | "selections", sourceId?: string) => Promise<void>;
+    readonly progress?: (
+        step: "credentials" | "installation" | "selections" | "account-bindings",
+        sourceId?: string,
+    ) => Promise<void>;
 }
