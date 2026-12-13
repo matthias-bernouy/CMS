@@ -4,7 +4,7 @@ import { formsFeature } from "../src/feature";
 import { fields, answers } from "./fixtures";
 import { validateAnswers, validateFields } from "../src/core/validation";
 import { validRequest } from "../src/core/inputBounds";
-import { formsMigrationRetirement } from "@bernouy/forms/migration/mongo";
+import { formsMigrationRetirement, formsMigrationContracts } from "@bernouy/forms/migration/mongo";
 
 test("all eleven field kinds have closed typed answers with no coercion", () => {
     expect(fields).toHaveLength(11);
@@ -47,4 +47,14 @@ test("the explicit Forms retirement recipe accepts the reviewed native target an
     expect(bridge.release.capabilities.filter(({ deprecation }) => deprecation?.retirement)).not.toHaveLength(0);
     await expect(formsMigrationRetirement({ ...release, version: "3.0.2" })).rejects.toThrow("exact target");
     await expect(formsMigrationRetirement({ ...release, contractId: "test/forms" })).rejects.toThrow("exact target");
+});
+
+test("native Forms preserves the declaration identity used by retained Forms 1.1 Event intents and proofs", async () => {
+    const previous = (await formsMigrationContracts()).find(({ release }) => release.version === "1.1.0")!;
+    const current = await compileContract(formsFeature);
+    const before = previous.release.events!.find(({ id }) => id === "submission.created")!;
+    const after = current.release.events!.find(({ id }) => id === before.id)!;
+    for (const field of ["id", "schema", "sensitive", "filterKeys"] as const) {
+        expect(after[field]).toEqual(before[field]);
+    }
 });

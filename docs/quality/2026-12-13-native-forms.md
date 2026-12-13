@@ -54,6 +54,13 @@ regressions also pass. Evidence logs live under
 Final aggregate verification is recorded separately; these scoped runs do not
 constitute an exact candidate-image upgrade or rollback proof.
 
+An additional declaration-identity regression pins the event ID, schema,
+sensitivity and filter keys against archived Forms `1.1.0`. These are the fields
+used by the stable Event definition identity, so this native policy change does
+not itself invalidate retained Forms Event intents/proofs. The four contract
+tests pass with 45 assertions. This structural check does not replace the real
+predecessor-image upgrade and retained-proof journey.
+
 ## Cost and remaining boundaries
 
 - A write-free warm public definition read measures 81 Mongo reads, zero writes,
