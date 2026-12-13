@@ -47,7 +47,7 @@ import { loadOfficialManifest } from "../system/artifacts";
 import type { SystemUpgradeInput, SystemInstallationPlan } from "@bernouy/ulvia-provider";
 import { readStoredPlan } from "../system/execution/plan";
 import type { InstanceTransitionRecord } from "@bernouy/ulvia-provider";
-import { readInstalledExecution } from "../system/execution/installed";
+import { installedSourcePlan, systemSourceApis } from "../system/execution/sources/installed";
 import {
     ProviderExecutionSupport,
     type ExecutionPlan,
@@ -474,11 +474,31 @@ export class ProviderInstanceHost {
         let documentationTimer: ReturnType<typeof setInterval> | undefined;
         let registry: Awaited<ReturnType<typeof createInstanceRepository>> | undefined;
         try {
-            const execution =
-                instance.status === "ready" || instance.status === "disabled"
-                    ? await readInstalledExecution(instance, stores, this.support, this.env.ULVIA_PROVIDER_PUBLIC_URL)
-                    : await this.provisioningExecution(instance, stores);
-            const { plan, contracts, report } = execution;
+            const sourceScope = { instanceId: instance.id, siteId: SITE_ID };
+            const sourceGateway = await createNativeSourceGateway({
+                db: stores.db,
+                scope: sourceScope,
+                credentials: this.native.credentials,
+                active: async () => {
+                    const current = await this.native.readInstance(instance.id);
+                    return (
+                        !maintenancePaused() && current?.status === "ready" && current.revision === instance.revision
+                    );
+                },
+                network: this.native.network,
+            });
+            const nativeSelected = await sourceGateway.selections.current(sourceScope);
+            const installed = instance.status === "ready" || instance.status === "disabled";
+            const plan = installed
+                ? await installedSourcePlan(instance, sourceGateway, this.support, this.env.ULVIA_PROVIDER_PUBLIC_URL)
+                : instance.systemPlan;
+            if (!plan) {
+                throw new Error("A system Source plan is required");
+            }
+            const contracts = installed
+                ? await systemSourceApis(plan, sourceGateway.sources)
+                : (await this.provisioningExecution(instance, stores)).contracts;
+            const report = providerReport(instance, plan, this.support.buildVersion);
             const registryPin = plan.contracts.find(({ contractId }) => contractId === "ulvia/repository");
             if (registryPin) {
                 registry = await createInstanceRepository(
@@ -505,20 +525,6 @@ export class ProviderInstanceHost {
                 },
                 this.transport?.network,
             );
-            const sourceScope = { instanceId: instance.id, siteId: SITE_ID };
-            const sourceGateway = await createNativeSourceGateway({
-                db: stores.db,
-                scope: sourceScope,
-                credentials: this.native.credentials,
-                active: async () => {
-                    const current = await this.native.readInstance(instance.id);
-                    return (
-                        !maintenancePaused() && current?.status === "ready" && current.revision === instance.revision
-                    );
-                },
-                network: this.native.network,
-            });
-            const nativeSelected = await sourceGateway.selections.current(sourceScope);
             const nativeCode = this.support.sources.map(parseSourceReference);
             const accessCode = nativeCode.find(({ sourceId }) => sourceId === "ulvia/cms.access");
             if (nativeSelected && !accessCode) {
@@ -729,24 +735,16 @@ export class ProviderInstanceHost {
                     instanceId: instance.id,
                     instances: this.instances,
                     enabled: async () => {
-                        const [selected, installed] = await Promise.all([
-                            gateway.selections.get(SITE_ID),
-                            stores.installations.list(SITE_ID),
-                        ]);
-                        const owned = new Set(
-                            installed
-                                .filter(
-                                    ({ installation }) =>
-                                        installation.accountId === instance.id &&
-                                        installation.providerId === this.support.providerId,
-                                )
-                                .map(({ installation }) => installation.id),
-                        );
+                        const route = await sourceGateway.routes.resolve(sourceScope, "ulvia/repository");
+                        const installed = route?.installation.installation;
                         return Boolean(
-                            selected?.plan.selections.some(
-                                ({ contractId, installationId }) =>
-                                    contractId === "ulvia/repository" && owned.has(installationId),
-                            ),
+                            registryPin &&
+                                installed &&
+                                installed.authorityId === this.support.providerId &&
+                                installed.endpoint === this.env.ULVIA_PROVIDER_PUBLIC_URL &&
+                                installed.accountId === instance.id &&
+                                installed.approval.source.sourceId === "ulvia/repository" &&
+                                installed.status === "enabled",
                         );
                     },
                     create: async (instance, expectedRevision, administratorId) => {
@@ -894,7 +892,15 @@ export class ProviderInstanceHost {
                 );
                 await automationRecovery.start(false);
             }
-            connectInstanceDiagnostics(diagnostics, stores, gateway, instance.id);
+            if (installed) {
+                connectInstanceDiagnostics(
+                    diagnostics,
+                    stores,
+                    sourceGateway,
+                    this.support.providerId,
+                    this.env.ULVIA_PROVIDER_PUBLIC_URL,
+                );
+            }
             const composition = {
                 sources,
                 sourceGateway,
@@ -924,7 +930,9 @@ export class ProviderInstanceHost {
                     );
                 },
                 ensureProviderReady: async () => {
-                    await gateway.routes.warm(SITE_ID, "ulvia/cms.installations");
+                    if (!(await sourceGateway.routes.resolve(sourceScope, "ulvia/cms.installations"))) {
+                        throw new Error("Native Installations is unavailable");
+                    }
                 },
                 close: () =>
                     closeInstanceComposition({

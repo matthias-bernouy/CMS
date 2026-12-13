@@ -4,7 +4,7 @@ import { createNodeLogSink } from "@bernouy/logging/node";
 import { createObservabilityLogger, LogDeliveryError } from "@bernouy/observability/logging";
 import { currentRequestLogAttributes, runWithoutRequestContext } from "@bernouy/http-runner/observability";
 import type { ProviderStores } from "../../stores/providerStores";
-import type { createProviderGateway } from "../../gateway/createProviderGateway";
+import type { createNativeSourceGateway } from "../../gateway/native/sources";
 
 export function createInstanceDiagnostics(instanceId: string, fallback: Logger) {
     return createObservabilityLogger({
@@ -24,17 +24,20 @@ export function createInstanceDiagnostics(instanceId: string, fallback: Logger) 
 export function connectInstanceDiagnostics(
     diagnostics: ReturnType<typeof createInstanceDiagnostics>,
     stores: ProviderStores,
-    gateway: Awaited<ReturnType<typeof createProviderGateway>>,
-    instanceId: string,
+    gateway: Awaited<ReturnType<typeof createNativeSourceGateway>>,
+    authorityId: string,
+    endpoint: string,
 ): void {
     runWithoutRequestContext(() =>
         diagnostics.collector.connect(async (entries) => {
-            const route = await gateway.routes.resolve(gateway.siteId, "ulvia/cms.observability");
+            const route = await gateway.routes.resolve(gateway.scope, "ulvia/cms.observability");
             if (!route) {
                 throw new Error("Observability selection is unavailable");
             }
             if (
-                route.installation.observation?.report.instanceId === instanceId &&
+                route.installation.installation.authorityId === authorityId &&
+                route.installation.installation.endpoint === endpoint &&
+                route.installation.installation.accountId === gateway.scope.instanceId &&
                 (await gateway.routes.isCurrent(route))
             ) {
                 try {
@@ -48,8 +51,8 @@ export function connectInstanceDiagnostics(
                 return;
             }
             const result = await gateway.invoker.invoke({
-                siteId: gateway.siteId,
-                contractId: "ulvia/cms.observability",
+                ...gateway.scope,
+                sourceId: "ulvia/cms.observability",
                 capabilityId: "logs.append",
                 input: { entries },
                 actor: { kind: "system", serviceId: "ulvia-provider" },

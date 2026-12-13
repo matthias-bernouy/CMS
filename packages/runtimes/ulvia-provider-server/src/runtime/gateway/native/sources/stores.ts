@@ -6,7 +6,7 @@ import { CatalogueSourceSelectionDependencies } from "@bernouy/repository/source
 import { MongoIdentityService } from "@bernouy/cms-gateway/identity/mongo";
 import { ProviderIdentityAliases } from "@bernouy/cms-gateway/identity";
 
-export async function nativeSourceGatewayStores(db: Db, scope: SourceScope, clock: () => string) {
+export function nativeSourceReaders(db: Db, scope: SourceScope, clock: () => string) {
     const sources = new MongoSourceCatalogue(db);
     // This local execution catalogue owns admitted available descriptions, not remote registry withdrawal state.
     const catalogue = {
@@ -20,6 +20,11 @@ export async function nativeSourceGatewayStores(db: Db, scope: SourceScope, cloc
         new CatalogueSourceSelectionDependencies(catalogue, installations),
         clock,
     );
+    return { sources, installations, selections };
+}
+
+export async function nativeSourceGatewayStores(db: Db, scope: SourceScope, clock: () => string) {
+    const { sources, installations, selections } = nativeSourceReaders(db, scope, clock);
     const identities = new MongoIdentityService(db);
     await sources.init();
     await installations.init();

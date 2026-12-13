@@ -88,16 +88,18 @@ describe.skipIf(!enabled)("offline native Forms metadata migration", () => {
             expect(installed.installation.gatewayTokenRef).toBe("${GATEWAY_TOKEN}");
             expect(installed.installation.accountId).toBe(f.instance.id);
             expect((await f.stores.selections.get("default"))?.grants).toEqual(before?.grants);
-            await assertHostedReleaseRetention(
-                support,
-                {
-                    instances: f.registry.scan(),
-                    transitions: async function* () {},
-                    hasUnstagedUpgrade: async () => false,
-                },
-                managedReleaseReader(mongo.client, support, f.endpoint),
-                new SystemBootstrap(f.bootstrap),
-            );
+            await expect(
+                assertHostedReleaseRetention(
+                    support,
+                    {
+                        instances: f.registry.scan(),
+                        transitions: async function* () {},
+                        hasUnstagedUpgrade: async () => false,
+                    },
+                    managedReleaseReader(mongo.client, support, f.endpoint),
+                    new SystemBootstrap(f.bootstrap),
+                ),
+            ).rejects.toThrow("explicit migration required");
             expect(
                 (await f.stores.selections.get("default"))!.plan.selections.some(
                     (pin) => pin.contractId === "ulvia/repository",
