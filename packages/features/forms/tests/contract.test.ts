@@ -4,6 +4,7 @@ import { formsFeature } from "../src/feature";
 import { fields, answers } from "./fixtures";
 import { validateAnswers, validateFields } from "../src/core/validation";
 import { validRequest } from "../src/core/inputBounds";
+import { formsMigrationRetirement } from "@bernouy/forms/migration/mongo";
 
 test("all eleven field kinds have closed typed answers with no coercion", () => {
     expect(fields).toHaveLength(11);
@@ -37,4 +38,13 @@ test("the feature compiles to business capabilities and the two standard HTTP sc
         expect(capability.bindings.length).toBeGreaterThan(0);
         expect(capability.bindings.every((binding) => binding.transport === "http")).toBe(true);
     }
+});
+
+test("the explicit Forms retirement recipe accepts the reviewed native target and refuses another family or release", async () => {
+    const { release } = await compileContract(formsFeature);
+    const { bridge } = await formsMigrationRetirement(release);
+    expect(bridge.release.version).toBe("1.2.0");
+    expect(bridge.release.capabilities.filter(({ deprecation }) => deprecation?.retirement)).not.toHaveLength(0);
+    await expect(formsMigrationRetirement({ ...release, version: "3.0.2" })).rejects.toThrow("exact target");
+    await expect(formsMigrationRetirement({ ...release, contractId: "test/forms" })).rejects.toThrow("exact target");
 });

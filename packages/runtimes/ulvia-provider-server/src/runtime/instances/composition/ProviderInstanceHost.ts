@@ -1,3 +1,4 @@
+import { composeNativeForms } from "../../recovery/forms/native/composition";
 import { localSourceMachine } from "../../gateway/native/sources/caller/local";
 import { composeNativeWorkflows } from "../../recovery/workflows/native/composition";
 import type { WorkflowServices } from "@bernouy/workflows";
@@ -603,14 +604,16 @@ export class ProviderInstanceHost {
                       });
             }
             if (plan.contracts.some((pin) => pin.contractId === "ulvia/cms.forms")) {
-                formsRuntime = await composeForms({
-                    events: eventRuntime?.services,
-                    instanceId: instance.id,
-                    providerId: this.support.providerId,
-                    stores,
-                    gateway,
-                    connections: new ProviderConnections(stores.providerConnections, this.transport?.network),
-                });
+                formsRuntime = nativeSelected
+                    ? composeNativeForms(stores, sourceGateway, machine("ulvia/cms.forms"))
+                    : await composeForms({
+                          events: eventRuntime?.services,
+                          instanceId: instance.id,
+                          providerId: this.support.providerId,
+                          stores,
+                          gateway,
+                          connections: new ProviderConnections(stores.providerConnections, this.transport?.network),
+                      });
             }
             const managementForPlan = (plan: ExecutionPlan, execution?: ProviderInstanceTransitionExecution) => {
                 const retention = createProviderRetention(gateway, stores.upgradeStorage, plan, instance.id);

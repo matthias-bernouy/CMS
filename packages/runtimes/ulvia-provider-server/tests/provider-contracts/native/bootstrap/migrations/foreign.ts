@@ -7,7 +7,7 @@ export async function selectForeignEmailer(f: Awaited<ReturnType<typeof migratio
         ...(forms
             ? [
                   {
-                      ...f.artifacts.manifest.implementations.find((pin) => pin.contractId === "ulvia/cms.forms")!,
+                      ...f.predecessor.implementations.find((pin) => pin.contractId === "ulvia/cms.forms")!,
                       version: f.legacy.release.version,
                       digest: f.legacy.digest,
                   },

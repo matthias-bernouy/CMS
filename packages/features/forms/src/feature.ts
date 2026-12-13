@@ -7,7 +7,7 @@ import { FormsError } from "forms/core/errors";
 import { FormsValidationError } from "forms/core/validation";
 export const formsFeature = defineFeature({
     contractId: "ulvia/cms.forms",
-    version: "3.0.0",
+    version: "3.0.1",
     publisherId: "ulvia",
     name: "CMS Forms",
     description: "Configurable forms, retained submissions and durable business Events.",

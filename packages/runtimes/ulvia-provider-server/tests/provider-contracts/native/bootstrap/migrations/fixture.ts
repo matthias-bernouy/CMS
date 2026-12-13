@@ -45,13 +45,21 @@ export async function migrationFixture(mongo: MongoClient, version: "1.0.0" | "1
         {
             ...artifacts.manifest,
             version: "1.14.99",
-            implementations: artifacts.manifest.implementations.map((pin) =>
-                pin.contractId === "ulvia/cms.forms"
-                    ? { ...pin, version, digest: legacy.digest }
-                    : pin.contractId === "ulvia/repository"
-                      ? { ...pin, version: previousRegistry.release.version, digest: previousRegistry.digest }
-                      : pin,
-            ),
+            implementations: artifacts.manifest.implementations.map((pin) => {
+                if (pin.contractId === "ulvia/cms.forms") {
+                    // This predecessor has no v2 submission delegation or native proof-capture dependency.
+                    const { delegation: _delegation, ...policy } = pin;
+                    return {
+                        ...policy,
+                        version,
+                        digest: legacy.digest,
+                        requires: pin.requires.filter(({ capabilityId }) => capabilityId !== "initiators.capture"),
+                    };
+                }
+                return pin.contractId === "ulvia/repository"
+                    ? { ...pin, version: previousRegistry.release.version, digest: previousRegistry.digest }
+                    : pin;
+            }),
         },
         stores.releases,
     );
@@ -123,5 +131,17 @@ export async function migrationFixture(mongo: MongoClient, version: "1.0.0" | "1
         pins.map((pin) => ({ ...pin, installationId: approved.installation.id, siteId: "default" })),
         0,
     );
-    return { bootstrap, artifacts, registry, instance, db, stores, endpoint, selected, legacy, previousRegistry };
+    return {
+        bootstrap,
+        artifacts,
+        registry,
+        instance,
+        db,
+        stores,
+        endpoint,
+        selected,
+        legacy,
+        previousRegistry,
+        predecessor: old.manifest,
+    };
 }

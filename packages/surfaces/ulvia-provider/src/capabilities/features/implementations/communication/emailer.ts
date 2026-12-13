@@ -30,5 +30,12 @@ export const formsImplementation = implementFeature(formsFeature, {
     },
     requires: [
         { contractId: "ulvia/cms.events", capabilityId: "events.publish", versionRange: "^1.0.0", optional: false },
+        { contractId: "ulvia/cms.events", capabilityId: "initiators.capture", versionRange: "^1.0.0", optional: false },
     ],
+    delegation: {
+        sources: ["forms.submit-v2", "forms.submit-authenticated-v2"],
+        allow: [
+            { contractId: "ulvia/cms.events", capabilityId: "initiators.capture", effect: "command", sensitive: true },
+        ],
+    },
 });

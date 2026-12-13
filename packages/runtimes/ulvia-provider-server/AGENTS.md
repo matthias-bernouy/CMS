@@ -2,6 +2,13 @@
 
 Production runtime for the official Ulvia Provider.
 
+- Native Forms binds replay principals to verified Source scope, captures browser
+  initiators through actual Core delegation and publishes retained intents through
+  its code-bound Events machine dependency. Keep the opaque initiator proof in the
+  accepted submission, never a browser/delegation credential. Missing or expired
+  onward authority refuses without machine downgrade. Preserve browser v1 replay
+  keys, bounded recovery and exact owning installation/event declaration checks.
+
 - Native Workflows resolves declarations, capabilities, schemas and execution
   through native Source routes. Events metadata/subscriptions use its code-bound
   machine dependencies. Keep administrator execution distinct from machine

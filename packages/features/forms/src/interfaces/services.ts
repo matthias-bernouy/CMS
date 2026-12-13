@@ -13,6 +13,7 @@ export interface FormsServices {
         sourceInstallationId?: string;
         systemServiceId?: string;
         connectionId?: string;
+        sourceInvocation?: ProviderCapabilityInvocationContext["sourceInvocation"];
     }): string;
 }
 /** The intent is inserted in the same document as the accepted answers. */
