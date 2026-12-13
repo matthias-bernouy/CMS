@@ -375,6 +375,23 @@ candidate. Earlier integration evidence does not validate this new implementatio
   credential/adoption/selection transition, crash-safe persisted execution intent,
   ordinary startup/API conversion and sealed exact release proof are still pending.
 
+## Durable native migration intent — 13 December 2026
+
+- The offline Mongo journal stores one immutable, bounded native proposal per
+  CMS/site with a fixed operator approval time. Competing preparation and process
+  restart retain the winning intent. Completion is monotonic and pins the exact
+  validated payload; it cannot replace a different proposal or repair corruption.
+- Primary/majority reads inspect bounded metadata before loading at most 9 MiB.
+  Strict nested proposal parsing rejects missing fields, unknown fields and invalid
+  authority indices, including when a corrupted payload has a recomputed checksum.
+  No secret material or predecessor executable data belongs in the journal.
+- Three real-Mongo tests passed with 51 assertions. The combined native runtime and
+  five-site proposal/schema suite passed 11 tests with 299 assertions across seven
+  files. All ten static checks passed. The cohesive journal is 176 lines; its
+  header projection and persisted schema have separate responsibilities.
+- This checkpoint does not apply the intent, provision credentials or activate a
+  host. Partial-write application and the ordinary runtime cutover remain pending.
+
 ## Initial evidence
 
 - `bun install --frozen-lockfile`: passed without dependency changes.

@@ -2,6 +2,7 @@ import { expect } from "bun:test";
 import type { LoadedSystemArtifacts } from "../../../../../../src/runtime/instances/system/artifacts";
 import type { OfficialSourceStateSnapshot } from "../../../../../../src/maintenance/system/native-state/interfaces";
 import { proposeOfficialSourceState } from "../../../../../../src/maintenance/system/native-state/proposal";
+import { parseOfficialSourceStateProposal } from "../../../../../../src/maintenance/system/native-state/execution/proposal-schema";
 
 /** Pure safety controls share the fully reviewed known snapshot, without additional database setup. */
 export async function assertProposalSafety(
@@ -22,6 +23,7 @@ export async function assertProposalSafety(
         },
     };
     const restricted = await proposeOfficialSourceState(denied, artifacts, endpoint, now);
+    expect(parseOfficialSourceStateProposal(JSON.parse(JSON.stringify(restricted)))).toEqual(restricted);
     expect(restricted.grants.denied).toEqual([{ sourceId: "ulvia/cms.observability", capabilityId: "logs.append" }]);
     expect(
         restricted.authority.capabilities.some(
