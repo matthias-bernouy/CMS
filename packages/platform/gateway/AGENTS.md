@@ -65,6 +65,18 @@ invocation fences after reading. Keep the default 15-second JSON read deadline,
 strict bounded JSON and binary framing, lock release and bounded cancellation.
 Binary response/session metadata uses the shared serializer; Edge still owns cookie
 application and stripping private session effects from browser-facing responses.
+`./source/connections` exposes private Source return-channel state, not browser
+clients or an authentication endpoint. Bind a code-owned Source pin, CMS/site,
+remote account/runtime and an explicitly encrypted CAS store. Only an authenticated,
+reviewed host pairing workflow may configure or revoke a channel. Opaque installation
+IDs alone are never storage keys. Generations advance monotonically; revoked
+tombstones retain no token and cannot reactivate. Release changes require explicit
+higher-generation review under the stable scoped key. No predecessor reader exists.
+The optional `./source/connections/mongo` adapter uses scoped envelope encryption,
+bounded projected metadata/body reads and mandatory current-format records. Missing
+DEKs or malformed records must fail, including stale absent-CAS attempts; never
+recreate a key over an existing encrypted record. Current CMS grants and credential
+authentication remain the host's responsibility, independent from this private store.
 
 `SourceCapabilityGateway` is the native protocol-neutral invoker. Bind one CMS/site
 scope and mandatory current host grants. Source machine actors additionally require

@@ -14,6 +14,9 @@
     ],
     "references": [
         {
+            "path": "../../foundation/envelope-crypto"
+        },
+        {
             "path": "../../foundation/http-runner"
         },
         {

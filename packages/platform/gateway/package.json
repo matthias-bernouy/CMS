@@ -21,6 +21,8 @@
         "./source": "./src/exports/protocol/source-routing.ts",
         "./source/http": "./src/exports/http/source/index.ts",
         "./source/node": "./src/exports/http/source/node.ts",
+        "./source/connections": "./src/exports/http/source/connections.ts",
+        "./source/connections/mongo": "./src/exports/http/source/connections-mongo.ts",
         "./source/delegation": "./src/exports/protocol/source-delegation.ts",
         "./source/delegation/mongo": "./src/exports/protocol/source-delegation-mongo.ts",
         "./access/providers": "./src/exports/access/providers.ts",
@@ -40,6 +42,7 @@
         "./client": "./src/exports/http/client.ts"
     },
     "dependencies": {
+        "@bernouy/envelope-crypto": "workspace:*",
         "@bernouy/http-runner": "workspace:*",
         "@bernouy/logging": "workspace:*",
         "@bernouy/resource-identity": "workspace:*",

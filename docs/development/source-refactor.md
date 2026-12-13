@@ -1010,3 +1010,60 @@ not its labels. Its acceptance must preserve these distinctions:
   model and must move with real native Installations APIs, rather than disguising
   old publication payloads. Complete verification, actual cluster upgrade and
   recovery, independent runtimes/build/publication and mTLS remain acceptance gates.
+
+### Native encrypted return-channel checkpoint (2026-12-13)
+
+- `SourceReturnConnections` in `@bernouy/cms-gateway/source/connections` binds one
+  code-owned Source pin, CMS instance/site and remote account/runtime. Scoped
+  installation keys include all stable identity coordinates and exclude release
+  versions. Identical opaque installation IDs cannot collide across those realms.
+  Active reads require the exact code-owned Source pin; release changes require
+  explicit higher-generation configuration under the same key.
+- Private state uses `ulvia-source-return/v1`, closed canonical JSON, an 8 KiB
+  bound and explicit HTTPS/local/private-origin policy. Generation CAS permits exact
+  retries, rejects stale/different same-generation credentials and stops after four
+  attempts. Terminal revocation persists a higher-generation tombstone without a
+  token. This is a trusted host mutation port, not an authenticated public capability
+  or a credential registration grant. A reviewed pairing workflow must own calls.
+- The optional `./source/connections/mongo` adapter stores mandatory versioned
+  envelopes in `cms_source_return_connections`, separate from predecessor data.
+  Fixed owner realms and scoped per-key envelope encryption bind account, tenant,
+  Source and installation. Metadata/body pins, canonical plaintext hashes, numeric
+  types, ciphertext/IV sizes and full decrypted owner/key validation refuse corruption
+  without repair. Invalid inputs and foreign plaintext refuse before Mongo. Missing
+  DEKs refuse without creating replacement keys, even on a stale absent-CAS attempt.
+- Warm reads use one metadata projection and one bounded encrypted body read;
+  absent reads use one projection and create no DEK. Body reads retry at most three
+  times on actual revision changes. An uncontended configuration replacement uses
+  four reads and one atomic write, plus encryption-key resolution when cold. Reads
+  ignore unrelated 4 MiB top-level and nested fields and retain only an 8 KiB
+  plaintext plus its bounded envelope. A real interleaving proves rotation between
+  projected reads retries against the new record rather than returning stale data.
+- Fourteen focused controls, including six real Mongo tests, cover reconstruction
+  of storage/crypto, concurrent creation/rotation, terminal revocation, realm
+  isolation, malformed/oversized/tampered records, ciphertext swaps, missing keys,
+  fresh IO counts and mutable input/port capture. The affected suite passes 1,044
+  tests, zero failures and 21,827 assertions; one existing opt-in authoring browser
+  journey is skipped. All ten static checks and frozen offline dependency install
+  pass. The only lockfile change declares the existing workspace crypto dependency.
+- No production pairing/report/control endpoint or Source return client is mounted
+  by this checkpoint. The normal host conversion, explicit migration, independent
+  runtime/build/publication and mTLS gates remain open.
+
+### Full verification attempt after native ingress (2026-12-13)
+
+- A full `bun run verify` attempt began at committed checkpoint `ca4d6d427`, before
+  the subsequently added return-channel work. Its ten initial static checks passed.
+  The ordinary suite reported 5,309 passing and 219 skipped tests, with one module
+  import error: the Repository website Docker journey still imports `sampleContract`
+  after its publication fixture became `sampleSource`. This task-owned caller must
+  be converted and its actual journey rerun; an opt-in skip must not hide import
+  errors.
+- Native migration tests reported 43 passing and six failing controls. All six
+  remain blocked by `SYSTEM_MIGRATION_DOMAIN_CHANGED:ulvia/cms.authoring`; the known
+  predecessor recipe still needs the actual Source-only semantic transition. The
+  existing guard is retained. Performance typechecking then fails on two old
+  publication fixtures still using `contract` and `provider-manifest` kinds.
+- This run is failed evidence. It does not validate the current unmounted client
+  work, the complete browser/TLS journeys or an exact candidate release upgrade.
+  No versioned publication or production deployment has been performed.
