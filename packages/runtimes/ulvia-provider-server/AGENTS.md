@@ -2,6 +2,12 @@
 
 Production runtime for the official Ulvia Provider.
 
+- Native business governance binds Core-owned grants to one private instance and
+  native alias resolver/authority. Access, Authoring and private Registry account
+  resolution must not need predecessor Gateway state. Preserve v1 alias bytes,
+  reject foreign authorities before identity IO and retain explicitly injected
+  stricter authority ports. This local port is not remote governance or mTLS.
+
 - Native documentation reads native selection heads, exact Source ancestry and
   admitted Source assets. Never derive its scope from predecessor selections or
   resolve a Source digest through a Contract projection. Bound cached and pending

@@ -24,14 +24,13 @@ export async function repositoryTransport(
     const contracts = build.implementedContracts.filter(({ release }) => release.contractId === "ulvia/repository");
     const routes = compileProviderRoutes(contracts);
     const dispatcher = new DefaultProviderCapabilityDispatcher();
-    const resolveRepositoryAccount = repositoryAccountResolver({
-        identities: {
-            resolve: async (_scope, alias) => resolve(alias),
-            getOrCreate: async () => {
-                throw new Error("Invocations must never create identity aliases");
-            },
+    const identities = {
+        resolve: async (_scope: { providerId: string }, alias: string) => resolve(alias),
+        getOrCreate: async () => {
+            throw new Error("Invocations must never create identity aliases");
         },
-    });
+    };
+    const resolveRepositoryAccount = repositoryAccountResolver({ identities });
     await registerOfficialFeatures(
         dispatcher,
         { repository, resolveRepositoryAccount },

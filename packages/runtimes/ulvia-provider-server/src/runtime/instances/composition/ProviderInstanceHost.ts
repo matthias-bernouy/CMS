@@ -1,5 +1,6 @@
 import { composeNativeForms } from "../../recovery/forms/native/composition";
 import { localSourceMachine } from "../../gateway/native/sources/caller/local";
+import { nativeAccessGovernance } from "../../gateway/native/sources/authority/governance";
 import { composeNativeWorkflows } from "../../recovery/workflows/native/composition";
 import type { WorkflowServices } from "@bernouy/workflows";
 import { nativeSourceAdministration } from "../../gateway/native/sources/catalogue/administration";
@@ -707,6 +708,9 @@ export class ProviderInstanceHost {
             const captures = createCaptureServices(stores, delivery, collectionSource, this.env.ULVIA_CAPTURE_SOCKET);
             const businessDependencies: UlviaProviderDependencies = {
                 ...stores,
+                governance: nativeSelected
+                    ? nativeAccessGovernance(stores.db, sourceGateway.identities, this.support.providerId)
+                    : gateway,
                 ...(registry ? { withUserDeletion: registry.withUserDeletion } : {}),
                 documentation: instanceDocumentation,
                 repositoryDiscovery: new RepositoryDiscovery([

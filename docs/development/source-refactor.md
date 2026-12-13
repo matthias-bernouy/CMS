@@ -33,7 +33,7 @@ production deployment are separate operations requiring the exact release proof.
 | 6 | Stable namespace/Source DNS and external origins | Existing implementation; review in final model |
 | 7 | Explicit known-installation migration, including collection draft exports | Known semantic recipe, native offline cluster/CLI migration and ordinary-host native activation validated; Source-only startup and archive cutover pending |
 | 8 | Repository-first and cluster upgrade, crash/recovery and cold rollback | Pending new candidate |
-| 9 | Runtime boundaries and cross-Source dependency audit | Native Content, Access messaging/facts, Events, Workflows and Forms wired; retained Event target migration has scoped recovery evidence; remaining business callers pending |
+| 9 | Runtime boundaries and cross-Source dependency audit | Native Content, Access messaging/facts, Events, Workflows, Forms, documentation and business identity ports wired; retained Event target migration has scoped recovery evidence; remaining business callers pending |
 | 10 | Independent Content runtime, jobs and browser assets | Pending |
 | 11 | mTLS and separate build/publication/deployment artifacts | Pending |
 | 12 | Content-only deployment, restart/recovery and remaining runtimes | Pending |

@@ -19,26 +19,32 @@ export function prepareOfficialSourceServices(
     providerManagement?: UlviaProviderManagement,
     collectionSources?: CollectionSources,
 ): UlviaProviderFeatureServices {
+    const governance = dependencies.governance ?? gateway;
     return {
         ...dependencies,
-        governance: gateway,
+        governance,
         gateway,
         management: providerManagement,
         sources: collectionSources,
         discovery: dependencies.repositoryDiscovery,
-        authoringAuthority: gateway
-            ? {
-                  administrator: async (actor: { providerId: string; subjectId: string }) => {
-                      const sub = await gateway.identities.resolve({ providerId: actor.providerId }, actor.subjectId);
-                      return Boolean(sub && (await gateway.administrators.get(sub)).enabled);
-                  },
-              }
-            : undefined,
+        authoringAuthority:
+            dependencies.authoringAuthority ??
+            (governance
+                ? {
+                      administrator: async (actor: { providerId: string; subjectId: string }) => {
+                          const sub = await governance.identities.resolve(
+                              { providerId: actor.providerId },
+                              actor.subjectId,
+                          );
+                          return Boolean(sub && (await governance.administrators.get(sub)).enabled);
+                      },
+                  }
+                : undefined),
         authoringOperations: operations ? createAuthoringOperationQueries(operations) : undefined,
         repositoryOperations: operations ? createRepositoryOperationQueries(operations) : undefined,
         operations: operations ? createInstallationOperationQueries(operations) : undefined,
         resolveRepositoryAccount:
-            dependencies.resolveRepositoryAccount ?? (gateway ? repositoryAccountResolver(gateway) : undefined),
+            dependencies.resolveRepositoryAccount ?? (governance ? repositoryAccountResolver(governance) : undefined),
         contributions: dependencies.collections ? createContentContributions(dependencies) : undefined,
     };
 }
