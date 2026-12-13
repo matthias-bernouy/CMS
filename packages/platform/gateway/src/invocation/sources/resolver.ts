@@ -137,6 +137,9 @@ export class CatalogueSourceRouteResolver implements SourceGatewayRouteResolver 
         if (!this.routes.has(route)) {
             return false;
         }
+        return this.checkCurrent(route, true);
+    }
+    private async checkCurrent(route: SourceGatewayRoute, allowRenewal: boolean): Promise<boolean> {
         const reference = sourceSelectionReference(route.selection);
         try {
             const [head, rows] = await Promise.all([
@@ -156,10 +159,33 @@ export class CatalogueSourceRouteResolver implements SourceGatewayRouteResolver 
                 Object.keys(rows[0]).sort().join(",") !== "authorityDigest,reference,revision" ||
                 canonicalizeIJson(parseSourceInstallationReference(rows[0].reference)) !==
                     canonicalizeIJson(reference) ||
-                rows[0].authorityDigest !== route.installation.authorityDigest ||
-                rows[0].revision !== route.installation.revision
+                rows[0].authorityDigest !== route.installation.authorityDigest
             ) {
                 return false;
+            }
+            if (rows[0].revision !== route.installation.revision) {
+                // Local hosts renew their report periodically. One newer observation can only
+                // preserve an in-flight route after re-reading and fencing the same ready report.
+                if (!allowRenewal || rows[0].revision !== route.installation.revision + 1) {
+                    return false;
+                }
+                const renewed = sourceRouteInstallation(
+                    this.options.scope,
+                    route.selection,
+                    route.source,
+                    await this.options.installations.get(reference),
+                    this.now(),
+                    this.options.maxObservationAgeMs ?? 60_000,
+                );
+                return (
+                    renewed.revision === rows[0].revision &&
+                    renewed.authorityDigest === route.installation.authorityDigest &&
+                    Date.parse(renewed.observation!.observedAt) >
+                        Date.parse(route.installation.observation!.observedAt) &&
+                    canonicalizeIJson(renewed.observation!.report) ===
+                        canonicalizeIJson(route.installation.observation!.report) &&
+                    this.checkCurrent({ ...route, installation: renewed }, false)
+                );
             }
             assertSourceRuntimeReady(route.installation.installation, route.source, route.installation.observation!, {
                 now: this.now(),

@@ -99,3 +99,34 @@ test("revocation, unrevised approvals, expired/future observations and mid-read 
     };
     await expect(f.resolver.resolve(f.scope, "example/notes")).rejects.toHaveProperty("code", "stale_route");
 });
+
+test("an identical ready heartbeat has a single bounded recheck, while changes and a second race refuse", async () => {
+    const f = await routingFixture();
+    await f.add("example/notes");
+    await f.review();
+    const first = (await f.resolver.resolve(f.scope, "example/notes"))!;
+    f.setClock("2026-12-12T00:00:25Z");
+    f.replaceRow("example/notes", (row) => ({
+        ...row,
+        revision: row.revision + 1,
+        observation: { ...row.observation!, observedAt: "2026-12-12T00:00:25Z" },
+    }));
+    f.reset();
+    expect(await f.resolver.isCurrent(first)).toBe(true);
+    expect(f.calls).toEqual({ metadata: 2, selections: 0, source: 0, installation: 1, authority: 2 });
+    const second = (await f.resolver.resolve(f.scope, "example/notes"))!;
+    f.hooks.afterInstallationRead = async () => {
+        f.replaceRow("example/notes", (row) => ({ ...row, revision: row.revision + 1 }));
+    };
+    expect(await f.resolver.isCurrent(first)).toBe(false);
+    f.hooks.afterInstallationRead = undefined;
+    f.setClock("2026-12-12T00:00:50Z");
+    f.replaceRow("example/notes", (row) => ({
+        ...row,
+        observation: {
+            observedAt: "2026-12-12T00:00:50Z",
+            report: { ...row.observation!.report, build: { ...row.observation!.report.build, version: "1.3.0" } },
+        },
+    }));
+    expect(await f.resolver.isCurrent(second)).toBe(false);
+});

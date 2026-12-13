@@ -1,6 +1,10 @@
 import { createHash } from "node:crypto";
 import { canonicalizeIJson, parseStrictJson, deepFreeze } from "@bernouy/ulvia-sources/language/protocol";
-import { parseSourceInstallation, parseSourceInstallationReference } from "@bernouy/ulvia-sources/runtime";
+import {
+    parseSourceInstallation,
+    parseSourceInstallationReference,
+    parseSourceRuntimeReport,
+} from "@bernouy/ulvia-sources/runtime";
 import type { StoredSourceInstallation } from "@bernouy/ulvia-sources/runtime";
 import type { SourceCredentialState, SourceCredentialMaterial } from "../../interfaces/credentials";
 import type { SourceCredentialAuthenticationOptions } from "../../interfaces/credential-authentication";
@@ -123,7 +127,26 @@ export function authenticationInstallation(value: unknown): StoredSourceInstalla
     ) {
         throw new TypeError("Malformed Source authentication installation state");
     }
-    return deepFreeze({ installation, revision: row.revision as number, authorityDigest });
+    const observation = row.observation === undefined ? undefined : fields(row.observation, ["observedAt", "report"]);
+    if (
+        observation &&
+        (typeof observation.observedAt !== "string" || !Number.isFinite(Date.parse(observation.observedAt)))
+    ) {
+        throw new TypeError("Invalid Source observation time");
+    }
+    return deepFreeze({
+        installation,
+        revision: row.revision as number,
+        authorityDigest,
+        ...(observation
+            ? {
+                  observation: {
+                      observedAt: observation.observedAt as string,
+                      report: parseSourceRuntimeReport(observation.report),
+                  },
+              }
+            : {}),
+    });
 }
 export function credentialReference(state: SourceCredentialState) {
     const { direction: _direction, credentialRef: _credential, ...reference } = state.identity;

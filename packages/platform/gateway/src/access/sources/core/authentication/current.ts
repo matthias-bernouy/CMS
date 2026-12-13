@@ -19,7 +19,8 @@ export async function currentCredentialInstallation(
     if (!value) {
         return null;
     }
-    const current = authenticationInstallation(value);
+    let current = authenticationInstallation(value);
+    let renewed = false;
     const installed = current.installation;
     const now = seconds(options.nowSeconds!());
     if (
@@ -55,11 +56,32 @@ export async function currentCredentialInstallation(
             frames.length !== 1 ||
             !authority ||
             canonicalizeIJson(authority.reference) !== canonicalizeIJson(reference) ||
-            authority.revision !== current.revision ||
             authority.authorityDigest !== current.authorityDigest
         ) {
             return null;
         }
+        if (authority.revision !== current.revision) {
+            if (renewed || authority.revision !== current.revision + 1 || !current.observation) {
+                return null;
+            }
+            const next = authenticationInstallation(await options.installations.get(reference));
+            if (
+                next.authorityDigest !== current.authorityDigest ||
+                next.revision !== authority.revision ||
+                !next.observation ||
+                next.observation.report.status !== "ready" ||
+                Date.parse(next.observation.observedAt) <= Date.parse(current.observation.observedAt) ||
+                Date.parse(next.observation.observedAt) > seconds(options.nowSeconds!()) * 1000 + 5000 ||
+                canonicalizeIJson(next.observation.report) !== canonicalizeIJson(current.observation.report)
+            ) {
+                return null;
+            }
+            // One identical heartbeat may restart both key and installation checks, never skip them.
+            current = next;
+            renewed = true;
+            pass = -1;
+        }
     }
-    return current;
+    const { observation: _observation, ...authenticated } = current;
+    return Object.freeze(authenticated);
 }

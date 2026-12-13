@@ -113,3 +113,25 @@ test("the final credential fence runs after asynchronous realm and installation 
     };
     expect(await f.authenticator.authenticateInvocation(f.token(f.claims()))).toBeNull();
 });
+
+test("a fresh identical observation restarts both credential fences and cannot hide key revocation", async () => {
+    for (const revoke of [true, false]) {
+        const f = await authenticationFixture();
+        f.change((row) => ({ ...row, observation: { observedAt: "2026-12-12T00:00:00Z", report: f.report } }));
+        f.hooks.beforeMetadata = async () => {
+            if (f.calls.metadata === 1) {
+                f.change((row) => ({
+                    ...row,
+                    revision: row.revision + 1,
+                    observation: { observedAt: "2026-12-12T00:00:01Z", report: f.report },
+                }));
+            } else if (revoke && f.calls.metadata === 3) {
+                f.states.set("forward", { ...f.states.get("forward")!, revision: 2, status: "revoked" });
+            }
+        };
+        const actor = await f.authenticator.authenticateInvocation(f.token(f.claims()));
+        expect(Boolean(actor)).toBe(!revoke);
+        expect(f.calls.installation).toBe(2);
+        expect(f.calls.metadata).toBe(3);
+    }
+});
