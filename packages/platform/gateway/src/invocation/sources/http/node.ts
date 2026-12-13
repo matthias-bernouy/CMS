@@ -1,5 +1,4 @@
-import { lookup } from "node:dns/promises";
-import { isIP } from "node:net";
+import { resolveHttpAddresses } from "cms-gateway/invocation/node-http/resolveAddresses";
 import type { SourceHttpExchange, SourceHttpNetwork } from "./interfaces";
 import { selectGatewayAddress, isLoopbackLiteral } from "cms-gateway/invocation/node-http/addressPolicy";
 import type { ResolvedAddress } from "cms-gateway/invocation/node-http/addressPolicy";
@@ -60,7 +59,7 @@ export class NodeSourceHttpNetwork implements SourceHttpNetwork {
         }
         const hostname = origin.hostname.replace(/^\[|\]$/gu, "");
         const addresses = await withAbort(
-            () => (this.options.resolveAddresses ?? resolveAddresses)(hostname),
+            () => (this.options.resolveAddresses ?? resolveHttpAddresses)(hostname),
             request.signal,
         );
         if (!Array.isArray(addresses) || addresses.length > 64) {
@@ -105,13 +104,4 @@ export class NodeSourceHttpNetwork implements SourceHttpNetwork {
             signal: request.signal,
         });
     }
-}
-async function resolveAddresses(hostname: string): Promise<readonly ResolvedAddress[]> {
-    const family = isIP(hostname);
-    if (family === 4 || family === 6) {
-        return [{ address: hostname, family }];
-    }
-    return (await lookup(hostname, { all: true, verbatim: true })).filter(
-        (address): address is ResolvedAddress => address.family === 4 || address.family === 6,
-    );
 }

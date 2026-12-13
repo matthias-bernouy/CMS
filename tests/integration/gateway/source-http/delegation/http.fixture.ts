@@ -13,6 +13,7 @@ import { delegatedSourceBuild } from "./definitions";
 import { nativeGatewayServer } from "./gateway.fixture";
 import { createHash } from "node:crypto";
 import type { SourceGatewayActor } from "@bernouy/cms-gateway/source";
+import { nativeReturnClient } from "./return.fixture";
 
 export async function delegatedHttpJourney(makeLedger: (scope: SourceScope) => Promise<SourceDelegationStore>) {
     const receivers = [
@@ -104,6 +105,20 @@ export async function delegatedHttpJourney(makeLedger: (scope: SourceScope) => P
             const installation = f.approved.find(
                 ({ installation }) => installation.approval.source.sourceId === build.source.release.sourceId,
             )!.installation;
+            const returnClient = await nativeReturnClient(
+                {
+                    ...f.scope,
+                    source: installation.approval.source,
+                    accountId: installation.accountId,
+                    runtimeInstanceId: installation.runtimeInstanceId,
+                },
+                installation.id,
+                gatewayServer.origin,
+                reverseTokens.get(name)!,
+                builds[1]!.source,
+                f.sources,
+                () => f.nowMs,
+            );
             receivers[index] = (
                 await createSource(
                     build,
@@ -116,17 +131,16 @@ export async function delegatedHttpJourney(makeLedger: (scope: SourceScope) => P
                                 expect(claims.delegation).toBeUndefined();
                                 return true;
                             }
-                            const target = builds[1]!.source;
-                            const result = await fetch(`${gatewayServer!.origin}/.cms/call/example/target/read`, {
-                                headers: {
-                                    authorization: `Bearer ${reverseTokens.get("delegator")!}`,
-                                    "x-ulvia-delegation-ticket": claims.delegation!.ticket,
-                                    "x-ulvia-source-version": target.release.version,
-                                    "x-ulvia-source-digest": target.digest,
+                            const result = await returnClient.invoke(
+                                "read",
+                                {},
+                                {
+                                    authority: "delegated",
+                                    delegation: claims.delegation!,
                                 },
-                            });
-                            expect(result.status).toBe(200);
-                            return (await result.json()) === true;
+                            );
+                            expect(result.kind).toBe("success");
+                            return result.kind === "success" && result.output === true;
                         },
                     },
                     {

@@ -1090,3 +1090,38 @@ not its labels. Its acceptance must preserve these distinctions:
   credential refusals, protected namespace ownership, persisted authored Pages and
   account/PAT retention after Provider restart. Images remain local; this is fresh
   installation/restart acceptance, not predecessor upgrade or rollback proof.
+
+### Native Source return client (2026-12-13)
+
+- `createSourceGatewayClient` in `@bernouy/cms-gateway/source/node` binds a verified
+  target Source and exact ancestors once, without private execution projections or
+  fabricated Provider coordinates. Per-call authority must explicitly be `source`
+  or `delegated`. Input, idempotency keys and application metadata are captured
+  before credential IO. Expired delegations never fall back to machine authority.
+- Every dispatch reads its scoped channel before DNS and again after DNS. Rotation,
+  revocation, realm corruption and changed origins refuse before sending. The
+  approved logical Host/SNI stays independent of the pinned checked IP. Mixed or
+  excessive DNS results, redirects and normalized paths escaping the exact Source
+  route refuse. API version/digest headers are expectations, not caller identity.
+- The client separates Gateway failures, declared destination errors and invalid
+  or uncertain transport outcomes. It retains server-issued request IDs and never
+  automatically retries. Dispatched commands with lost/invalid outcomes remain
+  unknown. Bounded shared JSON/binary decoding, exact lengths, HEAD metadata,
+  stream lock release, late-response cleanup and stalled cancellation are retained.
+  Error bodies use a bounded single read and replay, without a cloned stream tee.
+  Dynamic fields receive structural envelope checks; complete materialization and
+  seals remain Gateway responsibilities.
+- Warm client work adds two fresh connection-port reads, one DNS resolution and
+  one HTTP dispatch; it performs no catalogue reads/hashes after creation. Its
+  optional encrypted Mongo channel adapter retains the separately measured bounded
+  header/body reads. The existing final-check-to-Node-pool race remains; socket-time
+  authority and mTLS pool realm isolation are not claimed by this checkpoint.
+- Twenty focused controls include the real three-server Gateway/Source delegation
+  journey, now using this client instead of manual return `fetch`. The affected
+  suite passes 1,064 tests and 21,934 assertions with actual Mongo delegation and
+  return-channel controls; one existing opt-in authoring browser journey is skipped.
+  All ten static checks pass. The 184-line three-server fixture stays cohesive:
+  splitting its shared authority and listener lifetime would obscure the journey.
+- Production report/control/pairing and normal runtime mounting remain open, along
+  with explicit predecessor migration, independent runtime/build/publication and
+  mTLS. This client and these local journeys do not establish full cluster cutover.

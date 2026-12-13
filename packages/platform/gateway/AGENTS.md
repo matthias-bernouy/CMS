@@ -78,6 +78,22 @@ DEKs or malformed records must fail, including stale absent-CAS attempts; never
 recreate a key over an existing encrypted record. Current CMS grants and credential
 authentication remain the host's responsibility, independent from this private store.
 
+`createSourceGatewayClient` in `./source/node` binds a verified target API and a
+scoped return connection. Resolve exact ancestors once, without Provider projections.
+Require explicit `source` or `delegated` call intent; never downgrade an expired
+delegation to machine authority. Capture input/key/metadata before credential IO.
+Read the current channel before DNS and again after DNS; changed origin, generation,
+credentials or revocation refuse before dispatch. Pin the checked address, retain
+Host/SNI, reject redirects and path normalization outside the exact Source route.
+Exact requested Source version/digest headers express expectations only; the Gateway
+authenticates the reverse credential and applies current grants/dependencies.
+Never retry automatically. Keep declared business errors separate from Gateway
+failures, and retain the server's request ID. A dispatched command without a valid
+outcome remains unknown. Bound JSON, binary streams, deadlines and cancellation.
+Dynamic schema fields receive structural client checks; the Gateway still owns
+materialization, seals and complete validation. No Source report or pairing endpoint
+is mounted merely by constructing this client.
+
 `SourceCapabilityGateway` is the native protocol-neutral invoker. Bind one CMS/site
 scope and mandatory current host grants. Source machine actors additionally require
 their exact selected installation/pin and a compatible declared dependency. Every
