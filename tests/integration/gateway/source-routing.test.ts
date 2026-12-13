@@ -6,6 +6,7 @@ import { MongoSourceInstallationStore, MongoSourceSelectionStore } from "@bernou
 import { CatalogueSourceSelectionDependencies } from "@bernouy/repository/sources/runtime";
 import { nativeStateFixture } from "../../../packages/platform/sources/tests/native/fixture";
 import { contentMongo } from "../content/mongo";
+import { createSourceHttpHandler } from "@bernouy/cms-gateway/source/http";
 
 describe.skipIf(process.env.ULVIA_RUN_SOURCES_MIGRATION_MONGO !== "1")(
     "native Mongo Source route execution state",
@@ -109,6 +110,25 @@ describe.skipIf(process.env.ULVIA_RUN_SOURCES_MIGRATION_MONGO !== "1")(
                 expect(queries).toHaveLength(11);
                 expect(queries.filter((query) => query.find === "cms_source_selections")).toHaveLength(5);
                 expect(queries.filter((query) => query.find === "cms_source_installations")).toHaveLength(6);
+                expect(queries.every((query) => !/contract|provider|asset|releases/u.test(query.find))).toBe(true);
+                queries.length = 0;
+                const http = createSourceHttpHandler({
+                    scope,
+                    routes: resolver,
+                    invoker: gateway,
+                    authenticate: async () => ({ actor: { kind: "anonymous" } }),
+                });
+                const response = await http(new Request("https://cms.test/.cms/call/example/notes/available"));
+                expect(response.status).toBe(200);
+                expect(await response.json()).toBe(true);
+                expect(queries).toHaveLength(23);
+                expect(queries.filter((query) => query.find === "cms_source_selections")).toHaveLength(10);
+                expect(queries.filter((query) => query.find === "cms_source_installations")).toHaveLength(13);
+                expect(
+                    queries.filter(
+                        (query) => query.find === "cms_source_installations" && query.projection.canonicalJson,
+                    ),
+                ).toHaveLength(3);
                 expect(queries.every((query) => !/contract|provider|asset|releases/u.test(query.find))).toBe(true);
                 queries.length = 0;
                 await expect(

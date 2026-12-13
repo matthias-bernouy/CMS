@@ -3,7 +3,7 @@ import { logicalHttpBinding } from "../route/bindings";
 import { GatewayError } from "cms-gateway/invocation/core/GatewayError";
 import type { GatewayActor } from "cms-gateway/invocation/interfaces/Invocation";
 import { actorCredentialFromRequest } from "cms-gateway/protocol/TrustedCapabilityEffects";
-import { gatewayFailureResponse, gatewayResultResponse } from "../handleHttpCall";
+import { gatewayFailureResponse, gatewayResultResponse } from "../response/serialize";
 import { readGatewayHttpInput } from "../readHttpInput";
 import {
     CMS_CAPABILITY_MUTATION_ROUTE,

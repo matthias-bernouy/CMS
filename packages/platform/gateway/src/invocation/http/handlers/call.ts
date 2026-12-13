@@ -10,11 +10,8 @@ import { resolveGatewayHttpRoute } from "../route/bindings";
 import { GatewayError } from "cms-gateway/invocation/core/GatewayError";
 import type { GatewayActor } from "cms-gateway/invocation/interfaces/Invocation";
 import { actorCredentialFromRequest } from "cms-gateway/protocol/TrustedCapabilityEffects";
-import {
-    gatewayFailureResponse,
-    handleGatewayHttpCall,
-    observeFailure,
-} from "cms-gateway/invocation/http/handleHttpCall";
+import { handleGatewayHttpCall, observeFailure } from "cms-gateway/invocation/http/handleHttpCall";
+import { gatewayFailureResponse } from "../response/serialize";
 import { CMS_CAPABILITY_CALL_ROUTE, gatewayRoutePrefix } from "../routes";
 import type { CapabilityHttpHandlerConfig } from "./config";
 

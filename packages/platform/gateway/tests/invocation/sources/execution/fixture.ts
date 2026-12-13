@@ -13,7 +13,7 @@ export async function executionFixture(patch: Record<string, unknown> = {}) {
     const f = await routingFixture();
     const release = await sourceFixture();
     const capability = { ...release.capabilities[0]!, ...patch };
-    if (capability.behavior.effect === "command") {
+    if (capability.behavior.effect === "command" && !Object.hasOwn(patch, "bindings")) {
         capability.bindings = release.capabilities[0]!.bindings.map((binding) => ({ ...binding, method: "POST" }));
     }
     await f.add("example/notes", { capabilities: [capability] });

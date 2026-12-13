@@ -1,4 +1,10 @@
 export { SourceHttpTransport } from "cms-gateway/invocation/sources/http/transport";
+export { createSourceHttpHandler } from "cms-gateway/invocation/sources/http/ingress";
+export type {
+    SourceHttpHandlerOptions,
+    SourceHttpAuthentication,
+    SourceHttpInvoker,
+} from "cms-gateway/invocation/sources/http/ingress/interfaces";
 export type {
     SourceTransportRequest,
     SourceHttpExchange,

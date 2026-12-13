@@ -54,6 +54,17 @@ Transport injection and a matching lease envelope alone do not authenticate a us
 or grant capability access. Recipients must verify the signature and current
 approval independently. Normal aggregate runtime wiring still uses the predecessor
 invocation path until the explicit host cutover.
+`createSourceHttpHandler` in `./source/http` is the native inbound binding adapter.
+Bind its CMS/site and supply host authentication plus a native route resolver and
+invoker. Null authentication refuses; even anonymous authority is explicit. Capture
+host identity before route IO, never derive it from request headers. Authenticate
+Source return callers against current scoped reverse credentials; exact requested
+version/digest headers express expectations only. Require Source identity for a
+delegation ticket and preauthorize before reading input, then use ordinary fresh
+invocation fences after reading. Keep the default 15-second JSON read deadline,
+strict bounded JSON and binary framing, lock release and bounded cancellation.
+Binary response/session metadata uses the shared serializer; Edge still owns cookie
+application and stripping private session effects from browser-facing responses.
 
 `SourceCapabilityGateway` is the native protocol-neutral invoker. Bind one CMS/site
 scope and mandatory current host grants. Source machine actors additionally require

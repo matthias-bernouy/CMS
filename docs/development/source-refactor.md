@@ -962,3 +962,51 @@ not its labels. Its acceptance must preserve these distinctions:
 - Native report/control/return-channel authentication, normal aggregate host
   conversion, native persistent grant/audit/schema adapters, explicit migration,
   complete verification, independent runtime/build/publish paths and mTLS remain.
+
+### Native Gateway HTTP ingress checkpoint (2026-12-13)
+
+- `createSourceHttpHandler` in `@bernouy/cms-gateway/source/http` resolves current
+  native Source bindings under one explicit CMS/site. The host supplies authenticated
+  actors, including anonymous callers; identity headers grant nothing. Host-returned
+  identity is captured before route IO. Source return callers must supply the exact
+  requested version/digest as an expectation, independently of their authentication.
+  Only authenticated Sources may submit a delegation ticket.
+- The adapter preauthorizes before reading a body, then invokes through ordinary
+  current Source selection, approval, actor/origin, grant and dispatch fences. The
+  target pin prevents a body-read race from selecting another installation. Invalid
+  JSON/unknown or duplicate fields, revoked approval during input reads and invalid
+  binary framing refuse before command audit or effects. Native JSON preparation
+  has a configurable 1..120,000 ms total deadline, default 15 seconds. Binary bodies
+  retain their streaming transport lifecycle and admitted bounds.
+- Shared bound-input decoding and result serialization now live in dedicated HTTP
+  route/response modules; the predecessor handler shrinks from 413 to 165 lines.
+  JSON request readers reuse the bounded abort-aware reader and release locks on
+  EOF, malformed JSON, overflow, abort and media-type refusal. Cancellation hooks
+  cannot hold completion open. Shared readers reject non-byte chunks. HEAD cancels
+  unwanted result streams safely; strict decimal binary lengths refuse malformed
+  framing. Existing predecessor callers retain their response protocol.
+- The delegation journey now uses three actual HTTP servers: browser to Gateway,
+  Gateway to Source, Source back to Gateway, and Gateway to another Source. Both
+  memory and real Mongo delegation ledgers pass with independent Source credentials,
+  remote audiences and user aliases, preserved origin/root request and no onward
+  child ticket. Its test-owned authentication map is not production pairing or a
+  current-credential implementation; native production host wiring remains required.
+- A real Mongo warm ingress query performs 23 reads (10 selection metadata and 13
+  installation reads, including three projected bodies), versus 11 for direct native
+  core invocation. The additional 12 reads come from inbound route resolution and
+  pre-body authorization; no Source/asset/predecessor catalogue or selection body
+  is hydrated. This explicit correctness-first bound is not a latency or throughput
+  claim. Production performance budgets and possible fence coalescing remain to be
+  evaluated with the mounted native host; mutable grants are not cached.
+- The affected suite passes 1,030 tests, zero failures and 21,605 assertions. One
+  existing opt-in authoring browser journey remains skipped by this command. All
+  ten static checks pass. The 165-line predecessor call handler, 170-line three-server
+  fixture and 159-line Mongo lifecycle are cohesive reviewed size advisories. An
+  existing 221-line logical handler changes only its shared serializer import; no
+  blocking fanout is introduced.
+- Normal aggregate host/control/report/pairing/return-client conversion, native
+  persistent grant/audit/schema adapters and the explicit predecessor migration
+  remain. Performance catalogue fixtures still depend on the predecessor multi-API
+  model and must move with real native Installations APIs, rather than disguising
+  old publication payloads. Complete verification, actual cluster upgrade and
+  recovery, independent runtimes/build/publication and mTLS remain acceptance gates.

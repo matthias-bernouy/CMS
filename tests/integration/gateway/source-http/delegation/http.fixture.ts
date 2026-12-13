@@ -10,6 +10,9 @@ import type { SourceInvocationClaims } from "@bernouy/cms-gateway/source/protoco
 import { createSource } from "@bernouy/ulvia-sdk/runtime";
 import { nativeDelegationState } from "./state";
 import { delegatedSourceBuild } from "./definitions";
+import { nativeGatewayServer } from "./gateway.fixture";
+import { createHash } from "node:crypto";
+import type { SourceGatewayActor } from "@bernouy/cms-gateway/source";
 
 export async function delegatedHttpJourney(makeLedger: (scope: SourceScope) => Promise<SourceDelegationStore>) {
     const receivers = [
@@ -19,6 +22,7 @@ export async function delegatedHttpJourney(makeLedger: (scope: SourceScope) => P
     const servers = receivers.map((_receive, index) =>
         Bun.serve({ hostname: "127.0.0.1", port: 0, fetch: (request) => receivers[index]!(request) }),
     );
+    let gatewayServer: ReturnType<typeof nativeGatewayServer> | undefined;
     try {
         const names = ["delegator", "target"] as const;
         const builds = await Promise.all(
@@ -37,7 +41,13 @@ export async function delegatedHttpJourney(makeLedger: (scope: SourceScope) => P
             authorizationRevision: 3,
         };
         const forward = new Map(names.map((name) => [name, `${name}-forward-${"a".repeat(48)}`]));
-        const reverse = new Map(names.map((name) => [name, `sha256:${(name === "delegator" ? "b" : "c").repeat(64)}`]));
+        const reverseTokens = new Map(names.map((name) => [name, `${name}-reverse-${"z".repeat(48)}`]));
+        const reverse = new Map(
+            names.map((name) => [
+                name,
+                `sha256:${createHash("sha256").update(reverseTokens.get(name)!).digest("hex")}`,
+            ]),
+        );
         const ledger = await makeLedger(f.scope);
         const delegations = new SourceDelegationAuthority({
             scope: f.scope,
@@ -77,6 +87,18 @@ export async function delegatedHttpJourney(makeLedger: (scope: SourceScope) => P
                 }),
             }),
         });
+        const browserToken = `browser-test-credential-${"q".repeat(32)}`;
+        const credentials = new Map<string, SourceGatewayActor>([[browserToken, actor]]);
+        for (const [index, build] of builds.entries()) {
+            const installation = f.approved[index]!.installation;
+            credentials.set(reverseTokens.get(names[index]!)!, {
+                kind: "source",
+                source: installation.approval.source,
+                installationId: installation.id,
+                credentialFingerprint: reverse.get(names[index]!)!,
+            });
+        }
+        gatewayServer = nativeGatewayServer({ scope: f.scope, routes: f.resolver, invoker: gateway }, credentials);
         for (const [index, build] of builds.entries()) {
             const name = names[index]!;
             const installation = f.approved.find(
@@ -94,20 +116,17 @@ export async function delegatedHttpJourney(makeLedger: (scope: SourceScope) => P
                                 expect(claims.delegation).toBeUndefined();
                                 return true;
                             }
-                            const result = await gateway.invoke({
-                                ...f.scope,
-                                sourceId: "example/target",
-                                capabilityId: "read",
-                                input: {},
-                                actor: {
-                                    kind: "source",
-                                    source: claims.source,
-                                    installationId: claims.installationId,
-                                    credentialFingerprint: reverse.get("delegator")!,
+                            const target = builds[1]!.source;
+                            const result = await fetch(`${gatewayServer!.origin}/.cms/call/example/target/read`, {
+                                headers: {
+                                    authorization: `Bearer ${reverseTokens.get("delegator")!}`,
+                                    "x-ulvia-delegation-ticket": claims.delegation!.ticket,
+                                    "x-ulvia-source-version": target.release.version,
+                                    "x-ulvia-source-digest": target.digest,
                                 },
-                                delegationTicket: claims.delegation!.ticket,
                             });
-                            return result.kind === "success" && result.output === true;
+                            expect(result.status).toBe(200);
+                            return (await result.json()) === true;
                         },
                     },
                     {
@@ -130,9 +149,11 @@ export async function delegatedHttpJourney(makeLedger: (scope: SourceScope) => P
                 )
             ).fetch;
         }
-        expect(
-            await gateway.invoke({ ...f.scope, sourceId: "example/delegator", capabilityId: "read", input: {}, actor }),
-        ).toMatchObject({ kind: "success", output: true });
+        const root = await fetch(`${gatewayServer.origin}/.cms/call/example/delegator/read`, {
+            headers: { authorization: `Bearer ${browserToken}` },
+        });
+        expect(root.status).toBe(200);
+        expect(await root.json()).toBe(true);
         expect(effects).toBe(1);
         expect(received[0]!.actor).toEqual({ kind: "administrator", subjectId: "delegator-user-alias" });
         expect(received[1]!.actor).toEqual({ kind: "administrator", subjectId: "target-user-alias" });
@@ -143,6 +164,7 @@ export async function delegatedHttpJourney(makeLedger: (scope: SourceScope) => P
             await ledger.get({ ...f.scope, hash: sourceDelegationHash(received[0]!.delegation!.ticket) }, f.nowMs),
         ).toBeNull();
     } finally {
+        await gatewayServer?.close();
         await Promise.all(servers.map((server) => server.stop(true)));
     }
 }
