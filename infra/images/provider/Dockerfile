@@ -38,7 +38,8 @@ LABEL org.opencontainers.image.title="Ulvia Provider" \
       io.ulvia.component="provider" \
       io.ulvia.hosting-api="1" \
       io.ulvia.stack-api="1" \
-      io.ulvia.maintenance-api="1"
+      io.ulvia.maintenance-api="1" \
+      io.ulvia.source-state-maintenance="1"
 
 WORKDIR /app
 COPY --from=embedding-model /opt/ulvia/models/ /opt/ulvia/models/

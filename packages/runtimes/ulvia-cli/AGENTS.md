@@ -20,6 +20,16 @@ Ulvia CMS installation runtime.
 
 ## Rules
 
+- Protected upgrades run the native Source-state worker after semantic maintenance
+  and before deploying/opening the target. Require `io.ulvia.source-state-maintenance=1`.
+  Inspect owned running containers before each worker: only Mongo may remain.
+  Mount the verified cold checkpoint read-only and the private migration export
+  directory separately. The worker's digest binds the checkpoint receipt and
+  complete cluster review. Preserve existing pre-opening cold rollback and
+  post-opening forward recovery; never rerun offline migration during opening.
+  Online `upgrade --plan` explicitly reports that native review requires the
+  stopped-writers checkpoint. Process fixtures do not replace exact-image proof.
+
 - CLI commands, help text, errors, and tests are written in English.
 - Keep Provider management endpoints bound to loopback; expose
   only the shared proxy according to the persistent installation configuration.

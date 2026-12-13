@@ -1,10 +1,10 @@
 import { mkdir } from "node:fs/promises";
-import { composeWorker } from "../stack/orchestration/compose";
-import { deploymentProject } from "../stack/orchestration/deployment/artifacts";
-import { pinnedOfficialImageReference } from "../stack/orchestration/images";
-import { runCommand } from "../process";
-import type { LocalServicesState } from "../stack/orchestration/state";
-import type { UlviaPaths } from "../paths";
+import { composeWorker } from "../../stack/orchestration/compose";
+import { deploymentProject } from "../../stack/orchestration/deployment/artifacts";
+import { pinnedOfficialImageReference } from "../../stack/orchestration/images";
+import { runCommand } from "../../process";
+import type { LocalServicesState } from "../../stack/orchestration/state";
+import type { UlviaPaths } from "../../paths";
 export type ReleaseMaintenancePlan = {
     schema: "ulvia.maintenance-plan/v1";
     digest: string;
@@ -25,8 +25,13 @@ export async function assertMaintenanceImage(state: LocalServicesState) {
         pinnedOfficialImageReference(state.images.provider),
     ]);
     const rows = JSON.parse(result.stdout);
-    if (!Array.isArray(rows) || rows.length !== 1 || rows[0]?.Config?.Labels?.["io.ulvia.maintenance-api"] !== "1") {
-        throw new Error("Target image does not provide Ulvia maintenance API v1");
+    if (
+        !Array.isArray(rows) ||
+        rows.length !== 1 ||
+        rows[0]?.Config?.Labels?.["io.ulvia.maintenance-api"] !== "1" ||
+        rows[0]?.Config?.Labels?.["io.ulvia.source-state-maintenance"] !== "1"
+    ) {
+        throw new Error("Target image does not provide Ulvia maintenance and native Source-state APIs v1");
     }
 }
 export async function releaseMaintenance(

@@ -31,7 +31,7 @@ production deployment are separate operations requiring the exact release proof.
 | 4 | Source-native SDK and execution without mandatory projections | Native standalone plans/artifacts/receiver and generic Gateway validated; aggregate authoring/runtime conversion pending |
 | 5 | Source-only public APIs and current storage | Native authoring, public catalogue, stores and scoped Gateway composition validated; normal instance wiring and predecessor archive pending |
 | 6 | Stable namespace/Source DNS and external origins | Existing implementation; review in final model |
-| 7 | Explicit known-installation migration, including collection draft exports | Known semantic recipe, native adoption/proposals and offline application validated; cluster/CLI integration and startup cutover pending |
+| 7 | Explicit known-installation migration, including collection draft exports | Known semantic recipe and native offline cluster/CLI migration validated; ordinary startup/activation and archive cutover pending |
 | 8 | Repository-first and cluster upgrade, crash/recovery and cold rollback | Pending new candidate |
 | 9 | Runtime boundaries and cross-Source dependency audit | Pending |
 | 10 | Independent Content runtime, jobs and browser assets | Pending |
@@ -461,6 +461,43 @@ candidate. Earlier integration evidence does not validate this new implementatio
 - Application preparation now has an explicit read-only helper shared by planning
   and mutation. Operator/CLI integration, actual Source startup and activation,
   archive removal and sealed exact-image release acceptance remain pending.
+
+## Protected-upgrade native maintenance worker — 13 December 2026
+
+- `ulvia upgrade` now runs native Source preflight/application after its existing
+  semantic recipe and verified cold checkpoint, before deploying/opening traffic.
+  Each native worker launch checks the owned Docker project: exactly Mongo may
+  run. Normal ingress, Source workers, unidentified containers and duplicate Mongo
+  entries refuse. The target image declares `io.ulvia.source-state-maintenance=1`;
+  online `--plan` reports the required later offline review explicitly.
+- The runtime's `maintenance:sources` entry point composes the actual control-DB
+  envelope crypto and global native credential registry. Planning verifies DEK
+  availability in existing 250-record pages without rotating KEKs or provisioning
+  key material. The plan binds the complete cluster digest and cold checkpoint
+  receipt; it is fsynced privately before application. Matching retries retain it.
+- Every mutation rechecks the private maintenance marker and checkpoint receipt's
+  inode/content lease. Reads are capped at 8 KiB, refuse symlinks/nonregular files,
+  use nonblocking open, and close descriptors on failure. Replaced/deleted gates,
+  changed receipts, bad formats, clock regression and stale checkpoint plans
+  refuse. Worker errors expose fixed domain codes, without keys or environment.
+- The actual worker resumed a five-site Mongo coordinator interruption, retaining
+  the first site's encrypted keys and completing the other sites through its own
+  encryption composition. Repeat application retains the exported plan. The
+  combined final run passed 13 tests with 229 assertions across eight files,
+  including FIFO/link/size/privacy refusals and affected CLI lifecycle, offline
+  images, backup verification and pre-opening rollback process journeys. All ten
+  static checks passed.
+- The CLI process peers simulate Docker/HTTP but perform real fixture filesystem
+  backup work. The five-site worker fixture tests receipt binding with a controlled
+  receipt, rather than verifying a complete container snapshot. These are not the
+  sealed candidate-image upgrade, actual container crash/cold rollback or
+  post-traffic recovery proof, which remain required.
+- Review keeps the 164-line CLI deployment decision flow cohesive. The existing
+  copied standalone Docker peer is now 242 lines; splitting that isolated process
+  would require a separately shipped fixture module. No structural error remains.
+  No per-request work was added. The ordinary host still opens its predecessor
+  execution path: native startup, authenticated readiness observations, current
+  API conversion, archival removal and independent runtimes remain pending.
 
 ## Initial evidence
 

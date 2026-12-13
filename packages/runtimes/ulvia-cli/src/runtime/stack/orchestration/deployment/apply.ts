@@ -1,6 +1,6 @@
 import { protectedUpgrade } from "../../../maintenance/upgrade";
 import { readMaintenance } from "../../../maintenance/journal";
-import { releaseMaintenance, assertMaintenanceImage } from "../../../maintenance/migration";
+import { releaseMaintenance, assertMaintenanceImage } from "../../../maintenance/migration/release";
 import { readDeploymentState } from "../state";
 import { loadOrCreateInstallationConfig } from "../../installation";
 import { defaultStackVersion } from "../../version";
@@ -143,7 +143,13 @@ export async function applyInstallation(
                 throw new Error("Start the installation before inspecting an upgrade plan");
             }
             const plan = await releaseMaintenance(paths, target);
-            log(JSON.stringify({ targetVersion: target.release.version, ...plan }));
+            log(
+                JSON.stringify({
+                    targetVersion: target.release.version,
+                    ...plan,
+                    nativeSourceState: "offline-preflight-required",
+                }),
+            );
             return;
         }
         await protectedUpgrade(paths, applied, target, log, options.backupDirectory);

@@ -12,7 +12,8 @@ import { preparePresentation } from "./presentation/prepare";
 import { startPresentation, stopPresentation } from "./presentation/frontend";
 import { openInstallation } from "./presentation/open";
 import { composeStop, composeUp } from "../stack/orchestration/compose";
-import { releaseMaintenance, assertMaintenanceImage } from "./migration";
+import { releaseMaintenance, assertMaintenanceImage } from "./migration/release";
+import { nativeSourceMaintenance } from "./migration/sources";
 import { executeDeployment } from "../stack/orchestration/deployment/execute";
 import type { LocalServicesState, DeploymentOperation } from "../stack/orchestration/state";
 import type { UlviaPaths } from "../paths";
@@ -99,6 +100,15 @@ export async function protectedUpgrade(
             journal = { ...journal, phase: "migrating" };
             await saveMaintenance(paths, journal);
             await releaseMaintenance(paths, target, { digest: plan.digest, directory: join(destination, "migration") });
+        }
+        const sources = await nativeSourceMaintenance(paths, target, destination);
+        log(
+            `Native Source plan: ${sources.cluster.instances} instances, ${sources.cluster.installations} installations.`,
+        );
+        if (sources.cluster.instances) {
+            journal = { ...journal, phase: "migrating" };
+            await saveMaintenance(paths, journal);
+            await nativeSourceMaintenance(paths, target, destination, sources.digest);
         }
         journal = { ...journal, phase: "deploying" };
         await saveMaintenance(paths, journal);

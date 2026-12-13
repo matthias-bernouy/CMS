@@ -2,6 +2,14 @@
 
 Production runtime for the official Ulvia Provider.
 
+- `maintenance:sources` is the explicit native migration worker. Its private
+  marker/checkpoint receipt lease must remain unchanged throughout the operation.
+  Planning never rotates KEKs or creates credential material. Use the control
+  database's scoped encrypted Source credential index, persist the checkpoint-bound
+  plan before application, and retain the independent per-site intents on retry.
+  The CLI owns stopped-container verification and complete cold snapshot integrity;
+  a receipt-only worker test is not a full upgrade/rollback proof.
+
 - `maintenance/system/native-state/execution/application/` applies the reviewed
   official native proposal only under an operator-owned stopped-writers and
   closed-ingress checkpoint lease. Recompute the predecessor snapshot before

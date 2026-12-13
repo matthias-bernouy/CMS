@@ -7,7 +7,8 @@
     "type": "module",
     "main": "./src/index.ts",
     "scripts": {
-        "start": "bun --no-macros run src/index.ts"
+        "start": "bun --no-macros run src/index.ts",
+        "maintenance:sources": "bun --no-macros run src/maintenance/system/native-state/operator/upgrade.ts"
     },
     "dependencies": {
         "@bernouy/blob-store": "workspace:*",

@@ -45,6 +45,7 @@ if (import.meta.main) {
                             "io.ulvia.stack-api": "1",
                             "io.ulvia.hosting-api": "1",
                             "io.ulvia.maintenance-api": "1",
+                            "io.ulvia.source-state-maintenance": "1",
                             "org.opencontainers.image.version": image.version,
                         },
                     },
@@ -60,12 +61,19 @@ if (import.meta.main) {
     } else if (args[0] === "ps") {
         process.stdout.write(
             Object.values(containers)
+                .filter((row: any) => args.includes("--all") || row.State === "running")
                 .filter(
                     (row: any) =>
                         !args.includes("label=com.docker.compose.service=proxy") ||
                         (row.Service === "proxy" && row.State === "running"),
                 )
-                .map((row: any) => (args.includes("{{.ID}}") ? row.ID : `${row.ID}\t${row.Service}`))
+                .map((row: any) =>
+                    args.includes('{{.ID}} {{.Label "com.docker.compose.service"}}')
+                        ? `${row.ID} ${row.Service}`
+                        : args.includes("{{.ID}}")
+                          ? row.ID
+                          : `${row.ID}\t${row.Service}`,
+                )
                 .join("\n"),
         );
     } else if (args[0] === "run") {
@@ -149,6 +157,23 @@ if (import.meta.main) {
                     versions: 0,
                     submissions: 0,
                     migrations: [],
+                }),
+            );
+        } else if (args.some((arg) => arg.endsWith("/native-state/operator/upgrade.ts"))) {
+            const mount = args.find((arg) => arg.endsWith(":/checkpoint:ro"))!.slice(0, -":/checkpoint:ro".length);
+            const checkpoint = JSON.parse(await readFile(`${mount}/backup.json`, "utf8"));
+            // This CLI process fixture owns no logical CMS instances. Real five-site migration runs use Mongo.
+            process.stdout.write(
+                JSON.stringify({
+                    format: "ulvia-source-state-maintenance/v1",
+                    digest: `sha256:${"a".repeat(64)}`,
+                    checkpointId: checkpoint.id,
+                    cluster: {
+                        format: "ulvia-official-source-cluster-plan/v1",
+                        digest: `sha256:${"b".repeat(64)}`,
+                        instances: 0,
+                        installations: 0,
+                    },
                 }),
             );
         } else if (args.includes("ps")) {
