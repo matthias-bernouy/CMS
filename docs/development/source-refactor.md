@@ -31,7 +31,7 @@ production deployment are separate operations requiring the exact release proof.
 | 4 | Source-native SDK and execution without mandatory projections | Native standalone plans/artifacts/receiver and generic Gateway validated; aggregate authoring/runtime conversion pending |
 | 5 | Source-only public APIs and current storage | Native authoring, public catalogue, stores and scoped Gateway composition validated; normal instance wiring and predecessor archive pending |
 | 6 | Stable namespace/Source DNS and external origins | Existing implementation; review in final model |
-| 7 | Explicit known-installation migration, including collection draft exports | Known semantic recipe, native adoption and proposals validated; native application/cutover pending |
+| 7 | Explicit known-installation migration, including collection draft exports | Known semantic recipe, native adoption/proposals and offline application validated; cluster/CLI integration and startup cutover pending |
 | 8 | Repository-first and cluster upgrade, crash/recovery and cold rollback | Pending new candidate |
 | 9 | Runtime boundaries and cross-Source dependency audit | Pending |
 | 10 | Independent Content runtime, jobs and browser assets | Pending |
@@ -430,6 +430,37 @@ candidate. Earlier integration evidence does not validate this new implementatio
   The operator coordinator/CLI mounting, ordinary Source startup and real runtime
   reports, business-data/receipt preservation across the complete upgrade, cold
   rollback and post-traffic forward recovery are still required.
+
+## Offline cluster preflight and application — 13 December 2026
+
+- The cluster coordinator scans ready/disabled known-official default sites only,
+  after their explicit semantic migration. Active instance/site transitions,
+  unknown epoch formats and additional predecessor installations refuse. A first
+  complete pass reviews every site's proposal, native state and scoped encrypted
+  credentials before any native mutation. The sealed digest includes registry
+  metadata and exact proposals; approval timestamps and completion progress do not
+  make a resumable plan change.
+- Registry reads project at most 1 MiB per row and batch 50 records, with a 4,096
+  instance bound and guaranteed cursor closure. Eight MiB of unrelated registry
+  data is excluded before transfer; the five-site projected result is below
+  128 KiB. Oversized relevant metadata refuses without hydration. Predecessor
+  installation inventory reads at most two identifiers before fetching the one
+  known record; the coordinator never calls the unbounded legacy list operation.
+- Application recomputes the complete plan, uses the per-site immutable journals
+  and rechecks the final digest. All sites share the global encrypted credential
+  index while retaining full CMS/site/Source/installation ownership. A crash after
+  one completed site resumes the same plan without rotating its keys. No normal
+  startup fallback or provider actor has been added.
+- The combined per-site/cluster Mongo suite passed three tests with 253 assertions
+  on five sites per journey, including disabled-state retention, zero-write
+  preflight, stale digest refusal, 130 unknown predecessor headers, active
+  transitions, registry byte bounds, shared-key isolation and coordinator restart.
+- All ten final static checks passed. The coordinator introduces no per-request
+  work or new structural errors; planning retains only the current site's bounded
+  proposal/authority graph, rather than all cluster proposals in memory.
+- Application preparation now has an explicit read-only helper shared by planning
+  and mutation. Operator/CLI integration, actual Source startup and activation,
+  archive removal and sealed exact-image release acceptance remain pending.
 
 ## Initial evidence
 
