@@ -8,6 +8,11 @@ export interface SourceInvocationOrigin {
     readonly installationId: string;
     readonly credentialFingerprint: string;
 }
+/** Durable signed provenance for a browser delegation, independent of the short-lived onward ticket. */
+export interface SourceDelegatedInvocationOrigin extends SourceInvocationOrigin {
+    readonly requested: SourceReference;
+    readonly capabilityId: string;
+}
 export type SourceInvocationActor =
     | Readonly<{ kind: "anonymous" }>
     | Readonly<{ kind: "user" | "administrator"; subjectId: string }>
@@ -33,7 +38,7 @@ export interface SourceInvocationClaims extends SourceScope {
     readonly eventCausation?: readonly string[];
     readonly connectionId?: string;
     /** Set together for an invocation relayed under the original browser actor. */
-    readonly origin?: SourceInvocationOrigin;
+    readonly origin?: SourceDelegatedInvocationOrigin;
     readonly rootRequestId?: string;
     /** Opaque CMS-issued lease for onward delegation, never executable authority by itself. */
     readonly delegation?: Readonly<{ ticket: string; expiresAt: number }>;

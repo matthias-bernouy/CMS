@@ -172,6 +172,8 @@ export async function delegatedHttpJourney(makeLedger: (scope: SourceScope) => P
         expect(received[0]!.actor).toEqual({ kind: "administrator", subjectId: "delegator-user-alias" });
         expect(received[1]!.actor).toEqual({ kind: "administrator", subjectId: "target-user-alias" });
         expect(received[1]!.origin!.source).toEqual(received[0]!.source);
+        expect(received[1]!.origin!.requested).toEqual(received[0]!.requested);
+        expect(received[1]!.origin!.capabilityId).toBe(received[0]!.capabilityId);
         expect(received[1]!.rootRequestId).toBe(received[0]!.requestId);
         expect(received[1]!.expiresAt * 1000).toBeLessThanOrEqual(received[0]!.delegation!.expiresAt);
         expect(

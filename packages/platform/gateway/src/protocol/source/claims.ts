@@ -1,7 +1,12 @@
 import { isTraceContext } from "@bernouy/logging";
 import { parseSourceReference } from "@bernouy/ulvia-sources/runtime";
 import { deepFreeze } from "@bernouy/ulvia-sources/language/protocol";
-import type { SourceInvocationClaims, SourceInvocationActor, SourceInvocationOrigin } from "./interfaces";
+import type {
+    SourceInvocationClaims,
+    SourceInvocationActor,
+    SourceInvocationOrigin,
+    SourceDelegatedInvocationOrigin,
+} from "./interfaces";
 import { SOURCE_INVOCATION_PROTOCOL, snapshot, fields, identifier, requestId, digest, text, seconds } from "./fields";
 
 function origin(value: unknown): SourceInvocationOrigin {
@@ -11,6 +16,21 @@ function origin(value: unknown): SourceInvocationOrigin {
         installationId: identifier(row.installationId),
         credentialFingerprint: digest(row.credentialFingerprint),
     };
+}
+function delegatedOrigin(value: unknown): SourceDelegatedInvocationOrigin {
+    const row = fields(value, ["source", "installationId", "credentialFingerprint", "requested", "capabilityId"]);
+    return {
+        ...origin({
+            source: row.source,
+            installationId: row.installationId,
+            credentialFingerprint: row.credentialFingerprint,
+        }),
+        requested: parseSourceReference(row.requested),
+        capabilityId: text(row.capabilityId, /^(?=.{1,128}$)[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*$/u),
+    };
+}
+export function parseSourceDelegatedInvocationOrigin(value: unknown): SourceDelegatedInvocationOrigin {
+    return deepFreeze(delegatedOrigin(snapshot(value)));
 }
 function actor(value: unknown): SourceInvocationActor {
     const kind = fields(
@@ -90,7 +110,7 @@ export function parseSourceInvocationClaims(value: unknown): SourceInvocationCla
     ) {
         throw new TypeError("Invalid Source invocation event ancestry");
     }
-    let provenance: SourceInvocationOrigin | undefined;
+    let provenance: SourceDelegatedInvocationOrigin | undefined;
     if (row.origin !== undefined || row.rootRequestId !== undefined) {
         if (
             row.origin === undefined ||
@@ -100,7 +120,7 @@ export function parseSourceInvocationClaims(value: unknown): SourceInvocationCla
         ) {
             throw new TypeError("Invalid delegated Source invocation provenance");
         }
-        provenance = origin(row.origin);
+        provenance = delegatedOrigin(row.origin);
     }
     let delegation: SourceInvocationClaims["delegation"];
     if (row.delegation !== undefined) {

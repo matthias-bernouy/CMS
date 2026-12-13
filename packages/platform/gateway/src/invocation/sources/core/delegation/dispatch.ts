@@ -34,7 +34,11 @@ export async function sourceDelegationDispatch(
     const close = lease ? sourceDelegationCloser(options, lease, requestId) : async () => undefined;
     let held = false;
     const fields = proof
-        ? { origin: proof.origin, rootRequestId: proof.rootRequestId, leaseExpiresAt: proof.expiresAt }
+        ? {
+              origin: Object.freeze({ ...proof.origin, ...proof.root }),
+              rootRequestId: proof.rootRequestId,
+              leaseExpiresAt: proof.expiresAt,
+          }
         : lease
           ? {
                 delegation: Object.freeze({ ticket: lease.ticket, expiresAt: lease.expiresAt }),

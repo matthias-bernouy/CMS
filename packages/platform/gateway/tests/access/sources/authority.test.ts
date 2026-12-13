@@ -16,6 +16,7 @@ test("native authority stores only a hashed root and grants exact current browse
     expect(proof.actor).toEqual(f.record.actor);
     expect(proof.origin).toEqual(f.call(lease.ticket).origin);
     expect(proof.rootRequestId).toBe(f.issue.requestId);
+    expect(proof.root).toEqual({ requested: f.record.target.requested, capabilityId: f.record.capabilityId });
     await proof.consume(128);
     await expect(proof.consume(1)).rejects.toHaveProperty("code", "not_authorized");
     await f.authority.close({ ...f.scope, ticket: lease.ticket, requestId: f.issue.requestId });

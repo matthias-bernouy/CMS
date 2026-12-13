@@ -31,7 +31,17 @@ test("native operation enqueue preserves provenance and rechecks authority after
         });
         const build = await compileSource(implementSource(source));
         const f = await sourceRuntimeFixture(build, secret);
-        const claims = f.claims("notes.write", { actor: { kind: "administrator", subjectId: "stable-alias" } });
+        const claims = f.claims("notes.write", {
+            actor: { kind: "administrator", subjectId: "stable-alias" },
+            origin: {
+                source: { sourceId: "example/origin", version: "1.0.0", digest: `sha256:${"a".repeat(64)}` },
+                requested: { sourceId: "example/origin-api", version: "1.0.0", digest: `sha256:${"b".repeat(64)}` },
+                capabilityId: "work.start",
+                installationId: "origin-installation",
+                credentialFingerprint: `sha256:${"c".repeat(64)}`,
+            },
+            rootRequestId: crypto.randomUUID(),
+        });
         guard = async () => {
             if (change === "expire") {
                 f.setClock(claims.expiresAt + 6);

@@ -54,6 +54,14 @@ Transport injection and a matching lease envelope alone do not authenticate a us
 or grant capability access. Recipients must verify the signature and current
 approval independently. Normal aggregate runtime wiring still uses the predecessor
 invocation path until the explicit host cutover.
+Delegated native invocation origins retain the concrete Source, installation and
+credential fingerprint plus the exact requested root API pin and root capability
+ID. Machine actor identity keeps its separate three-field shape. Capture this
+root witness from the CMS delegation record, never caller JSON; retain it in
+signed claims, command audit and queued intent after dropping the onward bearer.
+Missing witness fields refuse without defaults. Provenance is not a delegation
+ticket or a fresh grant: receivers/workers must still check current root/target
+policy, browser membership and origin authority before executing trusted intent.
 `./source/audit/mongo` supplies the native append-only command journal. Bind a
 trusted CMS/site at construction; append only bounded current-format metadata,
 never business input/output or bearer credentials. Invalid or foreign records

@@ -93,6 +93,7 @@ export class SourceDelegationAuthority implements SourceDelegationAuthorityPort 
             actor: record.actor,
             origin: Object.freeze(origin),
             rootRequestId: record.requestId,
+            root: Object.freeze({ requested: record.target.requested, capabilityId: record.capabilityId }),
             expiresAt: record.expiresAt,
             target,
             assertCurrent,

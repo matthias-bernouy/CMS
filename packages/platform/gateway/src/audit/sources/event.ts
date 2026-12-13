@@ -3,7 +3,8 @@ import { assertSourceScope, parseSourceReference } from "@bernouy/ulvia-sources/
 import type { SourceScope } from "@bernouy/ulvia-sources/runtime";
 import type { SourceCommandAuditEvent } from "cms-gateway/invocation/sources/core/interfaces/ports";
 import { gatewayActor } from "cms-gateway/invocation/sources/core/capture/actor";
-import { fields, identifier, requestId, digest, text } from "cms-gateway/protocol/source/fields";
+import { fields, identifier, requestId, text } from "cms-gateway/protocol/source/fields";
+import { parseSourceDelegatedInvocationOrigin } from "cms-gateway/protocol/source/claims";
 
 export const SOURCE_COMMAND_AUDIT_FORMAT = "ulvia-source-command-audit/v1";
 const stages = new Set(["started", "rejected", "completed", "declared-error", "outcome-unknown"]);
@@ -48,16 +49,12 @@ export function sourceCommandAuditEvent(value: unknown, scope: SourceScope): Sou
     const actor = gatewayActor(row.actor);
     let provenance: Pick<SourceCommandAuditEvent, "origin" | "rootRequestId"> = {};
     if (row.origin !== undefined || row.rootRequestId !== undefined) {
-        const origin = fields(row.origin, ["source", "installationId", "credentialFingerprint"]);
-        const parsed = {
-            source: parseSourceReference(origin.source),
-            installationId: identifier(origin.installationId),
-            credentialFingerprint: digest(origin.credentialFingerprint),
-        };
+        const parsed = parseSourceDelegatedInvocationOrigin(row.origin);
+        const { requested: _requested, capabilityId: _capability, ...identity } = parsed;
         if (
             actor.kind === "system" ||
             (actor.kind === "source" &&
-                canonicalizeIJson(parsed) !==
+                canonicalizeIJson(identity) !==
                     canonicalizeIJson({
                         source: actor.source,
                         installationId: actor.installationId,

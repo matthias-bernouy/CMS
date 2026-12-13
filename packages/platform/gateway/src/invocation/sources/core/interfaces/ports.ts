@@ -13,7 +13,7 @@ import type {
     SourceDelegationAuthorityPort,
     SourceDelegationProof,
 } from "cms-gateway/access/sources/interfaces/authority";
-import type { SourceInvocationOrigin } from "cms-gateway/protocol/source/interfaces";
+import type { SourceDelegatedInvocationOrigin } from "cms-gateway/protocol/source/interfaces";
 
 export interface SourceIdentityService {
     /** Host-owned authority ID preserves existing aliases across Sources, sites and installations. */
@@ -29,7 +29,7 @@ export interface SourceCommandAuditEvent extends SourceScope {
     readonly installationId: string;
     readonly capabilityId: string;
     readonly actor: SourceGatewayActor;
-    readonly origin?: SourceInvocationOrigin;
+    readonly origin?: SourceDelegatedInvocationOrigin;
     readonly rootRequestId?: string;
     readonly stage: "started" | "rejected" | "completed" | "declared-error" | "outcome-unknown";
     readonly status?: number;

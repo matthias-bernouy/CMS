@@ -499,6 +499,39 @@ candidate. Earlier integration evidence does not validate this new implementatio
   execution path: native startup, authenticated readiness observations, current
   API conversion, archival removal and independent runtimes remain pending.
 
+## Signed delegation root capability witness — 13 December 2026
+
+- Production receiver review found that native child claims retained their Source
+  origin and root request ID but omitted the root capability/requested API pin.
+  An operation resumed after the short delegation record expired could not
+  independently identify the original delegation rule for fresh authorization.
+- Delegation proofs now capture that exact root API pin and capability from the
+  existing durable CMS record. Signed browser-delegation origins and command audit
+  retain both fields; machine actor identity remains separate. Closed parsing
+  refuses incomplete old-shaped origins instead of guessing a capability. Ledger
+  persistence already owned this evidence, so its format and quota operations do
+  not change. This is the unreleased native v1 baseline, not a legacy wire reader.
+- Real native Gateway/SDK HTTP delegation verifies both fields with memory and
+  Mongo ledgers. SDK operation enqueue retains the complete witness, including a
+  distinct requested API alias, while guard-time expiry/revocation refuses before
+  queue effects. Existing authority-wide aliases, browser receipt IDs, machine
+  principal isolation and operation owner/receipt checks still pass.
+- The affected suite passed 975 tests with 22,111 assertions across 319 files,
+  including actual Mongo, native HTTP, durable queues and five-site migration
+  journeys. One existing opt-in authoring browser journey is skipped. The focused
+  protocol/SDK/durable suite also passed 295 tests with 2,133 assertions.
+- No authority lookup or journal operation was added: the root record already
+  stores the required pin/capability. Existing warm-query and durable-audit count
+  controls pass. Claims/audit add bounded metadata parsing within their existing
+  byte/depth limits; the cohesive claims parser is 170 lines. No latency campaign
+  was needed for this metadata-only change.
+- All ten static checks passed. The pre-existing three-server HTTP fixture is
+  retained as one cohesive journey at 186 lines after adding the two provenance
+  assertions; no structural error was introduced.
+- The witness identifies trusted intent; it does not itself authorize recovery or
+  bypass the live opaque delegation lease. The production receiver's fresh
+  root/target grant inspection and ordinary instance startup remain the next gate.
+
 ## Initial evidence
 
 - `bun install --frozen-lockfile`: passed without dependency changes.

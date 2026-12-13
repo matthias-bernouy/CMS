@@ -38,7 +38,12 @@ export function nativeInvocation(
                 capabilityId: base.capabilityId,
                 binding: { id: "http", transport: "http" },
                 actor,
-                ...(provenance ? { origin: provenance, rootRequestId: "11111111-1111-4111-8111-111111111111" } : {}),
+                ...(provenance
+                    ? {
+                          origin: { ...provenance, requested: provenance.source, capabilityId: "read" },
+                          rootRequestId: "11111111-1111-4111-8111-111111111111",
+                      }
+                    : {}),
                 issuedAt: 100,
                 expiresAt: 120,
             },

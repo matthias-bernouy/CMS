@@ -27,7 +27,10 @@ export async function sourceCommandAudit(
         capabilityId: context.capability.id,
         actor: context.invocation.actor,
         ...(context.delegation
-            ? { origin: context.delegation.origin, rootRequestId: context.delegation.rootRequestId }
+            ? {
+                  origin: Object.freeze({ ...context.delegation.origin, ...context.delegation.root }),
+                  rootRequestId: context.delegation.rootRequestId,
+              }
             : {}),
         stage,
         ...(status === undefined ? {} : { status }),

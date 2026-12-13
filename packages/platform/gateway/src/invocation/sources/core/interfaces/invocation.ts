@@ -2,7 +2,7 @@ import type { SourceScope } from "@bernouy/ulvia-sources/runtime";
 import type { SourceReference } from "@bernouy/ulvia-sources";
 import type {
     SourceInvocationActor,
-    SourceInvocationOrigin,
+    SourceDelegatedInvocationOrigin,
     SourceInvocationClaims,
 } from "cms-gateway/protocol/source/interfaces";
 import type { GatewayActorCredential } from "cms-gateway/protocol/TrustedCapabilityEffects";
@@ -56,7 +56,7 @@ export interface SourceGatewayDispatch
     readonly actor: SourceInvocationActor;
     readonly input: Readonly<Record<string, unknown>>;
     readonly requestId: string;
-    readonly origin?: SourceInvocationOrigin;
+    readonly origin?: SourceDelegatedInvocationOrigin;
     readonly rootRequestId?: string;
     readonly delegation?: SourceInvocationClaims["delegation"];
     /** Trusted parent deadline; never accepted from an invocation's public JSON. */

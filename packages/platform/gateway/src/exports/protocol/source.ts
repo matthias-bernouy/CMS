@@ -2,6 +2,7 @@ export type {
     SourceInvocationClaims,
     SourceInvocationActor,
     SourceInvocationOrigin,
+    SourceDelegatedInvocationOrigin,
     SourceReceiverScope,
     SourceInvocationTarget,
     SourceInvocationVerifier,
@@ -10,6 +11,7 @@ export { SOURCE_INVOCATION_PROTOCOL } from "cms-gateway/protocol/source/fields";
 export {
     parseSourceInvocationActor,
     parseSourceInvocationClaims,
+    parseSourceDelegatedInvocationOrigin,
     sourceInvocationIsCurrent,
 } from "cms-gateway/protocol/source/claims";
 export {

@@ -39,7 +39,12 @@ export function nativeContext(
             capabilityId: "jobs.apply",
             binding: { id: "http", transport: "http" },
             actor,
-            ...(provenance ? { origin: provenance, rootRequestId: requestId } : {}),
+            ...(provenance
+                ? {
+                      origin: { ...provenance, requested: provenance.source, capabilityId: "read" },
+                      rootRequestId: requestId,
+                  }
+                : {}),
             issuedAt: 100,
             expiresAt: 120,
         },

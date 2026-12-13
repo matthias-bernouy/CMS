@@ -11,7 +11,11 @@ test("native invocations restore browser authority with signed origin, a bounded
     expect(root.delegation!.ticket).toHaveLength(43);
     expect(target.delegation).toBeUndefined();
     expect(target.actor).toEqual({ kind: "administrator", subjectId: "stable-browser-alias" });
-    expect(target.origin).toEqual(f.call(root.delegation!.ticket).origin);
+    expect(target.origin).toEqual({
+        ...f.call(root.delegation!.ticket).origin,
+        requested: root.route.requested,
+        capabilityId: root.capabilityId,
+    });
     expect(target.rootRequestId).toBe(root.requestId);
     expect(target.leaseExpiresAt).toBe(root.delegation!.expiresAt);
     expect(f.effects()).toBe(1);

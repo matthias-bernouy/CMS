@@ -70,6 +70,8 @@ test("delegation provenance remains closed and cannot mix machine, system or roo
         source: claims.source,
         installationId: "caller",
         credentialFingerprint: `sha256:${"b".repeat(64)}`,
+        requested: { ...claims.requested, sourceId: "example/root-api" },
+        capabilityId: "notes.available",
     };
     const delegated = {
         ...claims,
@@ -87,6 +89,16 @@ test("delegation provenance remains closed and cannot mix machine, system or roo
         { ...delegated, actor: { kind: "system", serviceId: "worker" } },
         { ...delegated, actor: { kind: "source", ...origin } },
         { ...delegated, delegation: lease },
+        {
+            ...delegated,
+            origin: {
+                source: origin.source,
+                installationId: origin.installationId,
+                credentialFingerprint: origin.credentialFingerprint,
+            },
+        },
+        { ...delegated, origin: { ...origin, requested: undefined } },
+        { ...delegated, origin: { ...origin, capabilityId: "invalid capability" } },
         { ...root, actor: { kind: "source", ...origin } },
         { ...root, delegation: { ...lease, expiresAt: (NOW + 31) * 1000 } },
         { ...root, delegation: { ...lease, expiresAt: NOW * 1000 } },

@@ -65,10 +65,17 @@ test("native delegated audit retains the authenticated Source origin and rejects
         source: event.source,
         installationId: event.installationId,
         credentialFingerprint: `sha256:${"b".repeat(64)}`,
+        requested: event.requested,
+        capabilityId: "notes.available",
     };
     const delegated = {
         ...event,
-        actor: { kind: "source" as const, ...origin },
+        actor: {
+            kind: "source" as const,
+            source: origin.source,
+            installationId: origin.installationId,
+            credentialFingerprint: origin.credentialFingerprint,
+        },
         origin,
         rootRequestId: crypto.randomUUID(),
     };
