@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { accessServices } from "./services";
 import { accessTransport } from "./transport";
+import { AccessError, createLocalUser } from "@bernouy/auth/management";
 
 test("Access pages make one membership query and one grant read per returned row, and reject invalid pages before reads", async () => {
     const ports = accessServices();
@@ -88,4 +89,32 @@ test("Access protected deletion and stale grant revisions leave membership and c
     expect(text).toContain("REVISION_CONFLICT");
     expect(text).not.toContain("private revision details");
     expect(await ports.users.getBySub("member")).not.toBeNull();
+});
+
+test("host ownership refusals preserve the declared protected-user response and leave credentials, tokens and sessions unchanged", async () => {
+    for (const business of [true, false]) {
+        let mutations = 0;
+        const ports = accessServices({
+            withUserDeletion: async () => {
+                throw business ? new AccessError("PROTECTED_USER") : new Error("private storage failure");
+            },
+        });
+        ports.governance.identities.resolve = async () => "actor";
+        ports.governance.administrators.canRevoke = async () => true;
+        ports.authentication.revokeSessionsForSub = async () => {
+            mutations++;
+        };
+        const user = await createLocalUser(ports, { email: "owner@example.test", password: "valid-owner-password" });
+        const pat = await ports.pats.create({ sub: user.sub, name: "publication" });
+        const { call } = await accessTransport(ports);
+        const response = await call("delete-user", { sub: user.sub }, { subjectId: "actor-alias" });
+        expect(response.status).toBe(business ? 409 : 503);
+        const result = await response.text();
+        expect(result).toContain(business ? "PROTECTED_USER" : "CORE_UNAVAILABLE");
+        expect(result).not.toContain("private storage failure");
+        expect(await ports.users.getBySub(user.sub)).not.toBeNull();
+        expect(await ports.credentials.getByEmail("owner@example.test")).not.toBeNull();
+        expect(await ports.pats.verify(pat.token)).toEqual({ sub: user.sub });
+        expect(mutations).toBe(0);
+    }
 });

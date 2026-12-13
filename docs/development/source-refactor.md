@@ -1067,3 +1067,19 @@ not its labels. Its acceptance must preserve these distinctions:
 - This run is failed evidence. It does not validate the current unmounted client
   work, the complete browser/TLS journeys or an exact candidate release upgrade.
   No versioned publication or production deployment has been performed.
+
+### Repository ownership refusal in the actual image journey (2026-12-13)
+
+- Commit `afbc0c8a0` converts the website fixture to publish a Source. Locally built
+  Edge and Provider images `0.1.0-source-website-afbc0c8a0` reach the actual account,
+  PAT and namespace workflow, then fail: deleting a namespace owner returns 503
+  instead of the declared 409 `PROTECTED_USER` (67 assertions, one failed journey).
+- The runtime ownership adapter now translates only Repository `REJECTED` into
+  the Access business error. Technical storage failures remain private failures.
+  The existing exclusive ownership fence covers deletion; no extra reads are added.
+  Tests verify method capture, the held fence, zero mutations on refusal, and the
+  admitted HTTP response with membership, credentials, PATs and sessions unchanged.
+- All ten static checks pass. The focused Auth/runtime/Access suite passes 34 tests
+  and 208 assertions. An initial run overlapped bootstrap regeneration from `check`
+  and failed on a disappearing generated Source; the sequential rerun passes.
+  Rebuilt-image acceptance is still required; this is not full migration evidence.

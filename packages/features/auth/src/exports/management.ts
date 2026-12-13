@@ -12,6 +12,7 @@ export {
     type ChangeOwnPasswordStores,
 } from "auth/application/core/account-lifecycle/changeOwnPassword";
 export { validatePatName, AuthValidationError } from "auth/application/core/validation";
+export { AccessError } from "auth/application/core/access/errors";
 export {
     createAuthEmailTestSender,
     type AuthEmailTestSenderConfig,

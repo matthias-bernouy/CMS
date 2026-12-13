@@ -2,7 +2,7 @@ import type { CollectionVerifier } from "@bernouy/repository/collections/sources
 import type { Embeddings, VectorStore } from "@bernouy/text-search";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
-import { RepositoryCapabilityService, RepositoryCapabilityError } from "@bernouy/repository/repository/capabilities";
+import { RepositoryCapabilityService } from "@bernouy/repository/repository/capabilities";
 import { RepositoryNamespaces } from "@bernouy/repository/repository/namespaces";
 import { MongoRepositoryNamespaces } from "@bernouy/repository/repository/namespaces/mongo";
 import {
@@ -18,7 +18,7 @@ import {
 import { FilesystemRepositorySourceStore } from "@bernouy/repository/repository/sources";
 import { RepositorySearch } from "@bernouy/repository/repository/search";
 import { FilesystemRepositorySearchSource } from "@bernouy/repository/repository/search/filesystem";
-import { ProviderCapabilityDispatchError } from "@bernouy/ulvia-provider";
+import { repositoryAccountDeletionGuard } from "./accountDeletion";
 import { RecoverySupervisor } from "../../recovery/RecoverySupervisor";
 import type { ProviderStores } from "../providerStores";
 
@@ -107,15 +107,6 @@ export async function createInstanceRepository(
                 throw new AggregateError(errors, "Repository shutdown failed");
             }
         },
-        async withUserDeletion(sub: string, deletion: () => Promise<void>) {
-            try {
-                await namespaces.withoutOwnedNamespaces(sub, deletion);
-            } catch (error) {
-                if (error instanceof RepositoryCapabilityError) {
-                    throw new ProviderCapabilityDispatchError("PROTECTED_USER", 409);
-                }
-                throw error;
-            }
-        },
+        withUserDeletion: repositoryAccountDeletionGuard(namespaces),
     };
 }
