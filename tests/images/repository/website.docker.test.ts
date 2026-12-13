@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { RemoteRepositoryClient } from "@bernouy/repository/repository/publication";
 import { instanceContainers } from "../../integration/instance/containers";
 import { repositoryApi } from "../../integration/instance/repository/client";
-import { sampleContract } from "../../integration/instance/repository/publication/resource";
+import { sampleSource } from "../../integration/instance/repository/publication/resource";
 
 const images = {
     edge: process.env.ULVIA_INSTANCE_EDGE_DOCKER_IMAGE,
@@ -80,7 +80,7 @@ test.skipIf(!images.edge || !images.provider)(
             }
 
             const info = await (await api.request("ulvia/repository", "/v1/info")).json();
-            const sample = await sampleContract(namespace);
+            const sample = await sampleSource(namespace);
             const client = new RemoteRepositoryClient(
                 f.repositoryUrl,
                 {
@@ -93,7 +93,7 @@ test.skipIf(!images.edge || !images.provider)(
                 { allowInsecureHttp: true },
             );
             const publication = await client.push({
-                kind: "contract",
+                kind: "source",
                 canonicalJson: JSON.parse(sample.manifest).canonicalJson,
                 assets: [{ id: sample.asset.id, bytes: sample.bytes }],
             });
