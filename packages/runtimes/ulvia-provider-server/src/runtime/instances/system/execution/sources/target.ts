@@ -27,7 +27,10 @@ export function sourceProvisioningTarget(options: {
         throw new Error("Missing approved Source upgrade baseline");
     }
     const prior = (id: string) => {
-        const entry = transition.sourcePlan?.sources?.find((pin) => pin.sourceId === id);
+        const entry =
+            transition.kind === "upgrade"
+                ? transition.sourcePlan?.sources?.find((pin) => pin.sourceId === id)
+                : undefined;
         return entry ? parseSourceReference(entry) : undefined;
     };
     const additions = (plan: InstanceTransitionRecord["targetPlan"]) =>
@@ -39,6 +42,17 @@ export function sourceProvisioningTarget(options: {
                   ),
         );
     return {
+        async registryInstalled() {
+            const [registry] = additions(transition.targetPlan);
+            if (!registry || registry.source.sourceId !== "ulvia/repository") {
+                throw new Error("Missing Registry Source candidate");
+            }
+            return !!(await sourceGateway.installations.get({
+                ...scope,
+                sourceId: registry.source.sourceId,
+                installationId: registry.id,
+            }));
+        },
         async importManifest(plan, execution) {
             execution.throwIfLeaseLost();
             if (!inventory.readSourceReleases) {

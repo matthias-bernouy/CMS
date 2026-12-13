@@ -143,6 +143,7 @@ export async function hostingRuntimeFixture(mongoUrl: string, predecessor = fals
         db,
         client,
         instances,
+        transitions,
         host,
         hosting,
         credentials,

@@ -34,6 +34,8 @@ export interface OfficialInstanceProvisioningTarget {
         administrator: ProviderInstanceAdministrator,
         execution: ProviderInstanceTransitionExecution,
     ): Promise<void>;
+    /** Check the durable approval after an interrupted Registry write, including a lost acknowledgement. */
+    registryInstalled?(): Promise<boolean>;
     release?(): void;
 }
 

@@ -92,7 +92,7 @@ export class OfficialInstanceProvisioner {
             }
             throw Object.assign(new Error("Registry creation revision conflict"), { status: 409 });
         }
-        return this.transition(instanceId, target, administratorSub, expectedRevision);
+        return this.transition(instanceId, target, administratorSub, expectedRevision, "registry", instance.systemPlan);
     }
 
     async repositoryCreation(instance: ProviderInstanceRecord) {
@@ -260,6 +260,7 @@ export class OfficialInstanceProvisioner {
         let target: OfficialInstanceProvisioningTarget | undefined;
         let instance: ProviderInstanceRecord | undefined;
         let ownsState = false;
+        let stagedHere = false;
         try {
             instance = await requiredInstance(this.instances, transition.instanceId);
             if (instance.status === "disabled") {
@@ -295,6 +296,7 @@ export class OfficialInstanceProvisioner {
                     failure: null,
                 });
                 ownsState = true;
+                stagedHere = true;
             }
             execution.throwIfLeaseLost();
             await this.clearCompletedAdministrator(transition);
@@ -345,6 +347,14 @@ export class OfficialInstanceProvisioner {
                 throw lease.reason;
             }
             const message = error instanceof Error ? error.message.slice(0, 512) : "System installation failed";
+            // The target plan is staged before the first key. Keep the instance reopenable on the
+            // exact previous plan until the Registry approval exists, even after a partial key write.
+            const restoreRegistryPlan =
+                transition.kind === "registry" &&
+                transition.sourcePlan &&
+                !transition.completedSteps.includes("provider") &&
+                (target ? (await target.registryInstalled?.()) === false : stagedHere);
+            execution.throwIfLeaseLost();
             if (!(await this.transitions.fail(transition.id, owner, message, this.now().toISOString()))) {
                 lease.lose(transition.id);
             }
@@ -354,7 +364,8 @@ export class OfficialInstanceProvisioner {
                 !(error instanceof InstanceCreationAuthorityDeniedError) &&
                 latest &&
                 latest.status !== "disabled" &&
-                (transition.kind !== "upgrade" || latest.status === "upgrading") &&
+                (transition.kind === "provision" || latest.status === "upgrading") &&
+                latest.revision === instance?.revision &&
                 latest.systemPlan?.manifest.digest === transition.targetPlan.manifest.digest
             ) {
                 await this.instances.update(latest.id, latest.revision, {
@@ -364,6 +375,7 @@ export class OfficialInstanceProvisioner {
                             : transition.kind === "upgrade"
                               ? "upgrading"
                               : "failed",
+                    ...(restoreRegistryPlan ? { systemPlan: transition.sourcePlan } : {}),
                     failure: message,
                 });
             }

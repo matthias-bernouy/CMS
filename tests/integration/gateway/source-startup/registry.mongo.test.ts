@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, test, spyOn } from "bun:test";
 import { MongoAdministratorGrantStore } from "@bernouy/cms-gateway/access/mongo";
 import { contentMongo } from "../../content/mongo";
 import { hostingRuntimeFixture } from "../../../../packages/runtimes/ulvia-provider-server/tests/hosting/runtime-fixture";
@@ -24,7 +24,49 @@ integration(
                 await expect(create("foreign-user")).rejects.toThrow("authority");
                 expect((await f.instances.get(instance.id))?.revision).toBe(instance.revision);
                 expect(await f.provisioner.repositoryCreation(instance)).toBeNull();
-                const next = await create(sub!);
+                const write = f.sourceCredentials.create.bind(f.sourceCredentials);
+                const fail = spyOn(f.sourceCredentials, "create").mockImplementation(async (input) => {
+                    await write(input);
+                    throw new Error("Interrupted Registry key write");
+                });
+                try {
+                    await expect(create(sub!)).rejects.toThrow("Interrupted Registry key write");
+                } finally {
+                    fail.mockRestore();
+                }
+                const restored = (await f.instances.get(instance.id))!;
+                expect(restored.status).toBe("ready");
+                expect(restored.systemPlan).toEqual(instance.systemPlan);
+                const retry = await f.host.registryPlan(restored);
+                expect(retry).toEqual({ source, target });
+                await expect(create(sub!)).rejects.toThrow("revision conflict");
+                const lost = spyOn(f.transitions, "completeStep").mockRejectedValueOnce(
+                    new Error("Lost Registry approval acknowledgement"),
+                );
+                try {
+                    await expect(
+                        f.provisioner.createRepository(
+                            instance.id,
+                            retry.source,
+                            retry.target,
+                            restored.revision,
+                            sub!,
+                        ),
+                    ).rejects.toThrow("Lost Registry approval acknowledgement");
+                } finally {
+                    lost.mockRestore();
+                }
+                const committed = (await f.instances.get(instance.id))!;
+                expect(committed.status).toBe("ready");
+                expect(committed.systemPlan).toEqual(target);
+                const resume = await f.host.registryPlan(committed);
+                const next = await f.provisioner.createRepository(
+                    instance.id,
+                    resume.source,
+                    resume.target,
+                    committed.revision,
+                    sub!,
+                );
                 expect(next.status).toBe("ready");
                 expect(next.repository).toMatchObject({ configured: true, url: instance.cmsUrl });
                 const after = await f.host.sourceGateway(next);
