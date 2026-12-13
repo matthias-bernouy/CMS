@@ -14,6 +14,7 @@ type NamespaceDefinition = Readonly<{
 }>;
 
 export type ContractSecretStores = Readonly<{
+    llm: SecretStore;
     smtpEmailer: SecretStore;
     files: SecretStore;
     installations: SecretStore;
@@ -23,6 +24,7 @@ export type ContractSecretStores = Readonly<{
 const WRITE_PERMISSIONS = ["secrets.metadata.read", "secrets.resolve", "secrets.write", "secrets.delete"] as const;
 
 const DEFINITIONS = {
+    llm: { bootstrapKey: "CMS_SECRET_NAMESPACE_LLM", name: "ulvia/llm", permissions: WRITE_PERMISSIONS },
     repository: {
         bootstrapKey: "CMS_SECRET_NAMESPACE_REPOSITORY",
         name: "ulvia/cms.authoring",

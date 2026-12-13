@@ -52,6 +52,7 @@ export function createCapabilityImplementationHandler<Dependencies>(
     assertDispatch?: (context: ProviderCapabilityInvocationContext) => void,
     sealSourceSchema?: SourceSchemaSeal,
     authorizeStoredOperation?: StoredOperationAuthorization,
+    assertInput?: (context: ProviderCapabilityInvocationContext, input: Readonly<Record<string, unknown>>) => void,
 ): (request: Request) => Promise<Response> {
     const scope = Object.freeze({ ...options.scope });
     if (!scope.siteId || !scope.instanceId || typeof options.authorize !== "function") {
@@ -88,6 +89,7 @@ export function createCapabilityImplementationHandler<Dependencies>(
         },
         claimsFor,
         authorizeStoredOperation,
+        assertInput,
     );
     dispatcher.sealCapabilities(
         build.plan.map(({ contractId: apiId, capability }) => ({ apiId, capabilityId: capability.id })),

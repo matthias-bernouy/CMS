@@ -1,3 +1,4 @@
+import { AGENT_OPERATOR_CONTRACT } from "@bernouy/agents/diagnostics/operator";
 import { expect, test } from "bun:test";
 import { DefaultProviderCapabilityDispatcher } from "@bernouy/ulvia-provider";
 import { loadOfficialFeatures, registerOfficialFeatures } from "@bernouy/ulvia-provider/capabilities";
@@ -5,7 +6,7 @@ import { CLUSTER_LOGS_CONTRACT_ID } from "@bernouy/observability/cluster/feature
 import { createProtectedProviderManagement } from "../../../src/runtime/gateway/protectedManagement";
 import type { ProviderManagement } from "@bernouy/repository/providers/management";
 import type { ProviderInstanceRecord } from "@bernouy/ulvia-provider";
-import { fixture, operatorToken, input } from "./fixture";
+import { diagnosticsToken, fixture, operatorToken, input } from "./fixture";
 
 test("Provider discovery offers only the cluster contract to the operator account and refuses other report credentials", async () => {
     const f = await fixture();
@@ -14,6 +15,7 @@ test("Provider discovery offers only the cluster contract to the operator accoun
     const report = await response.json();
     expect(report.instanceId).toBe("instance:cluster-logs");
     expect(report.implementations.map((pin: { contractId: string }) => pin.contractId)).toEqual([
+        AGENT_OPERATOR_CONTRACT,
         CLUSTER_LOGS_CONTRACT_ID,
     ]);
     expect((await f.report("tenant-control-credential")).status).toBe(401);
@@ -69,9 +71,14 @@ test("operator concurrency is bounded across all queries and capacity is release
 test("ordinary and Control plans never offer cluster logs; CMS registration refuses before service projection", async () => {
     const f = await fixture();
     for (const plan of [await f.system.current(), await f.system.control()]) {
-        expect(plan.contracts.some(({ contractId }) => contractId === CLUSTER_LOGS_CONTRACT_ID)).toBe(false);
+        expect(
+            plan.contracts.some(({ contractId }) =>
+                [CLUSTER_LOGS_CONTRACT_ID, AGENT_OPERATOR_CONTRACT].includes(contractId),
+            ),
+        ).toBe(false);
     }
     expect((await f.system.clusterLogs()).contracts.map(({ contractId }) => contractId)).toEqual([
+        AGENT_OPERATOR_CONTRACT,
         CLUSTER_LOGS_CONTRACT_ID,
     ]);
     const build = await loadOfficialFeatures();
@@ -125,4 +132,19 @@ test("tenant selection mutations cannot introduce operator logs and perform no b
         }),
     ).rejects.toThrow("cluster_logs_operator_only");
     expect(touched).toBe(false);
+});
+
+test("agent exports require an independent credential and default to disabled", async () => {
+    const f = await fixture();
+    for (const token of [null, operatorToken, "tenant-control-credential"]) {
+        expect((await f.agents(token)).status).toBe(401);
+    }
+    expect((await f.agents(diagnosticsToken)).status).toBe(200);
+    expect((await f.call(diagnosticsToken)).status).toBe(401);
+    expect((await f.report(diagnosticsToken)).status).toBe(401);
+    expect(f.reads()).toBe(0);
+    const disabled = await fixture(undefined, null);
+    expect((await disabled.agents(diagnosticsToken)).status).toBe(401);
+    expect((await disabled.agents(operatorToken)).status).toBe(401);
+    await expect(fixture(undefined, operatorToken)).rejects.toThrow("separate credential");
 });

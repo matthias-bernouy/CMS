@@ -48,9 +48,9 @@ test("recursive release prepares the SDK Sources and workflows without collectio
         expect(await f.files.list("workflows")).toHaveLength(3);
         const collections = await new LocalCollectionRepository(join(f.data, "repository")).list();
         expect(collections).toEqual([]);
-        expect(await f.files.list("sources")).toHaveLength(21);
+        expect(await f.files.list("sources")).toHaveLength(25);
         expect(f.output[0]).toStartWith("+ source ulvia/");
-        expect(f.output.at(-1)).toBe("Prepared 24 local releases.");
+        expect(f.output.at(-1)).toBe("Prepared 28 local releases.");
     } finally {
         await f.close();
     }

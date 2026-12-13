@@ -37,7 +37,7 @@ test("regenerating bootstrap preserves declarations at the configured TypeScript
 
 test("SDK bootstrap retains the exact system APIs without a collection index", async () => {
     const artifacts = await buildOfficialBootstrapArtifacts();
-    expect(Object.keys(artifacts.sources)).toHaveLength(21);
+    expect(Object.keys(artifacts.sources)).toHaveLength(25);
     const root = await mkdtemp(join(tmpdir(), "ulvia-bootstrap-core-"));
     try {
         await writeOfficialBootstrapArtifacts(root, artifacts);
@@ -45,8 +45,8 @@ test("SDK bootstrap retains the exact system APIs without a collection index", a
         const repository = join(root, "repository");
         expect(await new FilesystemCollectionRepository("core", repository).list()).toEqual([]);
         const providers = new FilesystemProviderRepository("core", repository);
-        expect(await providers.list("contract")).toHaveLength(21);
-        expect(await providers.list("provider-manifest")).toHaveLength(19);
+        expect(await providers.list("contract")).toHaveLength(25);
+        expect(await providers.list("provider-manifest")).toHaveLength(23);
         const files = new LocalArtifactFiles(repository);
         const workflows = new LocalWorkflowReleases(files, new LocalContractReleases(files));
         const rows = await workflows.listMetadata();
@@ -84,3 +84,39 @@ test("the compiled official snapshot retains exact release and asset bytes throu
         await rm(root, { recursive: true, force: true });
     }
 }, 15_000);
+
+test("agent Sources ship their documentation and exact executable pins without legacy aliases", async () => {
+    const build = await officialArtifacts();
+    expect(build.sources["ulvia/cms.agents"]).toBeUndefined();
+    expect(build.sources["ulvia/browser"]).toBeUndefined();
+    const ids = ["ulvia/agents", "ulvia/agents.operator", "ulvia/llm", "ulvia/sandbox"];
+    for (const id of ids) {
+        const bytes = build.sources[id]!;
+        const source = JSON.parse(bytes);
+        expect(source).toMatchObject({ kind: "source", protocol: "ulvia-source/v1", sourceId: id });
+        expect(source.documentation.length).toBeGreaterThan(0);
+        const assets = build.sourceAssets.filter((asset) => asset.sourceId === id);
+        for (const document of source.documentation) {
+            expect(
+                assets.some(
+                    (asset) =>
+                        "sha256:" + new Bun.CryptoHasher("sha256").update(asset.bytes).digest("hex") ===
+                        document.digest,
+                ),
+            ).toBe(true);
+        }
+        const claim = build.runtimeArtifact.implementations.find((item) => item.sourceId === id)!;
+        expect(claim.version).toBe(source.version);
+        expect(claim.sourceDigest).toBe("sha256:" + new Bun.CryptoHasher("sha256").update(bytes).digest("hex"));
+        expect(claim.apiDigest).not.toBe(claim.sourceDigest);
+    }
+    const agent = JSON.parse(build.sources["ulvia/agents"]!);
+    expect(agent.delegation.sources).toEqual(["runs.create", "runs.start"]);
+    const required = agent.requires.filter((r: { optional: boolean }) => !r.optional);
+    const expected = ["ulvia/llm", "ulvia/sandbox"].flatMap((id) =>
+        JSON.parse(build.sources[id]!).capabilities.map((c: { id: string }) => [id, c.id]),
+    );
+    expect(
+        required.map((r: { sourceId: string; capabilityId: string }) => [r.sourceId, r.capabilityId]).sort(),
+    ).toEqual(expected.sort());
+}, 45000);

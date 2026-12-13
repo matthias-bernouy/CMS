@@ -1,15 +1,15 @@
 # Instance agents, Sandbox, Browser and LLM — implementation proposal
 
-Status: **proposed, not implemented**. Design baseline: 2026-12-08. This dossier
-consolidates the requested architecture; capability names, routes and packages
-below are new proposals, not claims about the running product. No executable
-contract release, implementation claim or production deployment is created by
-these documents. Repository documentation is intentionally written in English.
+See [current agent Sources](sources.md) for the mounted inventory, selection rules and diagnostic scope.
+
+The [Linux workspace](linux-workspaces.md) supersedes the dedicated Browser proposal.
+The following sections record the 2026-12-08 design target. For the development
+application and earlier milestones see [native application integration](../../development/agent-platform-application.md).
 
 ## Decisions
 
 - Four independently selectable system contracts: `ulvia/sandbox`,
-  `ulvia/browser`, `ulvia/llm` and `ulvia/cms.agents`. A contract need not have
+  `ulvia/browser`, `ulvia/llm` and `ulvia/agents`. A contract need not have
   its own process. Approved installations and exact releases select Providers.
 - Hosting owns cluster allocations and instance resource policies. Control's
   persisted hosting authority manages allocations; no `superadmin` CMS role.
@@ -39,6 +39,7 @@ these documents. Repository documentation is intentionally written in English.
 | --- | --- | ---: |
 | [Authority, allocations and shared protocol](policy.md) | Hosting additions, trust, budgets, errors, request conventions | 6 |
 | [Sandbox](sandbox.md) | Environment lifecycle, execution and filesystem | 20 |
+| [Persistent workstation](workstation/README.md) | Implemented candidate: fixed image, CLI, private disk, hibernation and worker provisioning | — |
 | [Browser](browser.md) | Captures, sessions, files and jobs | 20 |
 | [LLM](llm.md) | Allowed models, requests, events and media | 12 |
 | [Agents](agents.md) | Configuration, conversations, runs and artifacts | 23 |

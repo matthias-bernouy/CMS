@@ -50,8 +50,8 @@ console.log(JSON.stringify({ hashes, descriptions: inventory.sources.length,
         expect(stderr).toBe("");
         expect(code).toBe(0);
         const result = JSON.parse(stdout);
-        expect(result).toMatchObject({ hashes: 21, descriptions: 21 });
-        expect(result.ids).toHaveLength(19);
+        expect(result).toMatchObject({ hashes: 25, descriptions: 25 });
+        expect(result.ids).toHaveLength(23);
         expect(result.ids).toContain("ulvia/cms.content");
         expect(result.ids).not.toContain("ulvia/provider.cms-instances");
     } finally {

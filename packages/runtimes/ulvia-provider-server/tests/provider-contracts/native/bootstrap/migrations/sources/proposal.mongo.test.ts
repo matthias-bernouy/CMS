@@ -2,7 +2,7 @@ import { assertProposalSafety } from "./proposal.safety";
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { contentMongo } from "../../../../../../../../../tests/integration/content/mongo";
 import { sourceMigrationFixture } from "./fixture";
-import { releaseMaintenancePlan, applyReleaseMaintenance } from "../../../../../../src/maintenance/release";
+import { releaseMaintenancePlan, applyReleaseMaintenance } from "../../../../../../src/maintenance/system/release";
 import { sourceExecutionStores } from "../../../../../../src/maintenance/forms/stores";
 import { proposeOfficialSourceState } from "../../../../../../src/maintenance/system/native-state/proposal";
 import type { OfficialSourceStateSnapshot } from "../../../../../../src/maintenance/system/native-state/interfaces";

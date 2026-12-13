@@ -1,3 +1,4 @@
+import { requiresExecutionWitness } from "../authority/accepted";
 import { createSourceHostResource } from "@bernouy/ulvia-provider/sources";
 import { parseSourceRuntimeReport } from "@bernouy/ulvia-sources/runtime";
 import type { SourceInstallationCandidate } from "@bernouy/repository/sources/runtime";
@@ -24,6 +25,11 @@ export async function mountInstanceSource(
             (await gateway.authentication.authenticateInvocation(request.headers.get("authorization")?.slice(7) ?? ""))
                 ?.claims ?? null,
         ...gateway.receiverAuthority,
+        ...(requiresExecutionWitness(installed.source.sourceId)
+            ? {
+                  assertAcceptedInput: (claims, input) => gateway.acceptedInvocations.assert(claims, input),
+              }
+            : {}),
     });
     const report = parseSourceRuntimeReport({
         protocol: "ulvia-source-runtime/v1",

@@ -101,3 +101,17 @@ test("retained inputs keep their smaller string ceiling while reusing the broade
         "differs from its executor",
     );
 });
+
+test("retained policy is explicit and cannot inherit a newer executor's broader delegation", async () => {
+    const f = await retainedFixture();
+    const previous = {
+        sources: ["read"],
+        allow: [{ contractId: "example/public", capabilityId: "*", effect: "query" as const, sensitive: false }],
+    };
+    const build = await loadCompatibleImplementation(f.build, f.source, { ...f.old, delegation: previous });
+    expect(build.implementations[0]!.delegation).toEqual(previous);
+    const invalid = { ...previous, allow: [{ ...previous.allow[0]!, effect: "invalid" }] };
+    await expect(
+        loadCompatibleImplementation(f.build, f.source, { ...f.old, delegation: invalid as never }),
+    ).rejects.toThrow();
+});

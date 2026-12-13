@@ -11,6 +11,8 @@ For operator installation use [Install Ulvia](../installation/README.md). To giv
 an existing agent access to a site, use the [copy-and-paste SDK setup](../agents/README.md).
 Package `AGENTS.md` files define local contracts and implementation invariants.
 
+See [Instance agent Sources](../architecture/agent-platform/sources.md) for the execution profile, private conversations and operator diagnostics.
+
 ## Local CMS
 
 The source CLI has no embedded default image version. Build a local candidate

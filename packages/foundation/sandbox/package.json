@@ -1,0 +1,20 @@
+{
+    "name": "@bernouy/sandbox",
+    "version": "1.0.0",
+    "type": "module",
+    "license": "MIT",
+    "description": "Generic isolated execution ports and authenticated encrypted snapshot file storage.",
+    "exports": {
+        ".": "./src/exports/index.ts",
+        "./snapshots": "./src/exports/snapshots.ts",
+        "./firecracker": "./src/exports/firecracker.ts",
+        "./workspaces": "./src/exports/workspaces.ts",
+        "./worker": "./src/exports/worker.ts"
+    },
+    "dependencies": {
+        "@bernouy/envelope-crypto": "workspace:*"
+    },
+    "peerDependencies": {
+        "typescript": "^7.0.2"
+    }
+}

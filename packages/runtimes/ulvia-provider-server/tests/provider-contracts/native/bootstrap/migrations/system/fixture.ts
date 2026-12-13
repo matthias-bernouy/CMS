@@ -83,9 +83,13 @@ export async function systemFixture(mongo: MongoClient, version: "1.15.0" | "2.0
     const pins = old.manifest.implementations
         .filter(
             (pin) =>
-                !["ulvia/cluster.logs", "ulvia/provider.routing", "ulvia/provider.tls", "ulvia/cms.hosting"].includes(
-                    pin.contractId,
-                ),
+                ![
+                    "ulvia/cluster.logs",
+                    "ulvia/agents.operator",
+                    "ulvia/provider.routing",
+                    "ulvia/provider.tls",
+                    "ulvia/cms.hosting",
+                ].includes(pin.contractId),
         )
         .map(({ contractId, version, digest }) => ({ contractId, version, digest }));
     const id = `instance:${crypto.randomUUID()}`;

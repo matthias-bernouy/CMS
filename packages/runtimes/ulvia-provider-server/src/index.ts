@@ -1,4 +1,5 @@
 import { MongoSourceInstanceReader } from "./runtime/authentication/sources/registry";
+import { operatorAgentDiagnostics } from "./runtime/gateway/operator/agents";
 import { startMaintenanceProbe, waitForMaintenanceRelease } from "./runtime/recovery/maintenance";
 import { FormsDiscovery } from "./runtime/recovery/forms/discovery";
 import { createRoutingRuntime } from "./runtime/instances/system/hosting/routingRuntime";
@@ -82,7 +83,7 @@ try {
     let tlsDelivery: { start(): void; stop(): Promise<void> } | undefined;
     try {
         const bootstrap = bundledBootstrapSources(env.ULVIA_BOOTSTRAP_DIR);
-        const system = new SystemBootstrap(bootstrap);
+        const system = new SystemBootstrap(bootstrap, Boolean(env.ULVIA_EXECUTION_PROFILE_FILE));
         const support = new ProviderExecutionSupport();
         if (!support.buildDigest) {
             throw new Error("The shipped Source runtime build identity is missing");
@@ -208,6 +209,7 @@ try {
                 cursorKey: env.CMS_SESSION_SECRET,
                 scopeId: env.ULVIA_PROVIDER_PUBLIC_URL,
             }),
+            operatorAgentDiagnostics(mongo, instances, credentials, logger),
         );
         provider = mountUlviaProvider({
             env,
@@ -284,16 +286,15 @@ try {
         logger.info("provider.stopping", { signal });
         const failures = [
             ...(await settleCleanup("shutdown-tls", [["tls-delivery", tlsDelivery?.stop()]])),
-            ...(await settleCleanup("shutdown-listener", [["listener", provider.stop()]])),
             ...(await settleCleanup("shutdown-background", [
                 ["forms-recovery", formsDiscovery?.stop()],
                 ["transition-recovery", transitionRecovery?.stop()],
                 ["operation-recovery", operationRecovery],
             ])),
-            ...(await settleCleanup("shutdown-resources", [
-                ["instances", host?.close()],
-                ["database", mongo.close()],
-            ])),
+            ...(await settleCleanup("shutdown-agent-handoff", [["agents", host?.quiesce()]])),
+            ...(await settleCleanup("shutdown-listener", [["listener", provider.stop()]])),
+            ...(await settleCleanup("shutdown-resources", [["instances", host?.close()]])),
+            ...(await settleCleanup("shutdown-database", [["database", mongo.close()]])),
         ];
         await maintenance.stop();
         if (failures.length > 0) {

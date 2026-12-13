@@ -7,7 +7,10 @@ import type { OfficialBootstrapSources } from "../bootstrap";
 /** One admitted image snapshot. Provisioning records retain exact pins for recovery. */
 export class SystemBootstrap implements SystemInstallationSource {
     private pending?: Promise<LoadedSystemArtifacts>;
-    constructor(private readonly sources: OfficialBootstrapSources) {}
+    constructor(
+        private readonly sources: OfficialBootstrapSources,
+        private readonly executionEnabled = false,
+    ) {}
     async sourceInventory() {
         return (await this.artifacts()).sources;
     }
@@ -20,11 +23,13 @@ export class SystemBootstrap implements SystemInstallationSource {
             plan,
             plan.contracts.filter(
                 ({ contractId }) =>
+                    (!["ulvia/sandbox", "ulvia/llm", "ulvia/agents"].includes(contractId) || this.executionEnabled) &&
                     contractId !== "ulvia/repository" &&
                     contractId !== "ulvia/cms.hosting" &&
                     contractId !== "ulvia/provider.routing" &&
                     contractId !== "ulvia/provider.tls" &&
-                    contractId !== "ulvia/cluster.logs",
+                    contractId !== "ulvia/cluster.logs" &&
+                    contractId !== "ulvia/agents.operator",
             ),
         );
     }
@@ -34,10 +39,12 @@ export class SystemBootstrap implements SystemInstallationSource {
             plan,
             plan.contracts.filter(
                 ({ contractId }) =>
+                    !["ulvia/sandbox", "ulvia/llm", "ulvia/agents"].includes(contractId) &&
                     contractId !== "ulvia/repository" &&
                     contractId !== "ulvia/provider.routing" &&
                     contractId !== "ulvia/provider.tls" &&
-                    contractId !== "ulvia/cluster.logs",
+                    contractId !== "ulvia/cluster.logs" &&
+                    contractId !== "ulvia/agents.operator",
             ),
         );
     }
@@ -59,7 +66,9 @@ export class SystemBootstrap implements SystemInstallationSource {
         const { plan } = await this.artifacts();
         return subset(
             plan,
-            plan.contracts.filter(({ contractId }) => contractId === "ulvia/cluster.logs"),
+            plan.contracts.filter(({ contractId }) =>
+                ["ulvia/cluster.logs", "ulvia/agents.operator"].includes(contractId),
+            ),
         );
     }
     async upgrade(source: SystemInstallationPlan): Promise<SystemInstallationPlan> {
@@ -69,6 +78,29 @@ export class SystemBootstrap implements SystemInstallationSource {
         const artifacts = await this.artifacts();
         if (artifacts.plan.manifest.digest !== plan.manifest.digest) {
             throw new Error("Provider image does not retain this unfinished system installation’s manifest");
+        }
+        const pins = plan.sources;
+        if (
+            plan.format !== "ulvia-source/v1" ||
+            !pins ||
+            pins.length !== plan.contracts.length ||
+            new Set(pins.map((pin) => pin.sourceId)).size !== pins.length ||
+            new Set(plan.contracts.map((pin) => pin.contractId)).size !== pins.length ||
+            !plan.contracts.every((api) =>
+                pins.some(
+                    (pin) =>
+                        pin.sourceId === api.contractId &&
+                        pin.version === api.version &&
+                        artifacts.plan.sources?.some(
+                            (expected) =>
+                                expected.sourceId === pin.sourceId &&
+                                expected.version === pin.version &&
+                                expected.digest === pin.digest,
+                        ),
+                ),
+            )
+        ) {
+            throw new Error("Provider image requires exact Source pins for every selected API");
         }
         return plan.contracts.map((pin) => {
             const contract = artifacts.contracts.find(

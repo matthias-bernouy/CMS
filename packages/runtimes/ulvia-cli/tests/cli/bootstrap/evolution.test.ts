@@ -24,7 +24,7 @@ test("withdrawn exposures require published retirement metadata before official 
     const resources = await prepareOfficialResources();
     expect(resources.filter((resource) => resource.kind === "provider-manifest")).toEqual([]);
     expect(resources.filter((resource) => resource.kind === "contract")).toEqual([]);
-    expect(resources.filter((resource) => resource.kind === "source")).toHaveLength(21);
+    expect(resources.filter((resource) => resource.kind === "source")).toHaveLength(25);
 }, 15_000);
 
 test("official generation refuses changing an already recorded coordinate", async () => {

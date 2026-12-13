@@ -3,7 +3,7 @@ import { sourceMigrationFixture } from "../../../../packages/runtimes/ulvia-prov
 import {
     releaseMaintenancePlan,
     applyReleaseMaintenance,
-} from "../../../../packages/runtimes/ulvia-provider-server/src/maintenance/release";
+} from "../../../../packages/runtimes/ulvia-provider-server/src/maintenance/system/release";
 import { sourceExecutionStores } from "../../../../packages/runtimes/ulvia-provider-server/src/maintenance/forms/stores";
 import { MongoSourceCredentialStore } from "@bernouy/cms-gateway/source/credentials/mongo";
 import { credentialCrypto } from "../source-http/credentials/fixture";

@@ -108,6 +108,15 @@ export function workspaceSteps(action: string | undefined, args: string[]): Work
             },
             continueOnFailure: true,
         },
+        {
+            args: [
+                "bun",
+                "test",
+                "packages/runtimes/ulvia-provider-server/tests/composition/execution/host.docker.test.ts",
+            ],
+            env: { ULVIA_RUN_EXECUTION_HOST: "1" },
+            continueOnFailure: true,
+        },
         { args: ["bun", "x", "tsc", "--project", "tests/performance/tsconfig.json"] },
         { args: ["bun", "run", "tests/performance/command/check.ts"] },
         { args: ["bun", "run", "tests/performance/compatibility/run.ts"], continueOnFailure: true },

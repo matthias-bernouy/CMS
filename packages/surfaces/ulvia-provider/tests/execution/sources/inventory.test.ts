@@ -9,7 +9,7 @@ import {
 import { loadOfficialSourceInventory } from "@bernouy/ulvia-provider/sources";
 import host from "../../../src/exports/provider/definition.json";
 
-test("the official native inventory retains all 21 exact Source publications and 19 independently mountable implementations", async () => {
+test("the official native inventory retains all 25 exact Source publications and 23 independently mountable implementations", async () => {
     const compilation = compileOfficialSourceInventory();
     expect(compileOfficialSourceInventory()).toBe(compilation);
     const native = await compilation;
@@ -18,8 +18,8 @@ test("the official native inventory retains all 21 exact Source publications and
         parseProviderManifest({ ...host, implementations: retained.implementations }),
         retained.contracts,
     );
-    expect(native.sources).toHaveLength(21);
-    expect(native.implementations).toHaveLength(19);
+    expect(native.sources).toHaveLength(25);
+    expect(native.implementations).toHaveLength(23);
     expect(native.sources.map(({ canonicalJson }) => canonicalJson).sort()).toEqual(
         before.map(({ canonicalJson }) => canonicalJson).sort(),
     );

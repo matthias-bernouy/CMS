@@ -74,3 +74,15 @@ describe("Ulvia Provider server environment", () => {
         ).toThrow("64 hexadecimal");
     });
 });
+
+test("diagnostics are opt-in and must never reuse the Provider operator secret", () => {
+    const source = validEnv();
+    expect(readProviderRuntimeEnv(source).ULVIA_AGENT_DIAGNOSTICS_TOKEN).toBeUndefined();
+    for (const token of [source.ULVIA_PROVIDER_OPERATOR_TOKEN!, " ", " padded-token-that-must-not-be-trimmed "]) {
+        expect(() => readProviderRuntimeEnv({ ...source, ULVIA_AGENT_DIAGNOSTICS_TOKEN: token })).toThrow();
+    }
+    const distinct = "independent-test-credential-only-for-diagnostics";
+    expect(
+        readProviderRuntimeEnv({ ...source, ULVIA_AGENT_DIAGNOSTICS_TOKEN: distinct }).ULVIA_AGENT_DIAGNOSTICS_TOKEN,
+    ).toBe(distinct);
+});

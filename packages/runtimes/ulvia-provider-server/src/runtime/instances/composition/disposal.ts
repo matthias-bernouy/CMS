@@ -3,6 +3,7 @@ type Stoppable = Readonly<{ stop(): Promise<void> }>;
 
 type InstanceResources = Readonly<{
     documentationTimer?: ReturnType<typeof setInterval>;
+    execution?: Stoppable;
     recovery?: Stoppable;
     automationRecovery?: Stoppable;
     events?: Stoppable;
@@ -23,6 +24,7 @@ export async function closeInstanceComposition(resources: InstanceResources): Pr
     clearInterval(resources.documentationTimer);
     const errors: unknown[] = [];
     for (const dispose of [
+        () => resources.execution?.stop(),
         () => resources.automationRecovery?.stop(),
         () => resources.accounts?.stop(),
         () => resources.workflows?.stop(),

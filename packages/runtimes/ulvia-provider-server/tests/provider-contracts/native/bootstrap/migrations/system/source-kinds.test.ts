@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
 import { compileOfficialFeatures, readHistoricalContracts } from "@bernouy/ulvia-provider/build";
 import { compareContractReleases } from "@bernouy/ulvia-sources/language/compatibility";
-import { priorSourceKinds } from "../../../../../../src/maintenance/system/sourceKinds";
-import { priorSearchFields } from "../../../../../../src/maintenance/system/searchFields";
+import { priorSourceKinds } from "../../../../../../src/maintenance/system/predecessor/sourceKinds";
+import { priorSearchFields } from "../../../../../../src/maintenance/system/predecessor/searchFields";
 
 test("the offline Source epoch review accounts for catalogue kinds without masking other schema changes", async () => {
     const compiled = await compileOfficialFeatures();

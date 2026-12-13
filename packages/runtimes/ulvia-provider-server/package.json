@@ -41,7 +41,17 @@
         "@bernouy/cms-events": "workspace:*",
         "@bernouy/workflows": "workspace:*",
         "@bernouy/monitoring": "workspace:*",
-        "@bernouy/ulvia-sources": "workspace:*"
+        "@bernouy/ulvia-sources": "workspace:*",
+        "@bernouy/agent-runtime": "workspace:*",
+        "@bernouy/agents": "workspace:*",
+        "@bernouy/llm": "workspace:*",
+        "@bernouy/resource-quotas": "workspace:*",
+        "@bernouy/sandbox": "workspace:*",
+        "@bernouy/sandbox-service": "workspace:*",
+        "@bernouy/system-jobs": "workspace:*",
+        "@earendil-works/pi-ai": "1.9.0",
+        "@earendil-works/pi-coding-agent": "1.9.0",
+        "@earendil-works/pi-schema": "1.9.0"
     },
     "peerDependencies": {
         "typescript": "^7.0.2"

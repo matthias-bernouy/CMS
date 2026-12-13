@@ -4,19 +4,19 @@ import { sourceFixture } from "../../../../packages/platform/sources/tests/fixtu
 import type { SourceGatewayDispatch } from "@bernouy/cms-gateway/source";
 import type { SourceInvocationClaims } from "@bernouy/cms-gateway/source/protocol";
 import { NativeAcceptedInvocations } from "../../../../packages/runtimes/ulvia-provider-server/src/runtime/gateway/native/sources/authority/accepted";
-export async function witnessFixture() {
+export async function witnessFixture(sourceId = "ulvia/cms.installations") {
     const f = await routingFixture();
-    const source = await sourceFixture("ulvia/cms.installations");
+    const source = await sourceFixture(sourceId);
     const capability = { ...source.capabilities[0]!, id: "sources.installations.list" };
-    await f.add("ulvia/cms.installations", { capabilities: [capability] });
+    await f.add(sourceId, { capabilities: [capability] });
     await f.review();
-    const route = (await f.resolver.resolve(f.scope, "ulvia/cms.installations"))!;
+    const route = (await f.resolver.resolve(f.scope, sourceId))!;
     const installed = route.installation.installation;
     let now = Date.parse("2026-12-12T00:00:01Z");
     const accepted = new NativeAcceptedInvocations(() => now);
     const dispatch: SourceGatewayDispatch = {
         ...f.scope,
-        sourceId: "ulvia/cms.installations",
+        sourceId,
         capabilityId: capability.id,
         route,
         actor: { kind: "administrator", subjectId: "verified-alias" },

@@ -16,7 +16,7 @@ export async function authorizePublication({
     if (
         !context.subjectId ||
         context.systemServiceId ||
-        context.sourceInstallationId ||
+        Boolean(context.sourceInstallationId) !== Boolean(context.rootRequestId) ||
         context.controlAuthority ||
         !(await services.authoringAuthority.administrator({
             providerId: context.providerId,

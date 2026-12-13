@@ -1,3 +1,5 @@
+import type { CapabilityTarget, Obligation } from "../../capabilities/types";
+import type { PreparedSample } from "../../harness/execution/samples";
 import { observeHttp } from "../../harness/clients/http";
 import { sampleScenario } from "../../harness/execution/samples";
 import type { MeasuredStack } from "../../harness/docker/collect";
@@ -11,6 +13,9 @@ import type { SmtpService } from "../../harness/services/smtp/client";
 import type { TlsControl } from "../../harness/services/tls/container";
 
 export type QueryEnvironment = Readonly<{
+    execution?: Readonly<{
+        prepare(target: CapabilityTarget, obligation: Obligation, sampleIndex: number): Promise<PreparedSample>;
+    }>;
     stack: MeasuredStack &
         Readonly<{
             restartProvider: () => Promise<void>;

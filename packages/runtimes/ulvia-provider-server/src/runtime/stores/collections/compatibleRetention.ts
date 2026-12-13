@@ -1,6 +1,6 @@
 import type { ExecutionPlan } from "../../instances/system/execution/validation/support";
 import { resolveContract } from "@bernouy/ulvia-sources/language";
-import { compareContractReleases, semVerMajor } from "@bernouy/ulvia-sources/language/compatibility";
+import { compareContractReleases } from "@bernouy/ulvia-sources/language/compatibility";
 import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import type { ProviderReleaseRetention } from "@bernouy/repository/providers/installations";
 import type { ProviderManagementGateway } from "@bernouy/repository/providers/management";
@@ -36,8 +36,7 @@ export function compatibleTransitionRetention(
                         pin.contractId === next.contractId &&
                         pin.version === next.version &&
                         pin.digest === next.digest,
-                ) ||
-                semVerMajor(previous.version) !== semVerMajor(next.version)
+                )
             ) {
                 return false;
             }
@@ -58,6 +57,8 @@ export function compatibleTransitionRetention(
             ) {
                 return false;
             }
+            // The exact admitted schemas and bindings decide compatibility, including a non-breaking major label.
+            // The active provisioner lease, target pin and complete usage evidence remain mandatory.
             const comparison = compareContractReleases(before.admission.release, after.admission.release);
             if (!comparison.validEvolution || !comparison.consumerCompatible) {
                 return false;

@@ -110,6 +110,8 @@ export async function createNativeSourceGateway(value: NativeSourceGatewayOption
         authentication,
         fetch,
         inspectActor: access.inspectActor,
+        credentialFingerprint: access.credentialFingerprint,
+        delegations,
         acceptedInvocations,
         receiverAuthority: nativeSourceReceiverAuthority({
             scope,

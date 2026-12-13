@@ -34,7 +34,10 @@
         "@bernouy/cms-events": "workspace:*",
         "@bernouy/workflows": "workspace:*",
         "@bernouy/monitoring": "workspace:*",
-        "@bernouy/ulvia-sources": "workspace:*"
+        "@bernouy/ulvia-sources": "workspace:*",
+        "@bernouy/agents": "workspace:*",
+        "@bernouy/llm": "workspace:*",
+        "@bernouy/sandbox-service": "workspace:*"
     },
     "peerDependencies": {
         "typescript": "^7.0.2"

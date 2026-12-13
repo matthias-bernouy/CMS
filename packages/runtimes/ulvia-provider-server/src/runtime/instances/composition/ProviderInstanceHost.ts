@@ -28,6 +28,14 @@ import type { UlviaProviderDependencies } from "@bernouy/ulvia-provider";
 import { createNativeSourceGateway } from "../../gateway/native/sources";
 import { NativeInstanceSourceHost } from "../../gateway/native/sources/host";
 import { maintenancePaused } from "../../recovery/maintenance";
+import { ExecutionMachines } from "./execution/microvm/registry";
+import { acquireExecutionHost } from "./execution/microvm/host";
+import { ExecutionCapacity } from "./execution/accounting/capacity";
+import type { ExecutionProfile } from "./execution/profile";
+import { selfProviderNetwork } from "./execution/access/loopback";
+import { executionGateway } from "./execution/access/sources";
+import { composeExecution } from "./execution/composition";
+import { readExecutionProfile } from "./execution/profile";
 import { MongoSchemaVersions } from "@bernouy/cms-gateway/provider/schema-mongo";
 import { WorkflowError } from "@bernouy/workflows";
 import { createCaptureServices } from "../../content/captures/services";
@@ -51,7 +59,7 @@ import { RepositoryDiscovery } from "@bernouy/repository/repository/search";
 import { createInstanceDocumentation } from "./documentation";
 import { closeInstanceComposition } from "./disposal";
 import type { CmsDocumentation } from "@bernouy/documentation";
-import { ProviderDocumentation } from "./ProviderDocumentation";
+import { ProviderDocumentation } from "./documentation/ProviderDocumentation";
 import { ProviderPairing } from "../../gateway/providers/connections/ProviderPairing";
 import { createPublicDelivery } from "../../content/delivery/publicDelivery";
 import { ProviderConnections } from "@bernouy/cms-gateway/provider/node";
@@ -120,10 +128,15 @@ export type InstanceComposition = Readonly<{
     initializeAccountTemplates(checkpoint: () => void): Promise<void>;
     ensureProviderReady(): Promise<void>;
     pairOfficialProvider(): Promise<void>;
+    quiesceExecution(): Promise<void>;
     close(): Promise<void>;
 }>;
 
 export class ProviderInstanceHost {
+    readonly #executionMachines = new ExecutionMachines();
+    readonly #executionCapacity = new ExecutionCapacity();
+    #executionProfile?: Promise<ExecutionProfile>;
+    #executionHost?: Promise<Awaited<ReturnType<typeof acquireExecutionHost>>>;
     hosting?: HostingServices["hosting"];
     monitoring?: MonitoringServices["monitoring"];
     transport?: HostedTransport;
@@ -131,6 +144,7 @@ export class ProviderInstanceHost {
     readonly #collectionCaches = new CollectionSourceCaches();
     readonly #documentation: ProviderDocumentation;
     #closing = false;
+    #quiescing = false;
     readonly #instances: InstanceResourcePool<InstanceComposition>;
     repositoryCreation?: {
         create(
@@ -315,6 +329,11 @@ export class ProviderInstanceHost {
         }
     }
 
+    async quiesce(): Promise<void> {
+        this.#quiescing = true;
+        await this.#instances.visit((resource) => resource.quiesceExecution());
+    }
+
     async close(): Promise<void> {
         this.#closing = true;
         try {
@@ -323,6 +342,9 @@ export class ProviderInstanceHost {
             } finally {
                 try {
                     await this.#instances.close();
+                    if (this.#executionHost) {
+                        await (await this.#executionHost).release();
+                    }
                 } finally {
                     await this.#documentation.close();
                 }
@@ -426,6 +448,7 @@ export class ProviderInstanceHost {
         );
         const storesMs = performance.now() - storesStartedAt;
         let sources: NativeInstanceSourceHost | undefined;
+        let executionRuntime: Awaited<ReturnType<typeof composeExecution>> | undefined;
         let operations: ProviderOperationExecutor | undefined;
         let operationRecovery: RecoverySupervisor | undefined;
         let formsRecovery: RecoverySupervisor | undefined;
@@ -486,8 +509,34 @@ export class ProviderInstanceHost {
                     reportFailure: (installationId, error) =>
                         instanceLogger.warn("provider.observation.refresh.failed", { installationId }, error),
                 },
-                this.transport?.network,
+                selfProviderNetwork(
+                    this.env.ULVIA_PROVIDER_PUBLIC_URL,
+                    this.env.ULVIA_PROVIDER_HOST === "0.0.0.0" ? "127.0.0.1" : this.env.ULVIA_PROVIDER_HOST,
+                    this.transport?.network,
+                ),
             );
+            if (plan.contracts.some((pin) => ["ulvia/agents", "ulvia/sandbox", "ulvia/llm"].includes(pin.contractId))) {
+                if (!this.env.ULVIA_EXECUTION_PROFILE_FILE) {
+                    throw new Error("Selected execution contracts require an admitted operator execution profile");
+                }
+                const profile = await (this.#executionProfile ??= readExecutionProfile(
+                    this.env.ULVIA_EXECUTION_PROFILE_FILE,
+                ));
+                const computeHost = await (this.#executionHost ??= acquireExecutionHost(profile.hostStateDirectory));
+                executionRuntime = await composeExecution({
+                    stores,
+                    gateway: executionGateway(sourceGateway),
+                    instanceId: instance.id,
+                    providerId: this.support.providerId,
+                    lifetime,
+                    profile,
+                    hostId: computeHost.hostId,
+                    epoch: computeHost.epoch,
+                    assertHost: computeHost.assertHeld,
+                    capacity: this.#executionCapacity,
+                    machines: this.#executionMachines,
+                });
+            }
             const nativeCode = this.support.sources.map(parseSourceReference);
             const accessCode = nativeCode.find(({ sourceId }) => sourceId === "ulvia/cms.access");
             if (!accessCode) {
@@ -634,6 +683,7 @@ export class ProviderInstanceHost {
                     instanceId: instance.id,
                 },
                 lifetime.retain,
+                () => instanceLogger.error("provider.keyed.unexpected", {}),
             );
             const delivery = createPublicDelivery(stores, gateway, instance.cmsUrl, this.transport?.network);
             const captures = createCaptureServices(stores, delivery, collectionSource, this.env.ULVIA_CAPTURE_SOCKET);
@@ -683,6 +733,7 @@ export class ProviderInstanceHost {
                 hosting: this.hosting,
                 monitoring: this.monitoring,
                 emailer: stores.emailer,
+                ...executionRuntime?.services,
                 formsServices: formsRuntime?.services,
                 eventServices: eventRuntime?.services,
                 workflowServices: workflowRuntime?.services,
@@ -829,7 +880,13 @@ export class ProviderInstanceHost {
                     this.env.ULVIA_PROVIDER_PUBLIC_URL,
                 );
             }
+            if (this.#quiescing) {
+                await executionRuntime?.quiesce();
+            }
             const composition = {
+                quiesceExecution: async () => {
+                    await executionRuntime?.quiesce();
+                },
                 sources,
                 sourceGateway,
                 stores,
@@ -866,6 +923,7 @@ export class ProviderInstanceHost {
                     closeInstanceComposition({
                         sources,
                         documentationTimer,
+                        execution: executionRuntime,
                         recovery: operationRecovery,
                         automationRecovery,
                         accounts: accountEventsRuntime,
@@ -919,6 +977,7 @@ export class ProviderInstanceHost {
                 await closeInstanceComposition({
                     sources,
                     documentationTimer,
+                    execution: executionRuntime,
                     recovery: operationRecovery,
                     automationRecovery,
                     accounts: accountEventsRuntime,

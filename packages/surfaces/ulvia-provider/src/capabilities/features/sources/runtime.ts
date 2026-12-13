@@ -1,3 +1,4 @@
+import { AGENT_OPERATOR_CONTRACT } from "@bernouy/agents/diagnostics/operator";
 import { createSource, loadSources } from "@bernouy/ulvia-sdk/runtime";
 import type { SourceRuntimeOptions, SourceRuntime } from "@bernouy/ulvia-sdk/runtime";
 import type { SourceReference } from "@bernouy/ulvia-sources";
@@ -31,10 +32,10 @@ export async function createOfficialSource(
     const pin = parseSourceReference(value);
     const options = captureOfficialSourceOptions(configuration);
     if (
-        pin.sourceId === CLUSTER_LOGS_CONTRACT_ID &&
+        (pin.sourceId === CLUSTER_LOGS_CONTRACT_ID || pin.sourceId === AGENT_OPERATOR_CONTRACT) &&
         (options.scope.instanceId !== CLUSTER_LOGS_INSTANCE_ID || options.scope.siteId !== CLUSTER_LOGS_SITE_ID)
     ) {
-        throw new TypeError("Cluster logs cannot be offered by a CMS instance");
+        throw new TypeError("Operator Sources cannot be offered by a CMS instance");
     }
     const inventory = await loadOfficialSourceInventory();
     const build = inventory.implementations.find(

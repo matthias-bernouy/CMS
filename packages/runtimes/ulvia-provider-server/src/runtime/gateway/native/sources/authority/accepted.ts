@@ -6,6 +6,10 @@ import { sourceTargetPin } from "@bernouy/cms-gateway/source";
 import type { SourceInvocationClaims } from "@bernouy/cms-gateway/source/protocol";
 import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 
+export function requiresExecutionWitness(sourceId: string): boolean {
+    return sourceId === "ulvia/agents" || sourceId === "ulvia/llm" || sourceId === "ulvia/sandbox";
+}
+
 /** Private same-Core acceptance witness. A Source's forward HMAC never proves Core accepted privileged input. */
 export class NativeAcceptedInvocations {
     private readonly pending = new Map<
@@ -34,6 +38,7 @@ export class NativeAcceptedInvocations {
         return {
             sendForGateway: async (dispatch) => {
                 const needed =
+                    requiresExecutionWitness(dispatch.route.requested.sourceId) ||
                     (dispatch.route.requested.sourceId === "ulvia/cms.installations" &&
                         dispatch.capabilityId.startsWith("sources.")) ||
                     dispatch.route.requested.sourceId === "ulvia/cms.workflows";

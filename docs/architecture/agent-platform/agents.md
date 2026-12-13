@@ -1,4 +1,4 @@
-# `ulvia/cms.agents` — 23 proposed capabilities
+# `ulvia/agents` — 23 proposed capabilities
 
 Status: proposed first release `1.0.0`. Every capability uses `access: admin`,
 guard I and [shared protocol](policy.md). Configuration is instance-wide;

@@ -1,3 +1,4 @@
+import { mountAgentRoutes } from "./agents/routes";
 import { publicErrorResponse } from "./errorPages";
 import type EdgeCms from "cms-edge/EdgeCms";
 import {
@@ -16,6 +17,7 @@ import { mountSetupRoutes, setupEntryResponse } from "./setup/routes";
 export function mountEdgeRoutes(edge: EdgeCms): void {
     const runner = edge.runner;
     mountSetupRoutes(edge);
+    mountAgentRoutes(edge);
     if (edge.clientHandler) {
         runner.addEndpoint("GET", "/.cms/client/capabilities", edge.clientHandler);
         runner.addEndpoint("GET", "/.cms/client/contracts", edge.clientHandler);

@@ -26,7 +26,9 @@ export async function assertSystemSources(
         !plan.sources?.length ||
         plan.sources.length > 128 ||
         plan.sources.some(({ sourceId }) =>
-            ["ulvia/cluster.logs", "ulvia/provider.routing", "ulvia/provider.tls"].includes(sourceId),
+            ["ulvia/cluster.logs", "ulvia/agents.operator", "ulvia/provider.routing", "ulvia/provider.tls"].includes(
+                sourceId,
+            ),
         )
     ) {
         throw new Error("Invalid CMS system Source inventory");

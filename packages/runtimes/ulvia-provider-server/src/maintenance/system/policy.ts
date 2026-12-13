@@ -1,6 +1,6 @@
 import { readRetainedContracts } from "@bernouy/ulvia-provider/build";
-import { priorSourceKinds } from "./sourceKinds";
-import { priorSearchFields } from "./searchFields";
+import { priorSourceKinds } from "./predecessor/sourceKinds";
+import { priorSearchFields } from "./predecessor/searchFields";
 import { compareContractReleases } from "@bernouy/ulvia-sources/language/compatibility";
 import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { resolveContract } from "@bernouy/ulvia-sources/language";

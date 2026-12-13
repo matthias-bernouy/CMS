@@ -1,5 +1,5 @@
 import { migrationMetadataSupport } from "../system/policy";
-import { priorSourceKinds } from "../system/sourceKinds";
+import { priorSourceKinds } from "../system/predecessor/sourceKinds";
 import { MongoAccountEmailConfigurationStore } from "@bernouy/auth/mongo";
 import type { FormsV1Version, FormsMigrationSummary } from "@bernouy/forms/migration/mongo";
 import { MongoSiteUpgradeStorage } from "@bernouy/repository/upgrades/mongo";

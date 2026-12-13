@@ -3,6 +3,10 @@
 Status: proposed. This plan implements the [81-capability inventory](README.md)
 and its invariants; documentation is not executable admission or release proof.
 
+The [persistent workstation milestones](workstation/README.md#delivery-order-and-acceptance)
+specify the next image/durable-workspace increment over the current partial
+application. They do not claim the full inventory or its production gates passed.
+
 ## Package and runtime responsibilities
 
 | Location, new unless stated | Responsibility and allowed dependencies |

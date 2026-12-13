@@ -24,7 +24,7 @@ export async function createSource<Dependencies>(
 ): Promise<SourceRuntime> {
     const execution = sourceBuild(build);
     const options = receiverOptions(value);
-    const { schemaVersions: _versions, ...executionOptions } = options;
+    const { schemaVersions: _versions, assertAcceptedInput, ...executionOptions } = options;
     const sources = [build.source, ...build.dependencies];
     const verifier = await prepareSourceInvocationVerifier(
         build.source,
@@ -129,6 +129,9 @@ export async function createSource<Dependencies>(
         assertDispatch,
         sourceSchemaSeal(verifier, requests, options),
         sourceRecoveredOperationAuthorization(verifier, options),
+        assertAcceptedInput
+            ? (context, input) => assertAcceptedInput(assertDispatch(context).claims, input)
+            : undefined,
     );
     return Object.freeze({ source: build.source, fetch });
 }

@@ -121,14 +121,16 @@ test("the official Source facade captures host policy before async loading and r
     await expect(
         createOfficialSource({ ...f.pin, digest: `sha256:${"a".repeat(64)}` }, untouched, f.options),
     ).rejects.toThrow("Unsupported official Source");
-    const cluster = (await loadOfficialSourceInventory()).implementations.find(
-        ({ source }) => source.release.sourceId === "ulvia/cluster.logs",
-    )!.source;
-    await expect(
-        createOfficialSource(
-            { sourceId: cluster.release.sourceId, version: cluster.release.version, digest: cluster.digest },
-            untouched,
-            f.options,
-        ),
-    ).rejects.toThrow("Cluster logs cannot be offered");
+    for (const id of ["ulvia/cluster.logs", "ulvia/agents.operator"]) {
+        const cluster = (await loadOfficialSourceInventory()).implementations.find(
+            ({ source }) => source.release.sourceId === id,
+        )!.source;
+        await expect(
+            createOfficialSource(
+                { sourceId: cluster.release.sourceId, version: cluster.release.version, digest: cluster.digest },
+                untouched,
+                f.options,
+            ),
+        ).rejects.toThrow("Operator Sources cannot be offered");
+    }
 });

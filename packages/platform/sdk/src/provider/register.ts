@@ -46,6 +46,7 @@ export function registerCapabilityPlans<Dependencies>(
     options: ProviderRegistrationOptions,
     verifiedClaims?: (context: ProviderCapabilityInvocationContext) => RoutingClaims,
     authorizeStoredOperation?: StoredOperationAuthorization,
+    assertInput?: (context: ProviderCapabilityInvocationContext, input: Readonly<Record<string, unknown>>) => void,
 ): void {
     const adapter = options.operations;
     if (adapter && (typeof adapter.register !== "function" || typeof adapter.enqueue !== "function")) {
@@ -155,6 +156,7 @@ export function registerCapabilityPlans<Dependencies>(
             if (selected.length !== 1) {
                 throw new TypeError("Invocation does not resolve to one exact implemented release");
             }
+            assertInput?.(context, input);
             return selected[0]!.invoke(input, context);
         });
     }

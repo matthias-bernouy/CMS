@@ -1,0 +1,28 @@
+{
+    "name": "@bernouy/sandbox-worker",
+    "version": "1.0.0",
+    "private": true,
+    "type": "module",
+    "license": "MIT",
+    "description": "Operator-owned local or mutually authenticated remote microVM workspace worker.",
+    "exports": {
+        ".": "./src/runtime/server.ts"
+    },
+    "scripts": {
+        "start": "bun --no-macros run src/index.ts",
+        "test:native": "bun --no-macros run tests/native/journey.native.ts",
+        "test:idle": "bun --no-macros run tests/native/idle.native.ts",
+        "test:workstation": "bun --no-macros run tests/native/workstation.native.ts",
+        "test:operator": "bun --no-macros run tests/native/operator.native.ts"
+    },
+    "dependencies": {
+        "@bernouy/sandbox": "workspace:*",
+        "@bernouy/envelope-crypto": "workspace:*",
+        "@bernouy/ulvia-sdk": "workspace:*",
+        "@bernouy/logging": "workspace:*",
+        "@bernouy/network-egress": "workspace:*"
+    },
+    "peerDependencies": {
+        "typescript": "^7.0.2"
+    }
+}

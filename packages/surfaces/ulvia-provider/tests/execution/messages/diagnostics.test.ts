@@ -1,3 +1,6 @@
+import { capabilityError } from "@bernouy/ulvia-sdk";
+import { agentOperatorFeature } from "@bernouy/agents/diagnostics/operator";
+import { formatOfficialCapabilityFailure } from "../../../src/capabilities/features/errors";
 import { expect, test } from "bun:test";
 import { createMemoryLogger } from "@bernouy/logging/testing";
 import { mountContentForTest } from "../../capabilities/content/mount";
@@ -97,4 +100,21 @@ test("unknown business reasons and malformed SDK diagnostic identifiers cannot e
             new ProviderCapabilityDispatchError("INVALID_INPUT", 422, undefined, {}, undefined, reason).reason,
         ).toBeUndefined();
     }
+});
+
+test("operator diagnostic refusals retain a declared error payload instead of becoming unavailable", () => {
+    const capability = agentOperatorFeature.capabilities.find((item) => item.id === "diagnostics.list")!;
+    const failure = capabilityError(
+        capability,
+        "NOT_FOUND",
+        { message: "Resource not found" },
+        { cause: new Error("private owner binding") },
+    );
+    const presentation = formatOfficialCapabilityFailure(failure, {
+        contractId: agentOperatorFeature.contractId,
+        status: 404,
+        invocation: context("en"),
+    });
+    expect(presentation.output).toHaveProperty("message");
+    expect(JSON.stringify(presentation)).not.toContain("private owner binding");
 });

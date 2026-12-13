@@ -49,6 +49,8 @@ console.log(JSON.stringify(runtime.implementations.map(({contractId}) => contrac
         expect(stderr).toBe("");
         expect(code).toBe(0);
         expect(JSON.parse(stdout)).toEqual([
+            "ulvia/agents",
+            "ulvia/agents.operator",
             "ulvia/cluster.logs",
             "ulvia/cms.access",
             "ulvia/cms.authoring",
@@ -64,10 +66,12 @@ console.log(JSON.stringify(runtime.implementations.map(({contractId}) => contrac
             "ulvia/cms.observability",
             "ulvia/cms.secrets",
             "ulvia/cms.workflows",
+            "ulvia/llm",
             "ulvia/provider.connections",
             "ulvia/provider.routing",
             "ulvia/provider.tls",
             "ulvia/repository",
+            "ulvia/sandbox",
         ]);
     } finally {
         await rm(root, { recursive: true, force: true });

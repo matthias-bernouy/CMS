@@ -1,0 +1,9 @@
+{
+    "name": "@bernouy/agent-runtime",
+    "version": "1.0.0",
+    "type": "module",
+    "license": "MIT",
+    "description": "Durable agent task orchestration through injected model, execution, authorization and checkpoint ports.",
+    "exports": { ".": "./src/exports/index.ts" },
+    "peerDependencies": { "typescript": "^7.0.2" }
+}

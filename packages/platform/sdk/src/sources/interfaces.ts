@@ -81,6 +81,8 @@ export interface SourceRuntimeOptions
     readonly scope: SourceReceiverScope;
     readonly installations: SourceInstallationAuthorityReader;
     readonly schemaVersions?: SourceSchemaVersions;
+    /** Check the decoded JSON envelope before any live handler or durable admission. Binary streams remain separate. */
+    assertAcceptedInput?(claims: SourceInvocationClaims, input: Readonly<Record<string, unknown>>): void;
     authenticate(request: Request): Promise<SourceInvocationClaims | null>;
     authorize(request: SourceAuthorizationRequest): Promise<boolean>;
     /** Required with operations: recheck current actor/origin grants; persisted leases are not authority. */

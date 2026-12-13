@@ -108,11 +108,19 @@ test("a compatible admitted minor release replaces the selected release during t
     expect(await f.retention.canReplace!(f.candidate, f.before, f.after)).toBe(false);
 });
 
-test("SemVer alone does not authorize changed access, input bounds, HTTP routes or a new major", async () => {
+test("an admitted consumer-compatible major label retains every old HTTP operation under the same fenced checks", async () => {
+    const f = await fixture((release) => ({ ...release, version: "3.0.0" }));
+    expect(await f.retention.canReplace!(f.candidate, f.before, f.after)).toBe(true);
+    f.setUnknown();
+    expect(await f.retention.canReplace!(f.candidate, f.before, f.after)).toBe(false);
+});
+
+test("SemVer alone does not authorize changed access, input bounds or HTTP routes", async () => {
     const changes: ((release: ContractRelease) => ContractRelease)[] = [
         (release) => ({ ...release, version: "2.0.0" }),
         (release) => ({
             ...release,
+            version: "3.0.0",
             capabilities: release.capabilities.map((capability) => ({ ...capability, access: "public" })),
         }),
         (release) => ({

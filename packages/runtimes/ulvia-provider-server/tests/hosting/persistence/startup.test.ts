@@ -10,7 +10,7 @@ import { SystemBootstrap } from "../../../src/runtime/instances/system/execution
 import { bundledBootstrapSources } from "../../../src/runtime/instances/system/bootstrap";
 import { ProviderExecutionSupport } from "../../../src/runtime/instances/system/execution/validation/support";
 import { ProviderInstanceHost } from "../../../src/runtime/instances/composition/ProviderInstanceHost";
-import { ProviderDocumentation } from "../../../src/runtime/instances/composition/ProviderDocumentation";
+import { ProviderDocumentation } from "../../../src/runtime/instances/composition/documentation/ProviderDocumentation";
 import { assertHostedReleaseRetention } from "../../../src/runtime/instances/system/retention";
 
 const digest = `sha256:${"a".repeat(64)}`;

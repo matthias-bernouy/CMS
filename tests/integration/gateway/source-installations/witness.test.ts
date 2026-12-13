@@ -1,37 +1,40 @@
 import { expect, test } from "bun:test";
 import { witnessFixture } from "./witness.fixture";
 
-test("same-Core acceptance binds actual dispatch, exact actor/target and input, then disappears on completion", async () => {
-    const f = await witnessFixture();
-    expect(() => f.accepted.assert(f.claims, {})).toThrow("not accepted");
-    const transport = f.accepted.wrap({
-        sendForGateway: async (dispatch) => {
-            expect(() => f.accepted.assert(f.claims, {})).toThrow("not accepted");
-            await dispatch.authorizeDispatch();
-            dispatch.onDispatch();
-            for (const claims of [
-                { ...f.claims, instanceId: "foreign" },
-                { ...f.claims, siteId: "foreign" },
-                { ...f.claims, authorityDigest: `sha256:${"f".repeat(64)}` as const },
-                { ...f.claims, actor: { kind: "administrator" as const, subjectId: "another" } },
-                { ...f.claims, eventCausation: ["a".repeat(64)] },
-                { ...f.claims, connectionId: "injected-connection" },
-                { ...f.claims, trace: { traceId: "altered-trace", spanId: "altered-span" } },
-                { ...f.claims, rootRequestId: crypto.randomUUID() },
-                { ...f.claims, delegation: { ticket: "a".repeat(43), expiresAt: f.claims.expiresAt * 1000 } },
-            ]) {
-                expect(() => f.accepted.assert(claims, {})).toThrow("not accepted");
-            }
-            f.accepted.assert(f.claims, {});
-            expect(() => f.accepted.assert(f.claims, { changed: true })).toThrow("not accepted");
-            expect(() => f.accepted.assert(structuredClone(f.claims), {})).toThrow("not accepted");
-            return { output: true };
-        },
-    });
-    expect(await transport.sendForGateway(f.dispatch)).toEqual({ output: true });
-    expect(() => f.accepted.assert(f.claims, {})).toThrow("not accepted");
-    expect(f.dispatch.onDispatch).toHaveBeenCalledTimes(1);
-});
+test.each(["ulvia/cms.installations", "ulvia/agents", "ulvia/llm", "ulvia/sandbox"])(
+    "same-Core acceptance for %s binds actual dispatch, exact actor/target and input, then disappears on completion",
+    async (sourceId) => {
+        const f = await witnessFixture(sourceId);
+        expect(() => f.accepted.assert(f.claims, {})).toThrow("not accepted");
+        const transport = f.accepted.wrap({
+            sendForGateway: async (dispatch) => {
+                expect(() => f.accepted.assert(f.claims, {})).toThrow("not accepted");
+                await dispatch.authorizeDispatch();
+                dispatch.onDispatch();
+                for (const claims of [
+                    { ...f.claims, instanceId: "foreign" },
+                    { ...f.claims, siteId: "foreign" },
+                    { ...f.claims, authorityDigest: `sha256:${"f".repeat(64)}` as const },
+                    { ...f.claims, actor: { kind: "administrator" as const, subjectId: "another" } },
+                    { ...f.claims, eventCausation: ["a".repeat(64)] },
+                    { ...f.claims, connectionId: "injected-connection" },
+                    { ...f.claims, trace: { traceId: "altered-trace", spanId: "altered-span" } },
+                    { ...f.claims, rootRequestId: crypto.randomUUID() },
+                    { ...f.claims, delegation: { ticket: "a".repeat(43), expiresAt: f.claims.expiresAt * 1000 } },
+                ]) {
+                    expect(() => f.accepted.assert(claims, {})).toThrow("not accepted");
+                }
+                f.accepted.assert(f.claims, {});
+                expect(() => f.accepted.assert(f.claims, { changed: true })).toThrow("not accepted");
+                expect(() => f.accepted.assert(structuredClone(f.claims), {})).toThrow("not accepted");
+                return { output: true };
+            },
+        });
+        expect(await transport.sendForGateway(f.dispatch)).toEqual({ output: true });
+        expect(() => f.accepted.assert(f.claims, {})).toThrow("not accepted");
+        expect(f.dispatch.onDispatch).toHaveBeenCalledTimes(1);
+    },
+);
 test("failed and expired accepted invocations cannot authorize replay or retain capacity", async () => {
     const f = await witnessFixture();
     const transport = f.accepted.wrap({

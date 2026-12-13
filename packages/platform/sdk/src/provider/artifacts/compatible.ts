@@ -6,7 +6,11 @@ import {
 } from "@bernouy/ulvia-sources/language/compatibility";
 import { verifyStoredContractReleaseJson, resolveContract } from "@bernouy/ulvia-sources/language";
 import type { CapabilityDefinition } from "@bernouy/ulvia-sources/language";
-import type { ProviderRequirement, CompiledImplementations } from "ulvia-sdk/interfaces/providers";
+import type {
+    ProviderRequirement,
+    CompiledImplementations,
+    ImplementationOptions,
+} from "ulvia-sdk/interfaces/providers";
 import type { ImplementationRelease } from "ulvia-sdk/interfaces/runtime";
 import { storeProviderPlan } from "ulvia-sdk/compiler/plan";
 import { buildCatalogue } from "ulvia-sdk/compiler/catalogue";
@@ -19,7 +23,12 @@ import { SdkDefinitionError } from "ulvia-sdk/schema/errors";
 export async function loadCompatibleImplementation<Dependencies>(
     build: CompiledImplementations<Dependencies>,
     sourceInput: ImplementationRelease,
-    retained: Readonly<{ canonicalJson: string; digest: string; requires?: readonly ProviderRequirement[] }>,
+    retained: Readonly<{
+        canonicalJson: string;
+        digest: string;
+        requires?: readonly ProviderRequirement[];
+        delegation?: ImplementationOptions["delegation"];
+    }>,
 ): Promise<CompiledImplementations<Dependencies>> {
     const source = Object.freeze({ ...sourceInput });
     const selected = selectImplementations(build, [source]);
@@ -27,16 +36,18 @@ export async function loadCompatibleImplementation<Dependencies>(
     const artifact = parseImplementationArtifact({
         kind: "ulvia-sdk-runtime/v1",
         contracts: [{ canonicalJson: retained.canonicalJson, digest: retained.digest }],
-        implementations: retained.requires
-            ? [
-                  {
-                      ...build.implementations.find(
-                          (claim) => claim.contractId === source.contractId && claim.digest === source.digest,
-                      )!,
-                      requires: retained.requires,
-                  },
-              ]
-            : [],
+        implementations:
+            retained.requires || retained.delegation
+                ? [
+                      {
+                          ...build.implementations.find(
+                              (claim) => claim.contractId === source.contractId && claim.digest === source.digest,
+                          )!,
+                          ...(retained.requires ? { requires: retained.requires } : {}),
+                          ...(retained.delegation ? { delegation: retained.delegation } : {}),
+                      },
+                  ]
+                : [],
     });
     const metadata = artifact.contracts[0]!;
     const retainedRequires = artifact.implementations[0]?.requires.map((entry) => ({
@@ -100,6 +111,9 @@ export async function loadCompatibleImplementation<Dependencies>(
             {
                 ...original,
                 ...(retainedRequires ? { requires: retainedRequires } : {}),
+                ...(artifact.implementations[0]?.delegation
+                    ? { delegation: artifact.implementations[0].delegation }
+                    : {}),
                 version: view.release.version,
                 digest: view.digest,
             },

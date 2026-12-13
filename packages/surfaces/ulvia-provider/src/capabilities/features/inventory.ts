@@ -1,3 +1,6 @@
+import { agentsImplementation, agentOperatorImplementation } from "./implementations/execution/agents";
+import { llmImplementation } from "./implementations/execution/llm";
+import { sandboxImplementation } from "./implementations/execution/sandbox";
 import { eventsImplementation } from "./implementations/automation/events";
 import { workflowsImplementation } from "./implementations/automation/workflows";
 import { emailTemplatesImplementation } from "./implementations/communication/templates";
@@ -27,6 +30,10 @@ type OfficialFeatureSource =
 
 /** One inventory distinguishes executable implementations from published protocol templates. */
 const officialFeatureInventory: readonly OfficialFeatureSource[] = Object.freeze([
+    { implementation: sandboxImplementation },
+    { implementation: llmImplementation },
+    { implementation: agentsImplementation },
+    { implementation: agentOperatorImplementation },
     { implementation: smtpEmailerImplementation },
     { implementation: emailTemplatesImplementation },
     { implementation: formsImplementation },

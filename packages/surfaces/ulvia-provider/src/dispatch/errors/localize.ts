@@ -11,6 +11,10 @@ import type { MessageLanguage } from "./locale";
 export function isOfficialContract(id: string): boolean {
     return [
         "ulvia/repository",
+        "ulvia/agents",
+        "ulvia/agents.operator",
+        "ulvia/sandbox",
+        "ulvia/llm",
         "ulvia/cms.access",
         "ulvia/cms.content",
         "ulvia/cms.events",

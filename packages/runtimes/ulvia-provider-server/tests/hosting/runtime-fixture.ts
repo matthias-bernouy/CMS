@@ -39,7 +39,11 @@ import { authorizeHostedCreation } from "../../src/runtime/instances/system/host
 import { readHostingConfiguration } from "../../src/runtime/instances/system/hosting/configuration";
 import { MongoSiteUpgradeStorage } from "@bernouy/repository/upgrades/mongo";
 
-export async function hostingRuntimeFixture(mongoUrl: string, predecessor = false) {
+export async function hostingRuntimeFixture(
+    mongoUrl: string,
+    predecessor = false,
+    execution?: { origin: string; profile(root: string): Promise<string> },
+) {
     const root = await mkdtemp(join(tmpdir(), "ulvia-hosting-runtime-"));
     const url = new URL(mongoUrl);
     url.pathname = `/ulvia_hosting_runtime_${crypto.randomUUID().replaceAll("-", "")}`;
@@ -56,6 +60,7 @@ export async function hostingRuntimeFixture(mongoUrl: string, predecessor = fals
     );
     const env = readProviderRuntimeEnv({
         ULVIA_PROVIDER_PUBLIC_URL: "http://127.0.0.1:5103",
+        ...(execution ? { ULVIA_EXECUTION_PROFILE_FILE: await execution.profile(root) } : {}),
         ULVIA_PROVIDER_HOST: "127.0.0.1",
         ULVIA_PROVIDER_OPERATOR_TOKEN: randomBytes(32).toString("base64url"),
         MONGO_URL: url.href,
@@ -81,12 +86,26 @@ export async function hostingRuntimeFixture(mongoUrl: string, predecessor = fals
     const sourceCredentials = new MongoSourceCredentialStore(db, secretCrypto, () => new Date().toISOString());
     await sourceCredentials.init();
     const sources = bundledBootstrapSources();
-    const system = new SystemBootstrap(sources);
+    const system = new SystemBootstrap(sources, Boolean(env.ULVIA_EXECUTION_PROFILE_FILE));
     const Host = predecessor ? PredecessorFixtureHost : ProviderInstanceHost;
     const host = new Host(env, credentials, system, NOOP_LOGGER, new ProviderExecutionSupport(), instances, sources, {
         credentials: sourceCredentials,
         readInstance: (id) => new MongoSourceInstanceReader(db).current(id),
-        network: { allowPrivateAddresses: true },
+        network: {
+            allowPrivateAddresses: true,
+            ...(execution
+                ? {
+                      sendPinned: (pinned) =>
+                          fetch(new URL(pinned.url.pathname + pinned.url.search, execution.origin), {
+                              method: pinned.method,
+                              headers: pinned.headers,
+                              body: pinned.body,
+                              signal: pinned.signal,
+                              redirect: "manual",
+                          }),
+                  }
+                : {}),
+        },
         build: { version: "1.0.0", digest: `sha256:${"a".repeat(64)}` },
     });
     const provisioner = new OfficialInstanceProvisioner(

@@ -1,4 +1,4 @@
-import { releaseMaintenancePlan } from "../../../../packages/runtimes/ulvia-provider-server/src/maintenance/release";
+import { releaseMaintenancePlan } from "../../../../packages/runtimes/ulvia-provider-server/src/maintenance/system/release";
 import type { Db } from "mongodb";
 import type { LoadedSystemArtifacts } from "../../../../packages/runtimes/ulvia-provider-server/src/runtime/instances/system/artifacts";
 import type {

@@ -3,6 +3,32 @@
  * Every new official command requires explicit classification and catalogue coverage.
  */
 const COMMANDS: Readonly<Record<string, Readonly<Record<string, "purge" | "neutral">>>> = {
+    "ulvia/agents": {
+        "feedback.create": "neutral",
+        "exports.create": "neutral",
+        "conversations.open": "neutral",
+        "runs.start": "neutral",
+        "conversations.create": "neutral",
+        "runs.create": "neutral",
+        "runs.cancel": "neutral",
+        "runs.acknowledge": "neutral",
+        "workspaces.suspend": "neutral",
+        "workspaces.delete": "neutral",
+        "workspaces.recover": "neutral",
+    },
+    "ulvia/sandbox": {
+        "environments.create": "neutral",
+        "environments.delete": "neutral",
+        "executions.start": "neutral",
+        "workspaces.create": "neutral",
+        "workspaces.suspend": "neutral",
+        "workspaces.resume": "neutral",
+        "workspaces.delete": "neutral",
+        "workspaces.recover": "neutral",
+        "workspaces.executions.start": "neutral",
+        "workspaces.executions.start-sequenced": "neutral",
+    },
+    "ulvia/llm": { "requests.create": "neutral", "media.upload": "neutral", "media.delete": "neutral" },
     "ulvia/cms.events": {
         "events.publish": "neutral",
         "initiators.capture": "neutral",

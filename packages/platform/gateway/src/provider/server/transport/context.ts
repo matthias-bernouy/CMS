@@ -44,6 +44,7 @@ export function providerInvocationContext(
         contractVersion: claims.contractVersion,
         invocation: {
             contractId: claims.contractId,
+            capabilityId: claims.capabilityId,
             instanceId: claims.instanceId,
             ...(bindingId ? { bindingId } : {}),
         },
