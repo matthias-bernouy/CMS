@@ -53,6 +53,10 @@ integration(
                     const state = await call(selections, { headers });
                     expect(state.status).toBe(200);
                     expect((await state.json()).selections.length).toBeGreaterThan(10);
+                    const confused = await call(selections, {
+                        headers: { ...headers, "x-ulvia-source-version": "1.0.0" },
+                    });
+                    expect(confused.status).toBe(401);
                     const catalogue = await call("/.cms/client/capabilities?contractId=ulvia%2Fcms.content", {
                         headers,
                     });

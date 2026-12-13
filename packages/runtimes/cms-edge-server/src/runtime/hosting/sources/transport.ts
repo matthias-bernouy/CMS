@@ -3,6 +3,12 @@ import type { RouteLease } from "../client/RouteLease";
 import supported from "../../../../dist/generated/installations-source.json";
 import { REQUEST_CONTEXT_HEADER, requestContext, encodeRequestContext } from "@bernouy/cms-gateway/protocol";
 
+import { readBoundedControlResponse } from "../client/bounded";
+async function controlJson(response: Response) {
+    const bytes = await readBoundedControlResponse(response);
+    return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+}
+
 export function sourceTransport(endpoint: string, lease: Pick<RouteLease, "token">) {
     const base = new URL(endpoint);
     if (
@@ -51,7 +57,7 @@ export function sourceTransport(endpoint: string, lease: Pick<RouteLease, "token
                 await response.body?.cancel();
                 throw new Error("Installations Source unavailable");
             }
-            const report = parseSourceRuntimeReport(await response.json());
+            const report = parseSourceRuntimeReport(await controlJson(response));
             if (
                 report.account.id !== instanceId ||
                 report.source.sourceId !== supported.sourceId ||
@@ -86,7 +92,7 @@ export function sourceTransport(endpoint: string, lease: Pick<RouteLease, "token
                 await response.body?.cancel();
                 throw new Error("Telemetry refused");
             }
-            return response.json();
+            return controlJson(response);
         },
         async resource(request: Request, input: unknown, anonymous: boolean) {
             const headers = new Headers({ "content-type": "application/json" });
@@ -104,12 +110,14 @@ export function sourceTransport(endpoint: string, lease: Pick<RouteLease, "token
             );
         },
         async entry(signal?: AbortSignal) {
-            const response = await send("/.cms/call/ulvia/cms.installations/initialization/entry", { signal });
+            const response = await send("/.cms/call/ulvia/cms.installations/initialization/entry", {
+                signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(15000)]) : AbortSignal.timeout(15000),
+            });
             if (!response.ok) {
                 await response.body?.cancel();
                 throw new Error("Initialization status unavailable");
             }
-            return response.json();
+            return controlJson(response);
         },
     };
 }

@@ -1,18 +1,13 @@
 import { expect, test } from "bun:test";
-import { InMemoryReleaseCatalogue } from "@bernouy/repository/contracts/catalogue";
-import { InMemoryProviderManifestCatalogue } from "@bernouy/repository/providers/catalogue";
-import {
-    InMemoryProviderInstallationStore,
-    ProviderInstallationLifecycle,
-} from "@bernouy/repository/providers/installations";
-import { secretKeyToRef } from "@bernouy/secret-store";
+import { InMemorySourceCatalogue } from "@bernouy/repository/sources";
+import { InMemorySourceInstallationStore } from "@bernouy/repository/sources/runtime";
 import { catalogueContract } from "../resources/contract";
 import { catalogueProvider } from "../resources/provider";
 import { decodeMetadataSeed, metadataConnectionSecretRef } from "../state/seed";
 import { metadataFixtureScope } from "../state/scope";
 
-test("real metadata fixtures admit sixty-four independent documents and retain exact old/new contract implementations", async () => {
-    const releases = new InMemoryReleaseCatalogue();
+test("real metadata fixtures admit sixty-four independent documents and pin each executable Source to its exact documentation release", async () => {
+    const releases = new InMemorySourceCatalogue();
     const large = await catalogueContract("performance-metadata", 0, true);
     expect(large.documents).toHaveLength(64);
     expect(large.assets.reduce((sum, row) => sum + row.bytes.byteLength, 0)).toBeGreaterThan(256 * 1024);
@@ -27,83 +22,68 @@ test("real metadata fixtures admit sixty-four independent documents and retain e
     await releases.publish(next.admission);
     const original = await catalogueProvider("performance-metadata", 0, 0, [first], releases);
     const retained = await catalogueProvider("performance-metadata", 0, 1, [first, next], releases);
-    expect(retained.admission.manifest.implementations.map((row) => row.digest)).toEqual([first.digest, next.digest]);
-    const manifests = new InMemoryProviderManifestCatalogue(releases);
-    await manifests.publish(original.admission);
-    await manifests.publish(retained.admission);
+    expect(original.admission.release.extends?.digest).toBe(first.digest);
+    expect(retained.admission.release.extends?.digest).toBe(next.digest);
+    await releases.publish(original.admission);
+    const compatible = await catalogueProvider("performance-metadata", 0, 1, [first], releases);
+    await releases.publish(compatible.admission);
+    await releases.publish(retained.admission);
     const clock = () => new Date().toISOString();
-    const store = new InMemoryProviderInstallationStore(manifests, clock);
-    const lifecycle = new ProviderInstallationLifecycle(store, manifests, clock);
-    const report = (resource: typeof original) => ({
-        protocol: "ulvia-provider/v1",
-        providerId: resource.id,
-        instanceId: "instance:00000000-0000-4000-8000-000000000001",
-        account: { id: "owned-account", label: "Controlled fixture" },
-        buildVersion: "1.0.0",
-        manifest: { version: resource.version, digest: resource.digest },
-        implementations: resource.admission.manifest.implementations.map(({ contractId, version, digest }) => ({
-            contractId,
-            version,
-            digest,
-            status: "ready",
-        })),
-    });
-    await expect(
-        lifecycle.prepare(
-            {
-                id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
-                siteId: "default",
-                providerId: original.id,
-                accountId: "owned-account",
-                endpoint: "http://ulvia-provider:5103",
-                manifestVersion: original.version,
-                manifestDigest: original.digest,
-                providerTokenRef: secretKeyToRef("PERFORMANCE_METADATA_aaaaaaaaaaaa4aaa8aaaaaaaaaaaaaaa"),
-                configuration: {},
-            },
-            report(original),
-        ),
-    ).rejects.toThrow("exact secret reference");
-    expect(metadataConnectionSecretRef("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa")).toMatch(/^\$\{[A-Z][A-Z0-9_]*\}$/u);
-    expect(() => metadataConnectionSecretRef("outside-owned-id")).toThrow("connection-id");
-    const prepared = await lifecycle.prepare(
-        {
-            id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
-            siteId: "default",
-            providerId: original.id,
+    const scope = { instanceId: "instance:local", siteId: "default" };
+    const store = new InMemorySourceInstallationStore(
+        scope,
+        { get: releases.get.bind(releases), isSelectable: async () => true },
+        clock,
+    );
+    const id = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+    const reference = { ...scope, sourceId: original.id, installationId: id };
+    const command = (resource: typeof original) => {
+        const source = { sourceId: resource.id, version: resource.version, digest: resource.digest };
+        const candidate = {
+            ...scope,
+            id,
+            source,
+            authorityId: resource.id,
             accountId: "owned-account",
+            runtimeInstanceId: "instance:runtime",
             endpoint: "http://ulvia-provider:5103",
-            manifestVersion: original.version,
-            manifestDigest: original.digest,
-            providerTokenRef: metadataConnectionSecretRef("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"),
+            credentialRef: metadataConnectionSecretRef(id),
+            gatewayCredentialRef: "${METADATA_REVERSE}",
             configuration: {},
-        },
-        report(original),
-    );
-    const installed = await lifecycle.approve(prepared, "owned-administrator");
-    expect(installed.revision).toBe(1);
-    const observed = await lifecycle.observe(
-        { siteId: "default", installationId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" },
-        installed.revision,
-        report(original),
-    );
-    expect(observed.revision).toBe(2);
-    const update = await lifecycle.prepareModification(
-        { siteId: "default", installationId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" },
+        };
+        const report = {
+            protocol: "ulvia-source-runtime/v1",
+            source,
+            instanceId: candidate.runtimeInstanceId,
+            account: { id: candidate.accountId, label: "Controlled fixture" },
+            build: { version: "1.0.0", digest: resource.digest },
+            status: "ready",
+        };
+        return { candidate, report, preparedAt: clock(), approvedBy: "owned-administrator" };
+    };
+    expect(() => metadataConnectionSecretRef("outside-owned-id")).toThrow("connection-id");
+    const initial = command(original);
+    await expect(
+        store.approve({ ...initial, candidate: { ...initial.candidate, credentialRef: "invalid" } }),
+    ).rejects.toThrow();
+    expect(await store.get(reference)).toBeNull();
+    const installed = await store.approve(initial);
+    const observed = await store.recordObservation(reference, installed.revision, initial.report);
+    await expect(
+        store.upgrade(reference, observed.revision, initial.candidate.source, command(retained), async () => {}),
+    ).rejects.toThrow("SOURCE_UPGRADE_INCOMPATIBLE");
+    expect(await store.get(reference)).toEqual(observed);
+    const updated = command(compatible);
+    const modified = await store.upgrade(
+        reference,
         observed.revision,
-        { manifestVersion: retained.version, manifestDigest: retained.digest },
-        report(retained),
+        initial.candidate.source,
+        updated,
+        async () => {},
     );
-    const modified = await lifecycle.modify(update, "owned-administrator");
     expect(modified.revision).toBe(3);
-    const latest = await lifecycle.observe(
-        { siteId: "default", installationId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" },
-        modified.revision,
-        report(retained),
-    );
-    expect(latest.revision).toBe(4);
-    expect(latest.observation?.report.implementations).toHaveLength(2);
-    expect(await store.get({ siteId: "foreign", installationId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" })).toBeNull();
+    expect(modified.observation?.report.source).toEqual(updated.candidate.source);
+    expect(() => store.get({ ...reference, siteId: "foreign" })).toThrow();
 });
 
 test("metadata fixture storage and credential lookup refuse production, main and foreign-stack targets", () => {

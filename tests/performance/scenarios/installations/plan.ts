@@ -1,3 +1,4 @@
+import { sourceScenarios } from "./sources";
 import { lifecycleScenarios } from "../lifecycle";
 import { prepareCollectionRemoval } from "./removal/collections";
 import { prepareContractRemoval } from "./removal/contracts";
@@ -70,6 +71,7 @@ export function installationScenarios(
             ),
     );
     return [
+        ...sourceScenarios(inventory, fixture, lease),
         ...lifecycleScenarios(
             inventory,
             fixture,

@@ -36,17 +36,14 @@ export function assertProviderRoutes(output: unknown, state: MetadataListExpecta
         const resource = state.resources.providers.find(
             (item) => item.id === connection.providerId && item.version === connection.manifestVersion,
         )!;
-        add(
-            connection.providerId,
-            connection.accountId,
-            connection.id,
-            resource.admission.manifest.implementations.map(({ contractId, version, digest }) => ({
-                contractId,
-                version,
-                digest,
+        add(connection.providerId, connection.accountId, connection.id, [
+            {
+                contractId: resource.parent.sourceId,
+                version: resource.parent.version,
+                digest: resource.parent.digest,
                 status: "ready",
-            })),
-        );
+            },
+        ]);
     }
     assertCondition(Array.isArray(output) && output.length === expected.size, "metadata-provider-complete-route-count");
     const seen = new Set<string>();

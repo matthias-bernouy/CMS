@@ -1,5 +1,5 @@
 import { sha256Digest } from "@bernouy/binary-media";
-import { admitContractBundleJson } from "@bernouy/ulvia-sources/language";
+import { admitSourceRelease, sourceHostname } from "@bernouy/ulvia-sources";
 import { encodePublicationUpload } from "@bernouy/repository/repository/publication";
 import { capability } from "../../../../fixtures/inventory";
 import { assertCondition } from "../../../queries/types";
@@ -36,11 +36,14 @@ export async function catalogueContract(namespace: string, patch: number, large:
         }),
     );
     const identity = {
-        kind: "contract",
-        protocol: "ulvia-provider/v1",
+        kind: "source",
+        protocol: "ulvia-source/v1",
         schemaDialect: "ulvia-schema/v1",
         publisherId: namespace,
-        contractId: `${namespace}/controlled-documentation`,
+        hostname: await sourceHostname(`${namespace}/controlled-documentation`),
+        publishedAt: "2026-11-17T00:00:00.000Z",
+        requires: [],
+        sourceId: `${namespace}/controlled-documentation`,
         name: "Controlled metadata catalogue",
         version: `1.0.${patch}`,
     };
@@ -59,8 +62,8 @@ export async function catalogueContract(namespace: string, patch: number, large:
             },
         ],
     }));
-    const admission = await admitContractBundleJson(
-        JSON.stringify({
+    const admission = await admitSourceRelease(
+        {
             ...identity,
             capabilities,
             documentation: documents.map(({ path, title, bytes, digest }) => ({
@@ -69,18 +72,19 @@ export async function catalogueContract(namespace: string, patch: number, large:
                 byteLength: bytes.byteLength,
                 digest,
             })),
-        }),
+        },
+        { get: async () => null },
         documents.map(({ path, bytes }) => ({ id: `docs/${path}`, bytes })),
     );
     const assets = documents.map(({ path, bytes, digest }) => ({ id: `docs/${path}`, bytes, digest }));
     const manifest = encodePublicationUpload({
-        kind: "contract",
+        kind: "source",
         canonicalJson: admission.canonicalJson,
         assets: assets.map(({ id, bytes, digest }) => ({ id, byteLength: bytes.byteLength, digest })),
     });
     return {
-        kind: "contract" as const,
-        id: identity.contractId,
+        kind: "source" as const,
+        id: identity.sourceId,
         version: identity.version,
         namespace,
         admission,

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { InMemoryReleaseCatalogue } from "@bernouy/repository/contracts/catalogue";
+import { InMemorySourceCatalogue } from "@bernouy/repository/sources";
 import { catalogueContract } from "../resources/contract";
 import { catalogueProvider } from "../resources/provider";
 import { availableProviderOracle, installedProviderOracle } from "../lists/oracle";
@@ -7,7 +7,7 @@ import type { FixtureConnection } from "../state/seed";
 
 /** Admitted metadata and known writer receipts form the oracle; no list response is reused as expected data. */
 test("Provider list oracles require every known approval, immutable catalogue coordinate, selected route and no private fields", async () => {
-    const releases = new InMemoryReleaseCatalogue();
+    const releases = new InMemorySourceCatalogue();
     const contract = await catalogueContract("performance-lists", 0, false);
     await releases.publish(contract.admission);
     const providers = await Promise.all(

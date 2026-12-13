@@ -212,12 +212,3 @@ export function commandCacheEffect(contractId: string, capabilityId: string): "p
     }
     return COMMANDS[contractId]?.[capabilityId] ?? null;
 }
-
-/** Content mutations invalidate rendered state; immutable bytes keep their addressed representation.
- * Untagged v1 responses still purge globally. Installation and unknown mutations remain global.
- */
-export function commandCacheTags(contractId: string): readonly string[] | undefined {
-    return contractId === "ulvia/cms.content" || contractId === "ulvia/cms.files"
-        ? ["content:pages", "content:mutable"]
-        : undefined;
-}

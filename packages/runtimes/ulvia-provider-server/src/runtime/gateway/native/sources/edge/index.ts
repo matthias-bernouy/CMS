@@ -31,6 +31,16 @@ export async function nativeEdgeRequest(gateway: NativeGateway, request: Request
     ) {
         return new Response(null, { status: 403 });
     }
+    // Machine requests carry a mandatory API pin and authenticate with their own return credential.
+    if (
+        !telemetry &&
+        path.startsWith("/.cms/call/") &&
+        ["x-ulvia-source-version", "x-ulvia-source-digest", "x-ulvia-delegation-ticket"].some((name) =>
+            request.headers.has(name),
+        )
+    ) {
+        return gateway.fetch(request);
+    }
     const config = browserGateway(gateway, request, origin, telemetry);
     if (path.startsWith("/.cms/call/")) {
         return createCapabilityHttpHandler(config)(request);

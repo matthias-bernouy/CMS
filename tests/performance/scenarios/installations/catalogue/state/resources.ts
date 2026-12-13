@@ -1,4 +1,4 @@
-import { InMemoryReleaseCatalogue } from "@bernouy/repository/contracts/catalogue";
+import { InMemorySourceCatalogue } from "@bernouy/repository/sources";
 import { catalogueContract } from "../resources/contract";
 import { catalogueProvider } from "../resources/provider";
 import { publishCatalogueResource } from "../resources/publication";
@@ -8,7 +8,7 @@ import type { CatalogueProvider } from "../resources/provider";
 import type { registryCalls } from "../../../repository/client";
 
 export function metadataResources(calls: ReturnType<typeof registryCalls>, namespace: string, revision: number) {
-    const catalogue = new InMemoryReleaseCatalogue();
+    const catalogue = new InMemorySourceCatalogue();
     const contracts: CatalogueContract[] = [];
     const providers: CatalogueProvider[] = [];
     let failed = false;
