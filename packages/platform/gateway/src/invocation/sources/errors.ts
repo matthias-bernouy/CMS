@@ -2,6 +2,7 @@ export type SourceGatewayErrorCode =
     | "invalid_input"
     | "invalid_source_response"
     | "not_authorized"
+    | "rate_limited"
     | "transport_failure"
     | "outcome_unknown"
     | "not_selected"

@@ -29,7 +29,7 @@ production deployment are separate operations requiring the exact release proof.
 | 2 | Official inventory and version constraints | Reviewed; production inventory remains a deployment preflight |
 | 3 | Consolidate Platform language/execution engines in Sources | Validated; native model removal continues in step 4 |
 | 4 | Source-native SDK and execution without mandatory projections | Native standalone plans/artifacts/receiver and generic Gateway validated; aggregate authoring/runtime conversion pending |
-| 5 | Source-only public APIs and current storage | Native authoring, public catalogue, installation/selection stores validated; normal instance wiring and predecessor archive pending |
+| 5 | Source-only public APIs and current storage | Native authoring, public catalogue, stores and scoped Gateway composition validated; normal instance wiring and predecessor archive pending |
 | 6 | Stable namespace/Source DNS and external origins | Existing implementation; review in final model |
 | 7 | Explicit known-installation migration, including collection draft exports | Pending updated recipe |
 | 8 | Repository-first and cluster upgrade, crash/recovery and cold rollback | Pending new candidate |
@@ -238,6 +238,53 @@ candidate. Earlier integration evidence does not validate this new implementatio
   native HTTP fixture remains below the warning threshold after review. Normal
   aggregate composition, fresh production grant adapters, public installation API
   cutover and exact cluster upgrade/recovery acceptance remain unfinished.
+
+## Native scoped Gateway composition — 13 December 2026
+
+- The runtime's `runtime/gateway/native/sources/` composes actual Mongo Source
+  catalogues, installations, selections, command audit, schema seals, delegation
+  and existing authority-wide identity aliases. A supplied encrypted credential
+  store and mandatory live realm callback complete the authority boundary. Opening
+  this composition creates indexes, never keys, releases, approvals or selections.
+  The local execution catalogue admits available descriptions; it is separate from
+  remote Registry withdrawal state and does not discover remote artifacts on reads.
+- Browser role/membership inspections use the selected Access Source through this
+  native Gateway. Exact browser kind and any supplied authorization revision must
+  still match. Source calls require current return-key fingerprints in addition to
+  the generic Gateway's selected dependency, exact origin and capability denials.
+  The HTTP return ingress accepts only scoped Source credentials, with no browser
+  or predecessor credential fallback. Edge's browser authentication is separate.
+- The post-DNS broker reads the exact scoped forward key, signs the prepared native
+  claims without extending their deadline, then independently authenticates the
+  resulting lease against current credential, realm and installation metadata.
+  The transport retains its final actor/selection dispatch fence; the SDK verifies
+  signature and current installation separately. These are optimistic checks,
+  not a distributed transaction or a socket-time authority guarantee.
+- Machine budgets use `cms_source_capability_usage`, full CMS/site/Source/
+  installation identities and fixed one-minute windows: 120 calls/8 MiB per Source
+  installation and 1,000 calls/16 MiB per CMS/site. Each accepted machine dispatch
+  performs two indexed atomic updates with majority/journal acknowledgment and
+  identifier-only results. Wire path bytes and body bytes count; an unknown-length
+  stream reserves its admitted limit. Credentials/releases do not reset identity.
+  Exhaustion maps to retryable HTTP 429; malformed scalar/array counters or formats
+  refuse without repair. Counter consumption may remain after a final refusal.
+- Five real-Mongo tests prove actual signed SDK HTTP execution, current browser
+  denial, machine dependency and selection denial, direction-separated keys,
+  revocation during DNS, realm refusal, reopening, aliases, audit, atomic quotas,
+  corrupt-state refusal and isolation of identical installation IDs across Sources,
+  CMS instances and sites. The composed warm anonymous query performs exactly 47
+  Mongo reads, zero writes and zero Source metadata reads; foreign CMS input adds
+  zero IO. This includes broker, HTTP host and SDK checks and is not comparable to
+  the earlier 11-read Gateway-core-only measurement. No latency campaign was run.
+- Affected Source, Gateway, SDK, native Repository state, durable command/worker
+  and Surface callers: 1,124 passed, zero failed, 22,550 assertions across 355 files;
+  one optional browser example test skipped. All ten static checks passed. The
+  cohesive 185-line fixture retains one lifecycle for persisted setup and its real
+  HTTP resources; it remains above the size guidance after review.
+- The ordinary aggregate instance host and installation APIs are still to be
+  switched. This production-adapter composition is exercised by the integration
+  journey, not yet selected by normal cluster startup. Full verification and the
+  exact candidate's native upgrade/rollback/recovery proof remain outstanding.
 
 ## Initial evidence
 

@@ -2,6 +2,18 @@
 
 Production runtime for the official Ulvia Provider.
 
+- `runtime/gateway/native/sources/` composes the native Source Gateway with Mongo
+  installations/selections, encrypted scoped credential ports, durable command
+  audit, schema seals and delegation. Its return HTTP ingress authenticates only
+  Source credentials; browser identity belongs to Edge. Supply a live realm
+  activity callback and explicit network policy. Never derive tenant identity from
+  caller headers, substitute an always-allow production callback, or provision keys
+  and releases while opening the Gateway. Browser membership/role inspections use
+  the selected Access Source; machine dependencies and selection denials remain
+  mandatory in the generic Gateway. Preserve authority-wide v1 identity aliases.
+  The ordinary aggregate host remains to be cut over explicitly; constructing this
+  native composition alone does not migrate or activate an existing instance.
+
 - Read and validate Provider environment configuration here.
 - Compose only the persistence and provider-management adapters required by
   the official contracts. Never depend on the Edge runtime or a shared

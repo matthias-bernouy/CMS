@@ -14,15 +14,17 @@ export function sourceHttpFailure(request: Request, error: unknown): Response {
               ? 400
               : code === "not_authorized"
                 ? 403
-                : code === "not_selected" || code === "invalid_route"
-                  ? 404
-                  : code === "outcome_unknown" || code === "stale_route"
-                    ? 409
-                    : code === "unsupported_behavior"
-                      ? 501
-                      : code === "invalid_source_response" || code === "transport_failure"
-                        ? 502
-                        : 503;
+                : code === "rate_limited"
+                  ? 429
+                  : code === "not_selected" || code === "invalid_route"
+                    ? 404
+                    : code === "outcome_unknown" || code === "stale_route"
+                      ? 409
+                      : code === "unsupported_behavior"
+                        ? 501
+                        : code === "invalid_source_response" || code === "transport_failure"
+                          ? 502
+                          : 503;
     const requestId = known ? error.requestId : undefined;
     if (request.method === "HEAD") {
         return new Response(null, {
