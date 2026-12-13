@@ -51,7 +51,7 @@ export async function readInstalledExecution(
     }
     const contracts: ResolvedContract[] = [];
     for (const pin of previous.implementations) {
-        if (pin.contractId === "ulvia/cluster.logs") {
+        if (["ulvia/cluster.logs", "ulvia/agents.operator"].includes(pin.contractId)) {
             throw new Error("A CMS instance cannot offer cluster operator logs");
         }
         support.assert(pin, `instance:${instance.id}/implementation`);

@@ -7,7 +7,15 @@
     "type": "module",
     "main": "./src/index.ts",
     "scripts": {
-        "start": "bun --no-macros run src/index.ts"
+        "start": "bun --no-macros run src/index.ts",
+        "allocate-execution": "bun --no-macros run src/maintenance/execution/index.ts",
+        "test:vision": "bun run tests/composition/execution/vision.native.ts",
+        "test:trace": "bun run tests/composition/diagnostics/trace.native.ts",
+        "test:upgrade-guides": "bun run tests/composition/diagnostics/upgrade.native.ts",
+        "test:rename-agent": "bun run tests/composition/diagnostics/rename.native.ts",
+        "allocate-workspaces": "bun --no-macros run src/maintenance/execution/workspaces.ts",
+        "update-execution-allocation": "bun --no-macros run src/maintenance/execution/update.ts",
+        "export-agent-diagnostics": "bun --no-macros run src/maintenance/execution/diagnostics.ts"
     },
     "dependencies": {
         "@bernouy/blob-store": "workspace:*",
@@ -40,7 +48,17 @@
         "@bernouy/forms": "workspace:*",
         "@bernouy/cms-events": "workspace:*",
         "@bernouy/workflows": "workspace:*",
-        "@bernouy/monitoring": "workspace:*"
+        "@bernouy/monitoring": "workspace:*",
+        "@bernouy/sandbox-service": "workspace:*",
+        "@bernouy/llm": "workspace:*",
+        "@bernouy/agents": "workspace:*",
+        "@bernouy/system-jobs": "workspace:*",
+        "@bernouy/sandbox": "workspace:*",
+        "@bernouy/agent-runtime": "workspace:*",
+        "@bernouy/resource-quotas": "workspace:*",
+        "@earendil-works/pi-coding-agent": "1.9.0",
+        "@earendil-works/pi-ai": "1.9.0",
+        "@earendil-works/pi-schema": "1.9.0"
     },
     "peerDependencies": {
         "typescript": "^7.0.2"

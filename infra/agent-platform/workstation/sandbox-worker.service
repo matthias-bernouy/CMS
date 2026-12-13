@@ -1,0 +1,35 @@
+[Unit]
+Description=Ulvia sandbox worker
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ulvia
+Group=ulvia
+SupplementaryGroups=docker kvm
+ExecStart=/opt/ulvia/sandbox-worker/bun --no-macros /opt/ulvia/sandbox-worker/worker.mjs /etc/ulvia/sandbox-worker.json
+Environment=TMPDIR=/run/ulvia-sandbox
+RuntimeDirectory=ulvia-sandbox
+RuntimeDirectoryMode=0700
+StateDirectory=ulvia-sandbox
+StateDirectoryMode=0700
+UMask=0077
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=660
+KillMode=control-group
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+RestrictSUIDSGID=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+ReadWritePaths=/var/lib/ulvia-sandbox /run/ulvia-sandbox
+MemoryMax=768M
+LimitNOFILE=4096
+
+[Install]
+WantedBy=multi-user.target

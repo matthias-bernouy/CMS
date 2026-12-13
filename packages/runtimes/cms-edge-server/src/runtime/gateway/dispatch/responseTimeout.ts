@@ -11,6 +11,14 @@ export function responseTimeout(
     const contract = request.release.contractId;
     const capability = request.capability.id;
     if (request.capability.behavior.effect === "command") {
+        // Worker transitions allow five minutes for sealed snapshots; leave time to settle the receipt.
+        if (
+            contract === "ulvia/agents" &&
+            ["workspaces.suspend", "workspaces.delete", "workspaces.recover"].includes(capability) &&
+            request.capability.behavior.execution === "sync"
+        ) {
+            return 360_000;
+        }
         // Synchronous publication waits for a durable Repository build. Its authority
         // is still checked at dispatch; asynchronous publication retains its short ACK.
         return contract === "ulvia/cms.authoring" &&

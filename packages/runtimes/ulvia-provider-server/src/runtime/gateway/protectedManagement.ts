@@ -20,7 +20,11 @@ export function createProtectedProviderManagement(
         return installation;
     };
     const assertSelections = async (input: Parameters<UlviaProviderManagement["replaceSelections"]>[0]) => {
-        if (input.selections.some(({ contractId }) => contractId === "ulvia/cluster.logs")) {
+        if (
+            input.selections.some(({ contractId }) =>
+                ["ulvia/cluster.logs", "ulvia/agents.operator"].includes(contractId),
+            )
+        ) {
             throw policyError("cluster_logs_operator_only");
         }
         const control = await controlInstallation();

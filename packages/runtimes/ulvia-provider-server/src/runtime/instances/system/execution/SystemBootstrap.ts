@@ -7,7 +7,10 @@ import type { OfficialBootstrapSources } from "../bootstrap";
 /** One admitted image snapshot. Provisioning records retain exact pins for recovery. */
 export class SystemBootstrap implements SystemInstallationSource {
     private pending?: Promise<LoadedSystemArtifacts>;
-    constructor(private readonly sources: OfficialBootstrapSources) {}
+    constructor(
+        private readonly sources: OfficialBootstrapSources,
+        private readonly executionEnabled = false,
+    ) {}
     async available(): Promise<SystemInstallationPlan> {
         return (await this.artifacts()).plan;
     }
@@ -17,11 +20,15 @@ export class SystemBootstrap implements SystemInstallationSource {
             ...plan,
             contracts: plan.contracts.filter(
                 ({ contractId }) =>
+                    (!["ulvia/sandbox", "ulvia/llm", "ulvia/agents", "ulvia/cms.agents"].includes(contractId) ||
+                        this.executionEnabled) &&
+                    contractId !== "ulvia/cms.agents" &&
                     contractId !== "ulvia/repository" &&
                     contractId !== "ulvia/cms.hosting" &&
                     contractId !== "ulvia/provider.routing" &&
                     contractId !== "ulvia/provider.tls" &&
-                    contractId !== "ulvia/cluster.logs",
+                    contractId !== "ulvia/cluster.logs" &&
+                    contractId !== "ulvia/agents.operator",
             ),
         });
     }
@@ -31,10 +38,12 @@ export class SystemBootstrap implements SystemInstallationSource {
             ...plan,
             contracts: plan.contracts.filter(
                 ({ contractId }) =>
+                    !["ulvia/sandbox", "ulvia/llm", "ulvia/agents", "ulvia/cms.agents"].includes(contractId) &&
                     contractId !== "ulvia/repository" &&
                     contractId !== "ulvia/provider.routing" &&
                     contractId !== "ulvia/provider.tls" &&
-                    contractId !== "ulvia/cluster.logs",
+                    contractId !== "ulvia/cluster.logs" &&
+                    contractId !== "ulvia/agents.operator",
             ),
         });
     }
@@ -56,7 +65,9 @@ export class SystemBootstrap implements SystemInstallationSource {
         const { plan } = await this.artifacts();
         return deepFreeze({
             ...plan,
-            contracts: plan.contracts.filter(({ contractId }) => contractId === "ulvia/cluster.logs"),
+            contracts: plan.contracts.filter(({ contractId }) =>
+                ["ulvia/cluster.logs", "ulvia/agents.operator"].includes(contractId),
+            ),
         });
     }
     async upgrade(source: SystemInstallationPlan): Promise<SystemInstallationPlan> {

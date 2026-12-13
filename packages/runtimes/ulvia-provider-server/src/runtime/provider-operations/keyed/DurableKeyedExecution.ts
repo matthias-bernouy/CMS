@@ -12,6 +12,7 @@ export class DurableKeyedExecution {
         private readonly store: KeyedReceiptStore,
         private readonly scope: Readonly<{ providerId: string; siteId: string; instanceId: string }>,
         private readonly retain: () => () => void,
+        private readonly unexpected?: (cause: unknown) => void,
     ) {}
 
     readonly execute = async (invocation: KeyedExecution, execute: () => Promise<unknown>): Promise<unknown> => {
@@ -64,6 +65,9 @@ export class DurableKeyedExecution {
                     throw new TypeError("Keyed command output exceeds its receipt bound");
                 }
             } catch (error) {
+                if (!(error instanceof ProviderCapabilityDispatchError)) {
+                    this.unexpected?.(error);
+                }
                 outcome =
                     error instanceof ProviderCapabilityDispatchError
                         ? { kind: "error", code: error.code, status: error.status }

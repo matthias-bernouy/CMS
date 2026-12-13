@@ -52,7 +52,10 @@
                 "src/maintenance/index.ts",
                 "tests/hosting/tls/run.ts",
                 "src/maintenance/upgrade.ts",
-                "src/maintenance/presentation/index.ts"
+                "src/maintenance/presentation/index.ts",
+                "tests/composition/workspaces/*.native.ts",
+                "tests/composition/diagnostics/studio.native.ts",
+                "src/maintenance/execution/diagnostics.ts"
             ]
         },
         "packages/platform/sdk": {
@@ -111,12 +114,46 @@
                 "infra/client-agent/workflows/campaign.ts",
                 "infra/client-agent/workflows/selftest.ts",
                 "infra/client-agent/optimization/run.ts",
-                "infra/client-agent/optimization/mechanical.ts"
+                "infra/client-agent/optimization/mechanical.ts",
+                "infra/agent-lab/runtime/start.ts",
+                "infra/agent-lab/runtime/stop.ts",
+                "infra/agent-lab/runtime/server.ts",
+                "infra/agent-lab/isolation/worker.mjs",
+                "infra/agent-lab/tests/browser.journey.ts",
+                "infra/agent-lab/ui/*.js",
+                "infra/agent-lab/tests/context.native.ts",
+                "infra/agent-lab/tests/discovery.journey.ts",
+                "infra/agent-lab/tests/sdk.native.ts",
+                "infra/agent-lab/runtime/reload.ts",
+                "infra/agent-lab/tests/protocol.journey.ts",
+                "infra/agent-platform/host-proof/prepare.ts",
+                "infra/agent-platform/host-proof/run.ts",
+                "infra/agent-platform/host-proof/patch-vsock.ts",
+                "infra/agent-platform/quotas/run.ts",
+                "infra/agent-platform/workspaces/*.ts",
+                "infra/agent-platform/browser-image/prepare.ts",
+                "infra/agent-platform/browser-image/run.ts",
+                "infra/agent-platform/application/*.ts",
+                "infra/agent-platform/studio/journey.ts",
+                "infra/agent-platform/studio/archives.journey.ts",
+                "infra/agent-platform/application/relay.mjs",
+                "infra/agent-platform/application/ui/*.js",
+                "infra/agent-platform/browser-image/browser.mjs",
+                "infra/agent-platform/workstation/prepare.ts",
+                "infra/agent-platform/workstation/*.mjs",
+                "infra/agent-platform/workstation/provision.ts",
+                "infra/agent-platform/workstation/bundle.ts"
             ]
         },
         "packages/foundation/browser-capture": {
             "entry": [
                 "src/playwright/worker.ts"
+            ]
+        },
+        "packages/runtimes/sandbox-worker": {
+            "entry": [
+                "src/index.ts",
+                "tests/native/*.native.ts"
             ]
         }
     },

@@ -53,3 +53,35 @@ test("durable Authoring publication checks current administrator authority befor
         await recovered.stop();
     }
 });
+
+test("verified delegated administrator publication queues once; revoked delegated access queues nothing", async () => {
+    const store = new HeldStore(),
+        executor = new ProviderOperationExecutor(store);
+    let enabled = false;
+    try {
+        const { call } = await authoringTransport({}, { operations: executor, administrator: async () => enabled });
+        const input = { preparationId: crypto.randomUUID(), expectedDigest: `sha256:${"a".repeat(64)}` };
+        const claims = { sourceInstallationId: crypto.randomUUID(), rootRequestId: crypto.randomUUID() };
+        expect(
+            (
+                await call("publish-collection-operation", input, {
+                    claims,
+                    headers: { "idempotency-key": "delegated-refused" },
+                })
+            ).status,
+        ).toBe(403);
+        expect((await store.list("default", "ulvia/cms.authoring", undefined, 20)).items).toHaveLength(0);
+        enabled = true;
+        expect(
+            (
+                await call("publish-collection-operation", input, {
+                    claims,
+                    headers: { "idempotency-key": "delegated-accepted" },
+                })
+            ).status,
+        ).toBe(202);
+        expect((await store.list("default", "ulvia/cms.authoring", undefined, 20)).items).toHaveLength(1);
+    } finally {
+        await executor.stop();
+    }
+});

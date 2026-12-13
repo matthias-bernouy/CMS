@@ -41,6 +41,7 @@ work is identified explicitly; a domain API does not imply a mounted product flo
   state, live invocation, identities and remaining integration gaps.
 - [Community Repository](architecture/community-repository.md): CMS-hosted Registry,
   account-owned namespaces, PAT publication, discovery and deployment limits.
+- [Agent diagnostics](development/agent-diagnostics.md): private conversation evidence, feedback, trace correlation and host exports.
 - [Agent authoring](development/agent-authoring.md): current collection tooling,
   compiler boundaries and executable verification.
 - [Bloc authoring](blocs/README.md): collection Blocs, site-owned content
@@ -68,6 +69,9 @@ completed browser journey or deployment.
   identity, account flows, administrator grants and Edge-applied session effects.
 
 ## Images And UI Quality
+
+- [Agent recovery review — 2026-12-13](quality/2026-12-13-agent-recovery.md) covers cancellation, workspace cleanup, archives and isolated regression journeys.
+- [Local Pi six-page reproduction — 2026-12-11](quality/2026-12-11-pi-six-page-reproduction.md): native Pages, independent responsive and interaction checks, context correction, persistence and operator-assisted trial limits.
 
 - [Ulvia SDK review fixes — 2026-12-07](quality/2026-12-07-ulvia-sdk-review-fixes.md): private browser connection, cancellation, stream cleanup and HTTP error evidence.
 

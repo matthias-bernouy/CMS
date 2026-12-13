@@ -11,12 +11,18 @@ export function systemUpgradePlan(
 ): SystemInstallationPlan {
     const enabled = new Set(source.contracts.map(({ contractId }) => contractId));
     const selected = new Set(enabled);
+    // A reviewed additive transition retains the already installed family and selects the new identity.
+    if (selected.has("ulvia/cms.agents")) {
+        selected.add("ulvia/agents");
+    }
     if (artifacts.plan.contracts.some(({ contractId }) => contractId === "ulvia/cms.monitoring")) {
         selected.add("ulvia/cms.monitoring");
     }
     const candidates = artifacts.contracts.filter(
         ({ release }) =>
-            !["ulvia/cluster.logs", "ulvia/provider.routing", "ulvia/provider.tls"].includes(release.contractId) &&
+            !["ulvia/cluster.logs", "ulvia/agents.operator", "ulvia/provider.routing", "ulvia/provider.tls"].includes(
+                release.contractId,
+            ) &&
             (enabled.has(release.contractId) ||
                 !["ulvia/repository", "ulvia/cms.hosting"].includes(release.contractId)),
     );

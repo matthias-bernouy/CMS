@@ -13,6 +13,8 @@ export const ENVIRONMENT_READ_BASELINE = {
 export function repositoryArchitectureOptions(rootDir: string): WorkspaceCheckOptions {
     return {
         rootDir,
+        // Exported upstream image trees are generated third-party code, not workspace source.
+        ignoredPaths: ["artifacts/agent-platform/browser-image"],
         browserEntryPaths: [
             "packages/features/content/src/browser/entries/blocRuntime.entry.ts",
             "packages/features/content/src/browser/entries/bindingCore.entry.ts",

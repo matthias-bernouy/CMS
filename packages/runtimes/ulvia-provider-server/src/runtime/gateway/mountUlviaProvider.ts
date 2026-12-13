@@ -70,7 +70,12 @@ export function mountUlviaProvider(options: {
     });
     new ProviderOperatorApi(runner, env.ULVIA_PROVIDER_OPERATOR_TOKEN, lifecycle);
     const operatorReport = options.clusterLogs
-        ? mountOperatorCapabilities(runner, options.clusterLogs, env.ULVIA_PROVIDER_OPERATOR_TOKEN)
+        ? mountOperatorCapabilities(
+              runner,
+              options.clusterLogs,
+              env.ULVIA_PROVIDER_OPERATOR_TOKEN,
+              env.ULVIA_AGENT_DIAGNOSTICS_TOKEN,
+          )
         : undefined;
     if (options.tls) {
         mountPublicCapabilities(runner, options.tls, logger);

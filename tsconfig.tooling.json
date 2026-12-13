@@ -94,6 +94,9 @@
             ],
             "workflows/*": [
                 "./packages/features/workflows/src/*"
+            ],
+            "resource-quotas/*": [
+                "./packages/features/resource-quotas/src/*"
             ]
         }
     }

@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import {
     createComposeTestNetwork,
     createTestNetwork,
+    createAcmeTestNetwork,
     unusedTestSubnets,
 } from "../../../integration/instance/containers/networks";
 
@@ -140,4 +141,27 @@ test("Compose fixtures allocate only exact project networks and preserve ownersh
     await expect(createComposeTestNetwork("production", "private", run)).rejects.toThrow("ownership");
     expect(commands).toHaveLength(before);
     expect(commands.some((args) => ["prune", "rm", "disconnect"].some((value) => args.includes(value)))).toBe(false);
+});
+
+test("ACME fixtures allocate only their own internal labelled network", async () => {
+    const calls: string[][] = [];
+    await createAcmeTestNetwork("ulvia-acme-1234abcd", async (args) => {
+        calls.push(args);
+        return { code: 0, stdout: "owned", stderr: "" };
+    });
+    expect(calls).toEqual([
+        [
+            "network",
+            "create",
+            "--label",
+            "io.ulvia.test.network=ulvia-acme-1234abcd",
+            "--internal",
+            "ulvia-acme-1234abcd",
+        ],
+    ]);
+    await expect(
+        createAcmeTestNetwork("production", async () => {
+            throw new Error("must not dispatch");
+        }),
+    ).rejects.toThrow("ownership");
 });

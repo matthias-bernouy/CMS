@@ -1,3 +1,10 @@
+import { ExecutionMachines } from "./execution/microvm/registry";
+import { acquireExecutionHost } from "./execution/microvm/host";
+import { ExecutionCapacity } from "./execution/accounting/capacity";
+import type { ExecutionProfile } from "./execution/profile";
+import { selfProviderNetwork } from "./execution/access/loopback";
+import { composeExecution } from "./execution/composition";
+import { readExecutionProfile } from "./execution/profile";
 import { composeAccountEvents } from "../../recovery/accounts/composition";
 import { MongoSchemaVersions } from "@bernouy/cms-gateway/provider/schema-mongo";
 import { composeEvents } from "../../recovery/events/composition";
@@ -95,10 +102,15 @@ export type InstanceComposition = Readonly<{
     initializeAccountTemplates(checkpoint: () => void): Promise<void>;
     ensureProviderReady(): Promise<void>;
     pairOfficialProvider(): Promise<void>;
+    quiesceExecution(): Promise<void>;
     close(): Promise<void>;
 }>;
 
 export class ProviderInstanceHost {
+    readonly #executionMachines = new ExecutionMachines();
+    readonly #executionCapacity = new ExecutionCapacity();
+    #executionProfile?: Promise<ExecutionProfile>;
+    #executionHost?: Promise<Awaited<ReturnType<typeof acquireExecutionHost>>>;
     hosting?: HostingServices["hosting"];
     monitoring?: MonitoringServices["monitoring"];
     transport?: HostedTransport;
@@ -106,6 +118,7 @@ export class ProviderInstanceHost {
     readonly #collectionCaches = new CollectionSourceCaches();
     readonly #documentation: ProviderDocumentation;
     #closing = false;
+    #quiescing = false;
     readonly #instances: InstanceResourcePool<InstanceComposition>;
     repositoryCreation?: {
         create(
@@ -280,6 +293,11 @@ export class ProviderInstanceHost {
         }
     }
 
+    async quiesce(): Promise<void> {
+        this.#quiescing = true;
+        await this.#instances.visit((resource) => resource.quiesceExecution());
+    }
+
     async close(): Promise<void> {
         this.#closing = true;
         try {
@@ -288,6 +306,9 @@ export class ProviderInstanceHost {
             } finally {
                 try {
                     await this.#instances.close();
+                    if (this.#executionHost) {
+                        await (await this.#executionHost).release();
+                    }
                 } finally {
                     await this.#documentation.close();
                 }
@@ -390,6 +411,7 @@ export class ProviderInstanceHost {
             this.#verification,
         );
         const storesMs = performance.now() - storesStartedAt;
+        let executionRuntime: Awaited<ReturnType<typeof composeExecution>> | undefined;
         let operations: ProviderOperationExecutor | undefined;
         let operationRecovery: RecoverySupervisor | undefined;
         let formsRecovery: RecoverySupervisor | undefined;
@@ -430,8 +452,38 @@ export class ProviderInstanceHost {
                     reportFailure: (installationId, error) =>
                         instanceLogger.warn("provider.observation.refresh.failed", { installationId }, error),
                 },
-                this.transport?.network,
+                selfProviderNetwork(
+                    this.env.ULVIA_PROVIDER_PUBLIC_URL,
+                    this.env.ULVIA_PROVIDER_HOST === "0.0.0.0" ? "127.0.0.1" : this.env.ULVIA_PROVIDER_HOST,
+                    this.transport?.network,
+                ),
             );
+            if (
+                plan.contracts.some((pin) =>
+                    ["ulvia/agents", "ulvia/cms.agents", "ulvia/sandbox", "ulvia/llm"].includes(pin.contractId),
+                )
+            ) {
+                if (!this.env.ULVIA_EXECUTION_PROFILE_FILE) {
+                    throw new Error("Selected execution contracts require an admitted operator execution profile");
+                }
+                const profile = await (this.#executionProfile ??= readExecutionProfile(
+                    this.env.ULVIA_EXECUTION_PROFILE_FILE,
+                ));
+                const computeHost = await (this.#executionHost ??= acquireExecutionHost(profile.hostStateDirectory));
+                executionRuntime = await composeExecution({
+                    stores,
+                    gateway,
+                    instanceId: instance.id,
+                    providerId: this.support.providerId,
+                    lifetime,
+                    profile,
+                    hostId: computeHost.hostId,
+                    epoch: computeHost.epoch,
+                    assertHost: computeHost.assertHeld,
+                    capacity: this.#executionCapacity,
+                    machines: this.#executionMachines,
+                });
+            }
             if (plan.contracts.some((pin) => pin.contractId === "ulvia/cms.events")) {
                 eventRuntime = await composeEvents({
                     stores,
@@ -576,6 +628,7 @@ export class ProviderInstanceHost {
                     instanceId: instance.id,
                 },
                 lifetime.retain,
+                () => instanceLogger.error("provider.keyed.unexpected", {}),
             );
             const delivery = createPublicDelivery(stores, gateway, instance.cmsUrl, this.transport?.network);
             const captures = createCaptureServices(stores, delivery, collectionSource, this.env.ULVIA_CAPTURE_SOCKET);
@@ -634,6 +687,7 @@ export class ProviderInstanceHost {
                     hosting: this.hosting,
                     monitoring: this.monitoring,
                     emailer: stores.emailer,
+                    ...executionRuntime?.services,
                     formsServices: formsRuntime?.services,
                     eventServices: eventRuntime?.services,
                     workflowServices: workflowRuntime?.services,
@@ -705,7 +759,13 @@ export class ProviderInstanceHost {
                 await automationRecovery.start(false);
             }
             connectInstanceDiagnostics(diagnostics, stores, gateway, instance.id);
+            if (this.#quiescing) {
+                await executionRuntime?.quiesce();
+            }
             const composition = {
+                quiesceExecution: async () => {
+                    await executionRuntime?.quiesce();
+                },
                 stores,
                 gateway,
                 documentation: instanceDocumentation,
@@ -737,6 +797,7 @@ export class ProviderInstanceHost {
                 close: () =>
                     closeInstanceComposition({
                         documentationTimer,
+                        execution: executionRuntime,
                         recovery: operationRecovery,
                         automationRecovery,
                         accounts: accountEventsRuntime,
@@ -780,6 +841,7 @@ export class ProviderInstanceHost {
             try {
                 await closeInstanceComposition({
                     documentationTimer,
+                    execution: executionRuntime,
                     recovery: operationRecovery,
                     automationRecovery,
                     accounts: accountEventsRuntime,

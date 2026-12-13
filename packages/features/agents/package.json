@@ -1,0 +1,22 @@
+{
+    "name": "@bernouy/agents",
+    "version": "1.0.0",
+    "type": "module",
+    "license": "MIT",
+    "exports": {
+        ".": "./src/exports/index.ts",
+        "./feature": "./src/capabilities/feature.ts",
+        "./retained": "./src/capabilities/retained.ts",
+        "./diagnostics": "./src/diagnostics/core.ts",
+        "./diagnostics/operator": "./src/diagnostics/operator.ts"
+    },
+    "dependencies": {
+        "@bernouy/ulvia-sdk": "workspace:*",
+        "@bernouy/cms-gateway": "workspace:*",
+        "@bernouy/agent-runtime": "workspace:*",
+        "@bernouy/sandbox-service": "workspace:*"
+    },
+    "peerDependencies": {
+        "typescript": "^7.0.2"
+    }
+}

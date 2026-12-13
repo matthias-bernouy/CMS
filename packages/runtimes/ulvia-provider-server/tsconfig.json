@@ -104,6 +104,27 @@
         },
         {
             "path": "../../features/monitoring"
+        },
+        {
+            "path": "../../features/sandbox"
+        },
+        {
+            "path": "../../features/llm"
+        },
+        {
+            "path": "../../features/agents"
+        },
+        {
+            "path": "../../features/system-jobs"
+        },
+        {
+            "path": "../../foundation/sandbox"
+        },
+        {
+            "path": "../../foundation/agent-runtime"
+        },
+        {
+            "path": "../../features/resource-quotas"
         }
     ]
 }

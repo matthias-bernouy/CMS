@@ -1,3 +1,4 @@
+import { executionScenarios } from "./execution/plan";
 import { monitoringScenarios } from "./monitoring/plan";
 import { workflowScenarios } from "./workflows/plan";
 import { formsScenarios } from "./forms/plan";
@@ -36,6 +37,7 @@ export function assessmentScenarios(inventory: CapabilityInventory, fixture: str
     const tenants = settingsTenants(inventory);
     const hosting = hostingContexts(inventory);
     return [
+        ...executionScenarios(inventory, fixture),
         ...queryScenarios(inventory, fixture).map((scenario) => ({
             definition: scenario.definition,
             execute: (environment: QueryEnvironment) => executeQuery(scenario, environment),

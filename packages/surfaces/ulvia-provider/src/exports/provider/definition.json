@@ -1,41 +1,41 @@
 {
-    "kind": "provider-manifest",
-    "protocol": "ulvia-provider/v1",
-    "schemaDialect": "ulvia-schema/v1",
-    "providerId": "ulvia/primary-provider",
-    "name": "Ulvia Provider",
-    "version": "2.1.0",
-    "provenance": {
-        "publisherId": "ulvia",
-        "publishedAt": "2026-12-08T00:00:00Z"
-    },
-    "buildVersionRange": ">=1.0.0 <2.0.0",
-    "endpoint": {
-        "allowedOrigins": [
-            "http://127.0.0.1:5103",
-            "http://ulvia-provider:5103"
-        ],
-        "defaultOrigin": "http://127.0.0.1:5103"
-    },
-    "configuration": {
-        "type": "object",
-        "properties": {},
-        "required": []
-    },
-    "credentialSlots": [
-        {
-            "id": "provider-token",
-            "label": "Provider token",
-            "required": true,
-            "secretType": "token"
-        }
+  "kind": "provider-manifest",
+  "protocol": "ulvia-provider/v1",
+  "schemaDialect": "ulvia-schema/v1",
+  "providerId": "ulvia/primary-provider",
+  "name": "Ulvia Provider",
+  "version": "3.2.0",
+  "provenance": {
+    "publisherId": "ulvia",
+    "publishedAt": "2026-12-13T00:00:00Z"
+  },
+  "buildVersionRange": ">=1.0.0 <2.0.0",
+  "endpoint": {
+    "allowedOrigins": [
+      "http://127.0.0.1:5103",
+      "http://ulvia-provider:5103"
     ],
-    "requires": [
-        {
-            "contractId": "ulvia/cms.observability",
-            "capabilityId": "logs.append",
-            "versionRange": "^2.0.0",
-            "optional": true
-        }
-    ]
+    "defaultOrigin": "http://127.0.0.1:5103"
+  },
+  "configuration": {
+    "type": "object",
+    "properties": {},
+    "required": []
+  },
+  "credentialSlots": [
+    {
+      "id": "provider-token",
+      "label": "Provider token",
+      "required": true,
+      "secretType": "token"
+    }
+  ],
+  "requires": [
+    {
+      "contractId": "ulvia/cms.observability",
+      "capabilityId": "logs.append",
+      "versionRange": "^2.0.0",
+      "optional": true
+    }
+  ]
 }

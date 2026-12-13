@@ -80,6 +80,15 @@
         },
         {
             "path": "../../features/monitoring"
+        },
+        {
+            "path": "../../features/sandbox"
+        },
+        {
+            "path": "../../features/llm"
+        },
+        {
+            "path": "../../features/agents"
         }
     ]
 }

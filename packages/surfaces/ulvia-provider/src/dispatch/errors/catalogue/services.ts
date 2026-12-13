@@ -1,4 +1,24 @@
 export const servicesMessages = {
+    "RECOVERY_REQUIRED": [
+        "Inspect this workspace before recovery. Do not repeat an execution whose outcome is unknown.",
+        "Inspectez cet espace avant sa récupération. Ne répétez pas une exécution dont le résultat est incertain.",
+    ],
+    "RESULT_EXPIRED": [
+        "The retained output expired. Inspect current state; this execution will not run again.",
+        "Le résultat conservé a expiré. Inspectez l’état actuel ; cette exécution ne sera pas rejouée.",
+    ],
+    "execution.quota": [
+        "This instance has reached an execution or storage limit. Inspect its allocation and retained resources.",
+        "Cette instance a atteint une limite d’exécution ou de stockage. Vérifiez son allocation et ses ressources conservées.",
+    ],
+    "BUSY": [
+        "This resource is busy. Wait for the current operation to finish.",
+        "Cette ressource est occupée. Attendez la fin de l’opération en cours.",
+    ],
+    "STALE_TARGET": [
+        "This resource changed. Read its current revision before acting.",
+        "Cette ressource a changé. Relisez sa révision actuelle avant d’agir.",
+    ],
     "monitoring.capacity": [
         "The monitoring collector has reached its bounded capacity. Retry later and check coverage.",
         "Le collecteur de supervision a atteint sa capacité. Réessayez plus tard et vérifiez la couverture.",

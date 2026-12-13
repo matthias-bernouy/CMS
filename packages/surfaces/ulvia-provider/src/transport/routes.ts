@@ -11,7 +11,9 @@ export function compileProviderRoutes(releases: readonly ResolvedContract[]) {
                 release.contractId !== "ulvia/provider.routing" &&
                 release.contractId !== "ulvia/provider.tls" &&
                 release.contractId !== "ulvia/cluster.logs" &&
-                release.contractId !== "ulvia/repository",
+                release.contractId !== "ulvia/agents.operator" &&
+                release.contractId !== "ulvia/repository" &&
+                !["ulvia/agents", "ulvia/sandbox", "ulvia/llm"].includes(release.contractId),
         )
     ) {
         throw new TypeError("Ulvia Provider only accepts official CMS, Repository and host contracts.");

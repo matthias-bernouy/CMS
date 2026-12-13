@@ -24,6 +24,11 @@ definitions. No authored official repository or prefabricated collection ships i
 the source tree. The `ulvia-provider` surface exposes admitted official CMS
 contracts through the same provider protocol used by every other provider.
 
+The [instance agent platform proposal](agent-platform/README.md) defines the
+separate Sandbox, Browser, LLM and Agents contracts. Its status remains proposed;
+current executable foundations and readiness gates are recorded in
+[agent platform development](../development/agent-platform.md).
+
 ## Domain Organization
 
 Features may group `interfaces/`, `core/`, `default-implementation/` and `http/`

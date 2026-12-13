@@ -1,0 +1,40 @@
+{
+  "type": "object",
+  "properties": {
+    "kind": {
+      "type": "string",
+      "enum": [
+        "execute",
+        "finish"
+      ]
+    },
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "none",
+        "completed",
+        "blocked",
+        "needs_input"
+      ]
+    },
+    "code": {
+      "type": "string",
+      "maxLength": 8192
+    },
+    "text": {
+      "type": "string"
+    },
+    "memory": {
+      "type": "string",
+      "maxLength": 8000
+    }
+  },
+  "required": [
+    "kind",
+    "outcome",
+    "code",
+    "text",
+    "memory"
+  ],
+  "additionalProperties": false
+}

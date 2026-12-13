@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import type { SystemInstallationPlan, ProviderInstanceRecord } from "@bernouy/ulvia-provider";
-import type { ProviderRuntimeEnv } from "../src/runtimeEnv";
-import type { InstanceComposition } from "../src/runtime/instances/composition/ProviderInstanceHost";
-import { createInstanceProvisioningTarget } from "../src/runtime/instances/instanceProvisioning";
+import type { ProviderRuntimeEnv } from "../../src/runtimeEnv";
+import type { InstanceComposition } from "../../src/runtime/instances/composition/ProviderInstanceHost";
+import { createInstanceProvisioningTarget } from "../../src/runtime/instances/instanceProvisioning";
 
 const SYSTEM_PLAN: SystemInstallationPlan = Object.freeze({
     manifest: Object.freeze({
@@ -17,8 +17,8 @@ const SYSTEM_PLAN: SystemInstallationPlan = Object.freeze({
 
 test("the Provider owns every persistent instance service while remaining independent from Edge", async () => {
     const [entrypoint, stores] = await Promise.all([
-        Bun.file(new URL("../src/index.ts", import.meta.url)).text(),
-        Bun.file(new URL("../src/runtime/stores/providerStores.ts", import.meta.url)).text(),
+        Bun.file(new URL("../../src/index.ts", import.meta.url)).text(),
+        Bun.file(new URL("../../src/runtime/stores/providerStores.ts", import.meta.url)).text(),
     ]);
 
     expect(entrypoint).not.toContain("cms-edge-server");
@@ -170,7 +170,25 @@ test("fresh provisioning pairs the official return connection after selecting co
                 },
             },
             runtime: { report: { instanceId: "instance:official" } },
-            gateway: { siteId: "default", selections: { get: async () => ({ revision: 1 }) } },
+            gateway: {
+                siteId: "default",
+                selections: {
+                    get: async () => ({
+                        revision: 1,
+                        plan: {
+                            selections: selected,
+                            authority: {
+                                providers: [
+                                    {
+                                        installationId: "installation:official",
+                                        manifestDigest: SYSTEM_PLAN.manifest.digest,
+                                    },
+                                ],
+                            },
+                        },
+                    }),
+                },
+            },
             pairOfficialProvider: async () => {
                 steps.push("paired");
             },
@@ -181,4 +199,44 @@ test("fresh provisioning pairs the official return connection after selecting co
     });
     await target.selectContracts(SYSTEM_PLAN, execution());
     expect(steps).toEqual(["selections", "paired"]);
+});
+
+import { isAgentRootInvocation } from "../../src/runtime/instances/composition/execution/agent/invocation";
+import type { ProviderCapabilityInvocationContext } from "@bernouy/cms-gateway/provider/server";
+test("Agents distinguishes the root Gateway continuation from incoming delegated, foreign and expired authority", () => {
+    const now = 100000;
+    const root: ProviderCapabilityInvocationContext = {
+        siteId: "site",
+        providerId: "provider",
+        requestId: "request",
+        contractVersion: "1.0.0",
+        subjectId: "verified-alias",
+        invocation: {
+            contractId: "ulvia/agents",
+            capabilityId: "runs.create",
+            instanceId: "instance",
+            bindingId: "http",
+        },
+        delegation: { ticket: "a".repeat(64), expiresAt: now + 14000 },
+    };
+    const check = (context: ProviderCapabilityInvocationContext) =>
+        isAgentRootInvocation(context, "site", "instance", "provider", now);
+    expect(check(root)).toBe(true);
+    expect(check({ ...root, invocation: { ...root.invocation!, contractId: "ulvia/cms.agents" } })).toBe(true);
+    expect(check({ ...root, invocation: { ...root.invocation!, contractId: "other/agents" } })).toBe(false);
+    expect(check({ ...root, delegation: undefined })).toBe(true);
+    for (const patch of [
+        { sourceInstallationId: "other-provider" },
+        { rootRequestId: "delegated-root" },
+        { siteId: "other-site" },
+        { providerId: "other-provider" },
+        { subjectId: undefined },
+        { controlAuthority: true as const },
+        { systemServiceId: "machine" },
+        { invocation: { ...root.invocation!, instanceId: "other-instance" } },
+        { delegation: { ticket: "a".repeat(64), expiresAt: now - 1 } },
+        { invocation: { ...root.invocation!, capabilityId: "conversations.create" } },
+    ]) {
+        expect(check({ ...root, ...patch })).toBe(false);
+    }
 });

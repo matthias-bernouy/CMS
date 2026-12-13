@@ -2,6 +2,12 @@ import type { ErrorMessageKey } from "./catalogue/index";
 
 /** These are provider copy choices, not additional contract error codes. */
 export function contextualMessage(contractId: string, capabilityId: string, code: string): ErrorMessageKey | undefined {
+    if (
+        code === "QUOTA_EXCEEDED" &&
+        ["ulvia/agents", "ulvia/cms.agents", "ulvia/sandbox", "ulvia/llm"].includes(contractId)
+    ) {
+        return "execution.quota";
+    }
     if (contractId === "ulvia/cms.monitoring" && code === "CAPACITY_EXCEEDED") {
         return "monitoring.capacity";
     }

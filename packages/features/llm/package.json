@@ -1,0 +1,1 @@
+{"name":"@bernouy/llm","version":"1.0.0","type":"module","license":"MIT","exports":{".":"./src/exports/index.ts","./feature":"./src/capabilities/feature.ts"},"dependencies":{"@bernouy/ulvia-sdk":"workspace:*","@bernouy/cms-gateway":"workspace:*","@bernouy/system-jobs":"workspace:*"},"peerDependencies":{"typescript":"^7.0.2"}}

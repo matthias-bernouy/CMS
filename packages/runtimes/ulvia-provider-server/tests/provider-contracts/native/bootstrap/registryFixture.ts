@@ -26,7 +26,10 @@ export async function historicalRegistryFixture() {
             ...current,
             version: "1.2.0",
             implementations: current.implementations
-                .filter((pin: { contractId: string }) => pin.contractId !== "ulvia/cluster.logs")
+                .filter(
+                    (pin: { contractId: string }) =>
+                        !["ulvia/cluster.logs", "ulvia/agents.operator"].includes(pin.contractId),
+                )
                 .map((pin: { contractId: string }) => (pin.contractId === oldRegistry.contractId ? oldRegistry : pin)),
         },
         catalogue,

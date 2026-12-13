@@ -1,3 +1,7 @@
+import type { AgentOperatorServices } from "@bernouy/agents/diagnostics/operator";
+import type { AgentServices } from "@bernouy/agents";
+import type { LlmServices } from "@bernouy/llm";
+import type { SandboxServices } from "@bernouy/sandbox-service";
 import type { EventServices } from "@bernouy/cms-events";
 import type { WorkflowServices } from "@bernouy/workflows";
 import type { EmailTemplateServices } from "@bernouy/email-templates/feature";
@@ -49,6 +53,7 @@ export type UlviaProviderFeatureServices = Partial<
     EmailTemplateServices &
         RoutingServices &
         ClusterLogsServices &
+        AgentOperatorServices &
         HostingTlsServices &
         HostingServices &
         MonitoringServices &
@@ -63,6 +68,9 @@ export type UlviaProviderFeatureServices = Partial<
         RepositoryServices &
         InstallationServices
 > & {
+    readonly sandboxServices?: SandboxServices;
+    readonly llmServices?: LlmServices;
+    readonly agentServices?: AgentServices;
     readonly formsServices?: FormsServices;
     readonly eventServices?: EventServices;
     readonly workflowServices?: WorkflowServices;

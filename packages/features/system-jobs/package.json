@@ -1,0 +1,19 @@
+{
+    "name": "@bernouy/system-jobs",
+    "version": "1.0.0",
+    "type": "module",
+    "license": "MIT",
+    "exports": {
+        ".": "./src/exports/index.ts",
+        "./mongo": "./src/exports/mongo.ts"
+    },
+    "dependencies": {
+        "@bernouy/cms-gateway": "workspace:*",
+        "@bernouy/envelope-crypto": "workspace:*",
+        "@bernouy/logging": "workspace:*"
+    },
+    "peerDependencies": {
+        "mongodb": "^7.9.1",
+        "typescript": "^7.0.2"
+    }
+}

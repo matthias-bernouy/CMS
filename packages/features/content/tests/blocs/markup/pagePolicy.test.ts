@@ -1,5 +1,8 @@
 import { expect, test } from "bun:test";
-import { assertContentRefsExist } from "@bernouy/content";
+import { assertContentRefsExist, ContentValidationError } from "@bernouy/content";
+import { mapContentError } from "content/application/capabilities/mapError";
+import { pagesCreate } from "content/application/capabilities/pages/commands/create";
+import { pagesCreateErrors } from "content/application/schemas/errors";
 import { validatePageContentMarkup } from "content/blocs/core/markup/validation/nativeContent";
 
 const repository: any = {
@@ -103,5 +106,33 @@ test("Page writes reject executable markup instead of silently repairing it", ()
         '<div cms-bloc=\"fixture-card\"><a slot="body" href="javascript:alert(1)">Bad</a></div>',
     ]) {
         expect(() => validatePageContentMarkup(content)).toThrow(/forbidden/);
+    }
+});
+
+test("refused native HTML exposes the precise grammar rule through bounded declared diagnostics", () => {
+    for (const content of [
+        '<div cms-bloc="fixture-card"><ul slot="body"><p>Text</p></ul></div>',
+        '<div cms-bloc="fixture-card"><forged-widget slot="body"></forged-widget></div>',
+        "<script>alert(1)</script>",
+    ]) {
+        let error: ContentValidationError | undefined;
+        try {
+            validatePageContentMarkup(content);
+        } catch (cause) {
+            expect(cause).toBeInstanceOf(ContentValidationError);
+            error = cause as ContentValidationError;
+        }
+        expect(error).toBeDefined();
+        const mapped = mapContentError(error, pagesCreate);
+        expect(mapped?.code).toBe("INVALID_PAGE");
+        const output = pagesCreateErrors.INVALID_PAGE.output.parse(mapped?.output);
+        expect(output.diagnostics).toHaveLength(1);
+        expect(output.diagnostics![0]).toMatchObject({
+            code: "page.html_invalid",
+            severity: "error",
+            location: { path: "content" },
+        });
+        expect(output.diagnostics![0]!.message).toBe(error!.message.replace("Invalid content: ", ""));
+        expect(output.diagnostics![0]!.message.length).toBeLessThanOrEqual(2048);
     }
 });

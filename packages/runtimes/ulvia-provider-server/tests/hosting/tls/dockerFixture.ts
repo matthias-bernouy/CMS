@@ -1,3 +1,4 @@
+import { createAcmeTestNetwork } from "../../../../../../tests/integration/instance/containers/networks";
 import { randomUUID } from "node:crypto";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -56,7 +57,7 @@ export async function createAcmeFixture(image: string) {
         return docker(["run", "--detach", "--name", name, "--network", id, ...options, selectedImage, ...args]);
     };
     try {
-        await docker(["network", "create", "--internal", id]);
+        await createAcmeTestNetwork(id);
         network = true;
         await docker(["volume", "create", `${id}-certificates`]);
         volume = true;

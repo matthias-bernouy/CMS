@@ -17,7 +17,7 @@ import {
 import { MongoGatewayCommandAuditStore } from "@bernouy/cms-gateway/audit/mongo";
 import { createDelegationAuthority, inspectDelegationActor } from "./providers/authority/delegations";
 import { invocationAuthority } from "@bernouy/cms-gateway/http";
-import { HttpGatewayTransport } from "@bernouy/cms-gateway/http";
+import { providerGatewayTransport } from "./providers/transport";
 import { NodeGatewayHttpNetwork } from "@bernouy/cms-gateway/http/node";
 import { createInvocationIssuer } from "./providers/authority/issueInvocation";
 import { createSecretResolver } from "@bernouy/secret-store";
@@ -102,7 +102,7 @@ export async function createProviderGateway(
         },
         routes,
         identities,
-        transport: new HttpGatewayTransport({ network }),
+        transport: providerGatewayTransport(network),
         authorize: async (actor, capability, route, reads) => {
             const current = reads ? await reads.selection(selections, siteId) : await selections.get(siteId);
             return Boolean(

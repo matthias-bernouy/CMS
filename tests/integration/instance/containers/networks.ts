@@ -12,6 +12,14 @@ export async function createTestNetwork(name: string, internal: boolean, run: Ru
     await createNetwork(name, internal, [], run, routes);
 }
 
+/** ACME fixtures own only their isolated random network; default-pool exhaustion never justifies pruning. */
+export async function createAcmeTestNetwork(name: string, run: Run = docker, routes = hostRoutes) {
+    if (!/^ulvia-acme-[a-f0-9]{8}$/u.test(name)) {
+        throw new Error("Disposable ACME network ownership refused");
+    }
+    await createNetwork(name, true, [], run, routes);
+}
+
 /** Pre-create only a disposable CLI fixture's exact networks, with Compose ownership labels. */
 export async function createComposeTestNetwork(
     project: string,

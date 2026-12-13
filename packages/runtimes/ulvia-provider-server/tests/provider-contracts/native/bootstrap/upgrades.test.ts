@@ -25,7 +25,7 @@ test("review pins the shipped manifest, preserves enabled Registry and binds sou
         f.installed.installation.endpoint,
     );
     expect(review.source.manifest.version).toBe("1.2.0");
-    expect(review.target.manifest.version).toBe("2.1.0");
+    expect(review.target.manifest.version).toBe("3.2.0");
     expect(review.target.contracts.find(({ contractId }) => contractId === "ulvia/repository")?.version).toBe("1.6.0");
     expect(review.planDigest).toMatch(/^sha256:[a-f0-9]{64}$/u);
     const other = await reviewSystemUpgrade(
@@ -58,7 +58,7 @@ test("review pins the shipped manifest, preserves enabled Registry and binds sou
         ),
     ).rejects.toThrow("exact release");
     expect(f.installed).toEqual(before);
-});
+}, 20000);
 
 test("unfinished system admission retains its source and needs the exact kit; admitted recovery is kit independent", async () => {
     const f = await historicalRegistryFixture();

@@ -1,0 +1,1 @@
+{"name":"@bernouy/sandbox-service","version":"1.0.0","type":"module","license":"MIT","exports":{".":"./src/exports/index.ts","./feature":"./src/capabilities/feature.ts"},"dependencies":{"@bernouy/cms-gateway":"workspace:*","@bernouy/ulvia-sdk":"workspace:*","@bernouy/system-jobs":"workspace:*","@bernouy/sandbox":"workspace:*"},"peerDependencies":{"typescript":"^7.0.2"}}

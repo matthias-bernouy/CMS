@@ -6,6 +6,8 @@ See [optional Forms](forms.md) for explicit selection, persistence, Event recove
 
 See [visual captures](visual-captures.md) for SDK image downloads and isolated browser prerequisites.
 
+See [native instance agents](agent-platform-application.md) for the application integration and its current production gates.
+
 See [agent installation](agent-installation.md) for the copy-and-paste SDK setup.
 The [historical MCP and Code Mode proposal](code-mode-benchmark.md) links to the
 completed agent benchmarks and their measurement limits.
@@ -374,3 +376,8 @@ compact-route protocol, bounded definition cache and command preparation.
 [Event initiators](event-initiators.md) describes verified optional provenance, scoped identity resolution and deferred publication.
 
 [Control monitoring](control-monitoring.md) describes the separate Control read authority, metric window and disposable local acceptance journey.
+
+[Agent diagnostics](agent-diagnostics.md) describes private evidence, feedback,
+trace correlation and the host-only complete export workflow.
+
+- [Agent Linux workspace](agent-linux-workspace.md): persistent tools, browser automation, network policy and validation.

@@ -34,7 +34,10 @@
         "@bernouy/forms": "workspace:*",
         "@bernouy/cms-events": "workspace:*",
         "@bernouy/workflows": "workspace:*",
-        "@bernouy/monitoring": "workspace:*"
+        "@bernouy/monitoring": "workspace:*",
+        "@bernouy/sandbox-service": "workspace:*",
+        "@bernouy/llm": "workspace:*",
+        "@bernouy/agents": "workspace:*"
     },
     "peerDependencies": {
         "typescript": "^7.0.2"
