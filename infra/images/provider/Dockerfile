@@ -12,6 +12,8 @@ FROM oven/bun:1.4.5-debian@sha256:3dddea58e1f8f2240eca906b023fedb944f9a8352515a3
 WORKDIR /app
 COPY package.json bun.lock tsconfig.base.json tsconfig.json build.ts ./
 COPY infra/bootstrap.ts infra/execution-support.ts ./infra/
+COPY infra/runtime-identity.ts ./infra/
+COPY infra/images/provider/Dockerfile ./infra/images/provider/Dockerfile
 COPY packages/ ./packages/
 
 RUN bun install --frozen-lockfile

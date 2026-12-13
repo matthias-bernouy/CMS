@@ -5,6 +5,8 @@ FROM oven/bun:1.4.5-alpine@sha256:da816670775f4c2b4e990b6b1847cf5540dcdc721a4203
 WORKDIR /app
 COPY package.json bun.lock tsconfig.base.json tsconfig.json build.ts ./
 COPY infra/bootstrap.ts infra/execution-support.ts ./infra/
+COPY infra/runtime-identity.ts ./infra/
+COPY infra/images/provider/Dockerfile ./infra/images/provider/Dockerfile
 COPY packages/ ./packages/
 
 RUN bun install --frozen-lockfile

@@ -24,8 +24,13 @@ test("Repository deployment uses the Provider and an independent Edge without a 
 });
 
 test("the Edge image prepares its own ignored runtime metadata before typechecking", async () => {
+    const provider = await readFile(resolve(root, "infra/images/provider/Dockerfile"), "utf8");
     const edge = await readFile(resolve(root, "infra/images/edge/Dockerfile"), "utf8");
     expect(edge).toContain("COPY infra/bootstrap.ts infra/execution-support.ts ./infra/");
+    for (const recipe of [provider, edge]) {
+        expect(recipe).toContain("COPY infra/runtime-identity.ts ./infra/");
+        expect(recipe).toContain("COPY infra/images/provider/Dockerfile ./infra/images/provider/Dockerfile");
+    }
     const preparation = edge.indexOf("RUN bun run infra/bootstrap.ts");
     expect(preparation).toBeGreaterThan(0);
     expect(preparation).toBeLessThan(edge.indexOf("RUN bunx tsc"));
