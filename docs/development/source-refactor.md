@@ -31,7 +31,7 @@ production deployment are separate operations requiring the exact release proof.
 | 4 | Source-native SDK and execution without mandatory projections | Native standalone plans/artifacts/receiver and generic Gateway validated; aggregate authoring/runtime conversion pending |
 | 5 | Source-only public APIs and current storage | Native authoring, public catalogue, stores and scoped Gateway composition validated; normal instance wiring and predecessor archive pending |
 | 6 | Stable namespace/Source DNS and external origins | Existing implementation; review in final model |
-| 7 | Explicit known-installation migration, including collection draft exports | Pending updated recipe |
+| 7 | Explicit known-installation migration, including collection draft exports | Known semantic recipe, native adoption and proposals validated; native application/cutover pending |
 | 8 | Repository-first and cluster upgrade, crash/recovery and cold rollback | Pending new candidate |
 | 9 | Runtime boundaries and cross-Source dependency audit | Pending |
 | 10 | Independent Content runtime, jobs and browser assets | Pending |
@@ -334,6 +334,46 @@ candidate. Earlier integration evidence does not validate this new implementatio
   switch and exact release upgrade/crash/rollback/forward-recovery proof are still
   pending. The example Notes effect is test memory; this journey does not claim
   business-data or completed-receipt preservation across the real cluster upgrade.
+
+## Official native state proposals — 13 December 2026
+
+- The offline `maintenance/system/native-state/` producer captures a bounded
+  snapshot after the existing known predecessor semantic upgrade. It accepts only
+  the reviewed local official authority/account/endpoint and exact image Source
+  pins. Missing Source metadata, foreign installations/accounts, incomplete core
+  selections or mismatched private API witnesses refuse. No normal reader imports
+  this predecessor model.
+- Proposals contain native installation candidates, concrete selections, denials,
+  potential authority and the expected old-snapshot checksum. They generate no
+  credentials, mutate no database, create no observation and assert no readiness.
+  The operator's approval timestamp is applied later, rather than inventing a
+  historical approval or making a read-only proposal change with wall-clock time.
+- Official logical runtime audiences use the complete CMS/site/Source identity.
+  Credential slot references additionally include the installation ID and separate
+  directions. Full SHA-256 domains and canonical fields avoid namespace ambiguity;
+  release/build/key rotation does not change the audience. The existing authority
+  and opaque installation IDs remain stable for aliases and durable identity.
+- The producer compares every native machine/delegation edge with the reviewed
+  aggregate authority, normalizing exact declaring capability/private API witnesses.
+  A missing previous edge refuses; denials remain explicit. This is potential
+  authority review, not a current actor grant. The old `ulvia/provider.connections`
+  pairing service is explicitly retired from the native target selections and
+  installations; its normal inventory and host cleanup remain part of the cutover.
+- The focused journey passed on five isolated real-Mongo sites, including a
+  disabled instance, after their known semantic migration: zero proposal database
+  operations, no metadata mutations, stable repeated proposals, scoped audiences,
+  preserved authority/denials, no manifest/contract fields in the proposal,
+  foreign refusal, missing machine/delegation-edge refusal and mutation-after-start
+  capture. Two tests passed with 122 assertions. All ten static checks passed.
+- Related Source epoch, maintenance and kind-review controls passed (eight tests,
+  207 assertions). The opt-in historical Forms/system and runtime-metadata files
+  were then explicitly enabled: eight passed, zero failed, 196 assertions. The
+  158-line proposal workflow and 151-line five-site test remain cohesive after
+  review; pure refusal controls have a separate helper. No latency campaign was
+  run for this offline-only path.
+- These are reviewable proposals, not an applied native instance migration. The
+  credential/adoption/selection transition, crash-safe persisted execution intent,
+  ordinary startup/API conversion and sealed exact release proof are still pending.
 
 ## Initial evidence
 
