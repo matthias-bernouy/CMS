@@ -201,6 +201,44 @@ candidate. Earlier integration evidence does not validate this new implementatio
   into current installation-reference checks, host authentication and pairing;
   normal production continues using the aggregate host until that explicit cutover.
 
+## Native scoped credential authentication — 13 December 2026
+
+- `SourceCredentialAuthenticator` proves native forward signatures before reading
+  installation/realm state. It then binds the exact CMS/site/Source/installation,
+  approved release/digest, runtime audience, account, authority digest and current
+  immutable credential reference. Invalid signatures and foreign signed scopes
+  never open a runtime. Malformed persisted state propagates a private failure,
+  without trying another protocol, credential or tenant.
+- Return bearer proof derives only a Source actor from the currently approved
+  Source pin and fingerprint. Forward/report secrets never become return authority
+  or browser identity. Separate report possession proof can precede installation
+  approval; it grants only the code-owned technical report. Revoking the forward
+  key removes report access; disabling execution alone does not turn report
+  metadata into a business grant.
+- Captured ports/data and two bounded installation/key metadata fences detect
+  observed approval, observation, reference, realm and credential changes across
+  awaits. Clock skew/expiry are checked after IO. These are optimistic
+  authentication snapshots, not distributed transactions or dispatch grants;
+  Gateway, SDK and recovered-worker execution fences remain mandatory.
+- Valid forward/return authentication performs one key lookup, one full
+  installation read, two key metadata reads, two installation metadata reads and
+  three realm activity checks, without catalogue IO. Current installation integrity
+  adds one bounded body hash. With the existing native Mongo adapters, forward key
+  IO is five credential queries and return key IO three; installation IO is four
+  queries, plus host-owned realm/DEK IO. Technical report proof uses four credential
+  queries and zero installation/realm reads. These extra fences are measured by
+  operation counts; a mounted production latency budget remains future work.
+- Actual encrypted Mongo keys authenticate native report and SDK HTTP execution.
+  Foreign tenants, realm disable and independent forward/return revocations leave
+  the one accepted business write unchanged. Focused controls cover expiry during
+  IO, callbacks/data mutation, future clocks, malformed activity proofs and changes
+  during delayed metadata checks. Scope-only proof never grants capability access.
+- Gateway and affected native HTTP/Mongo callers: 432 passed, zero failed, 3,651
+  assertions across 114 files. All ten static checks passed. The cohesive 167-line
+  native HTTP fixture remains below the warning threshold after review. Normal
+  aggregate composition, fresh production grant adapters, public installation API
+  cutover and exact cluster upgrade/recovery acceptance remain unfinished.
+
 ## Initial evidence
 
 - `bun install --frozen-lockfile`: passed without dependency changes.

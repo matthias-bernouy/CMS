@@ -85,6 +85,17 @@ proof: hosts must verify the actual token/signature, current installation refere
 realm activity and grants, then repeat applicable current-authority fences. Never
 derive actor/tenant authority from an unverified key selector or request headers.
 This store exposes no public endpoint or pairing workflow and has no legacy reader.
+`SourceCredentialAuthenticator` in `./source/credentials` proves native forward
+signatures before opening a realm, then binds the exact active installation,
+approval, account, audience and immutable credential reference. Return bearer
+proof derives a Source actor from current approved state, never a browser role or
+caller-supplied Source pin. Capture ports/data and fence keys, installation revisions
+and realm activity across awaits; expired or future authority refuses. Reports use
+separate possession proof and may precede approval; this grants only inspection of
+the code-owned runtime/account report, never business invocation or Core authority.
+Authentication snapshots are not dispatch grants or distributed transactions.
+Recipients and Gateway dispatch/worker paths still need fresh capability, actor,
+Source-origin and realm checks at their established execution fences.
 `createSourceHttpHandler` in `./source/http` is the native inbound binding adapter.
 Bind its CMS/site and supply host authentication plus a native route resolver and
 invoker. Null authentication refuses; even anonymous authority is explicit. Capture

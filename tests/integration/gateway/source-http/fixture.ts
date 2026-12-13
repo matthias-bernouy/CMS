@@ -22,38 +22,33 @@ export async function nativeHttpJourney() {
         };
         let text = "before";
         let writes = 0;
-        receive = (
-            await createSource(
-                build,
-                {
-                    notes: {
-                        read: () => text,
-                        write: (value) => {
-                            text = value;
-                            writes++;
-                        },
+        const runtime = await createSource(
+            build,
+            {
+                notes: {
+                    read: () => text,
+                    write: (value) => {
+                        text = value;
+                        writes++;
                     },
                 },
-                {
-                    scope: {
-                        ...scope,
-                        authorityId: row.installation.authorityId,
-                        runtimeInstanceId: row.installation.runtimeInstanceId,
-                        accountId: row.installation.accountId,
-                    },
-                    installations,
-                    nowSeconds,
-                    authenticate: async (request) =>
-                        verifySourceInvocationToken(
-                            request.headers.get("authorization")!.slice(7),
-                            SECRET,
-                            nowSeconds(),
-                        ),
-                    authorize: async ({ capability, claims }) =>
-                        hooks.allow && (capability.access === "public" || claims.actor.kind === "administrator"),
+            },
+            {
+                scope: {
+                    ...scope,
+                    authorityId: row.installation.authorityId,
+                    runtimeInstanceId: row.installation.runtimeInstanceId,
+                    accountId: row.installation.accountId,
                 },
-            )
-        ).fetch;
+                installations,
+                nowSeconds,
+                authenticate: async (request) =>
+                    verifySourceInvocationToken(request.headers.get("authorization")!.slice(7), SECRET, nowSeconds()),
+                authorize: async ({ capability, claims }) =>
+                    hooks.allow && (capability.access === "public" || claims.actor.kind === "administrator"),
+            },
+        );
+        receive = runtime.fetch;
         const transport = new SourceHttpTransport({
             nowSeconds,
             network: new NodeSourceHttpNetwork({
@@ -73,6 +68,7 @@ export async function nativeHttpJourney() {
         });
         return {
             origin,
+            runtime,
             scope,
             route,
             row,
