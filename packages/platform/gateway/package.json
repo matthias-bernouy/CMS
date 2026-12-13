@@ -20,6 +20,7 @@
         "./source/protocol": "./src/exports/protocol/source.ts",
         "./source": "./src/exports/protocol/source-routing.ts",
         "./source/audit/mongo": "./src/exports/audit/source-mongo.ts",
+        "./source/schema/mongo": "./src/exports/protocol/source-schema-mongo.ts",
         "./source/http": "./src/exports/http/source/index.ts",
         "./source/node": "./src/exports/http/source/node.ts",
         "./source/connections": "./src/exports/http/source/connections.ts",
@@ -39,7 +40,7 @@
         "./provider/responses": "./src/provider/server/dispatch/responses.ts",
         "./events": "./src/exports/protocol/events.ts",
         "./events/mongo": "./src/exports/protocol/event-mongo.ts",
-        "./provider/schema-mongo": "./src/provider/resolution/MongoSchemaVersions.ts",
+        "./provider/schema-mongo": "./src/protocol/schema/mongo.ts",
         "./client": "./src/exports/http/client.ts"
     },
     "dependencies": {

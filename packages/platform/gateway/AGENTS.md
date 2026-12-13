@@ -63,6 +63,15 @@ writes and propagate failures: a missing start prevents dispatch, while a failed
 terminal append leaves the dispatched command's outcome unknown. Duplicate event
 IDs refuse without rewriting history. This private adapter exposes no read or
 administration endpoint and does not itself authenticate a caller.
+`./source/schema/mongo` binds dynamic-schema version seals to one trusted CMS/site.
+The caller must validate the descriptor and current actor/target authority before
+and after sealing; the adapter is neither a schema parser nor an authentication
+endpoint. Capture only resource/version/checksum and bounded target metadata.
+Identity includes authority, installation, declaring Source and resolver, excluding
+release/build, credentials and actor revisions. Retain the immutable v1 hash labels
+for existing seals without adding historical readers. Duplicate validation projects
+only an exact scalar checksum; missing, malformed or conflicting records refuse
+without repair. Never hydrate whole schema documents or unrelated database fields.
 `createSourceHttpHandler` in `./source/http` is the native inbound binding adapter.
 Bind its CMS/site and supply host authentication plus a native route resolver and
 invoker. Null authentication refuses; even anonymous authority is explicit. Capture

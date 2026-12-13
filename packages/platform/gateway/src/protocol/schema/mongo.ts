@@ -1,10 +1,9 @@
 import { createHash } from "node:crypto";
 import { ReadConcern } from "mongodb";
 import type { Db } from "mongodb";
-import type { SchemaDescriptor } from "@bernouy/ulvia-sources/language/schema";
 import { SchemaResolutionError } from "@bernouy/ulvia-sources/language/resolution";
 import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
-import type { SchemaVersionStore, SchemaVersionScope } from "./interfaces";
+import type { SchemaVersionStore, SchemaVersionScope, SchemaVersionMetadata } from "./interfaces";
 
 /** One atomic immutable record; safe across hosts without multi-document transactions. */
 export class MongoSchemaVersions implements SchemaVersionStore {
@@ -15,7 +14,7 @@ export class MongoSchemaVersions implements SchemaVersionStore {
             readConcern: new ReadConcern("majority"),
         });
     }
-    async seal(scope: SchemaVersionScope, descriptor: SchemaDescriptor): Promise<void> {
+    async seal(scope: SchemaVersionScope, descriptor: SchemaVersionMetadata): Promise<void> {
         if (
             [
                 scope.siteId,
@@ -33,17 +32,25 @@ export class MongoSchemaVersions implements SchemaVersionStore {
         ) {
             throw new TypeError("Missing schema version scope");
         }
+        const digest = descriptor.digest;
         const identity = { ...scope, resourceId: descriptor.resourceId, version: descriptor.version };
         const _id = createHash("sha256").update(canonicalizeIJson(identity)).digest("hex");
         const collection = this.#db.collection<{ _id: string; digest: string }>("schema_versions");
         try {
-            await collection.insertOne({ _id, digest: descriptor.digest });
+            await collection.insertOne({ _id, digest });
         } catch (error) {
             if ((error as { code?: number }).code !== 11000) {
                 throw error;
             }
-            const previous = await collection.findOne({ _id }, { maxTimeMS: 2000 });
-            if (previous?.digest !== descriptor.digest) {
+            const previous = await collection.findOne(
+                {
+                    _id,
+                    digest,
+                    $expr: { $eq: [{ $type: "$digest" }, "string"] },
+                },
+                { maxTimeMS: 2000, projection: { _id: 0, digest: 1 } },
+            );
+            if (previous?.digest !== digest) {
                 throw new SchemaResolutionError("SCHEMA_VERSION_CONFLICT");
             }
         }

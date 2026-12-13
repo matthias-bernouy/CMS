@@ -2,18 +2,7 @@ import type { SchemaDescriptor, UlviaSchema } from "@bernouy/ulvia-sources/langu
 import type { CapabilityDefinition } from "@bernouy/ulvia-sources/language";
 import type { ProviderCapabilityInvocationContext } from "cms-gateway/provider/server/dispatch/registry";
 
-/** Host-owned durable scope. Release versions intentionally do not reset a resource seal. */
-export interface SchemaVersionScope {
-    readonly siteId: string;
-    readonly providerId: string;
-    readonly installationId: string;
-    readonly instanceId: string;
-    readonly contractId: string;
-    readonly resolverId: string;
-}
-export interface SchemaVersionStore {
-    seal(scope: SchemaVersionScope, descriptor: SchemaDescriptor): Promise<void>;
-}
+export type { SchemaVersionScope, SchemaVersionStore } from "cms-gateway/protocol/schema/interfaces";
 /** Private native receiver bridge. The host checks complete signed scope before writing its seal. */
 export type SourceSchemaSeal = (
     resolver: CapabilityDefinition,

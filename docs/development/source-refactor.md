@@ -93,6 +93,41 @@ candidate. Earlier integration evidence does not validate this new implementatio
   This adapter is not yet composed by the aggregate production host. No public
   audit read/administration endpoint or new authentication authority is introduced.
 
+## Native dynamic-schema persistence — 13 December 2026
+
+- `@bernouy/cms-gateway/source/schema/mongo` binds seals to a trusted CMS/site.
+  The shared immutable store now lives under generic protocol schema ownership.
+  Native callers supply Source targets directly; neither catalogue projections nor
+  synthetic schema descriptors are created. Resolver admission and fresh actor/
+  target checks remain mandatory upstream, before and after the private seal port.
+- Seal identity retains the exact v1 hash labels for CMS/site, authority,
+  installation, declaring Source, resolver and resource/version. Release/build,
+  approval/credential and actor revisions do not reset it. A frozen predecessor
+  key is regression-tested. This preserves existing declaring-owner seals; it does
+  not invent a migration for unknown external implementations or alias-only rows.
+- Capture only bounded authority metadata plus resource/version/checksum before
+  IO, without copying/hashing whole schemas or field labels in persistence. First
+  sealing remains one identity hash and one acknowledged insert; duplicate checking
+  remains an insert attempt plus one projected read, loading only its exact scalar
+  71-byte checksum. Four-MiB unrelated fields and malformed checksums are not
+  hydrated. Corrupt/missing/conflicting checksums refuse without repair.
+- Review found and fixed an existing shared-store race: mutating the caller's
+  descriptor digest during the insert await could change the duplicate comparison.
+  Both native and aggregate callers now compare the captured digest. A real Mongo
+  command hook reproduces the mutation and verifies conflict without replacing
+  the existing record.
+- Eight focused tests passed with 104 assertions. Actual signed HTTP exercises
+  independent Gateway and SDK Mongo stores, recreated adapters, drift refusals
+  and invalid inputs without extra business execution. Concurrent conflicting
+  resolver replies admit exactly one digest; foreign/malformed scope performs
+  zero Mongo operations. Separate authority/installations/owners/resolvers,
+  resources/versions and CMS/sites retain independent seals.
+- SDK/Gateway and affected event-persistence callers: 607 passed, zero failed,
+  4,543 assertions across 167 files. All ten static checks passed. The cohesive
+  163-line boundary fixture remains above the 150-line target after review, below
+  the warning threshold. Native Mongo schema persistence is not yet composed by
+  the aggregate production host; independent Source runtime cutover remains open.
+
 ## Initial evidence
 
 - `bun install --frozen-lockfile`: passed without dependency changes.

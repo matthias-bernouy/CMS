@@ -1,5 +1,7 @@
-import { expect, test } from "bun:test";
+import { expect } from "bun:test";
 import { SourceCapabilityGateway } from "@bernouy/cms-gateway/source";
+import type { SourceSchemaVersions } from "@bernouy/cms-gateway/source";
+import type { SourceScope } from "@bernouy/ulvia-sources/runtime";
 import { SourceHttpTransport } from "@bernouy/cms-gateway/source/http";
 import { NodeSourceHttpNetwork } from "@bernouy/cms-gateway/source/node";
 import { signSourceInvocationToken, verifySourceInvocationToken } from "@bernouy/cms-gateway/source/protocol";
@@ -7,11 +9,13 @@ import { defineSource, implementSource } from "@bernouy/ulvia-sdk";
 import { compileSource } from "@bernouy/ulvia-sdk/build";
 import { createSource } from "@bernouy/ulvia-sdk/runtime";
 import { SchemaResolutionError } from "@bernouy/ulvia-sources/language/resolution";
-import { dynamicFixture, value } from "../../../../packages/platform/sdk/tests/schema/resolution/fixture";
-import { nativeExecutionState } from "./state";
-import { SECRET } from "./fixture";
+import { dynamicFixture, value } from "../../../../../packages/platform/sdk/tests/schema/resolution/fixture";
+import { nativeExecutionState } from "../state";
+import { SECRET } from "../fixture";
 
-test("native Gateway and SDK resolve input-dependent DTOs and seal them against schema drift", async () => {
+export async function nativeSchemaJourney(
+    ports?: (scope: SourceScope) => { gateway: SourceSchemaVersions; receiver: SourceSchemaVersions },
+) {
     let receive = async (_request: Request): Promise<Response> => new Response(null, { status: 503 });
     const server = Bun.serve({ hostname: "127.0.0.1", port: 0, fetch: (request) => receive(request) });
     try {
@@ -42,6 +46,7 @@ test("native Gateway and SDK resolve input-dependent DTOs and seal them against 
         let denyResolver = false;
         let receiverSeal = true;
         const { row, scope, installations, nowSeconds, route } = state;
+        const durable = ports?.(scope);
         receive = (
             await createSource(
                 build,
@@ -60,7 +65,7 @@ test("native Gateway and SDK resolve input-dependent DTOs and seal them against 
                             expect(value.target.installationId).toBe(row.installation.id);
                             expect(value.target.authorityId).toBe(row.installation.authorityId);
                             if (receiverSeal) {
-                                await f.nativeVersions.seal(value);
+                                await (durable?.receiver ?? f.nativeVersions).seal(value);
                             }
                         },
                     },
@@ -91,11 +96,15 @@ test("native Gateway and SDK resolve input-dependent DTOs and seal them against 
                         },
                     });
                     const key = `${value.instanceId}\0${value.siteId}\0${value.target.authorityId}\0${value.target.installationId}\0${value.target.owner.sourceId}\0${value.target.capabilityId}\0${value.descriptor.resourceId}\0${value.descriptor.version}`;
-                    const prior = seals.get(key);
-                    if (prior && prior !== value.descriptor.digest) {
-                        throw new SchemaResolutionError("SCHEMA_VERSION_CONFLICT");
+                    if (durable) {
+                        await durable.gateway.seal(value);
+                    } else {
+                        const prior = seals.get(key);
+                        if (prior && prior !== value.descriptor.digest) {
+                            throw new SchemaResolutionError("SCHEMA_VERSION_CONFLICT");
+                        }
+                        seals.set(key, value.descriptor.digest);
                     }
-                    seals.set(key, value.descriptor.digest);
                     sealCount++;
                 },
             },
@@ -137,4 +146,4 @@ test("native Gateway and SDK resolve input-dependent DTOs and seal them against 
     } finally {
         await server.stop(true);
     }
-});
+}
