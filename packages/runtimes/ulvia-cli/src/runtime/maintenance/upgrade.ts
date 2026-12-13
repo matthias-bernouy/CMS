@@ -101,14 +101,16 @@ export async function protectedUpgrade(
             await saveMaintenance(paths, journal);
             await releaseMaintenance(paths, target, { digest: plan.digest, directory: join(destination, "migration") });
         }
-        const sources = await nativeSourceMaintenance(paths, target, destination);
-        log(
-            `Native Source plan: ${sources.cluster.instances} instances, ${sources.cluster.installations} installations.`,
-        );
-        if (sources.cluster.instances) {
-            journal = { ...journal, phase: "migrating" };
-            await saveMaintenance(paths, journal);
-            await nativeSourceMaintenance(paths, target, destination, sources.digest);
+        if (plan.migrations.includes("unified-sources-v1")) {
+            const sources = await nativeSourceMaintenance(paths, target, destination);
+            log(
+                `Native Source plan: ${sources.cluster.instances} instances, ${sources.cluster.installations} installations.`,
+            );
+            if (sources.cluster.instances) {
+                journal = { ...journal, phase: "migrating" };
+                await saveMaintenance(paths, journal);
+                await nativeSourceMaintenance(paths, target, destination, sources.digest);
+            }
         }
         journal = { ...journal, phase: "deploying" };
         await saveMaintenance(paths, journal);

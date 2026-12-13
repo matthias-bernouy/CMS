@@ -23,6 +23,7 @@ integration(
                 const journal = db.collection("cms_source_state_transitions");
                 await journal.updateOne({ completed: true }, { $set: { completed: false } });
                 await expect(reader.required(f.instance, false)).rejects.toThrow("Unfinished native Source transition");
+                await expect(f.maintenancePlan()).rejects.toThrow("Unfinished native Source transition");
                 await journal.updateOne({ completed: false }, { $set: { completed: true } });
                 const selections = db.collection("cms_source_selections");
                 const head = await selections.findOne({});
@@ -30,6 +31,7 @@ integration(
                 await selections.deleteOne({ _id: head!._id });
                 await expect(reader.required(f.instance, false)).rejects.toThrow("explicit migration required");
                 await expect(f.nativeHost().sourceGateway(f.instance)).rejects.toThrow("explicit migration required");
+                await expect(f.maintenancePlan()).rejects.toThrow("SYSTEM_SOURCE_STATE_INCOMPLETE");
                 expect(await selections.countDocuments()).toBe(0);
                 await selections.insertOne(head!);
                 const retired = [
@@ -42,6 +44,7 @@ integration(
                     expect((await db.collection(name).deleteMany({})).deletedCount).toBeGreaterThan(0);
                 }
                 await f.reopen();
+                expect((await f.maintenancePlan()).migrations).toEqual([]);
                 const inventory = await reader.required(f.instance, false);
                 expect(inventory.some((pin) => pin.contractId === "ulvia/cms.installations")).toBeTrue();
                 expect(inventory.some((pin) => pin.contractId === "ulvia/provider.connections")).toBeFalse();

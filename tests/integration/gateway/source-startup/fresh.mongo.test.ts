@@ -16,6 +16,7 @@ integration(
             const f = await ordinarySourceHostFixture(mongo.url, undefined, "fresh");
             try {
                 const db = f.client.db(instanceDatabaseName(f.instance.storageKey));
+                expect((await f.maintenancePlan()).migrations).toEqual([]);
                 const [sub] = await new MongoAdministratorGrantStore(db).list();
                 let fingerprint: string | undefined;
                 const fingerprints = new Set<string>();

@@ -1,3 +1,4 @@
+import { releaseMaintenancePlan } from "../../../../packages/runtimes/ulvia-provider-server/src/maintenance/release";
 import type { Db } from "mongodb";
 import type { LoadedSystemArtifacts } from "../../../../packages/runtimes/ulvia-provider-server/src/runtime/instances/system/artifacts";
 import type {
@@ -124,6 +125,8 @@ export async function ordinarySourceHostFixture(
             origin: wire.origin,
             sourceRequests,
             nativeHost: () => host!,
+            maintenancePlan: () =>
+                releaseMaintenancePlan(f.client, options.artifacts, bootstrap, options.endpoint, f.env.CMS_FILES_DIR),
             reopen,
             close: async () => {
                 await server?.stop();

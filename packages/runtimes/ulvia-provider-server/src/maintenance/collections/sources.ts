@@ -5,12 +5,15 @@ import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { convertedRepositorySourceSnapshots } from "@bernouy/repository/repository/sources";
 import { MongoProviderInstanceRegistry } from "../../runtime/instances/MongoProviderInstanceRegistry";
 import { instanceDatabaseName } from "../../runtime/stores/storageRoots";
-import { migrationStores, sourceExecutionStores } from "../forms/stores";
+import { migrationStores, sourceExecutionStores, nativeMaintenanceReaders } from "../forms/stores";
 
 /** Only explicitly selected Registry instances own Repository source archives. */
 async function* conversions(mongo: MongoClient, filesDirectory: string) {
     for await (const instance of new MongoProviderInstanceRegistry(mongo.db()).scan()) {
         const db = mongo.db(instanceDatabaseName(instance.storageKey));
+        if (instance.systemPlan?.format === "ulvia-source/v1" && (await nativeMaintenanceReaders(db, instance.id))) {
+            continue;
+        }
         const stores =
             instance.systemPlan?.format === "ulvia-source/v1" ? sourceExecutionStores(db) : migrationStores(db);
         const selected = await stores.selections.get("default");

@@ -14,7 +14,7 @@ import { instanceDatabaseName } from "../../runtime/stores/storageRoots";
 import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { compareContractReleases } from "@bernouy/ulvia-sources/language/compatibility";
 import type { LoadedSystemArtifacts } from "../../runtime/instances/system/artifacts";
-import { migrationStores, sourceExecutionStores } from "./stores";
+import { migrationStores, reviewSourceMaintenance } from "./stores";
 import { previewSelection } from "./preview";
 import { inspectConsumers } from "./usage";
 export async function* formsMigrationInstances(
@@ -48,7 +48,7 @@ export async function* formsMigrationInstances(
             throw new Error(`FORMS_MIGRATION_SITE_TRANSITION:${instance.id}`);
         }
         if (instance.systemPlan?.format === "ulvia-source/v1") {
-            await readInstalledExecution(instance, sourceExecutionStores(db), current, endpoint);
+            await reviewSourceMaintenance(db, instance, current, endpoint);
             continue;
         }
         const execution = await readInstalledExecution(instance, stores, sourceSupport, endpoint);

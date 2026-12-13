@@ -13,7 +13,7 @@ import { ProviderExecutionSupport } from "../../runtime/instances/system/executi
 import { systemUpgradePlan } from "../../runtime/instances/system/execution/upgradePlan";
 import { MongoProviderInstanceRegistry } from "../../runtime/instances/MongoProviderInstanceRegistry";
 import { instanceDatabaseName } from "../../runtime/stores/storageRoots";
-import { migrationStores, sourceExecutionStores } from "../forms/stores";
+import { migrationStores, reviewSourceMaintenance } from "../forms/stores";
 import { previewSelection } from "../forms/preview";
 import { migrationMetadataSupport, requiresSystemMigration, assertSystemMigrationSemantics } from "./policy";
 import { inspectSystemConsumers } from "./consumers";
@@ -64,7 +64,7 @@ export async function* systemMigrationInstances(
         }
         const stores = migrationStores(db);
         if (instance.systemPlan?.format === "ulvia-source/v1") {
-            await readInstalledExecution(instance, sourceExecutionStores(db), current, endpoint);
+            await reviewSourceMaintenance(db, instance, current, endpoint);
             continue;
         }
         const execution = await readInstalledExecution(instance, stores, metadata, endpoint);
