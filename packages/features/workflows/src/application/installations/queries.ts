@@ -11,7 +11,7 @@ export const get = define({
     input: z.strictObject({ installationId: id }),
     output: installation.extend({ manifestJson: json, parametersJson: json }),
     execute: async ({ services, context, input }) => {
-        await services.authority.administrator(context);
+        await services.authority.administrator(context, input);
         return new WorkflowInstallations(services).detail(input.installationId);
     },
 });
@@ -22,7 +22,7 @@ export const list = define({
     input: pageSchema,
     output: z.strictObject({ items: z.array(installation).max(100).readonly(), nextCursor: id.optional() }),
     execute: async ({ services, context, input }) => {
-        await services.authority.administrator(context);
+        await services.authority.administrator(context, input);
         return services.installationStore.list(input.cursor, input.limit);
     },
 });
@@ -33,7 +33,7 @@ export const validate = define({
     input: revisionInput,
     output: z.strictObject({ valid: z.boolean(), issues: z.array(issue).max(1).readonly() }),
     execute: async ({ services, context, input }) => {
-        await services.authority.administrator(context);
+        await services.authority.administrator(context, input);
         const result = await new WorkflowInstallations(services).validate(input.installationId, input.expectedRevision);
         return { valid: result.valid, issues: result.issues };
     },

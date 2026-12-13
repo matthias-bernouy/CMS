@@ -16,7 +16,7 @@ export const install = define({
                 input.installationId,
                 input.reference,
                 input.parametersJson,
-                await services.authority.administrator(context),
+                await services.authority.administrator(context, input),
             ),
         ),
 });
@@ -32,7 +32,7 @@ export const configure = define({
                 input.installationId,
                 input.expectedRevision,
                 input.parametersJson,
-                await services.authority.administrator(context),
+                await services.authority.administrator(context, input),
             ),
         ),
 });
@@ -48,7 +48,7 @@ export const upgrade = define({
                 input.installationId,
                 input.expectedRevision,
                 input.parametersJson,
-                await services.authority.administrator(context),
+                await services.authority.administrator(context, input),
                 input.reference,
             ),
         ),

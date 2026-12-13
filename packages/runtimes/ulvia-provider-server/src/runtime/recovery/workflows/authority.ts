@@ -5,7 +5,7 @@ export function workflowAuthority(
     gateway: Awaited<ReturnType<typeof createProviderGateway>>,
     instanceId: string,
     providerId: string,
-): WorkflowAuthority {
+) {
     const assertAdministrator = async (subjectId: string) => {
         try {
             const result = await gateway.invoker.invoke({
@@ -94,5 +94,5 @@ export function workflowAuthority(
                 throw new WorkflowError("FORBIDDEN");
             }
         },
-    };
+    } satisfies WorkflowAuthority;
 }

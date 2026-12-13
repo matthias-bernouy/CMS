@@ -11,7 +11,7 @@ export const publish = define({
     input: revisionInput,
     output: z.strictObject({ workflowId: id, revision, digest: id }),
     execute: async ({ services, context, input }) => {
-        await services.authority.administrator(context);
+        await services.authority.administrator(context, input);
         return new WorkflowInstallations(services).publish(input.installationId, input.expectedRevision);
     },
 });
@@ -25,6 +25,6 @@ export const remove = define({
         new WorkflowInstallations(services).remove(
             input.installationId,
             input.expectedRevision,
-            await services.authority.administrator(context),
+            await services.authority.administrator(context, input),
         ),
 });

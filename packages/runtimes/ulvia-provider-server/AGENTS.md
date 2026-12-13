@@ -2,6 +2,18 @@
 
 Production runtime for the official Ulvia Provider.
 
+- Native Workflows resolves declarations, capabilities, schemas and execution
+  through native Source routes. Events metadata/subscriptions use its code-bound
+  machine dependencies. Keep administrator execution distinct from machine
+  dependencies; recheck current Access membership before recovery and steps.
+  Management and Events delivery require exact private Core acceptance independently
+  of Source-owned forward keys. This process-local witness is not a remote protocol
+  or mTLS replacement. Native receiver/operation coordinates come from Source
+  intent, never a predecessor connection or inferred queue identity. Declaration
+  caches retain only bounded immutable metadata; every read still fences current
+  selection/installation/report state. Keep predecessor plans/runs behind their
+  explicit reviewed transition before release acceptance.
+
 - Native Events uses selected Source declarations, exact origin ownership and the
   native Gateway for schema resolution and delivery. A shared opaque installation
   ID never grants another Source's namespace or parent delivery. Background Access

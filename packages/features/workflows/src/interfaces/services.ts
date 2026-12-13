@@ -7,7 +7,7 @@ import type { WorkflowStore, WorkflowValues } from "./store";
 import type { WorkflowContracts, WorkflowCapability } from "./definition";
 export interface WorkflowAuthority {
     callAncestry(context: ProviderCapabilityInvocationContext): Promise<readonly string[]>;
-    administrator(context: ProviderCapabilityInvocationContext): Promise<string>;
+    administrator(context: ProviderCapabilityInvocationContext, input: unknown): Promise<string>;
     assertAdministrator(administratorId: string): Promise<void>;
     assertEventDelivery(
         context: ProviderCapabilityInvocationContext,

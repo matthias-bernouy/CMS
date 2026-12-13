@@ -11,7 +11,7 @@ export const start = define({
     input: z.strictObject({ runId: id, workflowId: id, publishedRevision: revision, inputJson: json }),
     output: runSummary,
     execute: async ({ services, context, input }) => {
-        const administrator = await services.authority.administrator(context);
+        const administrator = await services.authority.administrator(context, input);
         return runDto(
             await new WorkflowRuns(services).start(
                 input.runId,
@@ -31,7 +31,7 @@ export const get = define({
     input: z.strictObject({ runId: id, includeResult: z.boolean() }),
     output: runOutput,
     execute: async ({ services, context, input }) => {
-        await services.authority.administrator(context);
+        await services.authority.administrator(context, input);
         const run = await new WorkflowRuns(services).get(input.runId);
         return {
             ...runDto(run),
@@ -55,7 +55,7 @@ export const list = define({
     input: pageSchema,
     output: z.strictObject({ items: z.array(runSummary).max(100).readonly(), nextCursor: id.optional() }),
     execute: async ({ services, context, input }) => {
-        await services.authority.administrator(context);
+        await services.authority.administrator(context, input);
         const page = await services.store.runs(input.cursor, input.limit);
         return { ...page, items: page.items.map(runDto) };
     },
@@ -67,7 +67,7 @@ export const cancel = define({
     input: z.strictObject({ runId: id, expectedRevision: revision }),
     output: z.strictObject({ cancelled: z.boolean() }),
     execute: async ({ services, context, input }) => {
-        await services.authority.administrator(context);
+        await services.authority.administrator(context, input);
         await new WorkflowRuns(services).cancel(input.runId, input.expectedRevision);
         return { cancelled: true };
     },
@@ -84,7 +84,7 @@ export const resume = define({
     }),
     output: runSummary,
     execute: async ({ services, context, input }) => {
-        const administrator = await services.authority.administrator(context);
+        const administrator = await services.authority.administrator(context, input);
         return runDto(
             await new WorkflowRuns(services).resume(
                 input.runId,

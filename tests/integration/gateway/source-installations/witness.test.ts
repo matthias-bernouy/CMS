@@ -9,16 +9,22 @@ test("same-Core acceptance binds actual dispatch, exact actor/target and input, 
             expect(() => f.accepted.assert(f.claims, {})).toThrow("not accepted");
             await dispatch.authorizeDispatch();
             dispatch.onDispatch();
-            f.accepted.assert(f.claims, {});
-            expect(() => f.accepted.assert(f.claims, { changed: true })).toThrow("not accepted");
             for (const claims of [
                 { ...f.claims, instanceId: "foreign" },
                 { ...f.claims, siteId: "foreign" },
                 { ...f.claims, authorityDigest: `sha256:${"f".repeat(64)}` as const },
                 { ...f.claims, actor: { kind: "administrator" as const, subjectId: "another" } },
+                { ...f.claims, eventCausation: ["a".repeat(64)] },
+                { ...f.claims, connectionId: "injected-connection" },
+                { ...f.claims, trace: { traceId: "altered-trace", spanId: "altered-span" } },
+                { ...f.claims, rootRequestId: crypto.randomUUID() },
+                { ...f.claims, delegation: { ticket: "a".repeat(43), expiresAt: f.claims.expiresAt * 1000 } },
             ]) {
                 expect(() => f.accepted.assert(claims, {})).toThrow("not accepted");
             }
+            f.accepted.assert(f.claims, {});
+            expect(() => f.accepted.assert(f.claims, { changed: true })).toThrow("not accepted");
+            expect(() => f.accepted.assert(structuredClone(f.claims), {})).toThrow("not accepted");
             return { output: true };
         },
     });
@@ -61,4 +67,26 @@ test("accepted administrator requests have a bounded shared pending budget and r
     const next = transport.sendForGateway(f.dispatch);
     release.at(-1)!();
     expect(await next).toEqual({ output: true });
+});
+
+test("completion of an expired invocation cannot remove a newer witness under the same request ID", async () => {
+    const f = await witnessFixture();
+    const release: (() => void)[] = [];
+    const transport = f.accepted.wrap({
+        sendForGateway: async (dispatch) => {
+            dispatch.onDispatch();
+            await new Promise<void>((resolve) => release.push(resolve));
+            return { output: true };
+        },
+    });
+    const old = transport.sendForGateway(f.dispatch);
+    f.advance();
+    const current = transport.sendForGateway({ ...f.dispatch });
+    release[0]!();
+    await old;
+    const claims = { ...f.claims, issuedAt: f.claims.issuedAt + 31, expiresAt: f.claims.expiresAt + 31 };
+    f.accepted.assert(claims, {});
+    release[1]!();
+    await current;
+    expect(() => f.accepted.assert(claims, {})).toThrow("not accepted");
 });

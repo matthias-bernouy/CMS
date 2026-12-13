@@ -1,3 +1,4 @@
+import { eventFingerprint } from "@bernouy/cms-gateway/events";
 import { expect, test } from "bun:test";
 import { WorkflowRunner, receiveWorkflowMessage } from "@bernouy/workflows";
 import { domainFixture, document, message, context } from "./support/domain";
@@ -66,4 +67,81 @@ test("a late delivery from an obsolete trigger generation cannot suspend its rep
     expect(f.store.runRecords.size).toBe(0);
     expect(f.store.inbox.has("delivery")).toBe(true);
     expect(f.disabled).toHaveLength(1);
+});
+
+test("native event receivers use their authenticated Source installation without an aggregate connection", async () => {
+    const f = domainFixture();
+    await f.definitions.create("workflow", JSON.stringify(document), "{}");
+    await f.definitions.publish("workflow", 1);
+    await f.triggers.create("trigger", "workflow", 1, "admin");
+    const source = { sourceId: "ulvia/cms.workflows", version: "1.0.0", digest: `sha256:${"a".repeat(64)}` as const };
+    const native = {
+        ...context,
+        connectionId: undefined,
+        sourceInvocation: {
+            protocol: "ulvia-source-invocation/v1" as const,
+            instanceId: "cms-a",
+            siteId: context.siteId,
+            requestId: "native-delivery",
+            installationId: "native-workflows",
+            runtimeInstanceId: "source-runtime",
+            accountId: "cms-a",
+            authorityDigest: `sha256:${"b".repeat(64)}` as const,
+            source,
+            requested: source,
+            capabilityId: "events.receive",
+            binding: { id: "http", transport: "http" as const },
+            actor: { kind: "system" as const, serviceId: "cms-events-delivery" },
+            issuedAt: 1,
+            expiresAt: 31,
+        },
+    };
+    await receiveWorkflowMessage(f.services, message(), native);
+    const [run] = (await f.store.runs(undefined, 10)).items;
+    expect(run?.causation).toHaveLength(2);
+    expect(run?.causation?.[0]).toBe(
+        eventFingerprint({
+            owner: {
+                siteId: context.siteId,
+                installationId: "native-workflows",
+                consumerContractId: "ulvia/cms.workflows",
+            },
+            id: "trigger",
+        }),
+    );
+    const other = domainFixture();
+    for (const patch of [{ siteId: "foreign" }, { requested: { ...source, sourceId: "foreign/source" } }]) {
+        await expect(
+            receiveWorkflowMessage(other.services, message(), {
+                ...native,
+                sourceInvocation: { ...native.sourceInvocation, ...patch },
+            }),
+        ).rejects.toHaveProperty("code", "FORBIDDEN");
+    }
+    expect(other.store.inbox.size).toBe(0);
+    expect(other.store.runRecords.size).toBe(0);
+});
+
+test("an unchanged event declaration survives producer release updates while changed digests still refuse", async () => {
+    const f = domainFixture();
+    await f.definitions.create("workflow", JSON.stringify(document), "{}");
+    await f.definitions.publish("workflow", 1);
+    await f.triggers.create("trigger", "workflow", 1, "admin");
+    Object.assign(f.source, {
+        version: "1.1.0",
+        declaringContract: { ...f.source.declaringContract, version: "1.1.0", digest: `sha256:${"e".repeat(64)}` },
+    });
+    const event = { ...message(), source: { ...message().source, version: "1.1.0" } };
+    expect(await receiveWorkflowMessage(f.services, event, context)).toMatchObject({ accepted: true });
+    expect(f.store.runRecords.size).toBe(1);
+    const before = f.store.inbox.size;
+    await expect(
+        receiveWorkflowMessage(
+            f.services,
+            { ...event, deliveryId: "changed-digest", source: { ...event.source, digest: `sha256:${"f".repeat(64)}` } },
+            context,
+        ),
+    ).rejects.toHaveProperty("code", "INVALID_INPUT");
+    expect(f.store.inbox.size).toBe(before);
+    expect(f.store.runRecords.size).toBe(1);
 });

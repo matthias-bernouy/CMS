@@ -1,14 +1,15 @@
+import { localSourceMachine } from "../../gateway/native/sources/caller/local";
+import { composeNativeWorkflows } from "../../recovery/workflows/native/composition";
+import type { WorkflowServices } from "@bernouy/workflows";
 import { nativeSourceAdministration } from "../../gateway/native/sources/catalogue/administration";
 import { composeNativeEvents } from "../../recovery/events/native/composition";
 import { composeNativeAccountEvents } from "../../recovery/accounts/native";
-import type { SourceMachineCallerOptions } from "../../gateway/native/sources/caller/interfaces";
 import { createNativeContentDelivery } from "../../content/native/delivery";
 import { configureNativeMaintenancePages } from "../../content/native/maintenance";
 import { nativeContentRepository } from "../../content/native/repository";
 import { nativeSourceCapabilities } from "../../gateway/native/sources/catalogue";
 import { composeNativeAccountTemplates } from "../../authentication/templates/native/compose";
 import { parseSourceReference } from "@bernouy/ulvia-sources/runtime";
-import { officialSourceIdentity } from "../system/execution/sources/identity";
 import type { NativeSourceGatewayOptions } from "../../gateway/native/sources/interfaces";
 import type { SourceInstanceState } from "../../authentication/sources/registry";
 import {
@@ -520,25 +521,16 @@ export class ProviderInstanceHost {
             if (nativeSelected && !accessCode) {
                 throw new Error("Native Access code is unavailable");
             }
-            const accessMachine: SourceMachineCallerOptions | undefined = accessCode
-                ? {
-                      scope: sourceScope,
-                      source: accessCode,
-                      routes: sourceGateway.routes,
-                      invoker: sourceGateway.invoker,
-                      credentials: this.native.credentials,
-                      receiver: {
-                          authorityId: this.support.providerId,
-                          accountId: instance.id,
-                          endpoint: this.env.ULVIA_PROVIDER_PUBLIC_URL,
-                          runtimeInstanceId: officialSourceIdentity({
-                              ...sourceScope,
-                              sourceId: "ulvia/cms.access",
-                              installationId: "mounted",
-                          }).runtimeInstanceId,
-                      },
-                  }
-                : undefined;
+            const machine = (sourceId: string) =>
+                localSourceMachine({
+                    gateway: sourceGateway,
+                    credentials: this.native.credentials,
+                    code: nativeCode,
+                    sourceId,
+                    authorityId: this.support.providerId,
+                    endpoint: this.env.ULVIA_PROVIDER_PUBLIC_URL,
+                });
+            const accessMachine = accessCode ? machine("ulvia/cms.access") : undefined;
             if (plan.contracts.some((pin) => pin.contractId === "ulvia/cms.events")) {
                 eventRuntime = nativeSelected
                     ? await composeNativeEvents(stores, sourceGateway, this.support.providerId)
@@ -577,28 +569,38 @@ export class ProviderInstanceHost {
                     request,
                     allowInsecureHttp: repository.allowInsecureHttp,
                 });
-                workflowRuntime = await composeWorkflows({
-                    events: eventRuntime.services,
-                    stores,
-                    gateway,
-                    instanceId: instance.id,
-                    providerId: this.support.providerId,
-                    artifacts: {
-                        async read(reference) {
-                            if (reference.repositoryId !== source.id) {
-                                throw new WorkflowError("INVALID_INPUT");
-                            }
-                            const bytes = await source.read({
-                                kind: "workflow",
-                                publisherId: reference.publisherId,
-                                id: reference.workflowId,
-                                version: reference.version,
-                                digest: reference.digest,
-                            });
-                            return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-                        },
+                const artifacts: WorkflowServices["artifacts"] = {
+                    async read(reference) {
+                        if (reference.repositoryId !== source.id) {
+                            throw new WorkflowError("INVALID_INPUT");
+                        }
+                        const bytes = await source.read({
+                            kind: "workflow",
+                            publisherId: reference.publisherId,
+                            id: reference.workflowId,
+                            version: reference.version,
+                            digest: reference.digest,
+                        });
+                        return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
                     },
-                });
+                };
+                workflowRuntime = nativeSelected
+                    ? await composeNativeWorkflows({
+                          stores,
+                          gateway: sourceGateway,
+                          machine: machine("ulvia/cms.workflows"),
+                          code: nativeCode,
+                          authorityId: this.support.providerId,
+                          artifacts,
+                      })
+                    : await composeWorkflows({
+                          events: eventRuntime.services,
+                          stores,
+                          gateway,
+                          instanceId: instance.id,
+                          providerId: this.support.providerId,
+                          artifacts,
+                      });
             }
             if (plan.contracts.some((pin) => pin.contractId === "ulvia/cms.forms")) {
                 formsRuntime = await composeForms({

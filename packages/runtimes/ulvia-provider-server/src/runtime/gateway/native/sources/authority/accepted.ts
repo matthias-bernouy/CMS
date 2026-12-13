@@ -1,3 +1,4 @@
+import { acceptedSourceProvenance, acceptedSourceSignature } from "./acceptedMetadata";
 import { sourceInvocationIsCurrent } from "@bernouy/cms-gateway/source/protocol";
 import { createHash } from "node:crypto";
 import type { SourceGatewayDispatch, SourceGatewayTransport } from "@bernouy/cms-gateway/source";
@@ -5,13 +6,14 @@ import { sourceTargetPin } from "@bernouy/cms-gateway/source";
 import type { SourceInvocationClaims } from "@bernouy/cms-gateway/source/protocol";
 import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 
-/** Private same-Core acceptance witness. A Source's forward HMAC never proves Core accepted an administrator's input. */
+/** Private same-Core acceptance witness. A Source's forward HMAC never proves Core accepted privileged input. */
 export class NativeAcceptedInvocations {
     private readonly pending = new Map<
         string,
-        { bytes: number; until: number; signature: string; inputDigest: string }
+        { bytes: number; until: number; signature: string; inputDigest: string; consumer?: symbol }
     >();
     private bytes = 0;
+    private readonly consumers = new WeakMap<SourceInvocationClaims, symbol>();
     constructor(private readonly now = Date.now) {}
     private input(value: unknown) {
         return createHash("sha256")
@@ -32,8 +34,9 @@ export class NativeAcceptedInvocations {
         return {
             sendForGateway: async (dispatch) => {
                 const needed =
-                    dispatch.route.requested.sourceId === "ulvia/cms.installations" &&
-                    dispatch.capabilityId.startsWith("sources.");
+                    (dispatch.route.requested.sourceId === "ulvia/cms.installations" &&
+                        dispatch.capabilityId.startsWith("sources.")) ||
+                    dispatch.route.requested.sourceId === "ulvia/cms.workflows";
                 if (!needed) {
                     return send(dispatch);
                 }
@@ -50,7 +53,7 @@ export class NativeAcceptedInvocations {
                                 this.pending.size >= 64 ||
                                 this.bytes + entry.bytes > 256 * 1024
                             ) {
-                                throw new Error("Native administrator acceptance budget exhausted");
+                                throw new Error("Native privileged acceptance budget exhausted");
                             }
                             dispatch.onDispatch();
                             this.pending.set(dispatch.requestId, entry);
@@ -60,7 +63,7 @@ export class NativeAcceptedInvocations {
                     });
                 } finally {
                     const held = this.pending.get(dispatch.requestId);
-                    if (opened && held) {
+                    if (opened && held === entry) {
                         this.bytes -= held.bytes;
                         this.pending.delete(dispatch.requestId);
                     }
@@ -71,7 +74,7 @@ export class NativeAcceptedInvocations {
     assert(claims: SourceInvocationClaims, input: unknown): void {
         this.sweep();
         const entry = this.pending.get(claims.requestId);
-        const signature = canonicalizeIJson({
+        const signature = acceptedSourceSignature({
             instanceId: claims.instanceId,
             siteId: claims.siteId,
             authorityDigest: claims.authorityDigest,
@@ -83,14 +86,20 @@ export class NativeAcceptedInvocations {
             capabilityId: claims.capabilityId,
             actor: claims.actor,
             binding: claims.binding,
+            ...acceptedSourceProvenance(claims),
         });
         if (
             !entry ||
             !sourceInvocationIsCurrent(claims, Math.floor(this.now() / 1000)) ||
             entry.signature !== signature ||
-            entry.inputDigest !== this.input(input)
+            entry.inputDigest !== this.input(input) ||
+            (entry.consumer !== undefined && this.consumers.get(claims) !== entry.consumer)
         ) {
-            throw new Error("Native administrator invocation was not accepted by this Core");
+            throw new Error("Native privileged invocation was not accepted by this Core");
+        }
+        if (entry.consumer === undefined) {
+            entry.consumer = Symbol();
+            this.consumers.set(claims, entry.consumer);
         }
     }
     private capture(dispatch: SourceGatewayDispatch) {
@@ -102,9 +111,9 @@ export class NativeAcceptedInvocations {
             (entry) => entry.transport === "http" && (!dispatch.bindingId || entry.id === dispatch.bindingId),
         );
         if (!binding) {
-            throw new Error("Native administrator HTTP binding is unavailable");
+            throw new Error("Native privileged HTTP binding is unavailable");
         }
-        const signature = canonicalizeIJson({
+        const signature = acceptedSourceSignature({
             instanceId: dispatch.instanceId,
             siteId: dispatch.siteId,
             authorityDigest: target.authorityDigest,
@@ -116,6 +125,7 @@ export class NativeAcceptedInvocations {
             capabilityId: dispatch.capabilityId,
             actor: dispatch.actor,
             binding: { id: binding.id, transport: "http" },
+            ...acceptedSourceProvenance(dispatch),
         });
         return {
             signature,

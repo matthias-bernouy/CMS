@@ -12,7 +12,7 @@ export const create = define({
     input: z.strictObject({ triggerId: id, ...selection }),
     output: triggerOutput,
     execute: async ({ services, context, input }) => {
-        const administrator = await services.authority.administrator(context);
+        const administrator = await services.authority.administrator(context, input);
         return triggerDto(
             await new WorkflowTriggers(services).create(
                 input.triggerId,
@@ -30,7 +30,7 @@ export const update = define({
     input: z.strictObject({ triggerId: id, expectedRevision: revision, ...selection }),
     output: triggerOutput,
     execute: async ({ services, context, input }) => {
-        const administrator = await services.authority.administrator(context);
+        const administrator = await services.authority.administrator(context, input);
         return triggerDto(
             await new WorkflowTriggers(services).update(
                 input.triggerId,
@@ -49,7 +49,7 @@ export const list = define({
     input: pageSchema,
     output: z.strictObject({ items: z.array(triggerOutput).max(100).readonly(), nextCursor: id.optional() }),
     execute: async ({ services, context, input }) => {
-        await services.authority.administrator(context);
+        await services.authority.administrator(context, input);
         const page = await services.store.triggers(input.cursor, input.limit);
         return { ...page, items: page.items.map(triggerDto) };
     },
@@ -61,7 +61,7 @@ export const remove = define({
     input: z.strictObject({ triggerId: id, expectedRevision: revision }),
     output: z.strictObject({ deleted: z.boolean() }),
     execute: async ({ services, context, input }) => {
-        await services.authority.administrator(context);
+        await services.authority.administrator(context, input);
         await new WorkflowTriggers(services).remove(input.triggerId, input.expectedRevision);
         return { deleted: true };
     },
@@ -74,7 +74,7 @@ export const revalidate = define({
     input: z.strictObject({ triggerId: id, expectedRevision: revision }),
     output: triggerOutput,
     execute: async ({ services, context, input }) => {
-        await services.authority.administrator(context);
+        await services.authority.administrator(context, input);
         return triggerDto(await new WorkflowTriggers(services).revalidate(input.triggerId, input.expectedRevision));
     },
 });

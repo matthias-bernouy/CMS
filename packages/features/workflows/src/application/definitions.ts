@@ -10,7 +10,7 @@ export const create = define({
     input: z.strictObject({ workflowId: id, definitionJson: json, parametersJson: json }),
     output: draftOutput,
     execute: async ({ services, context, input }) => {
-        await services.authority.administrator(context);
+        await services.authority.administrator(context, input);
         return new WorkflowDefinitions(services).create(input.workflowId, input.definitionJson, input.parametersJson);
     },
 });
@@ -21,7 +21,7 @@ export const get = define({
     input: z.strictObject({ workflowId: id }),
     output: draftOutput,
     execute: async ({ services, context, input }) => {
-        await services.authority.administrator(context);
+        await services.authority.administrator(context, input);
         return new WorkflowDefinitions(services).get(input.workflowId);
     },
 });
@@ -32,7 +32,7 @@ export const update = define({
     input: z.strictObject({ workflowId: id, expectedRevision: revision, definitionJson: json, parametersJson: json }),
     output: draftOutput,
     execute: async ({ services, context, input }) => {
-        await services.authority.administrator(context);
+        await services.authority.administrator(context, input);
         return new WorkflowDefinitions(services).update(
             input.workflowId,
             input.expectedRevision,
@@ -48,7 +48,7 @@ export const validate = define({
     input: z.strictObject({ workflowId: id, expectedRevision: revision }),
     output: z.strictObject({ valid: z.boolean(), issues: z.array(issue).max(1).readonly() }),
     execute: async ({ services, context, input }) => {
-        await services.authority.administrator(context);
+        await services.authority.administrator(context, input);
         const result = await new WorkflowDefinitions(services).validate(input.workflowId, input.expectedRevision);
         return { valid: result.valid, issues: result.issues };
     },
@@ -60,7 +60,7 @@ export const publish = define({
     input: z.strictObject({ workflowId: id, expectedRevision: revision }),
     output: z.strictObject({ revision, digest: id }),
     execute: async ({ services, context, input }) => {
-        await services.authority.administrator(context);
+        await services.authority.administrator(context, input);
         return new WorkflowDefinitions(services).publish(input.workflowId, input.expectedRevision);
     },
 });
@@ -71,7 +71,7 @@ export const retire = define({
     input: z.strictObject({ workflowId: id, publishedRevision: revision }),
     output: z.strictObject({ retired: z.boolean() }),
     execute: async ({ services, context, input }) => {
-        await services.authority.administrator(context);
+        await services.authority.administrator(context, input);
         return new WorkflowDefinitions(services).retire(input.workflowId, input.publishedRevision);
     },
 });

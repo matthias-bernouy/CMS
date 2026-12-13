@@ -19,6 +19,14 @@ export async function receiveWorkflowMessage(
 ) {
     await services.authority.assertEventDelivery(context, input);
     const event = validateEventMessage(input);
+    const native = context.sourceInvocation;
+    const installationId = native ? native.installationId : context.connectionId;
+    if (
+        !installationId ||
+        (native && (native.siteId !== context.siteId || native.requested.sourceId !== event.consumerContractId))
+    ) {
+        throw new WorkflowError("FORBIDDEN");
+    }
     const fingerprint = createHash("sha256").update(canonicalizeIJson(event)).digest("hex");
     const receipt = { deliveryId: event.deliveryId, accepted: true as const };
     const existing = await services.store.eventReceipt(event.deliveryId);
@@ -54,14 +62,14 @@ export async function receiveWorkflowMessage(
         return receipt;
     }
     const definition = plan.eventTrigger;
+    // Declaration identity survives producer release updates and retained queued deliveries.
     if (
         !definition ||
         event.source.definitionId !== definition.id ||
         event.source.digest !== definition.digest ||
         event.source.installationId !== definition.owner.installationId ||
         event.source.contractId !== definition.owner.namespace ||
-        event.source.eventType !== definition.eventType ||
-        event.source.version !== definition.version
+        event.source.eventType !== definition.eventType
     ) {
         throw new WorkflowError("INVALID_INPUT");
     }
@@ -70,7 +78,7 @@ export async function receiveWorkflowMessage(
         eventFingerprint({
             owner: {
                 siteId: context.siteId,
-                installationId: context.connectionId,
+                installationId,
                 consumerContractId: event.consumerContractId,
             },
             id: event.subscriptionId,
