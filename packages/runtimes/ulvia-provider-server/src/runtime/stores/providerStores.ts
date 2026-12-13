@@ -54,7 +54,9 @@ import {
 } from "@bernouy/repository/providers/mongo";
 import { CatalogueSelectionDependencies } from "@bernouy/repository/providers/selections";
 import type { StoredContractSelections } from "@bernouy/ulvia-sources/execution/selections";
-import { selectedCapabilityResolver, selectedPublicSvgCapabilityValidator } from "./selections/capabilities";
+import { selectedSourceCapabilityResolver, selectedSourceSvgValidator } from "./selections/sourceCapabilities";
+import { nativeSourceReaders } from "../gateway/native/sources/stores";
+import { CatalogueSourceRouteResolver } from "@bernouy/cms-gateway/source";
 import type { Logger } from "@bernouy/logging";
 import { CmsSecrets } from "@bernouy/secrets";
 import { MongoCmsSecretMetadataStore } from "@bernouy/secrets/mongo";
@@ -138,18 +140,22 @@ export async function createProviderStores(
     await collectionStorage.init();
     const rawCollections = new CollectionStore(collectionStorage, releases);
     const upgradeCollections = rawCollections;
+    const scope = { instanceId: env.instanceId, siteId: SCOPE_ID };
+    const clock = () => new Date().toISOString();
+    const readers = nativeSourceReaders(db, scope, clock);
+    const routes = new CatalogueSourceRouteResolver({ ...readers, scope, now: clock });
     const validatedRepo = new ValidatingContentRepository(
         withInstalledCollections(innerRepo, upgradeCollections, SCOPE_ID),
         {
-            resolveCapabilities: selectedCapabilityResolver(SCOPE_ID, selections, releases),
+            resolveCapabilities: selectedSourceCapabilityResolver(scope, routes),
             requireQueryCapabilityResolution: true,
-            validateSvgCapabilities: selectedPublicSvgCapabilityValidator(SCOPE_ID, selections, releases),
+            validateSvgCapabilities: selectedSourceSvgValidator(scope, routes),
             requireSvgCapabilityResolution: true,
         },
     );
     const upgradeRepo = validatedRepo;
     const collectionUpgrades = new CollectionUpgradeService(upgradeRepo, upgradeCollections, upgradeStorage, {
-        ...createCollectionUpgradeAnalysis(SCOPE_ID, selections, releases, selectionDependencies),
+        ...createCollectionUpgradeAnalysis(readers, releases),
         ...(collectionVerifier ? { verifyEvolution: collectionVerifier.evolution } : {}),
     });
     const repo = withSiteWriteFence(upgradeRepo, upgradeStorage, SCOPE_ID, CMS_REPOSITORY_FENCED_MUTATIONS, [
@@ -162,8 +168,6 @@ export async function createProviderStores(
         upgradeRepo,
         upgradeCollections,
         upgradeStorage,
-        selections,
-        executionState,
         releases,
         collectionVerifier,
     );

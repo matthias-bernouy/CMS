@@ -15,7 +15,7 @@ export async function initializationAdministrator(
     services: InstallationServices,
     context: ProviderCapabilityInvocationContext,
 ) {
-    const gateway = services.gateway;
+    const gateway = context.sourceInvocation ? services.initializationAuthority : services.gateway;
     if (
         !context.subjectId ||
         context.systemServiceId ||

@@ -7,16 +7,14 @@ import {
     applyInitializationPages,
 } from "@bernouy/repository/collections/installations";
 import type { InitializationServiceOptions } from "@bernouy/repository/collections/installations";
-import type { ContractSelectionStore } from "@bernouy/repository/providers/selections";
-import type { ReleaseCatalogue } from "@bernouy/repository/contracts/catalogue";
-import { previewCapabilities } from "./preview/capabilities";
+import type { InitializationGateway } from "./initializationExecution";
+import { selectedSourceCapabilityResolver, selectedSourceSvgValidator } from "../selections/sourceCapabilities";
 import { previewRepository } from "./preview/repository";
 
 /** Disposable adapters reproduce the actual Content validation before any durable business write. */
 export function previewInitialization(
     repository: ContentRepository,
-    selections: ContractSelectionStore,
-    releases: ReleaseCatalogue,
+    gateway: InitializationGateway,
 ): InitializationServiceOptions["validateCandidate"] {
     return async (plan, artifacts, _execution, context) => {
         const collections = new CollectionStore(
@@ -40,7 +38,8 @@ export function previewInitialization(
         const preview = new ValidatingContentRepository(
             previewRepository(withInstalledCollections(inner, collections, "default")),
             {
-                ...previewCapabilities(selections, releases),
+                resolveCapabilities: selectedSourceCapabilityResolver(gateway.scope, gateway.routes),
+                validateSvgCapabilities: selectedSourceSvgValidator(gateway.scope, gateway.routes),
                 requireQueryCapabilityResolution: true,
                 requireSvgCapabilityResolution: true,
             },

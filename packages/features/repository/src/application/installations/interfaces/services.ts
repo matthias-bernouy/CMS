@@ -55,6 +55,10 @@ export interface CollectionSourceReader {
     ): Promise<readonly { target: { digest: string; repositoryId: string }; artifact: AdmittedCollectionRelease }[]>;
 }
 export interface InstallationServices {
+    readonly initializationAuthority?: {
+        readonly identities: Pick<InstallationGateway["identities"], "resolve">;
+        readonly administrators: NonNullable<InstallationGateway["administrators"]>;
+    };
     readonly sourceAdministration?: SourceAdministration<ProviderCapabilityInvocationContext>;
     readonly sourceCapabilities?: { describe(sourceId: string): Promise<CapabilitiesDescribeOutput> };
     readonly initialization?: InitializationService;

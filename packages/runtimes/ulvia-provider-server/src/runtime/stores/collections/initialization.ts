@@ -4,8 +4,7 @@ import type { CollectionStore } from "@bernouy/repository/collections/installati
 import type { MongoInitializationStateStore } from "@bernouy/repository/collections/mongo";
 import type { ContentRepository } from "@bernouy/content";
 import type { CollectionRepositorySource } from "@bernouy/repository/collections/sources";
-import type { ContractSelectionStore } from "@bernouy/repository/providers/selections";
-import type { ProviderExecutionStateReader } from "@bernouy/ulvia-sources/execution/selections";
+import type { InitializationGateway } from "./initializationExecution";
 import type { ReleaseCatalogue } from "@bernouy/repository/contracts/catalogue";
 import type { SiteUpgradeStorage } from "@bernouy/repository/upgrades";
 import { initializationExecution } from "./initializationExecution";
@@ -17,13 +16,14 @@ export function initializationFactory(
     repository: ContentRepository,
     collections: CollectionStore,
     upgrades: SiteUpgradeStorage,
-    selections: ContractSelectionStore,
-    executionState: ProviderExecutionStateReader,
     releases: ReleaseCatalogue,
     verifier?: CollectionVerifier,
 ) {
-    return (source: CollectionRepositorySource) =>
-        new SiteInitializationService({
+    return (source: CollectionRepositorySource, gateway: InitializationGateway) => {
+        if (gateway.scope.instanceId !== instanceId || gateway.scope.siteId !== "default") {
+            throw new Error("Initialization Source scope mismatch");
+        }
+        return new SiteInitializationService({
             instanceId,
             siteId: "default",
             state,
@@ -32,7 +32,8 @@ export function initializationFactory(
             upgrades,
             source,
             verifier,
-            execution: initializationExecution("default", selections, executionState, releases),
-            validateCandidate: previewInitialization(repository, selections, releases),
+            execution: initializationExecution(gateway, releases),
+            validateCandidate: previewInitialization(repository, gateway),
         });
+    };
 }

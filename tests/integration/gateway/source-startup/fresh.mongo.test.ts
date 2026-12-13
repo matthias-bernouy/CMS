@@ -1,3 +1,5 @@
+import { SourceApiCatalogue } from "@bernouy/repository/sources/execution";
+import { initializationExecution } from "../../../../packages/runtimes/ulvia-provider-server/src/runtime/stores/collections/initializationExecution";
 import { expect, test } from "bun:test";
 import { contentMongo } from "../../content/mongo";
 import { ordinarySourceHostFixture } from "../source-host/fixture";
@@ -15,6 +17,7 @@ integration(
             try {
                 const db = f.client.db(instanceDatabaseName(f.instance.storageKey));
                 const [sub] = await new MongoAdministratorGrantStore(db).list();
+                let fingerprint: string | undefined;
                 const fingerprints = new Set<string>();
                 for (let attempt = 0; attempt < 2; attempt++) {
                     if (attempt) {
@@ -31,6 +34,14 @@ integration(
                         expect(
                             selected?.selections.some((pin) => pin.sourceId === "ulvia/provider.connections"),
                         ).toBeFalse();
+                        const read = initializationExecution(gateway, new SourceApiCatalogue(gateway.sources));
+                        const evidence = await read();
+                        expect(evidence.selected.length).toBe(selected!.selections.length);
+                        expect(evidence.denied).toEqual([]);
+                        if (fingerprint) {
+                            expect(evidence.fingerprint).toBe(fingerprint);
+                        }
+                        fingerprint = evidence.fingerprint;
                         const current = new Set<string>();
                         for (const { installation, observation } of installed.items) {
                             expect(observation?.report.status).toBe("ready");
@@ -68,6 +79,17 @@ integration(
                                 input: {},
                             }),
                         ).toMatchObject({ kind: "success", output: { status: "pending" } });
+                        if (attempt === 1) {
+                            const pin = selected!.selections.find((entry) => entry.sourceId === "ulvia/cms.content")!;
+                            const reference = {
+                                ...gateway.scope,
+                                sourceId: pin.sourceId,
+                                installationId: pin.installationId,
+                            };
+                            const row = (await gateway.installations.get(reference))!;
+                            await gateway.installations.setStatus(reference, row.revision, "disabled");
+                            await expect(read()).rejects.toThrow();
+                        }
                         for (const name of [
                             "cms_contract_selections",
                             "cms_provider_installations",

@@ -1,60 +1,67 @@
 import { expect, test } from "bun:test";
-import { InMemoryProviderManifestCatalogue } from "@bernouy/repository/providers";
-import { InMemoryContractSelectionStore } from "@bernouy/repository/providers/selections";
-import { parseProviderInstallation } from "@bernouy/ulvia-sources/execution/installations";
-import { repositoryFixture } from "../../../../official/fixture";
+import {
+    InMemorySourceInstallationStore,
+    InMemorySourceSelectionStore,
+    CatalogueSourceSelectionDependencies,
+} from "@bernouy/repository/sources/runtime";
+import { SourceApiCatalogue } from "@bernouy/repository/sources/execution";
+import { InMemorySourceCatalogue, planSourcePublications } from "@bernouy/repository/sources";
 import { createCollectionUpgradeAnalysis } from "../../../../../../src/runtime/stores/collections/upgradeAnalysis";
+import { localCandidates } from "../../../../../../src/runtime/instances/system/execution/sources/provision";
+import { SystemBootstrap } from "../../../../../../src/runtime/instances/system/execution/SystemBootstrap";
+import { bundledBootstrapSources } from "../../../../../../src/runtime/instances/system/bootstrap";
 
-test("collection upgrades validate internal consumers against the executable Source epoch and retain grant refusals", async () => {
-    const official = await repositoryFixture();
-    const manifests = new InMemoryProviderManifestCatalogue(official.catalogue);
-    await manifests.publish(official.manifest);
-    const installation = parseProviderInstallation({
-        id: "installation:native",
-        siteId: "default",
-        providerId: official.manifest.manifest.providerId,
-        accountId: "instance:test",
-        endpoint: "http://ulvia-provider:5103",
-        status: "enabled",
-        approval: {
-            manifestVersion: official.manifest.manifest.version,
-            manifestDigest: official.manifest.digest,
-            approvedAt: "2026-12-12T10:00:00Z",
-            approvedBy: "test:operator",
-        },
-        providerTokenRef: "${PROVIDER_TOKEN}",
-        gatewayTokenRef: "${GATEWAY_TOKEN}",
-        configuration: {},
-        createdAt: "2026-12-12T10:00:00Z",
-        updatedAt: "2026-12-12T10:00:00Z",
-    });
-    const dependencies = {
-        capture: async () => ({
-            releases: official.catalogue,
-            manifests,
-            installations: [installation],
-            revision: "stable",
-        }),
-        isCurrent: async () => true,
-    };
-    const store = new InMemoryContractSelectionStore(dependencies);
-    const pins = official.manifest.manifest.implementations.map(({ contractId, version, digest }) => ({
-        siteId: "default",
-        contractId,
-        version,
-        digest,
-        installationId: installation.id,
-    }));
-    await store.replace("default", pins, 0);
-    const analysis = createCollectionUpgradeAnalysis("default", store, official.catalogue, dependencies);
-    const usage = await analysis.contributors[0]!.snapshot("default");
-    const references = usage.references.filter((reference) => reference.type === "capability");
-    expect(await analysis.validateCapabilities(references)).toEqual([]);
-    await store.replace("default", pins, 1, {
+test("collection upgrades validate native dependencies, grants and selected approval fingerprints", async () => {
+    const inventory = bundledBootstrapSources();
+    const sources = new InMemorySourceCatalogue();
+    for (const source of await planSourcePublications(sources, await inventory.providers.readSourceReleases!())) {
+        await sources.publish(source);
+    }
+    const catalogue = { get: sources.get.bind(sources), isSelectable: async () => true };
+    const scope = { instanceId: "instance:test", siteId: "default" };
+    const now = () => "2026-12-13T10:00:00Z";
+    const installations = new InMemorySourceInstallationStore(scope, catalogue, now);
+    const selections = new InMemorySourceSelectionStore(
+        scope,
+        new CatalogueSourceSelectionDependencies(catalogue, installations),
+        now,
+    );
+    const pins = [];
+    const plan = await new SystemBootstrap(inventory).control();
+    for (const candidate of localCandidates(scope, plan, "http://ulvia-provider:5103")) {
+        const report = {
+            protocol: "ulvia-source-runtime/v1",
+            source: candidate.source,
+            instanceId: candidate.runtimeInstanceId,
+            account: { id: scope.instanceId, label: "Control" },
+            build: { version: "1.0.0", digest: "sha256:" + "a".repeat(64) },
+            status: "ready",
+        };
+        await installations.approve({ candidate, report, preparedAt: now(), approvedBy: "test:operator" });
+        pins.push({ ...scope, ...candidate.source, installationId: candidate.id });
+    }
+    await selections.replace(scope, pins, 0, { default: "allow-selected", denied: [] });
+    const analysis = createCollectionUpgradeAnalysis(
+        { sources, installations, selections },
+        new SourceApiCatalogue(sources),
+    );
+    const usage = await analysis.contributors[0]!.snapshot(scope.siteId);
+    expect(usage.complete).toBeTrue();
+    const refs = usage.references.filter((ref) => ref.type === "capability");
+    expect(await analysis.validateCapabilities(refs)).toEqual([]);
+    await selections.replace(scope, pins, 1, {
         default: "allow-selected",
-        denied: [{ contractId: "ulvia/cms.installations", capabilityId: "list-provider-installations" }],
+        denied: [{ sourceId: "ulvia/cms.installations", capabilityId: "sources.installations.list" }],
     });
-    expect(await analysis.validateCapabilities(references)).toContainEqual(
+    expect(await analysis.validateCapabilities(refs)).toContainEqual(
         expect.objectContaining({ code: "invalid-capability", message: expect.stringContaining("cannot be denied") }),
     );
+    const target = pins.find((pin) => pin.sourceId === "ulvia/cms.forms")!;
+    await installations.setStatus(
+        { ...scope, sourceId: target.sourceId, installationId: target.installationId },
+        1,
+        "disabled",
+    );
+    expect((await analysis.contributors[0]!.snapshot(scope.siteId)).complete).toBeFalse();
+    expect(await analysis.validateCapabilities(refs)).toContainEqual(expect.objectContaining({ code: "incomplete" }));
 }, 30_000);

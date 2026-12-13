@@ -653,7 +653,7 @@ export class ProviderInstanceHost {
                 authoring,
                 repository: registry?.service,
                 providerConnections,
-                initialization: stores.createInitialization(collectionSource),
+                initialization: stores.createInitialization(collectionSource, sourceGateway),
                 repositorySettings: createRepositorySettings({
                     instanceId: instance.id,
                     instances: this.instances,
@@ -763,6 +763,7 @@ export class ProviderInstanceHost {
                 build: this.native.build,
                 services: {
                     ...nativeServices,
+                    initializationAuthority: nativeServices.governance,
                     sourceCapabilities: nativeSourceCapabilities(sourceScope, sourceGateway.routes),
                     sourceAdministration: nativeSourceAdministration(
                         sourceGateway,

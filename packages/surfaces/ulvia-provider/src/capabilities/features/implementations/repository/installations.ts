@@ -16,6 +16,7 @@ export const installationsImplementation = implementFeature(installationsFeature
             operations,
             sourceCapabilities,
             sourceAdministration,
+            initializationAuthority,
         } = dependencies;
         if (
             !initialization ||
@@ -45,6 +46,7 @@ export const installationsImplementation = implementFeature(installationsFeature
             operations,
             sourceCapabilities,
             sourceAdministration,
+            initializationAuthority,
         };
     },
     requires: [

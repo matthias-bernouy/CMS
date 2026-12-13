@@ -1,76 +1,92 @@
+import { createHash } from "node:crypto";
 import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import { resolveContract } from "@bernouy/ulvia-sources/language";
+import { sourceExecutionProjection } from "@bernouy/ulvia-sources/execution";
+import { assertSourceRuntimeReady } from "@bernouy/ulvia-sources/runtime";
+import type { SourceGatewayRoute } from "@bernouy/cms-gateway/source";
 import type { ReleaseCatalogue } from "@bernouy/repository/contracts/catalogue";
-import type { ContractSelectionStore } from "@bernouy/repository/providers/selections";
-import type { ProviderExecutionStateReader, ProviderExecutionState } from "@bernouy/ulvia-sources/execution/selections";
 import type { InitializationExecution } from "@bernouy/repository/collections/installations";
+import type { createNativeSourceGateway } from "../../gateway/native/sources";
 
-/** Refresh authorization evidence without treating an observation timestamp as a new approval. */
-export function initializationExecution(
-    siteId: string,
-    selections: ContractSelectionStore,
-    states: ProviderExecutionStateReader,
-    releases: ReleaseCatalogue,
-) {
+export type InitializationGateway = Pick<
+    Awaited<ReturnType<typeof createNativeSourceGateway>>,
+    "scope" | "routes" | "selections" | "installations"
+>;
+
+/** A v1 collection consumes an exact API witness. Only native approvals authorize its use. */
+export function initializationExecution(gateway: InitializationGateway, releases: ReleaseCatalogue) {
+    const { scope, routes, selections, installations } = gateway;
     return async (): Promise<InitializationExecution> => {
-        const current = await selections.get(siteId);
-        if (!current || current.plan.selections.length > 64) {
-            throw new Error("Initialization execution is unavailable");
-        }
-        const ids = [...new Set(current.plan.selections.map(({ installationId }) => installationId))];
-        const state = await states.read(siteId, ids);
-        if (!state.selections || state.selections.revision !== current.revision) {
+        const head = await selections.current(scope);
+        const state = await selections.get(scope);
+        if (
+            !state ||
+            !head ||
+            head.revision !== state.revision ||
+            !state.selections.length ||
+            state.selections.length > 64
+        ) {
             throw conflict();
         }
         const selected = [];
-        for (const pin of state.selections.plan.selections) {
-            const installation = state.installations.find(({ installation }) => installation.id === pin.installationId);
+        const resolved: SourceGatewayRoute[] = [];
+        const hash = createHash("sha256").update("ulvia-initialization-sources/v1\0").update(canonicalizeIJson(head));
+        let bytes = 0;
+        for (const pin of state.selections) {
+            const route = await routes.resolve(scope, pin.sourceId);
             if (
-                !installation ||
-                installation.installation.status !== "enabled" ||
-                !installation.observation?.report.implementations.some(
-                    (item) =>
-                        item.contractId === pin.contractId &&
-                        item.version === pin.version &&
-                        item.digest === pin.digest &&
-                        item.status === "ready",
-                )
+                !route ||
+                route.selectionState.stateDigest !== head.stateDigest ||
+                canonicalizeIJson(route.selection) !== canonicalizeIJson(pin) ||
+                !route.installation.observation
             ) {
                 throw conflict();
             }
-            const record = await releases.get(pin.contractId, pin.version);
-            if (!record || record.admission.digest !== pin.digest) {
+            bytes +=
+                Buffer.byteLength(route.source.canonicalJson) +
+                Buffer.byteLength(canonicalizeIJson(route.installation));
+            if (bytes > 32 * 1024 * 1024) {
                 throw conflict();
             }
-            selected.push(await resolveContract(releases, record.admission));
+            const { api } = await sourceExecutionProjection(route.source);
+            selected.push(await resolveContract(releases, api));
+            resolved.push(route);
+            hash.update("\0").update(
+                canonicalizeIJson({
+                    authority: route.installation.authorityDigest,
+                    report: route.installation.observation.report,
+                }),
+            );
         }
-        const fingerprint = executionFingerprint(state);
-        if (fingerprint !== executionFingerprint(await states.read(siteId, ids))) {
+        const current = await installations.authorityState(state.review.installations.map((item) => item.reference));
+        const latest = await selections.current(scope);
+        if (
+            !latest ||
+            canonicalizeIJson(latest) !== canonicalizeIJson(head) ||
+            current.length !== resolved.length ||
+            current.some(
+                (row, index) =>
+                    row.authorityDigest !== resolved[index]!.installation.authorityDigest ||
+                    row.revision !== resolved[index]!.installation.revision ||
+                    canonicalizeIJson(row.reference) !==
+                        canonicalizeIJson(state.review.installations[index]!.reference),
+            )
+        ) {
             throw conflict();
         }
-        return { selected, denied: state.selections.grants.denied, fingerprint };
+        const now = new Date().toISOString();
+        for (const { installation, source } of resolved) {
+            assertSourceRuntimeReady(installation.installation, source, installation.observation!, {
+                now,
+                maxAgeMs: 60_000,
+            });
+        }
+        return {
+            selected,
+            denied: state.grants.denied.map(({ sourceId: contractId, capabilityId }) => ({ contractId, capabilityId })),
+            fingerprint: "sha256:" + hash.digest("hex"),
+        };
     };
-}
-
-function executionFingerprint(state: ProviderExecutionState) {
-    return canonicalizeIJson({
-        selections: state.selections,
-        installations: state.installations
-            .map(({ installation, observation }) => ({
-                id: installation.id,
-                providerId: installation.providerId,
-                accountId: installation.accountId,
-                siteId: installation.siteId,
-                endpoint: installation.endpoint,
-                status: installation.status,
-                approval: installation.approval,
-                configuration: installation.configuration,
-                providerTokenRef: installation.providerTokenRef,
-                gatewayTokenRef: installation.gatewayTokenRef ?? null,
-                report: observation?.report ?? null,
-            }))
-            .sort((a, b) => (a.id < b.id ? -1 : 1)),
-    });
 }
 function conflict() {
     return Object.assign(new Error("Initialization execution changed or is unavailable"), { status: 409 });
