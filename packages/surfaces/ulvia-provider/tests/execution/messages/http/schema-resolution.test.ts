@@ -6,7 +6,7 @@ import { resolveContract } from "@bernouy/ulvia-sources/language";
 import { compileProviderRoutes } from "@bernouy/cms-gateway/provider/server";
 import { NOOP_LOGGER } from "@bernouy/logging";
 import { DefaultProviderCapabilityDispatcher } from "../../../../src/dispatch/registry";
-import { createProviderContractRelay } from "../../../../src/transport/relay";
+import { createProviderContractRelay } from "../../../../src/transport/aggregate/relay";
 
 test("the official relay forwards the durable schema store to both receiver paths", async () => {
     const wire = schemaDescriptorWire({ resourceId: "contact", version: "1", fields: [], schema: { type: "boolean" } });

@@ -1,5 +1,5 @@
 import { expect, test, spyOn } from "bun:test";
-import { routeResponse } from "../../../src/transport/routeResponse";
+import { routeResponse } from "../../../src/transport/aggregate/routeResponse";
 
 test("route compression preserves complete JSON and no-store semantics, honors negotiation and shrinks the payload", async () => {
     const body = {
@@ -30,8 +30,8 @@ test("a route-compression rejection is caught and journaled by the capability re
     const { admitContractRelease } = await import("@bernouy/ulvia-sources/language");
     const { NOOP_LOGGER } = await import("@bernouy/logging");
     const { contractRelease, resolveFixtureContract } = await import("../../ulviaProviderFixture");
-    const { createProviderContractRelay } = await import("../../../src/transport/relay");
-    const { compileProviderRoutes } = await import("../../../src/transport/routes");
+    const { createProviderContractRelay } = await import("../../../src/transport/aggregate/relay");
+    const { compileProviderRoutes } = await import("../../../src/transport/aggregate/routes");
     const source = (await contractRelease()).release;
     const capability = source.capabilities[0]!;
     const admission = await admitContractRelease({

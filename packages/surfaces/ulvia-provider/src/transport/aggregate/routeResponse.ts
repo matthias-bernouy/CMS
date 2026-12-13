@@ -1,6 +1,6 @@
 import { gzipSync } from "node:zlib";
 
-/** Compress the authenticated route representation; never cache a mutable authority snapshot. */
+/** Compress the aggregate host's authenticated route representation without caching mutable authority. */
 export async function routeResponse(request: Request, response: Response): Promise<Response> {
     if (
         !request.headers

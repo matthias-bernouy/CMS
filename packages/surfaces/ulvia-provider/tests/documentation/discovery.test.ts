@@ -6,7 +6,7 @@ import { compileProviderRoutes } from "@bernouy/cms-gateway/provider/server";
 import { RepositoryDiscovery } from "@bernouy/repository/repository/search";
 import { NOOP_LOGGER } from "@bernouy/logging";
 import { DefaultProviderCapabilityDispatcher } from "@bernouy/ulvia-provider";
-import { createProviderContractRelay } from "../../src/transport/relay";
+import { createProviderContractRelay } from "../../src/transport/aggregate/relay";
 import { officialContract, resolvedContract, invokeHttp } from "../execution/messages/fixtures";
 
 test("HTTP discovers repository capabilities and reads a verified uninstalled Source", async () => {

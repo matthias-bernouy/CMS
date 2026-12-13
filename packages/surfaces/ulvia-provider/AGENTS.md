@@ -56,9 +56,24 @@ behavior.
   Mount only one exact supported Source pin and only its injected service factories.
   Capture host authority/options and adapter methods before asynchronous loading.
   Preserve the cluster-log CMS exclusion and official error presentation. This
-  facade owns no database, environment, listeners, runtime report or pairing.
+  inventory/mount functions choose no database, environment, listeners, report
+  data or pairing.
   The normal aggregate host temporarily projects only after validating the complete
   native inventory; that adapter does not constitute a cluster cutover.
+- `./sources` also exposes `createSourceHostResource` and `createSourceHostHandler`.
+  Prepare an already mounted native SDK runtime with one explicit receiver scope
+  and a trusted report port. Capture these ports once, without catalogue IO,
+  admission hashes, authored compilation or service construction. Accept only
+  prepared resources returned by the host's authenticated lease callbacks.
+  Serve `SOURCE_RUNTIME_REPORT_PATH` from Sources/runtime with GET/HEAD and no
+  query selectors. Validate the code-owned Source pin, runtime/account and build
+  policy; reports never grant approval or attest executable code. Bind invocation
+  and report authentication separately. The SDK independently verifies native
+  claims and current authority; request headers never choose trusted CMS identity.
+  Preserve response leases through EOF/error and release them once on cancellation,
+  abort or failure, including late authentication/response completion. This surface
+  starts no listener and implements no pairing or private domain RPC. Aggregate
+  predecessor transport is isolated under `transport/aggregate/` during cutover.
 - `registerOfficialFeatures` receives exact approved implementation pins from the
   runtime installation plan. Reject every unknown or reserved-template claim, and any
   selected SDK family with an unsupported version/digest or missing service. Do not

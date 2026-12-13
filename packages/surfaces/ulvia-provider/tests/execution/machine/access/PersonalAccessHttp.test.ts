@@ -6,7 +6,7 @@ import { NOOP_LOGGER } from "@bernouy/logging";
 import type { UlviaProviderGateway } from "@bernouy/ulvia-provider";
 import { accessServices } from "./services";
 import { accessTransport } from "./transport";
-import { createProviderContractRelay } from "../../../../src/transport/relay";
+import { createProviderContractRelay } from "../../../../src/transport/aggregate/relay";
 import { resolvedContract } from "../../messages/fixtures";
 
 test("the admitted Access HTTP bindings expose self-service PATs without administrator access", async () => {

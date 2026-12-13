@@ -11,7 +11,7 @@ import { NOOP_LOGGER } from "@bernouy/logging";
 import { DefaultProviderCapabilityDispatcher, ProviderCapabilityResponse } from "@bernouy/ulvia-provider";
 import type { ProviderCapabilityInvocationContext } from "@bernouy/ulvia-provider";
 import { loadOfficialFeatures, registerOfficialFeatures } from "@bernouy/ulvia-provider/capabilities";
-import { createProviderContractRelay } from "../../../../src/transport/relay";
+import { createProviderContractRelay } from "../../../../src/transport/aggregate/relay";
 const providerId = "ulvia/primary-provider";
 export async function accessTransport(services: AccessServices) {
     const build = await loadOfficialFeatures();

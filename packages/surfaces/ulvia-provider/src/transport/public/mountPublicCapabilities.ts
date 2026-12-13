@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
 import type { Runner } from "@bernouy/http-runner";
 import type { Logger } from "@bernouy/logging";
-import type { UlviaProviderInstanceRuntime } from "../UlviaProvider";
-import { compileProviderRoutes } from "../routes";
-import { createProviderContractRelay } from "../relay";
+import type { UlviaProviderInstanceRuntime } from "../aggregate/UlviaProvider";
+import { compileProviderRoutes } from "../aggregate/routes";
+import { createProviderContractRelay } from "../aggregate/relay";
 
 /** Public infrastructure reads use the admitted binding with server-owned anonymous scope. */
 export function mountPublicCapabilities(runner: Runner, runtime: UlviaProviderInstanceRuntime, logger: Logger): void {

@@ -1,6 +1,6 @@
 import { compileProviderRoutes as compileGenericRoutes } from "@bernouy/cms-gateway/provider/server";
 import type { ResolvedContract } from "@bernouy/ulvia-sources/language";
-/** The official surface deliberately mounts its own contracts; independent providers use the generic SDK. */
+/** The aggregate surface deliberately mounts official contracts; native Sources use their exact SDK runtime. */
 export function compileProviderRoutes(releases: readonly ResolvedContract[]) {
     if (
         !releases.length ||

@@ -19,10 +19,8 @@ export function retainResponseResource(response: Response, release: () => void, 
         if (!finished) {
             const reason = signal?.reason ?? new DOMException("Request aborted", "AbortError");
             controller.error(reason);
-            void reader
-                .cancel(reason)
-                .catch(() => undefined)
-                .finally(finish);
+            void reader.cancel(reason).catch(() => undefined);
+            finish();
         }
     };
     const body = new ReadableStream<Uint8Array>({
@@ -53,12 +51,9 @@ export function retainResponseResource(response: Response, release: () => void, 
                 }
             }
         },
-        async cancel(reason) {
-            try {
-                await reader.cancel(reason);
-            } finally {
-                finish();
-            }
+        cancel(reason) {
+            void reader.cancel(reason).catch(() => undefined);
+            finish();
         },
     });
     return new Response(body, { status: response.status, statusText: response.statusText, headers: response.headers });

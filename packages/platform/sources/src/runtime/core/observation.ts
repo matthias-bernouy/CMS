@@ -6,6 +6,8 @@ import { parseSemVer } from "ulvia-sources/language/core/parsing/identifiers";
 import { deepFreeze } from "ulvia-sources/language/exports/protocol";
 import { parseVersionRange, satisfiesVersionRange } from "ulvia-sources/language/exports/compatibility";
 
+export const SOURCE_RUNTIME_REPORT_PATH = "/.ulvia/source/runtime/v1/report";
+
 export function parseSourceRuntimeReport(value: unknown): SourceRuntimeReport {
     const input = record(snapshot(value), ["protocol", "source", "instanceId", "account", "build", "status"]);
     if (input.protocol !== "ulvia-source-runtime/v1") {

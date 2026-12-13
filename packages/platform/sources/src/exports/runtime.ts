@@ -20,6 +20,7 @@ export {
     parseSourceRuntimeReport,
     validateSourceRuntimeReport,
     assertSourceRuntimeReady,
+    SOURCE_RUNTIME_REPORT_PATH,
 } from "ulvia-sources/runtime/core/observation";
 export type {
     SourceCapabilityGrants,

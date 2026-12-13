@@ -53,3 +53,6 @@ internal error fields in the response body.
   Provider and Edge; do not release their runtime leases immediately on returning
   a streamed Response. Bounded request body readers live beside it under
   `core/request/body/`; the architecture checker names that exact implementation.
+  Cancellation/abort must release the borrowed resource and reader lock promptly,
+  even if an upstream cancellation hook stalls or rejects. Start upstream cleanup
+  without awaiting that untrusted hook; finish the local lease exactly once.

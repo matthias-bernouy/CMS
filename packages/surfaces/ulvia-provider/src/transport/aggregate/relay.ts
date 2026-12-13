@@ -1,7 +1,7 @@
 import { createProviderContractRelay as createGenericRelay } from "@bernouy/cms-gateway/provider/server";
 import { routeResponse } from "./routeResponse";
 import { NOOP_LOGGER } from "@bernouy/logging";
-import { localizeFailureResponse } from "../dispatch/errors/response";
+import { localizeFailureResponse } from "../../dispatch/errors/response";
 export function createProviderContractRelay(...args: Parameters<typeof createGenericRelay>) {
     const [
         routes,

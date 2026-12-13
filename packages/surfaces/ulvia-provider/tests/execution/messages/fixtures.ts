@@ -62,4 +62,4 @@ import { NOOP_LOGGER } from "@bernouy/logging";
 import type { Logger } from "@bernouy/logging";
 import { compileProviderRoutes } from "@bernouy/cms-gateway/provider/server";
 import type { DefaultProviderCapabilityDispatcher } from "@bernouy/ulvia-provider";
-import { createProviderContractRelay } from "../../../src/transport/relay";
+import { createProviderContractRelay } from "../../../src/transport/aggregate/relay";

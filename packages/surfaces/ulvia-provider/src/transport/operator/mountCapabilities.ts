@@ -8,9 +8,9 @@ import {
     CLUSTER_LOGS_INSTANCE_ID,
     CLUSTER_OPERATOR_SERVICE,
 } from "@bernouy/observability/cluster/feature";
-import type { UlviaProviderInstanceRuntime, UlviaProviderInstanceLease } from "../UlviaProvider";
-import { compileProviderRoutes } from "../routes";
-import { createProviderContractRelay } from "../relay";
+import type { UlviaProviderInstanceRuntime, UlviaProviderInstanceLease } from "../aggregate/UlviaProvider";
+import { compileProviderRoutes } from "../aggregate/routes";
+import { createProviderContractRelay } from "../aggregate/relay";
 import { operatorAuthorized, operatorTokenMatches } from "./authentication";
 
 /** Operator authentication constructs the complete scope; tenant credentials and headers grant nothing. */

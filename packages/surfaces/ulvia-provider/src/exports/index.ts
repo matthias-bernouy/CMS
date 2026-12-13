@@ -8,7 +8,7 @@ export {
     type UlviaProviderInstanceLease,
     type UlviaProviderInstanceRuntime,
     type UlviaProviderOptions,
-} from "../transport/UlviaProvider";
+} from "../transport/aggregate/UlviaProvider";
 export { registerOfficialProviderCapabilities } from "../capabilities/index";
 export { CollectionSources, CollectionSourceCaches } from "../capabilities/installations/sources/index";
 export type {

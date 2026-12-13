@@ -6,7 +6,7 @@ import type { ProviderInvocationClaims } from "@bernouy/cms-gateway/protocol";
 import { encodeRequestContext, REQUEST_CONTEXT_HEADER } from "@bernouy/cms-gateway/protocol";
 import { DefaultProviderCapabilityDispatcher, ProviderCapabilityDispatchError } from "@bernouy/ulvia-provider";
 import { mountContentForTest } from "../../../capabilities/content/mount";
-import { createProviderContractRelay } from "../../../../src/transport/relay";
+import { createProviderContractRelay } from "../../../../src/transport/aggregate/relay";
 import { resolvedContract } from "../fixtures";
 
 function claims(

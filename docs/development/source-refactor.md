@@ -128,6 +128,45 @@ candidate. Earlier integration evidence does not validate this new implementatio
   the warning threshold. Native Mongo schema persistence is not yet composed by
   the aggregate production host; independent Source runtime cutover remains open.
 
+## Native Source host transport — 13 December 2026
+
+- The `./sources` surface exports `createSourceHostResource` and
+  `createSourceHostHandler`. Prepare an already mounted native SDK runtime with
+  captured receiver scope/report ports. Resource creation performs zero catalogue
+  IO, admission hashes or service projection. Handler authentication ports are
+  captured once; only prepared native resources can be returned through scoped
+  host leases. The SDK still independently verifies signatures and current grants.
+- `SOURCE_RUNTIME_REPORT_PATH` is `/.ulvia/source/runtime/v1/report`, with GET/HEAD,
+  no query selectors, no-store responses and separate explicit host authentication.
+  Reports must match the code-owned Source pin, runtime/account and build policy.
+  Build metadata is an untrusted observation, never approval or code attestation.
+  The existing binding grammar already forbids `.ulvia` path segments, including
+  inherited APIs; no duplicate binding validator or metadata reload was added.
+- Actual loopback HTTP serves native signed Content writes. Foreign signed tenant
+  requests refuse before opening a runtime or reading installation authority;
+  invalid business input retains its declared refusal. Report mismatches and
+  unexpected private fields return private failures without exposing payloads.
+  Callback/scope mutation, forged aggregate resources, HEAD and late abort cleanup
+  are covered. No listener, database, environment or pairing workflow is selected.
+- Foundation response retention previously awaited untrusted cancellation hooks,
+  which could strand borrowed runtime leases. Cancellation/abort now initiate
+  upstream cleanup and immediately release the local reader/resource exactly once.
+  EOF/error behavior remains covered. Native host late responses are cancelled
+  without awaiting their hooks. Shared Edge, aggregate host, hosted transport and
+  Repository-fetch callers were reviewed and tested; no extra per-request network
+  or storage operation is introduced.
+- Affected Foundation/surface/hosting acceptance: 442 passed, 17 opt-in browser or
+  Mongo journeys skipped, zero failed, 17,361 assertions across 169 files.
+  Repository correlation/lifetime controls additionally passed three tests and
+  14 assertions. Six focused stalled-cancellation/late-abort tests passed with
+  32 assertions. All ten static checks passed. The existing aggregate transport
+  moved under `transport/aggregate/` to keep that responsibility separate and
+  directory fanout below the blocking limit; its cohesive 163-line host is retained.
+- Normal production composition still mounts the aggregate host. Native scoped
+  credential discovery, report probing, pairing, normal installation API/runtime
+  cutover, independent processes/images and mTLS remain unfinished. These tests
+  do not constitute the final candidate's native cluster upgrade proof.
+
 ## Initial evidence
 
 - `bun install --frozen-lockfile`: passed without dependency changes.

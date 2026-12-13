@@ -7,7 +7,7 @@ import { CapabilityClientCatalogue } from "@bernouy/cms-gateway/client";
 import { compileProviderRoutes } from "@bernouy/cms-gateway/provider/server";
 import { NOOP_LOGGER } from "@bernouy/logging";
 import { DefaultProviderCapabilityDispatcher } from "@bernouy/ulvia-provider";
-import { createProviderContractRelay } from "../../src/transport/relay";
+import { createProviderContractRelay } from "../../src/transport/aggregate/relay";
 import { officialContract, resolvedContract, invokeHttp, bootstrap } from "../execution/messages/fixtures";
 
 test("HTTP exposes exact selected documentation with discoverable lightweight references", async () => {

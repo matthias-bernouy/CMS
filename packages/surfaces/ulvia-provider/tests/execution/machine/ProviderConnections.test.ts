@@ -1,6 +1,6 @@
 import { installationsFeature } from "@bernouy/repository/features/installations";
 import { mountInstallations } from "../installations/mount";
-import { compileProviderRoutes } from "../../../src/transport/routes";
+import { compileProviderRoutes } from "../../../src/transport/aggregate/routes";
 import { ProviderClientError } from "@bernouy/cms-gateway/provider";
 import { createConnectedProviderLogger } from "@bernouy/ulvia-provider/sdk/node";
 import type { ContractRelease } from "@bernouy/ulvia-sources/language";

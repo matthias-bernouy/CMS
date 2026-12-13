@@ -6,7 +6,7 @@ import type { Logger } from "@bernouy/logging";
 import type { ResolvedContract } from "@bernouy/ulvia-sources/language";
 import type { ProviderRuntimeReport } from "@bernouy/ulvia-sources/execution/installations";
 import type { ProviderInvocationClaims } from "@bernouy/cms-gateway/protocol";
-import type { ProviderCapabilityRegistry } from "../dispatch/registry";
+import type { ProviderCapabilityRegistry } from "../../dispatch/registry";
 import { createProviderContractRelay } from "./relay";
 import { compileProviderRoutes } from "./routes";
 
