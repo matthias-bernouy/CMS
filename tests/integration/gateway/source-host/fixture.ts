@@ -28,10 +28,11 @@ export async function ordinarySourceHostFixture(
         snapshot: OfficialSourceStateSnapshot;
         proposal: OfficialSourceStateProposal;
     }) => Promise<void>,
+    mode: "migrate" | "fresh" = "migrate",
 ) {
     const wire = sourceTestTransport();
     const port = wire.port;
-    const f = await hostingRuntimeFixture(mongoUrl);
+    const f = await hostingRuntimeFixture(mongoUrl, mode === "migrate");
     f.host.transport = wire.transport;
     let host: ProviderInstanceHost | undefined;
     let server: Awaited<ReturnType<typeof f.startProvider>> | undefined;
@@ -73,8 +74,10 @@ export async function ordinarySourceHostFixture(
                 sessionSecret: material.sessionSecret,
             });
         }
-        const plan = await officialSourceClusterPlan(options);
-        await applyOfficialSourceCluster(options, plan.digest);
+        if (mode === "migrate") {
+            const plan = await officialSourceClusterPlan(options);
+            await applyOfficialSourceCluster(options, plan.digest);
+        }
         const reopen = async () => {
             await server?.stop();
             await host?.close();

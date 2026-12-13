@@ -46,7 +46,7 @@ export class SourceInstallations implements SourceInstallationStore {
     page(input: SourceInstallationPageInput) {
         return this.records.page(this.scope, input);
     }
-    async approve(value: SourceApprovalCommand) {
+    async approve(value: SourceApprovalCommand, beforeCommit?: () => Promise<void>) {
         const command = captureSourceApproval(value);
         assertSourceScope(command.installation, this.scope);
         const reference = installationReference(command.installation);
@@ -55,12 +55,18 @@ export class SourceInstallations implements SourceInstallationStore {
         }
         const proposal = await prepareSourceApproval(command, this.catalogue, this.clock);
         const record = await installationRecord(proposal.installation, 1, proposal.observation);
+        await beforeCommit?.();
         if (!(await this.records.insert(record))) {
             throw new Error("SOURCE_INSTALLATION_ALREADY_EXISTS");
         }
         return record;
     }
-    async reapprove(input: SourceInstallationReference, revision: number, value: SourceApprovalCommand) {
+    async reapprove(
+        input: SourceInstallationReference,
+        revision: number,
+        value: SourceApprovalCommand,
+        beforeCommit?: () => Promise<void>,
+    ) {
         const reference = parseSourceInstallationReference(input);
         const command = captureSourceApproval(value);
         assertSourceScope(command.installation, this.scope);
@@ -78,11 +84,9 @@ export class SourceInstallations implements SourceInstallationStore {
         }
         const proposal = await prepareSourceApproval(command, this.catalogue, this.clock, previous.installation);
         assertMutable(previous, revision, proposal.installation.updatedAt);
-        return this.replace(
-            reference,
-            revision,
-            await installationRecord(proposal.installation, revision + 1, proposal.observation),
-        );
+        const record = await installationRecord(proposal.installation, revision + 1, proposal.observation);
+        await beforeCommit?.();
+        return this.replace(reference, revision, record);
     }
     async setStatus(
         input: SourceInstallationReference,

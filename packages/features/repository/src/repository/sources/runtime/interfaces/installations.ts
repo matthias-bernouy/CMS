@@ -32,11 +32,12 @@ export type { SourceInstallationAuthority } from "@bernouy/ulvia-sources/runtime
 export interface SourceInstallationStore extends SourceInstallationReader {
     readonly scope: SourceScope;
     authorityState(references: readonly SourceInstallationReference[]): Promise<readonly SourceInstallationAuthority[]>;
-    approve(command: SourceApprovalCommand): Promise<StoredSourceInstallation>;
+    approve(command: SourceApprovalCommand, beforeCommit?: () => Promise<void>): Promise<StoredSourceInstallation>;
     reapprove(
         reference: SourceInstallationReference,
         revision: number,
         command: SourceApprovalCommand,
+        beforeCommit?: () => Promise<void>,
     ): Promise<StoredSourceInstallation>;
     setStatus(
         reference: SourceInstallationReference,

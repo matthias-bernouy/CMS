@@ -113,6 +113,9 @@ test("startup recovery scans metadata without hydrating idle tenants and closes 
             readInstance: async () => record,
             network: { allowPrivateAddresses: true },
             credentials: {
+                create: async () => {
+                    throw new Error("Unexpected credential creation");
+                },
                 read: async () => null,
                 state: async () => null,
                 findByKeyId: async () => null,

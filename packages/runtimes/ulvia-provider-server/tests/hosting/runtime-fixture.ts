@@ -1,3 +1,4 @@
+import { PredecessorFixtureHost } from "./bootstrap/sources/predecessor";
 import { MongoSourceInstanceReader } from "../../src/runtime/authentication/sources/registry";
 import { ClusterLogs } from "@bernouy/observability/cluster";
 import { MetricsWindow } from "@bernouy/monitoring";
@@ -37,7 +38,7 @@ import { authorizeHostedCreation } from "../../src/runtime/instances/system/host
 import { readHostingConfiguration } from "../../src/runtime/instances/system/hosting/configuration";
 import { MongoSiteUpgradeStorage } from "@bernouy/repository/upgrades/mongo";
 
-export async function hostingRuntimeFixture(mongoUrl: string) {
+export async function hostingRuntimeFixture(mongoUrl: string, predecessor = false) {
     const root = await mkdtemp(join(tmpdir(), "ulvia-hosting-runtime-"));
     const url = new URL(mongoUrl);
     url.pathname = `/ulvia_hosting_runtime_${crypto.randomUUID().replaceAll("-", "")}`;
@@ -80,21 +81,13 @@ export async function hostingRuntimeFixture(mongoUrl: string) {
     await sourceCredentials.init();
     const sources = bundledBootstrapSources();
     const system = new SystemBootstrap(sources);
-    const host = new ProviderInstanceHost(
-        env,
-        credentials,
-        system,
-        NOOP_LOGGER,
-        new ProviderExecutionSupport(),
-        instances,
-        sources,
-        {
-            credentials: sourceCredentials,
-            readInstance: (id) => new MongoSourceInstanceReader(db).current(id),
-            network: { allowPrivateAddresses: true },
-            build: { version: "1.0.0", digest: `sha256:${"a".repeat(64)}` },
-        },
-    );
+    const Host = predecessor ? PredecessorFixtureHost : ProviderInstanceHost;
+    const host = new Host(env, credentials, system, NOOP_LOGGER, new ProviderExecutionSupport(), instances, sources, {
+        credentials: sourceCredentials,
+        readInstance: (id) => new MongoSourceInstanceReader(db).current(id),
+        network: { allowPrivateAddresses: true },
+        build: { version: "1.0.0", digest: `sha256:${"a".repeat(64)}` },
+    });
     const provisioner = new OfficialInstanceProvisioner(
         instances,
         transitions,

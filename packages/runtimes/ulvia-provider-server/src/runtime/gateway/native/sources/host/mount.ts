@@ -1,23 +1,23 @@
 import { createSourceHostResource } from "@bernouy/ulvia-provider/sources";
 import { parseSourceRuntimeReport } from "@bernouy/ulvia-sources/runtime";
-import type { StoredSourceInstallation } from "@bernouy/ulvia-sources/runtime";
+import type { SourceInstallationCandidate } from "@bernouy/repository/sources/runtime";
 import type { NativeInstanceSourceHostOptions } from "./interfaces";
 
-export async function mountInstanceSource(options: NativeInstanceSourceHostOptions, row: StoredSourceInstallation) {
+export async function mountInstanceSource(
+    options: NativeInstanceSourceHostOptions,
+    installed: Pick<SourceInstallationCandidate, "source" | "authorityId" | "accountId" | "runtimeInstanceId">,
+) {
     const { gateway, mount, services, execution, clock } = options;
-    const installed = row.installation;
     const scope = {
         ...options.scope,
         authorityId: installed.authorityId,
         accountId: installed.accountId,
         runtimeInstanceId: installed.runtimeInstanceId,
     };
-    const runtime = await mount(installed.approval.source, services, {
+    const runtime = await mount(installed.source, services, {
         ...execution,
         scope,
-        ...(execution.logger
-            ? { logger: execution.logger.child({ sourceId: installed.approval.source.sourceId }) }
-            : {}),
+        ...(execution.logger ? { logger: execution.logger.child({ sourceId: installed.source.sourceId }) } : {}),
         installations: gateway.installations,
         nowSeconds: () => Math.floor(Date.parse(clock()) / 1000),
         authenticate: async (request) =>
@@ -27,12 +27,12 @@ export async function mountInstanceSource(options: NativeInstanceSourceHostOptio
     });
     const report = parseSourceRuntimeReport({
         protocol: "ulvia-source-runtime/v1",
-        source: installed.approval.source,
+        source: installed.source,
         instanceId: installed.runtimeInstanceId,
         account: { id: installed.accountId, label: options.label },
         build: options.build,
         status: "ready",
     });
     const resource = createSourceHostResource({ runtime, scope, readReport: async () => report });
-    return resource;
+    return { resource, report };
 }

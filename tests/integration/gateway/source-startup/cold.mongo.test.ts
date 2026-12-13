@@ -20,6 +20,10 @@ integration(
                     new ProviderExecutionSupport(),
                     f.env.ULVIA_PROVIDER_PUBLIC_URL,
                 );
+                const journal = db.collection("cms_source_state_transitions");
+                await journal.updateOne({ completed: true }, { $set: { completed: false } });
+                await expect(reader.required(f.instance, false)).rejects.toThrow("Unfinished native Source transition");
+                await journal.updateOne({ completed: false }, { $set: { completed: true } });
                 const selections = db.collection("cms_source_selections");
                 const head = await selections.findOne({});
                 expect(head).toBeTruthy();

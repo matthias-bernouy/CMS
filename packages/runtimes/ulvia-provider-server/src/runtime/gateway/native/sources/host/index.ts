@@ -1,3 +1,4 @@
+import type { SourceInstallationCandidate } from "@bernouy/repository/sources/runtime";
 import { mountInstanceSource } from "./mount";
 import type { SourceHostResource, SourceHostLease } from "@bernouy/ulvia-provider/sources";
 import { parseSourceInstallationReference, assertSourceScope } from "@bernouy/ulvia-sources/runtime";
@@ -165,8 +166,27 @@ export class NativeInstanceSourceHost {
         return true;
     }
 
+    /** Only an unopened transition composition may exercise code before its first local approval. */
+    async preview(candidate: SourceInstallationCandidate) {
+        assertSourceScope(candidate, this.#options.scope);
+        if (
+            this.#closed ||
+            this.#preparation ||
+            candidate.accountId !== this.#options.accountId ||
+            candidate.authorityId !== this.#options.authorityId ||
+            candidate.endpoint !== this.#options.endpoint
+        ) {
+            throw new Error("Local Source preview is unavailable");
+        }
+        const { report } = await mountInstanceSource(this.#options, candidate);
+        return report;
+    }
+
     async #mount(reference: SourceInstallationReference, row: StoredSourceInstallation) {
-        const resource = await mountInstanceSource(this.#options, row);
+        const { resource } = await mountInstanceSource(this.#options, {
+            ...row.installation,
+            source: row.installation.approval.source,
+        });
         this.#resources.set(reference.sourceId, { resource, row });
     }
 

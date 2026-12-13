@@ -28,24 +28,15 @@ import type { UlviaProviderDependencies } from "@bernouy/ulvia-provider";
 import { createNativeSourceGateway } from "../../gateway/native/sources";
 import { NativeInstanceSourceHost } from "../../gateway/native/sources/host";
 import { maintenancePaused } from "../../recovery/maintenance";
-import { composeAccountEvents } from "../../recovery/accounts/composition";
 import { MongoSchemaVersions } from "@bernouy/cms-gateway/provider/schema-mongo";
-import { composeEvents } from "../../recovery/events/composition";
-import { composeWorkflows } from "../../recovery/workflows/composition";
-import { workflowAuthority } from "../../recovery/workflows/authority";
 import { WorkflowError } from "@bernouy/workflows";
-import { composeAccountTemplates } from "../../authentication/templates/compose";
-import { composeForms } from "../../recovery/forms/composition";
 import { createCaptureServices } from "../../content/captures/services";
 import type { HostedTransport } from "../system/hosting/transport/HostedTransport";
 import type { MonitoringServices } from "@bernouy/monitoring/feature";
 import type { HostingServices } from "@bernouy/hosting/feature";
 import { registryInstallationPlan } from "../system/execution/registry";
 import { reviewSystemUpgrade } from "../system/execution/upgrades";
-import { importProviderManifest } from "@bernouy/repository/providers/sources";
-import { loadOfficialManifest } from "../system/artifacts";
-import type { SystemUpgradeInput, SystemInstallationPlan } from "@bernouy/ulvia-provider";
-import { readStoredPlan } from "../system/execution/plan";
+import type { SystemUpgradeInput } from "@bernouy/ulvia-provider";
 import type { InstanceTransitionRecord } from "@bernouy/ulvia-provider";
 import { installedSourcePlan, systemSourceApis } from "../system/execution/sources/installed";
 import {
@@ -59,7 +50,6 @@ import { MemoryVectorStore } from "@bernouy/text-search";
 import { HttpRepositoryDiscovery } from "@bernouy/repository/repository/search/http";
 import { RepositoryDiscovery } from "@bernouy/repository/repository/search";
 import { createInstanceDocumentation } from "./documentation";
-import { createPredecessorInstanceDocumentation } from "./documentation/predecessor";
 import { closeInstanceComposition } from "./disposal";
 import type { CmsDocumentation } from "@bernouy/documentation";
 import { ProviderDocumentation } from "./ProviderDocumentation";
@@ -98,7 +88,7 @@ import { MongoProviderOperationStore } from "../../provider-operations/MongoProv
 import { RecoverySupervisor } from "../../recovery/RecoverySupervisor";
 import { createProviderStores, type ProviderStores } from "../../stores/providerStores";
 import { CmsFileWorkspace } from "../../stores/CmsFileWorkspace";
-import { createInstanceProvisioningTarget } from "../instanceProvisioning";
+import { sourceProvisioningTarget } from "../system/execution/sources/target";
 import type { OfficialBootstrapSources } from "../system/bootstrap";
 import { InstanceResourcePool, type ResourceLease, type ResourceLifetime } from "../InstanceResourcePool";
 import { CollectionVerificationPool } from "../verification/CollectionVerificationPool";
@@ -163,7 +153,10 @@ export class ProviderInstanceHost {
         private readonly native: {
             network: NativeSourceGatewayOptions["network"];
             readInstance: (id: string) => Promise<SourceInstanceState | null>;
-            credentials: Pick<SourceCredentialStore, "read" | "state" | "findByKeyId" | "activeStateByKeyId">;
+            credentials: Pick<
+                SourceCredentialStore,
+                "create" | "read" | "state" | "findByKeyId" | "activeStateByKeyId"
+            >;
             build: { version: string; digest: string };
         },
     ) {
@@ -260,38 +253,31 @@ export class ProviderInstanceHost {
 
     async target(
         instance: ProviderInstanceRecord,
-        transition?: InstanceTransitionRecord,
-        execution?: ProviderInstanceTransitionExecution,
+        transition: InstanceTransitionRecord,
+        execution: ProviderInstanceTransitionExecution,
     ): Promise<OfficialInstanceProvisioningTarget> {
-        if (transition?.kind === "upgrade" && !transition.completedSteps.includes("manifest")) {
-            if (!transition.sourcePlan || !transition.sourceRevision || !execution) {
-                throw new Error("System upgrade staging requires its exact journal and lease");
-            }
-            execution.throwIfLeaseLost();
-            const source = {
-                ...instance,
-                status: "ready" as const,
-                revision: transition.sourceRevision,
-                systemPlan: transition.sourcePlan,
-            };
-            await this.admitSystemUpgrade(source, transition.targetPlan, execution);
+        execution.throwIfLeaseLost();
+        if (transition.instanceId !== instance.id || !["provisioning", "upgrading"].includes(instance.status)) {
+            throw new Error("Source provisioning requires its own transition");
         }
         const lease = await this.open(instance);
-        return {
-            ...createInstanceProvisioningTarget({
-                instance,
-                installAccountTemplates:
-                    transition?.kind !== "registry" &&
-                    !transition?.sourcePlan?.contracts.some(
-                        ({ contractId }) => contractId === "ulvia/cms.email-templates",
-                    ),
-                composition: lease.resource,
-                env: this.env,
-                credentials: this.credentials,
-                providerSource: this.bootstrap.providers,
-            }),
-            release: lease.release,
-        };
+        try {
+            execution.throwIfLeaseLost();
+            return {
+                ...sourceProvisioningTarget({
+                    transition,
+                    composition: lease.resource,
+                    credentials: this.native.credentials,
+                    support: this.support,
+                    endpoint: this.env.ULVIA_PROVIDER_PUBLIC_URL,
+                    inventory: this.bootstrap.providers,
+                }),
+                release: lease.release,
+            };
+        } catch (error) {
+            lease.release();
+            throw error;
+        }
     }
 
     async registryPlan(instance: ProviderInstanceRecord) {
@@ -324,28 +310,6 @@ export class ProviderInstanceHost {
                 this.system,
                 this.env.ULVIA_PROVIDER_PUBLIC_URL,
             );
-        } finally {
-            lease.release();
-        }
-    }
-
-    private async admitSystemUpgrade(
-        instance: ProviderInstanceRecord,
-        target: SystemInstallationPlan,
-        execution: ProviderInstanceTransitionExecution,
-    ) {
-        const lease = await this.open(instance);
-        try {
-            execution.throwIfLeaseLost();
-            const bytes = await loadOfficialManifest(this.bootstrap.providers, target);
-            execution.throwIfLeaseLost();
-            await importProviderManifest(
-                bytes,
-                [this.bootstrap.providers],
-                lease.resource.gateway.releases,
-                lease.resource.gateway.manifests,
-            );
-            execution.throwIfLeaseLost();
         } finally {
             lease.release();
         }
@@ -406,7 +370,7 @@ export class ProviderInstanceHost {
         return recovered;
     }
 
-    private async open(instance: ProviderInstanceRecord): Promise<ResourceLease<InstanceComposition>> {
+    protected async open(instance: ProviderInstanceRecord): Promise<ResourceLease<InstanceComposition>> {
         const key = compositionKey(instance);
         this.#records.set(key, instance);
         try {
@@ -466,10 +430,10 @@ export class ProviderInstanceHost {
         let operationRecovery: RecoverySupervisor | undefined;
         let formsRecovery: RecoverySupervisor | undefined;
         let automationRecovery: RecoverySupervisor | undefined;
-        let accountEventsRuntime: ReturnType<typeof composeAccountEvents> | undefined;
-        let eventRuntime: Awaited<ReturnType<typeof composeEvents>> | undefined;
-        let workflowRuntime: Awaited<ReturnType<typeof composeWorkflows>> | undefined;
-        let formsRuntime: Awaited<ReturnType<typeof composeForms>> | undefined;
+        let accountEventsRuntime: ReturnType<typeof composeNativeAccountEvents> | undefined;
+        let eventRuntime: Awaited<ReturnType<typeof composeNativeEvents>> | undefined;
+        let workflowRuntime: Awaited<ReturnType<typeof composeNativeWorkflows>> | undefined;
+        let formsRuntime: Awaited<ReturnType<typeof composeNativeForms>> | undefined;
         let documentation: CmsDocumentation | undefined;
         let documentationTimer: ReturnType<typeof setInterval> | undefined;
         let registry: Awaited<ReturnType<typeof createInstanceRepository>> | undefined;
@@ -487,7 +451,6 @@ export class ProviderInstanceHost {
                 },
                 network: this.native.network,
             });
-            const nativeSelected = await sourceGateway.selections.current(sourceScope);
             const installed = instance.status === "ready" || instance.status === "disabled";
             const plan = installed
                 ? await installedSourcePlan(instance, sourceGateway, this.support, this.env.ULVIA_PROVIDER_PUBLIC_URL)
@@ -497,7 +460,7 @@ export class ProviderInstanceHost {
             }
             const contracts = installed
                 ? await systemSourceApis(plan, sourceGateway.sources)
-                : (await this.provisioningExecution(instance, stores)).contracts;
+                : (await this.provisioningExecution(instance)).contracts;
             const report = providerReport(instance, plan, this.support.buildVersion);
             const registryPin = plan.contracts.find(({ contractId }) => contractId === "ulvia/repository");
             if (registryPin) {
@@ -527,7 +490,7 @@ export class ProviderInstanceHost {
             );
             const nativeCode = this.support.sources.map(parseSourceReference);
             const accessCode = nativeCode.find(({ sourceId }) => sourceId === "ulvia/cms.access");
-            if (nativeSelected && !accessCode) {
+            if (!accessCode) {
                 throw new Error("Native Access code is unavailable");
             }
             const machine = (sourceId: string) =>
@@ -539,17 +502,9 @@ export class ProviderInstanceHost {
                     authorityId: this.support.providerId,
                     endpoint: this.env.ULVIA_PROVIDER_PUBLIC_URL,
                 });
-            const accessMachine = accessCode ? machine("ulvia/cms.access") : undefined;
+            const accessMachine = machine("ulvia/cms.access");
             if (plan.contracts.some((pin) => pin.contractId === "ulvia/cms.events")) {
-                eventRuntime = nativeSelected
-                    ? await composeNativeEvents(stores, sourceGateway, this.support.providerId)
-                    : await composeEvents({
-                          stores,
-                          gateway,
-                          instanceId: instance.id,
-                          providerId: this.support.providerId,
-                          administrator: workflowAuthority(gateway, instance.id, this.support.providerId).administrator,
-                      });
+                eventRuntime = await composeNativeEvents(stores, sourceGateway, this.support.providerId);
             }
             const accessEvents =
                 contracts
@@ -560,15 +515,7 @@ export class ProviderInstanceHost {
                 if (!eventRuntime) {
                     throw new Error("Access business Events require selected Events");
                 }
-                accountEventsRuntime = nativeSelected
-                    ? composeNativeAccountEvents(stores, sourceGateway, accessMachine!)
-                    : composeAccountEvents({
-                          stores,
-                          gateway,
-                          events: eventRuntime.services,
-                          instanceId: instance.id,
-                          providerId: this.support.providerId,
-                      });
+                accountEventsRuntime = composeNativeAccountEvents(stores, sourceGateway, accessMachine);
             }
             if (plan.contracts.some((pin) => pin.contractId === "ulvia/cms.workflows")) {
                 if (!eventRuntime) {
@@ -593,35 +540,17 @@ export class ProviderInstanceHost {
                         return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
                     },
                 };
-                workflowRuntime = nativeSelected
-                    ? await composeNativeWorkflows({
-                          stores,
-                          gateway: sourceGateway,
-                          machine: machine("ulvia/cms.workflows"),
-                          code: nativeCode,
-                          authorityId: this.support.providerId,
-                          artifacts,
-                      })
-                    : await composeWorkflows({
-                          events: eventRuntime.services,
-                          stores,
-                          gateway,
-                          instanceId: instance.id,
-                          providerId: this.support.providerId,
-                          artifacts,
-                      });
+                workflowRuntime = await composeNativeWorkflows({
+                    stores,
+                    gateway: sourceGateway,
+                    machine: machine("ulvia/cms.workflows"),
+                    code: nativeCode,
+                    authorityId: this.support.providerId,
+                    artifacts,
+                });
             }
             if (plan.contracts.some((pin) => pin.contractId === "ulvia/cms.forms")) {
-                formsRuntime = nativeSelected
-                    ? composeNativeForms(stores, sourceGateway, machine("ulvia/cms.forms"))
-                    : await composeForms({
-                          events: eventRuntime?.services,
-                          instanceId: instance.id,
-                          providerId: this.support.providerId,
-                          stores,
-                          gateway,
-                          connections: new ProviderConnections(stores.providerConnections, this.transport?.network),
-                      });
+                formsRuntime = composeNativeForms(stores, sourceGateway, machine("ulvia/cms.forms"));
             }
             const managementForPlan = (plan: ExecutionPlan, execution?: ProviderInstanceTransitionExecution) => {
                 const retention = createProviderRetention(gateway, stores.upgradeStorage, plan, instance.id);
@@ -668,9 +597,7 @@ export class ProviderInstanceHost {
                 },
                 this.transport?.network,
             );
-            const accountTemplates = nativeSelected
-                ? composeNativeAccountTemplates(stores, sourceGateway, accessMachine!, nativeCode)
-                : composeAccountTemplates(stores, gateway, providerConnections, instance.id);
+            const accountTemplates = composeNativeAccountTemplates(stores, sourceGateway, accessMachine, nativeCode);
             const authentication = await createInstanceAuth(
                 stores,
                 instance.cmsUrl,
@@ -692,14 +619,12 @@ export class ProviderInstanceHost {
                 request,
             );
             const requestDocumentation = () => this.#documentation.request(instance);
-            documentation = nativeSelected
-                ? createInstanceDocumentation(
-                      stores.db,
-                      { scope: sourceScope, selections: sourceGateway.selections, sources: stores.sourceReleases },
-                      this.#documentation.model,
-                      requestDocumentation,
-                  )
-                : await createPredecessorInstanceDocumentation(stores, this.#documentation.model, requestDocumentation);
+            documentation = createInstanceDocumentation(
+                stores.db,
+                { scope: sourceScope, selections: sourceGateway.selections, sources: stores.sourceReleases },
+                this.#documentation.model,
+                requestDocumentation,
+            );
             const instanceDocumentation = documentation;
             const keyedExecution = new DurableKeyedExecution(
                 new MongoKeyedReceiptStore(stores.db),
@@ -714,9 +639,7 @@ export class ProviderInstanceHost {
             const captures = createCaptureServices(stores, delivery, collectionSource, this.env.ULVIA_CAPTURE_SOCKET);
             const businessDependencies: UlviaProviderDependencies = {
                 ...stores,
-                governance: nativeSelected
-                    ? nativeAccessGovernance(stores.db, sourceGateway.identities, this.support.providerId)
-                    : gateway,
+                governance: nativeAccessGovernance(stores.db, sourceGateway.identities, this.support.providerId),
                 ...(registry ? { withUserDeletion: registry.withUserDeletion } : {}),
                 documentation: instanceDocumentation,
                 repositoryDiscovery: new RepositoryDiscovery([
@@ -813,7 +736,7 @@ export class ProviderInstanceHost {
                 this.native.credentials,
                 instance.cmsUrl,
             );
-            if (nativeSelected) {
+            if (installed) {
                 configureNativeMaintenancePages(nativeStores, sourceGateway, instance.cmsUrl);
             }
             const nativeCaptures = createCaptureServices(
@@ -859,7 +782,9 @@ export class ProviderInstanceHost {
                 retain: lifetime.retain,
                 reportFailure: (error) => instanceLogger.warn("source.observation.refresh.failed", {}, error),
             });
-            await sources.activate();
+            if (instance.status === "ready" && !(await sources.activate())) {
+                throw new Error("Native Source activation refused");
+            }
             operationRecovery = new RecoverySupervisor(
                 (limit) => instanceOperations.recover(limit),
                 undefined,
@@ -867,8 +792,10 @@ export class ProviderInstanceHost {
                 (error) =>
                     instanceLogger.error("provider.operation.recovery.failed", { instanceId: instance.id }, error),
             );
-            await operationRecovery.start(false);
-            if (formsRuntime) {
+            if (installed) {
+                await operationRecovery.start(false);
+            }
+            if (installed && formsRuntime) {
                 formsRecovery = new RecoverySupervisor(
                     () => formsRuntime!.tick(),
                     10000,
@@ -877,7 +804,7 @@ export class ProviderInstanceHost {
                 );
                 await formsRecovery.start(false);
             }
-            if (eventRuntime || workflowRuntime || accountEventsRuntime) {
+            if (installed && (eventRuntime || workflowRuntime || accountEventsRuntime)) {
                 automationRecovery = new RecoverySupervisor(
                     async (limit) => {
                         return (
@@ -980,9 +907,11 @@ export class ProviderInstanceHost {
                 assemblyMs: roundDuration(performance.now() - startedAt - bootstrapReadMs - storesMs),
                 durationMs: roundDuration(performance.now() - startedAt),
             });
-            documentationTimer = setInterval(() => this.#documentation.request(instance), 6 * 60 * 60_000);
-            documentationTimer.unref();
-            this.#documentation.request(instance);
+            if (installed) {
+                documentationTimer = setInterval(() => this.#documentation.request(instance), 6 * 60 * 60_000);
+                documentationTimer.unref();
+                this.#documentation.request(instance);
+            }
             return composition;
         } catch (error) {
             try {
@@ -1008,7 +937,7 @@ export class ProviderInstanceHost {
             throw error;
         }
     }
-    private async provisioningExecution(instance: ProviderInstanceRecord, stores: ProviderStores) {
+    private async provisioningExecution(instance: ProviderInstanceRecord) {
         const plan = instance.systemPlan;
         if (!plan) {
             throw new Error("Unfinished legacy provisioning requires its original Provider image");
@@ -1018,10 +947,7 @@ export class ProviderInstanceHost {
         }
         return {
             plan,
-            contracts:
-                instance.status === "upgrading"
-                    ? await readStoredPlan(plan, stores, this.support)
-                    : await this.system.contracts(plan),
+            contracts: await this.system.contracts(plan),
             report: providerReport(instance, plan, this.support.buildVersion),
         };
     }

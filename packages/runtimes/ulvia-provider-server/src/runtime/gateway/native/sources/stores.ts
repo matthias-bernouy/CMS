@@ -20,11 +20,25 @@ export function nativeSourceReaders(db: Db, scope: SourceScope, clock: () => str
         new CatalogueSourceSelectionDependencies(catalogue, installations),
         clock,
     );
-    return { sources, installations, selections };
+    const assertTransitionComplete = async () => {
+        const row = await db
+            .collection<{ _id: string; completed: boolean }>("cms_source_state_transitions", {
+                readPreference: "primary",
+                readConcern: { level: "majority" },
+            })
+            .findOne(
+                { _id: scope.instanceId + "\0" + scope.siteId },
+                { projection: { _id: 0, completed: 1 }, maxTimeMS: 2000 },
+            );
+        if (row && row.completed !== true) {
+            throw new Error("Unfinished native Source transition");
+        }
+    };
+    return { sources, installations, selections, assertTransitionComplete };
 }
 
 export async function nativeSourceGatewayStores(db: Db, scope: SourceScope, clock: () => string) {
-    const { sources, installations, selections } = nativeSourceReaders(db, scope, clock);
+    const { sources, installations, selections, assertTransitionComplete } = nativeSourceReaders(db, scope, clock);
     const identities = new MongoIdentityService(db);
     await sources.init();
     await installations.init();
@@ -35,6 +49,7 @@ export async function nativeSourceGatewayStores(db: Db, scope: SourceScope, cloc
         sources,
         installations,
         selections,
+        assertTransitionComplete,
         identities: {
             getOrCreate: (value: { authorityId: string }, subjectId: string) =>
                 aliases.getOrCreate({ providerId: value.authorityId }, subjectId),

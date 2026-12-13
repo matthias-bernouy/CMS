@@ -108,3 +108,15 @@ test("async preparation and mutation capture caller inputs before yielding", asy
     expect((await pending).revision).toBe(2);
     expect((await f.store.get(f.reference))?.observation?.report.account.id).toBe(f.report.account.id);
 });
+
+test("approval and reapproval fence a lost transition lease immediately before the write", async () => {
+    const f = await installationFixture();
+    const refuse = async () => {
+        throw new Error("lease lost");
+    };
+    await expect(f.store.approve(f.command, refuse)).rejects.toThrow("lease lost");
+    expect(await f.store.get(f.reference)).toBeNull();
+    const before = await f.store.approve(f.command);
+    await expect(f.store.reapprove(f.reference, before.revision, f.command, refuse)).rejects.toThrow("lease lost");
+    expect(await f.store.get(f.reference)).toEqual(before);
+});

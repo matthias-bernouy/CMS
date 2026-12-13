@@ -9,6 +9,7 @@ import type { ProviderExecutionSupport } from "../validation/support";
 import { officialSourceIdentity } from "./identity";
 
 type Readers = {
+    assertTransitionComplete(): Promise<void>;
     sources: SourceCatalogue;
     selections: Pick<SourceSelectionStore, "get" | "current">;
     installations: Pick<SourceInstallationStore, "page">;
@@ -45,8 +46,10 @@ export async function installedSourcePlan(
 ) {
     const scope = { instanceId: instance.id, siteId: "default" };
     const plan = instance.systemPlan;
+    await stores.assertTransitionComplete();
+    const head = await stores.selections.current(scope);
     const selected = await stores.selections.get(scope);
-    if (!plan || !selected) {
+    if (!plan || !head || !selected || head.revision !== selected.revision) {
         throw new Error("Native Source state is missing; explicit migration required");
     }
     await assertSystemSources(plan, stores.sources, support);
@@ -110,7 +113,7 @@ export async function installedSourcePlan(
     if (
         protectedIds.size ||
         seen.size !== pins.size ||
-        (await stores.selections.current(scope))?.revision !== selected.revision
+        canonicalizeIJson(await stores.selections.current(scope)) !== canonicalizeIJson(head)
     ) {
         throw new Error("Incomplete or changed native Source state");
     }
