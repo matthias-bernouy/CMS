@@ -2,6 +2,14 @@
 
 Production runtime for the official Ulvia Provider.
 
+- `content/native` wires native Content validation, delivery, captures and
+  maintenance to selected Source metadata and the native Gateway. Keep collection
+  v1 bytes unchanged. The private scoped caller accepts only a host-verified SDK
+  context; it does not authenticate external JSON. Choose machine or delegated
+  authority explicitly, retain causation, and never downgrade expired delegation.
+  Maintenance preparations and public/signed capture URLs have explicit anonymous
+  resource semantics. Native metadata is not a readiness or execution grant.
+
 - The ordinary listener now mounts native Source ingress. Resolve encrypted scoped
   credential selectors before opening an instance; keep SDK verification and fresh
   grants independent. `authentication/sources/registry` owns bounded primary/majority

@@ -1,5 +1,5 @@
 import { beforeAll, afterAll, describe, expect, test } from "bun:test";
-import { NativeSourceMachineBudget } from "../../../../packages/runtimes/ulvia-provider-server/src/runtime/gateway/native/sources/budget";
+import { NativeSourceMachineBudget } from "../../../../packages/runtimes/ulvia-provider-server/src/runtime/gateway/native/sources/authority/budget";
 import { sourceExchangeFixture } from "../../../../packages/platform/gateway/tests/http/sources/fixture";
 import { contentMongo } from "../../content/mongo";
 

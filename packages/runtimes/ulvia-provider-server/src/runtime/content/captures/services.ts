@@ -6,14 +6,17 @@ import type { ContentCaptures } from "@bernouy/content/captures";
 import type { AuthoringServices } from "@bernouy/repository/features/authoring";
 import type { HttpCollectionRepository } from "@bernouy/repository/collections/http";
 import type { ProviderStores } from "../../stores/providerStores";
-import type { createPublicDelivery } from "../publicDelivery";
+import type { ContentDelivery } from "@bernouy/content/public-delivery";
+import type { ProviderCapabilityInvocationContext } from "@bernouy/ulvia-provider";
 
 // Provider-wide bounds also apply when several instance compositions are warm.
 const budget = new CaptureBudget();
 const artifacts = new MemoryCaptureArtifacts();
 export function createCaptureServices(
     stores: ProviderStores,
-    delivery: ReturnType<typeof createPublicDelivery>,
+    delivery: {
+        captureDelivery(context: ProviderCapabilityInvocationContext): Pick<ContentDelivery, "captureDocument">;
+    },
     source: HttpCollectionRepository,
     socketPath?: string,
 ): {

@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { ProviderConnections } from "@bernouy/cms-gateway/provider/node";
-import { contentGatewayClient } from "../../../src/runtime/content/gatewayClient";
+import { contentGatewayClient } from "../../../src/runtime/content/delivery/gatewayClient";
 import { gatewayRoute } from "../../../../../../tests/integration/gateway/fixtures";
 
 async function fixture() {

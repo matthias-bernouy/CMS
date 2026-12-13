@@ -7,7 +7,7 @@ import { serveInstalledCollectionAsset } from "@bernouy/repository/collections/h
 import type { ProviderStores } from "../../stores/providerStores";
 import type { createProviderGateway } from "../../gateway/createProviderGateway";
 import { readCaptureFile } from "../captures/files";
-import { resolveSvgSources } from "../inlineSvg";
+import { resolveSvgSources } from "../delivery/inlineSvg";
 
 export function configureMaintenancePages(
     stores: ProviderStores,
@@ -26,7 +26,20 @@ export function configureMaintenancePages(
                 logger: stores.logger,
                 resolveContributedAssets: (input) => resolveInstalledCollectionAssets(input, assets, ""),
                 serveCollectionAsset: (request) => serveInstalledCollectionAsset(request, assets, ""),
-                readCaptureResource: (path, signal) => readCaptureFile(gateway.invoker, gateway.siteId, path, signal),
+                readCaptureResource: (path, signal) =>
+                    readCaptureFile(
+                        (capabilityId, input, signal) =>
+                            gateway.invoker.invoke({
+                                siteId: gateway.siteId,
+                                contractId: "ulvia/cms.files",
+                                capabilityId,
+                                input,
+                                actor: { kind: "anonymous" },
+                                signal,
+                            }),
+                        path,
+                        signal,
+                    ),
                 pageCapabilities: new PageCapabilityAnalyzer({
                     satisfiesVersionRange,
                     resolveCapability: gateway.resolvePageCapability,

@@ -34,6 +34,12 @@ export interface SourceGatewayRoute extends SourceScope {
     readonly selectionState: SourceSelectionStateHead;
     readonly grants: SourceCapabilityGrants;
 }
+/** Selected API metadata only. It carries no installation, transport credentials, readiness or execution grant. */
+export interface SelectedSourceApi extends SourceScope {
+    readonly requested: SourceReference;
+    readonly capabilities: ResolvedSource["capabilities"];
+    readonly selectionState: SourceSelectionStateHead;
+}
 export interface SourceGatewayRouteResolver {
     resolve(scope: SourceScope, sourceId: string): Promise<SourceGatewayRoute | null>;
     isCurrent(route: SourceGatewayRoute): Promise<boolean>;

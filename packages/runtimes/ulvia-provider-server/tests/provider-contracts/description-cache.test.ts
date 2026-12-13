@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { createDescriptionCache } from "../../src/runtime/content/descriptionCache";
+import { createDescriptionCache } from "../../src/runtime/content/delivery/descriptionCache";
 const value = { version: "1.0.0", capabilities: [{ id: "read", access: "public" as const }] };
 
 test("description metadata coalesces per instance and invalidates immediately with the selection revision", async () => {

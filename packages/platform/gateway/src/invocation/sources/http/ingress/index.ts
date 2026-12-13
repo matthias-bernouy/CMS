@@ -108,6 +108,13 @@ export function createSourceHttpHandler(value: SourceHttpHandlerOptions): (reque
                                   : selected.binding.response.successStatuses[0]),
                       },
                 request.method,
+                result.kind === "binary" &&
+                    authenticated.actor.kind === "anonymous" &&
+                    !request.headers.has("authorization") &&
+                    !authenticated.actorCredential &&
+                    selected.capability.access === "public" &&
+                    selected.capability.behavior.effect === "query" &&
+                    !selected.capability.behavior.sensitive,
             );
         } catch (error) {
             if (request.body && !request.body.locked) {

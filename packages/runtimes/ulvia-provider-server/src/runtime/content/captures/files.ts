@@ -1,12 +1,13 @@
-import type { GatewayInvoker } from "@bernouy/cms-gateway";
+import type { GatewayResult } from "@bernouy/cms-gateway/source";
+
+export type CaptureFileRead = (
+    capabilityId: string,
+    input: Readonly<Record<string, unknown>>,
+    signal?: AbortSignal,
+) => Promise<GatewayResult>;
 
 /** The browser never receives credentials. Signed/public URLs retain normal Files authorization. */
-export async function readCaptureFile(
-    invoker: GatewayInvoker,
-    siteId: string,
-    path: string,
-    signal?: AbortSignal,
-): Promise<Response> {
+export async function readCaptureFile(invoke: CaptureFileRead, path: string, signal?: AbortSignal): Promise<Response> {
     const url = new URL(path, "https://capture.invalid");
     const match =
         /^\/\.cms\/call\/ulvia\/cms\.files\/files\/([^/]+)\/([^/]+)(?:\/representations\/([^/]+)\/(\d+)\.webp)?$/u.exec(
@@ -20,19 +21,16 @@ export async function readCaptureFile(
         return new Response(null, { status: 404 });
     }
     const representation = match[3] !== undefined;
-    const result = await invoker.invoke({
-        siteId,
-        contractId: "ulvia/cms.files",
-        capabilityId: representation ? "representations.read" : "files.read",
-        actor: { kind: "anonymous" },
-        signal,
-        input: {
+    const result = await invoke(
+        representation ? "representations.read" : "files.read",
+        {
             fileId: decodeURIComponent(match[1]!),
             generation: decodeURIComponent(match[2]!),
             ...(url.searchParams.has("access") ? { access: url.searchParams.get("access") } : {}),
             ...(representation ? { profile: decodeURIComponent(match[3]!), width: Number(match[4]) } : {}),
         },
-    });
+        signal,
+    );
     if (result.kind !== "binary") {
         return new Response(null, { status: 404 });
     }

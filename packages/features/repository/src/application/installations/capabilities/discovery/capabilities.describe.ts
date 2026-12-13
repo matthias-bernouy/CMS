@@ -5,6 +5,7 @@ import {
 } from "repository/application/installations/schemas/discovery/capabilities.describe";
 import { capabilitiesDescribeErrors as errors } from "repository/application/installations/schemas/common/failures";
 import { describeCapabilities } from "repository/application/installations/core/discovery";
+import { InstallationError } from "repository/application/installations/core/errors";
 export const capabilitiesDescribe = defineCapability({
     id: "capabilities.describe",
     description:
@@ -29,5 +30,13 @@ export const capabilitiesDescribe = defineCapability({
     input: capabilitiesDescribeInputSchema,
     output: capabilitiesDescribeOutputSchema,
     errors,
-    execute: async ({ services, input }) => describeCapabilities(services.gateway, input.contractId),
+    execute: async ({ services, input, context }) => {
+        if (context.sourceInvocation) {
+            if (!services.sourceCapabilities) {
+                throw new InstallationError("CORE_UNAVAILABLE");
+            }
+            return services.sourceCapabilities.describe(input.contractId);
+        }
+        return describeCapabilities(services.gateway, input.contractId);
+    },
 });

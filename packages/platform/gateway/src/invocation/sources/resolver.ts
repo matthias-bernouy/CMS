@@ -7,7 +7,12 @@ import {
     assertSourceRuntimeReady,
 } from "@bernouy/ulvia-sources/runtime";
 import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
-import type { SourceGatewayRoute, SourceGatewayRouteResolver, SourceGatewayRouteResolverOptions } from "./interfaces";
+import type {
+    SourceGatewayRoute,
+    SourceGatewayRouteResolver,
+    SourceGatewayRouteResolverOptions,
+    SelectedSourceApi,
+} from "./interfaces";
 import { SourceMetadataCache } from "./metadata";
 import { SourceRouteSelections } from "./selections";
 import { SourceGatewayError } from "./errors";
@@ -43,6 +48,37 @@ export class CatalogueSourceRouteResolver implements SourceGatewayRouteResolver 
             this.options.selections,
             new SourceMetadataCache(options.sources),
         );
+    }
+    async describe(scope: SourceScope, sourceId: string): Promise<SelectedSourceApi | null> {
+        assertSourceScope(scope, this.options.scope);
+        const requested = parseSourceInstallationReference({
+            ...this.options.scope,
+            sourceId,
+            installationId: "metadata",
+        });
+        const metadata = await this.options.selections.current(this.options.scope);
+        if (!metadata) {
+            return null;
+        }
+        const head = parseSourceSelectionStateHead(this.options.scope, metadata);
+        const graph = await this.graph.get(head);
+        const alias = graph.aliases.get(requested.sourceId);
+        if (!alias) {
+            return null;
+        }
+        const latest = await this.options.selections.current(this.options.scope);
+        if (
+            !latest ||
+            canonicalizeIJson(parseSourceSelectionStateHead(this.options.scope, latest)) !== canonicalizeIJson(head)
+        ) {
+            throw new SourceGatewayError("stale_route", "Source selection changed during metadata lookup");
+        }
+        return Object.freeze({
+            ...this.options.scope,
+            requested: alias.requested,
+            capabilities: alias.capabilities,
+            selectionState: head,
+        });
     }
     async resolve(scope: SourceScope, sourceId: string): Promise<SourceGatewayRoute | null> {
         assertSourceScope(scope, this.options.scope);

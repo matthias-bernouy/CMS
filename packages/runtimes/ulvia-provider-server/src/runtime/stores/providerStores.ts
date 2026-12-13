@@ -257,6 +257,7 @@ export async function createProviderStores(
         mongo,
         maintenancePages,
         db,
+        contentPersistence: innerRepo,
         repo,
         providerFiles,
         users,

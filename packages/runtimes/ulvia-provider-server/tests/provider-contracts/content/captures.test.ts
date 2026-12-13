@@ -15,8 +15,15 @@ test("capture file resources use only current-instance anonymous Files queries",
         },
     };
     const result = await readCaptureFile(
-        invoker,
-        "instance-a",
+        (capabilityId, input, signal) =>
+            invoker.invoke({
+                siteId: "instance-a",
+                contractId: "ulvia/cms.files",
+                capabilityId,
+                input,
+                signal,
+                actor: { kind: "anonymous" },
+            }),
         "/.cms/call/ulvia/cms.files/files/file/generation/representations/thumbnail/320.webp?access=signed",
     );
     expect(await result.text()).toBe("bytes");
@@ -35,22 +42,31 @@ test("capture file resources use only current-instance anonymous Files queries",
         "/.cms/call/ulvia/cms.files/files/id/gen?access=a&access=b",
         "/other",
     ]) {
-        expect((await readCaptureFile(invoker, "instance-a", path)).status).toBe(404);
+        expect(
+            (
+                await readCaptureFile(
+                    (capabilityId, input, signal) =>
+                        invoker.invoke({
+                            siteId: "instance-a",
+                            contractId: "ulvia/cms.files",
+                            capabilityId,
+                            input,
+                            signal,
+                            actor: { kind: "anonymous" },
+                        }),
+                    path,
+                )
+            ).status,
+        ).toBe(404);
     }
     expect(calls).toHaveLength(1);
 });
 test("an authorization refusal produces no file bytes and never retries with administrator authority", async () => {
     let calls = 0;
-    const result = await readCaptureFile(
-        {
-            invoke: async () => {
-                calls++;
-                return { kind: "declared-error", requestId: "test", errorCode: "NOT_AUTHORIZED", retryable: false };
-            },
-        },
-        "instance-a",
-        "/.cms/call/ulvia/cms.files/files/id/gen",
-    );
+    const result = await readCaptureFile(async () => {
+        calls++;
+        return { kind: "declared-error", requestId: "test", errorCode: "NOT_AUTHORIZED", retryable: false };
+    }, "/.cms/call/ulvia/cms.files/files/id/gen");
     expect(result.status).toBe(404);
     expect(await result.text()).toBe("");
     expect(calls).toBe(1);

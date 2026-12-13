@@ -33,7 +33,7 @@ production deployment are separate operations requiring the exact release proof.
 | 6 | Stable namespace/Source DNS and external origins | Existing implementation; review in final model |
 | 7 | Explicit known-installation migration, including collection draft exports | Known semantic recipe, native offline cluster/CLI migration and ordinary-host native activation validated; Source-only startup and archive cutover pending |
 | 8 | Repository-first and cluster upgrade, crash/recovery and cold rollback | Pending new candidate |
-| 9 | Runtime boundaries and cross-Source dependency audit | Pending |
+| 9 | Runtime boundaries and cross-Source dependency audit | Native Content delivery/validation/maintenance wired and exercised; remaining business callers pending |
 | 10 | Independent Content runtime, jobs and browser assets | Pending |
 | 11 | mTLS and separate build/publication/deployment artifacts | Pending |
 | 12 | Content-only deployment, restart/recovery and remaining runtimes | Pending |
@@ -41,6 +41,59 @@ production deployment are separate operations requiring the exact release proof.
 Each executable gate requires focused tests and review. Final acceptance also
 requires full verification and native upgrade/recovery journeys for the changed
 candidate. Earlier integration evidence does not validate this new implementation.
+
+## Native Content downstream calls — 13 December 2026
+
+- The ordinary native Content receiver now uses native selected API metadata for
+  Page and SVG validation, the native Gateway for public delivery, and the same
+  actual business persistence with its site write fence. Collection v1 fields
+  remain immutable; their private `contractId` labels do not imply aggregate
+  catalogue or transport access. Selected metadata preserves exact ancestor owners
+  and works without a ready runtime. It is not a dispatch route or execution grant.
+- A private, code-bound scoped caller accepts only an already verified SDK context.
+  It snapshots claims, input and request metadata before asynchronous IO, rechecks
+  the current originating installation and active scoped return-key identity, then
+  invokes the generic native Gateway. Explicit machine and delegated intent remain
+  distinct. A missing or expired delegation never falls back to machine authority;
+  expiry is checked again after credential metadata IO. This is a trusted in-process
+  composition port, not authentication for caller-supplied JSON or external Sources.
+- Content obtains Page capability descriptions by its declared machine dependency
+  on Installations. SVGs and indexing queries use browser delegation; public/signed
+  capture file URLs keep explicit anonymous, data-specific Files authorization.
+  Operator-owned maintenance preparation uses native bindings and anonymous public
+  resources only. Generic HTTP binding decoding is shared with native ingress;
+  no fabricated contract or Provider release is admitted for these paths.
+- A real Mongo/ordinary-HTTP journey removes the predecessor selection document,
+  creates and publishes a Page with a valid exhaustive query, and renders it. It
+  asserts one actual Content-to-Installations HTTP description call on the first
+  render and none on a warm render. An unavailable Source refuses Page creation
+  without adding business records. Aggregate startup remains separately required
+  by this intermediate checkpoint; the fixture restores its own removed document.
+- This journey exposed a millisecond delegation deadline extending past its
+  second-resolution wire envelope. Transport now shortens the advertised onward
+  lease to the wire deadline. Native HTTP binary responses preserve public caching
+  only for anonymous, nonsensitive public queries without an Authorization header
+  or actor credential. Sensitive/authenticated responses stay private. Rejected SVG
+  headers or oversized bodies cancel and release their streams without waiting for
+  potentially stalled remote cleanup.
+- Native metadata reads cost two projected selection-head reads on a warm lookup,
+  with no installation/observation reads or Source reload. The descriptor cache
+  includes the full native head revision and digest, retaining its existing
+  entry/byte/pending-load limits. This does not reduce execution authority fences
+  or establish a production latency budget.
+- Rendered pages and inline SVGs use separate cache objects for each full native
+  selection head. Retain at most four heads, with 256 entries and 16 MiB of raw,
+  gzip and Brotli bytes per head; late fills remain confined to their original
+  head. Tests cover entry/byte eviction, failed-load retries, coalescing, late fills
+  and live selection changes. Pending generation lifetimes remain subject to the
+  surrounding request/transport bounds, rather than a new independent cache quota.
+- Focused native HTTP/Content regressions passed 88 tests with 557 assertions;
+  the subsequent ordinary-host/cache/maintenance/refusal journey passed 35 tests
+  with 173 assertions. These are scoped checkpoints, not the final exact-image
+  upgrade or full-verification acceptance.
+- Source-only startup/provisioning, other business clients, public Installations
+  mutation DTOs, Edge ownership, independent runtimes and exact-image migration
+  proof remain later gates. These changes do not authorize deployment.
 
 ## Ordinary instance native ingress and receivers — 13 December 2026
 

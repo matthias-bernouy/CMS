@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { InMemoryCache } from "@bernouy/http-runner";
-import { resolveSvgSources } from "../../../src/runtime/content/inlineSvg";
+import { resolveSvgSources } from "../../../src/runtime/content/delivery/inlineSvg";
 import { gatewayRoute } from "../../../../../../tests/integration/gateway/fixtures";
 const SVG = '<svg viewBox="0 0 24 24"><path d="M0 0"></path></svg>';
 test("immutable SVG resolution uses the Provider client and caches a public query once", async () => {
@@ -46,3 +46,36 @@ test.each([
     };
     await expect(resolveSvgSources(host, ["/.cms/call/ulvia/catalog/v1/files/check"])).rejects.toThrow(issue);
 });
+
+test.each(["headers", "size"])(
+    "native SVG %s refusal cancels the stream without waiting for remote cleanup",
+    async (failure) => {
+        let cancelled = 0;
+        const body = new ReadableStream<Uint8Array>({
+            start(controller) {
+                controller.enqueue(new Uint8Array(64 * 1024 + 1));
+            },
+            cancel() {
+                cancelled++;
+                return new Promise<void>(() => {});
+            },
+        });
+        const host = {
+            cache: new InMemoryCache(),
+            assets: { siteId: "default", store: {} } as never,
+            readCapability: async () =>
+                new Response(body, {
+                    headers: {
+                        "content-type": "image/svg+xml",
+                        etag: failure === "headers" ? 'W/"v1"' : '"v1"',
+                        "cache-control": "public, immutable",
+                    },
+                }),
+        };
+        await expect(resolveSvgSources(host, ["/.cms/call/example/svg/v1/icon"])).rejects.toThrow(
+            failure === "headers" ? "strong ETag" : "byte budget",
+        );
+        expect(cancelled).toBe(1);
+        expect(body.locked).toBe(false);
+    },
+);

@@ -78,3 +78,27 @@ test("native transport snapshots input and actor before an asynchronous network 
     release();
     expect(await pending).toMatchObject({ output: true });
 });
+
+test("millisecond delegation deadlines are shortened to the second-resolution wire lease", async () => {
+    const f = await sourceHttpFixture();
+    const transport = new SourceHttpTransport({
+        nowSeconds: () => NOW,
+        network: {
+            exchange: async (request) => {
+                expect(request.claims.expiresAt).toBe(NOW + 29);
+                expect(request.claims.delegation).toEqual({ ticket: "t".repeat(43), expiresAt: (NOW + 29) * 1000 });
+                return Response.json(true);
+            },
+        },
+    });
+    expect(
+        await transport.send({
+            ...f.request,
+            leaseExpiresAt: (NOW + 29) * 1000 + 631,
+            delegation: { ticket: "t".repeat(43), expiresAt: (NOW + 29) * 1000 + 631 },
+        }),
+    ).toMatchObject({ kind: "success" });
+    await expect(
+        transport.send({ ...f.request, delegation: { ticket: "t".repeat(43), expiresAt: "123" as never } }),
+    ).rejects.toThrow("delegation deadline");
+});

@@ -71,6 +71,9 @@ export function prepareSourceHttpRequest(value: SourceTransportRequest, nowSecon
     ) {
         throw new SourceGatewayError("not_authorized", "Parent Source invocation lease expired before preparation");
     }
+    if (value.delegation && !Number.isSafeInteger(value.delegation.expiresAt)) {
+        throw new TypeError("Invalid Source delegation deadline");
+    }
     const claims = parseSourceInvocationClaims({
         protocol: "ulvia-source-invocation/v1",
         requestId: value.requestId,
@@ -96,7 +99,10 @@ export function prepareSourceHttpRequest(value: SourceTransportRequest, nowSecon
         ...(value.origin ? { origin: value.origin } : {}),
         ...(value.rootRequestId ? { rootRequestId: value.rootRequestId } : {}),
         ...(value.connectionId ? { connectionId: value.connectionId } : {}),
-        ...(value.delegation ? { delegation: value.delegation } : {}),
+        // The ledger uses milliseconds, while the signed transport deadline rounds down to seconds.
+        ...(value.delegation
+            ? { delegation: { ...value.delegation, expiresAt: Math.min(value.delegation.expiresAt, expiresAt * 1000) } }
+            : {}),
     });
     return Object.freeze({
         endpoint: route.installation.installation.endpoint,

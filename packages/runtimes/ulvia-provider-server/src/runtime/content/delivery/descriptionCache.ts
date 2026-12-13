@@ -5,7 +5,7 @@ type Description = Readonly<{
 type Entry = { value: Description | null; bytes: number };
 
 /** Rendering metadata only; never grants authority to invoke a capability. One cache per instance runtime. */
-export function createDescriptionCache(readRevision: () => Promise<number>) {
+export function createDescriptionCache(readRevision: () => Promise<number | string>) {
     const entries = new Map<string, Entry>();
     const pending = new Map<string, { result: Promise<Description | null>; waiters: number }>();
     let bytes = 0;
@@ -18,10 +18,10 @@ export function createDescriptionCache(readRevision: () => Promise<number>) {
     };
     return async (
         contractId: string,
-        revision: number,
+        revision: number | string,
         load: () => Promise<Description | null>,
     ): Promise<Description | null> => {
-        const key = `${revision}\0${contractId}`;
+        const key = JSON.stringify([revision, contractId]);
         const cached = entries.get(key);
         if (cached) {
             return cached.value;

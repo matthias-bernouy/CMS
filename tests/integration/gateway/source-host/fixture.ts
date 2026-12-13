@@ -17,6 +17,7 @@ export async function ordinarySourceHostFixture(mongoUrl: string) {
     f.host.transport = wire.transport;
     let host: ProviderInstanceHost | undefined;
     let server: Awaited<ReturnType<typeof f.startProvider>> | undefined;
+    const sourceRequests: string[] = [];
     try {
         const control = await f.hosting.initialize();
         await f.host.close();
@@ -48,14 +49,19 @@ export async function ordinarySourceHostFixture(mongoUrl: string) {
                     readInstance: (id) => new MongoSourceInstanceReader(f.client.db()).current(id),
                     network: {
                         allowPrivateAddresses: true,
-                        sendPinned: (pinned) =>
-                            fetch(new URL(pinned.url.pathname + pinned.url.search, wire.origin), {
+                        sendPinned: (pinned) => {
+                            if (sourceRequests.length >= 1024) {
+                                throw new Error("Source fixture request bound exceeded");
+                            }
+                            sourceRequests.push(pinned.url.pathname);
+                            return fetch(new URL(pinned.url.pathname + pinned.url.search, wire.origin), {
                                 method: pinned.method,
                                 headers: pinned.headers,
                                 body: pinned.body,
                                 signal: pinned.signal,
                                 redirect: "manual",
-                            }),
+                            });
+                        },
                     },
                     build: { version: "1.0.0", digest: `sha256:${"a".repeat(64)}` },
                 },
@@ -71,6 +77,7 @@ export async function ordinarySourceHostFixture(mongoUrl: string) {
             ...f,
             instance: control.instance,
             origin: wire.origin,
+            sourceRequests,
             nativeHost: () => host!,
             reopen,
             close: async () => {

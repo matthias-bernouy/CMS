@@ -8,7 +8,7 @@ import type { SourceScope } from "@bernouy/ulvia-sources/runtime";
 import type { SourceCredentialStore } from "@bernouy/cms-gateway/source/credentials";
 import type { SourceDelegationActor } from "@bernouy/cms-gateway/source/delegation";
 import { canonicalizeIJson, parseStrictJson } from "@bernouy/ulvia-sources/language/protocol";
-import { eventServiceAuthorized } from "../eventServices";
+import { eventServiceAuthorized } from "../../eventServices";
 
 /** Browser state is read through the selected Access Source, never from a transport role header. */
 export function nativeSourceGatewayAccess(options: {

@@ -7,6 +7,7 @@ import type {
     ListCollectionCatalogueOutput,
     ListCollectionReleasesOutput,
     GetCollectionReleaseOutput,
+    CapabilitiesDescribeOutput,
 } from "repository/application/installations/interfaces/outputs";
 import type {
     InitializationService,
@@ -52,6 +53,7 @@ export interface CollectionSourceReader {
     ): Promise<readonly { target: { digest: string; repositoryId: string }; artifact: AdmittedCollectionRelease }[]>;
 }
 export interface InstallationServices {
+    readonly sourceCapabilities?: { describe(sourceId: string): Promise<CapabilitiesDescribeOutput> };
     readonly initialization?: InitializationService;
     readonly repositorySettings?: RepositorySettings;
     readonly collections: Pick<

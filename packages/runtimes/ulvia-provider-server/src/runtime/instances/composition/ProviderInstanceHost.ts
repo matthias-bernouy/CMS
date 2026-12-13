@@ -1,3 +1,7 @@
+import { createNativeContentDelivery } from "../../content/native/delivery";
+import { configureNativeMaintenancePages } from "../../content/native/maintenance";
+import { nativeContentRepository } from "../../content/native/repository";
+import { nativeSourceCapabilities } from "../../gateway/native/sources/catalogue";
 import type { NativeSourceGatewayOptions } from "../../gateway/native/sources/interfaces";
 import type { SourceInstanceState } from "../../authentication/sources/registry";
 import {
@@ -49,7 +53,7 @@ import { closeInstanceComposition } from "./disposal";
 import type { CmsDocumentation } from "@bernouy/documentation";
 import { ProviderDocumentation } from "./ProviderDocumentation";
 import { ProviderPairing } from "../../gateway/providers/connections/ProviderPairing";
-import { createPublicDelivery } from "../../content/publicDelivery";
+import { createPublicDelivery } from "../../content/delivery/publicDelivery";
 import { ProviderConnections } from "@bernouy/cms-gateway/provider/node";
 import { readRemoteProviderReport } from "../../gateway/providers/readReport";
 import { providerAdministration } from "../../gateway/providers/administration";
@@ -490,6 +494,19 @@ export class ProviderInstanceHost {
                 },
                 this.transport?.network,
             );
+            const sourceScope = { instanceId: instance.id, siteId: SITE_ID };
+            const sourceGateway = await createNativeSourceGateway({
+                db: stores.db,
+                scope: sourceScope,
+                credentials: this.native.credentials,
+                active: async () => {
+                    const current = await this.native.readInstance(instance.id);
+                    return (
+                        !maintenancePaused() && current?.status === "ready" && current.revision === instance.revision
+                    );
+                },
+                network: this.native.network,
+            });
             if (plan.contracts.some((pin) => pin.contractId === "ulvia/cms.events")) {
                 eventRuntime = await composeEvents({
                     stores,
@@ -734,19 +751,32 @@ export class ProviderInstanceHost {
                     executeKeyed: keyedExecution.execute,
                 },
             );
-            const sourceScope = { instanceId: instance.id, siteId: SITE_ID };
-            const sourceGateway = await createNativeSourceGateway({
-                db: stores.db,
-                scope: sourceScope,
-                credentials: this.native.credentials,
-                active: async () => {
-                    const current = await this.native.readInstance(instance.id);
-                    return (
-                        !maintenancePaused() && current?.status === "ready" && current.revision === instance.revision
-                    );
-                },
-                network: this.native.network,
-            });
+            const nativeStores = {
+                ...stores,
+                repo: nativeContentRepository(stores, sourceScope, sourceGateway.routes),
+            };
+            const nativeDelivery = createNativeContentDelivery(
+                nativeStores,
+                sourceGateway,
+                this.native.credentials,
+                instance.cmsUrl,
+            );
+            if (await sourceGateway.selections.current(sourceScope)) {
+                configureNativeMaintenancePages(nativeStores, sourceGateway, instance.cmsUrl);
+            }
+            const nativeCaptures = createCaptureServices(
+                nativeStores,
+                nativeDelivery,
+                collectionSource,
+                this.env.ULVIA_CAPTURE_SOCKET,
+            );
+            const nativeServices = prepareOfficialSourceServices(
+                { ...businessDependencies, repo: nativeStores.repo, ...nativeDelivery, ...nativeCaptures },
+                gateway,
+                instanceOperations,
+                businessManagement,
+                collectionSources,
+            );
             sources = new NativeInstanceSourceHost({
                 gateway: sourceGateway,
                 credentials: this.native.credentials,
@@ -756,13 +786,10 @@ export class ProviderInstanceHost {
                 label: instance.label,
                 authorityId: this.support.providerId,
                 build: this.native.build,
-                services: prepareOfficialSourceServices(
-                    businessDependencies,
-                    gateway,
-                    instanceOperations,
-                    businessManagement,
-                    collectionSources,
-                ),
+                services: {
+                    ...nativeServices,
+                    sourceCapabilities: nativeSourceCapabilities(sourceScope, sourceGateway.routes),
+                },
                 execution: {
                     executeKeyed: keyedExecution.execute,
                     operations: createSourceOperationAdapter(instanceOperations),

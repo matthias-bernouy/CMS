@@ -12,9 +12,10 @@ import { compress, getOrGenerateEntryAsync } from "@bernouy/http-runner";
 type SvgHost = {
     cache: Cache;
     assets: InstalledCollectionAssetSource;
-    client: Pick<GatewayProviderClient, "invoke">;
-    release(contractId: string): Promise<ContractRelease>;
-};
+} & (
+    | { readCapability(request: Request): Promise<Response> }
+    | { client: Pick<GatewayProviderClient, "invoke">; release(contractId: string): Promise<ContractRelease> }
+);
 
 const MAX_INLINE_SVG_BYTES = 64 * 1024;
 const RESOLUTION_CONCURRENCY = 8;
@@ -46,7 +47,12 @@ export async function resolveSvgSources(
 async function resolveSvgUrl(host: SvgHost, url: string, collectionAsset: boolean): Promise<Uint8Array> {
     const entry = await getOrGenerateEntryAsync(`inline-svg:${url}`, host.cache, async () => {
         const response = await readSvgResponse(host, url, collectionAsset);
-        assertImmutableSvgResponse(response);
+        try {
+            assertImmutableSvgResponse(response);
+        } catch (error) {
+            void response.body?.cancel(error).catch(() => undefined);
+            throw error;
+        }
         const bytes = await readBounded(response);
         return compress(bytes, "image/svg+xml");
     });
@@ -60,6 +66,9 @@ async function readSvgResponse(host: SvgHost, path: string, collectionAsset: boo
     });
     if (collectionAsset) {
         return serveInstalledCollectionAsset(request, host.assets, "");
+    }
+    if ("readCapability" in host) {
+        return host.readCapability(request);
     }
     return handleGatewayHttpCall(request, {
         siteId: "default",
@@ -119,17 +128,23 @@ async function readBounded(response: Response): Promise<Uint8Array> {
     const reader = response.body.getReader();
     const chunks: Uint8Array[] = [];
     let length = 0;
-    while (true) {
-        const { done, value } = await reader.read();
-        if (done) {
-            break;
+    try {
+        while (true) {
+            const { done, value } = await reader.read();
+            if (done) {
+                break;
+            }
+            length += value.byteLength;
+            if (length > MAX_INLINE_SVG_BYTES) {
+                throw new Error("cms-svg source exceeds its byte budget");
+            }
+            chunks.push(value);
         }
-        length += value.byteLength;
-        if (length > MAX_INLINE_SVG_BYTES) {
-            await reader.cancel();
-            throw new Error("cms-svg source exceeds its byte budget");
-        }
-        chunks.push(value);
+    } catch (error) {
+        void reader.cancel(error).catch(() => undefined);
+        throw error;
+    } finally {
+        reader.releaseLock();
     }
     const result = new Uint8Array(length);
     let offset = 0;

@@ -9,10 +9,10 @@ import { SourceDelegationAuthority } from "@bernouy/cms-gateway/source/delegatio
 import { MongoSourceDelegationStore } from "@bernouy/cms-gateway/source/delegation/mongo";
 import type { NativeSourceGatewayOptions } from "./interfaces";
 import { nativeSourceGatewayStores } from "./stores";
-import { nativeSourceGatewayAccess } from "./access";
-import { nativeSourceLeaseBroker } from "./broker";
-import { NativeSourceMachineBudget } from "./budget";
-import { nativeSourceReceiverAuthority } from "./receiver";
+import { nativeSourceGatewayAccess } from "./authority/access";
+import { nativeSourceLeaseBroker } from "./authority/broker";
+import { NativeSourceMachineBudget } from "./authority/budget";
+import { nativeSourceReceiverAuthority } from "./authority/receiver";
 
 /** Production adapters for one native realm. Construction never provisions keys, releases or installations. */
 export async function createNativeSourceGateway(value: NativeSourceGatewayOptions) {

@@ -1,4 +1,4 @@
-import { readCaptureFile } from "./captures/files";
+import { readCaptureFile } from "../captures/files";
 import type { NodeGatewayHttpNetworkFactory } from "@bernouy/cms-gateway/http/node";
 import { createDescriptionCache } from "./descriptionCache";
 import { contentGatewayClient } from "./gatewayClient";
@@ -15,11 +15,11 @@ import {
 import { InMemoryCache } from "@bernouy/http-runner";
 import { ProviderConnections } from "@bernouy/cms-gateway/provider/node";
 import type { CmsContentDependencies, ProviderCapabilityInvocationContext } from "@bernouy/ulvia-provider";
-import type { ProviderStores } from "../stores/providerStores";
-import type { createProviderGateway } from "../gateway/createProviderGateway";
+import type { ProviderStores } from "../../stores/providerStores";
+import type { createProviderGateway } from "../../gateway/createProviderGateway";
 import { editorialPages } from "./editorialPages";
 import { resolveSvgSources } from "./inlineSvg";
-import { configureMaintenancePages } from "./maintenance/configure";
+import { configureMaintenancePages } from "../maintenance/configure";
 
 export function createPublicDelivery(
     stores: ProviderStores,
@@ -61,7 +61,20 @@ export function createPublicDelivery(
             logger: stores.logger,
             publicUrl,
             readResourceRevision: () => stores.upgradeStorage.readResourceRevision(gateway.siteId),
-            readCaptureResource: (path, signal) => readCaptureFile(gateway.invoker, gateway.siteId, path, signal),
+            readCaptureResource: (path, signal) =>
+                readCaptureFile(
+                    (capabilityId, input, signal) =>
+                        gateway.invoker.invoke({
+                            siteId: gateway.siteId,
+                            contractId: "ulvia/cms.files",
+                            capabilityId,
+                            input,
+                            actor: { kind: "anonymous" },
+                            signal,
+                        }),
+                    path,
+                    signal,
+                ),
             sitemapStore: stores.sitemapStore,
             editorialPages: editorialPages(stores.repo),
             resolveContributedAssets: (input) => resolveInstalledCollectionAssets(input, assets, ""),

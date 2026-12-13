@@ -69,3 +69,45 @@ test("native binary inputs reject non-decimal lengths before dispatch and preser
     }
     expect(f.effects()).toBe(0);
 });
+
+test.each([
+    ["public", false, "anonymous", false, "public, immutable"],
+    ["public", true, "anonymous", false, "private, no-store"],
+    ["public", false, "user", false, "private, no-store"],
+    ["public", false, "anonymous", true, "private, no-store"],
+    ["authenticated", false, "user", false, "private, no-store"],
+] as const)(
+    "native binary caching follows selected policy and trusted actor: %s %s %s %s",
+    async (access, sensitive, kind, authenticated, policy) => {
+        const f = await executionFixture({
+            access,
+            behavior: { effect: "query", execution: "sync", sensitive },
+            output: { type: "binary", maxBytes: 8 },
+            bindings: [{ id: "http", transport: "http", method: "GET", path: "/available", response }],
+        });
+        f.hooks.send = async (value) => {
+            await value.authorizeDispatch();
+            value.onDispatch();
+            return {
+                stream: new Response("svg").body!,
+                contentType: "application/octet-stream",
+                responseHeaders: { etag: '"v1"', "cache-control": "public, immutable" },
+            };
+        };
+        const handler = createSourceHttpHandler({
+            scope: f.scope,
+            routes: f.resolver,
+            invoker: f.gateway(),
+            authenticate: async () => ({
+                actor: kind === "anonymous" ? { kind } : { kind, subjectId: "global-user-never-forwarded" },
+            }),
+        });
+        const result = await handler(
+            new Request(url, { headers: authenticated ? { authorization: "Bearer example" } : {} }),
+        );
+        expect(result.status).toBe(200);
+        expect(result.headers.get("cache-control")).toBe(policy);
+        expect(result.headers.get("etag")).toBe('"v1"');
+        expect(await result.text()).toBe("svg");
+    },
+);
