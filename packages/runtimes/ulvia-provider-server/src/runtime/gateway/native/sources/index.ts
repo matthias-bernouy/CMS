@@ -1,7 +1,8 @@
 import { NativeAcceptedInvocations } from "./authority/accepted";
 import { assertSourceScope } from "@bernouy/ulvia-sources/runtime";
 import { CatalogueSourceRouteResolver, SourceCapabilityGateway } from "@bernouy/cms-gateway/source";
-import { SourceHttpTransport, createSourceHttpHandler } from "@bernouy/cms-gateway/source/http";
+import { nativeSourceTransport } from "./host/transport";
+import { createSourceHttpHandler } from "@bernouy/cms-gateway/source/http";
 import { NodeSourceHttpNetwork } from "@bernouy/cms-gateway/source/node";
 import { SourceCredentialAuthenticator } from "@bernouy/cms-gateway/source/credentials";
 import { MongoSourceCommandAuditStore } from "@bernouy/cms-gateway/source/audit/mongo";
@@ -83,7 +84,7 @@ export async function createNativeSourceGateway(value: NativeSourceGatewayOption
         identities: stores.identities,
         authorize: access.authorize,
         delegations,
-        transport: acceptedInvocations.wrap(new SourceHttpTransport({ network, nowSeconds })),
+        transport: acceptedInvocations.wrap(nativeSourceTransport({ network, nowSeconds })),
         commandAudit: audit,
         schemaVersions: new MongoSourceSchemaVersions(db, scope),
         now: clock,
