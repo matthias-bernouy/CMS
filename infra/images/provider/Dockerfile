@@ -51,6 +51,7 @@ COPY --chown=bun:bun --from=runtime-source /app/packages/ ./packages/
 RUN install -d -o bun -g bun /var/lib/cms/files && chown bun:bun /app
 USER bun
 RUN bun install --frozen-lockfile --production --filter=@bernouy/ulvia-provider-server
+RUN bun --no-macros -e 'await import("./packages/runtimes/ulvia-provider-server/src/maintenance/index.ts"); await import("./packages/runtimes/ulvia-provider-server/src/maintenance/system/native-state/cluster/plan.ts")'
 
 ENV NODE_ENV=production \
     MODE=PROD \

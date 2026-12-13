@@ -11,6 +11,7 @@
         "maintenance:sources": "bun --no-macros run src/maintenance/system/native-state/operator/upgrade.ts"
     },
     "dependencies": {
+        "@bernouy/binary-media": "workspace:*",
         "@bernouy/blob-store": "workspace:*",
         "@bernouy/auth": "workspace:*",
         "@bernouy/content": "workspace:*",

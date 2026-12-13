@@ -35,6 +35,7 @@
         "@types/bun": "1.4.5"
     },
     "dependencies": {
+        "@bernouy/ulvia-sources": "workspace:*",
         "@bernouy/blob-store": "workspace:*",
         "@bernouy/http-runner": "workspace:*",
         "@bernouy/logging": "workspace:*",

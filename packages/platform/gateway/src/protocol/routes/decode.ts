@@ -55,7 +55,7 @@ export class GatewayRouteCodec {
             manifest: { ...source.manifest, admission: manifest.value as AdmittedProviderManifest },
         };
         // Remove the envelope and replace three quoted references with their original JSON lengths.
-        // This preserves the old complete-route admission and route-cache size ceilings.
+        // Cache accounting always charges the full expanded route, even for one shared admission.
         const characters =
             packet.snapshot.length -
             '{"format":"ulvia.gateway-route.v1","route":'.length -
@@ -67,7 +67,10 @@ export class GatewayRouteCodec {
             source.requestedRelease.admission.length -
             source.manifest.admission.length -
             6;
-        if (characters > 1024 ** 2) {
+        // The compact protocol decodes a repeated admission once. Bound distinct content at 1 MiB
+        // and allow at most 128 Ki characters of additional expansion for identical references.
+        const distinct = characters - (release === requested ? requested.json.length : 0);
+        if (distinct > 1024 ** 2 || characters > 1152 * 1024) {
             throw new TypeError("Installations Provider Gateway route is too large");
         }
         lease.release();

@@ -117,10 +117,36 @@ test("current official contracts fit the complete Gateway route bound after admi
         const lease = codec.definitions.lease();
         try {
             const packet = await packGatewayRoute(route, lease.known);
-            expect(JSON.stringify(route).length, admission.release.contractId).toBeLessThanOrEqual(1024 ** 2);
+            expect(JSON.stringify(route).length, admission.release.contractId).toBeLessThanOrEqual(1152 * 1024);
+            expect(JSON.stringify(route).length - JSON.stringify(admission).length).toBeLessThanOrEqual(1024 ** 2);
             const result = await codec.route(packet, lease);
             expect(result.characters).toBe(JSON.stringify(route).length);
             expect(result.route.release.admission.digest).toBe(admission.digest);
+        } finally {
+            lease.release();
+        }
+    }
+});
+
+test("compact routes refuse excessive shared expansion or distinct bytes before cache retention", async () => {
+    const base = await gatewayRoute();
+    for (const same of [true, false]) {
+        const enlarge = (value: string) => ({
+            ...base.release.admission,
+            canonicalJson: value.repeat(same ? 600 * 1024 : 530 * 1024),
+        });
+        const admission = enlarge("a");
+        const route = {
+            ...base,
+            release: { ...base.release, admission },
+            requestedRelease: { ...base.requestedRelease, admission: same ? admission : enlarge("b") },
+        };
+        const codec = new GatewayRouteCodec();
+        const lease = codec.definitions.lease();
+        try {
+            const packet = await packGatewayRoute(route, lease.known);
+            await expect(codec.route(packet, lease)).rejects.toThrow("too large");
+            expect(codec.definitions.snapshot().entries).toBe(0);
         } finally {
             lease.release();
         }

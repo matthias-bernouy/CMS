@@ -59,6 +59,7 @@ test("all administration capability areas dispatch outputs matching their offici
         collectionUpgrades: { storage: { getActive: async () => null } },
     };
     const gateway = {
+        identities: { resolve: async () => null },
         contractUpgrades: { apply: unused, resume: unused, plan: unused, get: unused },
         siteId: "default",
         installations: {

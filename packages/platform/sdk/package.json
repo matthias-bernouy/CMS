@@ -12,6 +12,7 @@
         "./local": "./src/exports/local.ts"
     },
     "dependencies": {
+        "@bernouy/logging": "workspace:*",
         "@bernouy/binary-media": "workspace:*",
         "zod": "4.6.7",
         "@bernouy/cms-gateway": "workspace:*",
