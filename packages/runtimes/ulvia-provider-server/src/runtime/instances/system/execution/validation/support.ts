@@ -6,6 +6,7 @@ export type SourceExecutionRelease = Readonly<{ sourceId: string; version: strin
 export type ExecutionSupportDefinition = Readonly<{
     providerId: string;
     buildVersion: string;
+    buildDigest?: string;
     releases: readonly ExecutionRelease[];
     sources?: readonly SourceExecutionRelease[];
 }>;
@@ -23,6 +24,7 @@ export class UnsupportedExecutionReleaseError extends Error {}
 export class ProviderExecutionSupport {
     readonly providerId: string;
     readonly buildVersion: string;
+    readonly buildDigest: string | undefined;
     readonly releases: readonly ExecutionRelease[];
     private readonly keys: ReadonlySet<string>;
 
@@ -32,6 +34,7 @@ export class ProviderExecutionSupport {
         const snapshot = deepFreeze(structuredClone(definition));
         this.providerId = snapshot.providerId;
         this.buildVersion = snapshot.buildVersion;
+        this.buildDigest = snapshot.buildDigest;
         this.releases = snapshot.releases;
         this.sources = snapshot.sources ?? [];
         this.keys = new Set(snapshot.releases.map(releaseKey));

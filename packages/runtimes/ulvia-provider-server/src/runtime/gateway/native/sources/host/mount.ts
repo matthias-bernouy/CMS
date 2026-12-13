@@ -1,0 +1,35 @@
+import { createSourceHostResource } from "@bernouy/ulvia-provider/sources";
+import { parseSourceRuntimeReport } from "@bernouy/ulvia-sources/runtime";
+import type { StoredSourceInstallation } from "@bernouy/ulvia-sources/runtime";
+import type { NativeInstanceSourceHostOptions } from "./interfaces";
+
+export async function mountInstanceSource(options: NativeInstanceSourceHostOptions, row: StoredSourceInstallation) {
+    const { gateway, mount, services, execution, clock } = options;
+    const installed = row.installation;
+    const scope = {
+        ...options.scope,
+        authorityId: installed.authorityId,
+        accountId: installed.accountId,
+        runtimeInstanceId: installed.runtimeInstanceId,
+    };
+    const runtime = await mount(installed.approval.source, services, {
+        ...execution,
+        scope,
+        installations: gateway.installations,
+        nowSeconds: () => Math.floor(Date.parse(clock()) / 1000),
+        authenticate: async (request) =>
+            (await gateway.authentication.authenticateInvocation(request.headers.get("authorization")?.slice(7) ?? ""))
+                ?.claims ?? null,
+        ...gateway.receiverAuthority,
+    });
+    const report = parseSourceRuntimeReport({
+        protocol: "ulvia-source-runtime/v1",
+        source: installed.approval.source,
+        instanceId: installed.runtimeInstanceId,
+        account: { id: installed.accountId, label: options.label },
+        build: options.build,
+        status: "ready",
+    });
+    const resource = createSourceHostResource({ runtime, scope, readReport: async () => report });
+    return resource;
+}

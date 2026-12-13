@@ -2,6 +2,7 @@ import { sourceExecutionProjection } from "@bernouy/ulvia-sources/execution";
 import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { compileOfficialSources } from "@bernouy/ulvia-provider/build";
+import { runtimeBuildInputDigest } from "./runtime-identity";
 
 /** Exact executable claims come only from the SDK-backed manifest shipped with this build. */
 export async function writeExecutionSupport(
@@ -26,6 +27,10 @@ export async function writeExecutionSupport(
         digest,
     }));
     const sources = await compileOfficialSources();
+    const buildDigest = await runtimeBuildInputDigest(
+        repositoryRoot,
+        await readFile(resolve(bootstrapRoot, "feature-runtime.json")),
+    );
     await writeFile(
         resolve(edge, "supported.json"),
         `${JSON.stringify(
@@ -44,7 +49,7 @@ export async function writeExecutionSupport(
     );
     await writeFile(
         resolve(source, "supported-releases.json"),
-        `${JSON.stringify({ providerId: manifest.providerId, buildVersion, releases, sources: sources.map(({ release, digest }) => ({ sourceId: release.sourceId, version: release.version, digest })) }, null, 4)}\n`,
+        `${JSON.stringify({ providerId: manifest.providerId, buildVersion, buildDigest, releases, sources: sources.map(({ release, digest }) => ({ sourceId: release.sourceId, version: release.version, digest })) }, null, 4)}\n`,
     );
     await cp(resolve(bootstrapRoot, "feature-runtime.json"), resolve(provider, "runtime.json"));
 }

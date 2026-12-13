@@ -2,7 +2,8 @@ import { defineSource, implementSource } from "@bernouy/ulvia-sdk";
 import { compileSource } from "@bernouy/ulvia-sdk/build";
 import { createSource } from "@bernouy/ulvia-sdk/runtime";
 import type { SourceRecoveredOperationAuthorization, ProviderOperationRegistration } from "@bernouy/ulvia-sdk/runtime";
-import { ProviderOperationExecutor, createProviderOperationAdapter } from "@bernouy/ulvia-provider";
+import { ProviderOperationExecutor } from "@bernouy/ulvia-provider";
+import { createSourceOperationAdapter } from "@bernouy/ulvia-provider/sources";
 import type { ProviderOperationStore } from "@bernouy/ulvia-provider";
 import { signSourceInvocationToken } from "@bernouy/cms-gateway/source/protocol";
 import type { SourceInvocationClaims } from "@bernouy/cms-gateway/source/protocol";
@@ -49,7 +50,7 @@ export async function nativeOperationFixture(store: ProviderOperationStore) {
             },
         });
         const executor = new ProviderOperationExecutor(heldStore);
-        const adapter = createProviderOperationAdapter(executor);
+        const adapter = createSourceOperationAdapter(executor);
         const registrations: ProviderOperationRegistration[] = [];
         const options = {
             ...f.options,

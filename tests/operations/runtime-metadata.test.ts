@@ -30,6 +30,10 @@ test("runtime metadata is reproducible from SDK sources in an empty output tree 
     const manifest = join(root, "packages/runtimes/ulvia-provider-server/package.json");
     await mkdir(dirname(manifest), { recursive: true });
     await writeFile(manifest, JSON.stringify({ version: "test-build" }));
+    for (const path of ["bun.lock", "package.json", "tsconfig.base.json", "infra/images/provider/Dockerfile"]) {
+        await mkdir(dirname(join(root, path)), { recursive: true });
+        await writeFile(join(root, path), "test-build-context");
+    }
     const compiled = await compileOfficialFeatures();
     const catalogue = new InMemoryReleaseCatalogue();
     await publishContractSet(catalogue, compiled.contracts);
@@ -59,6 +63,7 @@ test("runtime metadata is reproducible from SDK sources in an empty output tree 
         const support = JSON.parse(bytes[1]!.toString());
         expect(runtime).toEqual(runtimeArtifact);
         expect(support.buildVersion).toBe("test-build");
+        expect(support.buildDigest).toMatch(/^sha256:[a-f0-9]{64}$/u);
         for (const pin of runtime.implementations) {
             expect(support.sources).toContainEqual({
                 sourceId: pin.sourceId,

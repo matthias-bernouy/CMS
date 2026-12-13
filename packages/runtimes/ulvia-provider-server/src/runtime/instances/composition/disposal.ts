@@ -11,6 +11,7 @@ type InstanceResources = Readonly<{
     formsRecovery?: Stoppable;
     forms?: Stoppable;
     operations?: Stoppable;
+    sources?: Closeable;
     registry?: Closeable;
     documentation?: Closeable;
     diagnostics: Closeable;
@@ -30,6 +31,7 @@ export async function closeInstanceComposition(resources: InstanceResources): Pr
         () => resources.forms?.stop(),
         () => resources.recovery?.stop(),
         () => resources.operations?.stop(),
+        () => resources.sources?.close(),
         () => resources.registry?.close(),
         () => resources.documentation?.close(),
         () => resources.diagnostics.close(),

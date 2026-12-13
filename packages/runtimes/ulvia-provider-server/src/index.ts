@@ -1,3 +1,4 @@
+import { MongoSourceInstanceReader } from "./runtime/authentication/sources/registry";
 import { startMaintenanceProbe, waitForMaintenanceRelease } from "./runtime/recovery/maintenance";
 import { FormsDiscovery } from "./runtime/recovery/forms/discovery";
 import { createRoutingRuntime } from "./runtime/instances/system/hosting/routingRuntime";
@@ -35,6 +36,10 @@ import { mountUlviaProvider } from "./runtime/gateway/mountUlviaProvider";
 import { validateCmsStorageRoots } from "./runtime/stores/storageRoots";
 import { readProviderRuntimeEnv } from "./runtimeEnv";
 import { createProviderLogger } from "./runtime/logger";
+import { MongoSourceCredentialStore } from "@bernouy/cms-gateway/source/credentials/mongo";
+import { createSourceInstanceAuthentication } from "./runtime/authentication/sources";
+import { createNativeSourceIngress } from "./runtime/authentication/sources/ingress";
+import { maintenancePaused } from "./runtime/recovery/maintenance";
 
 const logger = createProviderLogger(process.env);
 try {
@@ -53,6 +58,8 @@ try {
     await mongo.connect();
     const controlDb = mongo.db();
     const secretCrypto = await createEnvelopeSecretCrypto(controlDb, env.CMS_KEK);
+    const sourceCredentials = new MongoSourceCredentialStore(controlDb, secretCrypto, () => new Date().toISOString());
+    await sourceCredentials.init();
     const secrets = new ValidatingSecretStore(
         new EncryptedMongoSecretStore({
             scopeId: "ulvia-provider-control",
@@ -61,6 +68,7 @@ try {
         }),
     );
     const instances = new MongoProviderInstanceRegistry(controlDb);
+    const sourceInstances = new MongoSourceInstanceReader(controlDb);
     const credentialStore = new MongoInstanceCredentialStore(controlDb);
     const transitions = new MongoInstanceTransitionStore(controlDb);
     await Promise.all([instances.init(), credentialStore.init(), transitions.init()]);
@@ -76,6 +84,9 @@ try {
         const bootstrap = bundledBootstrapSources(env.ULVIA_BOOTSTRAP_DIR);
         const system = new SystemBootstrap(bootstrap);
         const support = new ProviderExecutionSupport();
+        if (!support.buildDigest) {
+            throw new Error("The shipped Source runtime build identity is missing");
+        }
         await assertHostedReleaseRetention(
             support,
             {
@@ -86,7 +97,12 @@ try {
             managedReleaseReader(mongo, support, env.ULVIA_PROVIDER_PUBLIC_URL),
             system,
         );
-        const instanceHost = new ProviderInstanceHost(env, credentials, system, logger, support, instances, bootstrap);
+        const instanceHost = new ProviderInstanceHost(env, credentials, system, logger, support, instances, bootstrap, {
+            credentials: sourceCredentials,
+            readInstance: (id) => sourceInstances.current(id),
+            network: { allowPrivateAddresses: true },
+            build: { version: support.buildVersion, digest: support.buildDigest },
+        });
         host = instanceHost;
         const provisioner = new OfficialInstanceProvisioner(
             instances,
@@ -199,6 +215,16 @@ try {
             host: instanceHost,
             lifecycle,
             logger,
+            nativeSources: createNativeSourceIngress({
+                host: instanceHost,
+                logger,
+                authentication: createSourceInstanceAuthentication({
+                    mongo,
+                    instances: sourceInstances,
+                    credentials: sourceCredentials,
+                    paused: maintenancePaused,
+                }),
+            }),
             tls,
             clusterLogs,
             readiness: async () => (await hosting.store.readInstallation())?.phase === "ready",

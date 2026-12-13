@@ -1,3 +1,19 @@
+import type { NativeSourceGatewayOptions } from "../../gateway/native/sources/interfaces";
+import type { SourceInstanceState } from "../../authentication/sources/registry";
+import {
+    createOfficialSource,
+    prepareOfficialSourceServices,
+    createSourceOperationAdapter,
+} from "@bernouy/ulvia-provider/sources";
+import type { SourceHostLease } from "@bernouy/ulvia-provider/sources";
+import type { SourceInstallationReference } from "@bernouy/ulvia-sources/runtime";
+import { parseSourceInstallationReference } from "@bernouy/ulvia-sources/runtime";
+import type { SourceCredentialStore } from "@bernouy/cms-gateway/source/credentials";
+import { MongoSourceSchemaVersions } from "@bernouy/cms-gateway/source/schema/mongo";
+import type { UlviaProviderDependencies } from "@bernouy/ulvia-provider";
+import { createNativeSourceGateway } from "../../gateway/native/sources";
+import { NativeInstanceSourceHost } from "../../gateway/native/sources/host";
+import { maintenancePaused } from "../../recovery/maintenance";
 import { composeAccountEvents } from "../../recovery/accounts/composition";
 import { MongoSchemaVersions } from "@bernouy/cms-gateway/provider/schema-mongo";
 import { composeEvents } from "../../recovery/events/composition";
@@ -88,6 +104,8 @@ const INSTANCE_IDLE_MS = 15 * 60_000;
 
 export type InstanceComposition = Readonly<{
     stores: ProviderStores;
+    sources: NativeInstanceSourceHost;
+    sourceGateway: Awaited<ReturnType<typeof createNativeSourceGateway>>;
     gateway: Awaited<ReturnType<typeof createProviderGateway>>;
     runtime: UlviaProviderInstanceRuntime;
     management: ProviderManagement;
@@ -127,6 +145,12 @@ export class ProviderInstanceHost {
         private readonly support: ProviderExecutionSupport,
         private readonly instances: Pick<ProviderInstanceRegistry, "get" | "update">,
         private readonly bootstrap: OfficialBootstrapSources,
+        private readonly native: {
+            network: NativeSourceGatewayOptions["network"];
+            readInstance: (id: string) => Promise<SourceInstanceState | null>;
+            credentials: Pick<SourceCredentialStore, "read" | "state" | "findByKeyId" | "activeStateByKeyId">;
+            build: { version: string; digest: string };
+        },
     ) {
         this.#documentation = new ProviderDocumentation(
             {
@@ -166,6 +190,35 @@ export class ProviderInstanceHost {
             return Boolean(sub && (await lease.resource.administrators.get(sub)).enabled);
         } finally {
             lease.release();
+        }
+    }
+
+    async sourceRuntime(
+        instance: ProviderInstanceRecord,
+        value: SourceInstallationReference,
+    ): Promise<SourceHostLease | null> {
+        const reference = parseSourceInstallationReference(value);
+        if (reference.instanceId !== instance.id || reference.siteId !== SITE_ID || instance.status !== "ready") {
+            return null;
+        }
+        const lease = await this.open(instance);
+        try {
+            return await lease.resource.sources.open(reference);
+        } finally {
+            lease.release();
+        }
+    }
+
+    async sourceGateway(instance: ProviderInstanceRecord) {
+        const lease = await this.open(instance);
+        try {
+            if (!(await lease.resource.sources.prepare())) {
+                throw new Error("Native Source state is unavailable");
+            }
+            return { resource: lease.resource.sourceGateway, release: lease.release };
+        } catch (error) {
+            lease.release();
+            throw error;
         }
     }
 
@@ -393,6 +446,7 @@ export class ProviderInstanceHost {
             this.#verification,
         );
         const storesMs = performance.now() - storesStartedAt;
+        let sources: NativeInstanceSourceHost | undefined;
         let operations: ProviderOperationExecutor | undefined;
         let operationRecovery: RecoverySupervisor | undefined;
         let formsRecovery: RecoverySupervisor | undefined;
@@ -584,92 +638,95 @@ export class ProviderInstanceHost {
             );
             const delivery = createPublicDelivery(stores, gateway, instance.cmsUrl, this.transport?.network);
             const captures = createCaptureServices(stores, delivery, collectionSource, this.env.ULVIA_CAPTURE_SOCKET);
+            const businessDependencies: UlviaProviderDependencies = {
+                ...stores,
+                ...(registry ? { withUserDeletion: registry.withUserDeletion } : {}),
+                documentation: instanceDocumentation,
+                repositoryDiscovery: new RepositoryDiscovery([
+                    new HttpRepositoryDiscovery(repository.id, repository.url, {
+                        request,
+                        allowInsecureHttp: repository.allowInsecureHttp,
+                    }),
+                ]),
+                ...delivery,
+                ...captures,
+                authoring,
+                repository: registry?.service,
+                providerConnections,
+                initialization: stores.createInitialization(collectionSource),
+                repositorySettings: createRepositorySettings({
+                    instanceId: instance.id,
+                    instances: this.instances,
+                    enabled: async () => {
+                        const [selected, installed] = await Promise.all([
+                            gateway.selections.get(SITE_ID),
+                            stores.installations.list(SITE_ID),
+                        ]);
+                        const owned = new Set(
+                            installed
+                                .filter(
+                                    ({ installation }) =>
+                                        installation.accountId === instance.id &&
+                                        installation.providerId === this.support.providerId,
+                                )
+                                .map(({ installation }) => installation.id),
+                        );
+                        return Boolean(
+                            selected?.plan.selections.some(
+                                ({ contractId, installationId }) =>
+                                    contractId === "ulvia/repository" && owned.has(installationId),
+                            ),
+                        );
+                    },
+                    create: async (instance, expectedRevision, administratorId) => {
+                        if (!this.repositoryCreation) {
+                            throw new Error("Registry creation is unavailable");
+                        }
+                        return this.repositoryCreation.create(instance, expectedRevision, administratorId);
+                    },
+                    creation: async (instance) => ({
+                        status: (await this.repositoryCreation?.read(instance))?.status ?? "none",
+                    }),
+                }),
+                hosting: this.hosting,
+                monitoring: this.monitoring,
+                emailer: stores.emailer,
+                formsServices: formsRuntime?.services,
+                eventServices: eventRuntime?.services,
+                workflowServices: workflowRuntime?.services,
+                secrets: stores.cmsSecrets,
+                files: stores.providerFiles,
+                workspace: fileWorkspace,
+                sitemapStore: stores.sitemapStore,
+                logger: instanceLogger.child({ component: "content-delivery" }),
+                accountEventProfiles: { get: (reference) => stores.accountEvents.profile(reference) },
+                accountEmailTemplates: accountTemplates.accountEmailTemplates,
+                authentication: authentication.auth,
+                accountLifecycle: authentication.accountLifecycle,
+            };
+            const businessManagement = {
+                ...createProtectedProviderManagement(management, instance, plan),
+                administration: providerAdministration(
+                    stores,
+                    gateway,
+                    management,
+                    instance.gatewayUrl,
+                    this.transport?.network,
+                ),
+            };
+            const collectionSources = new CollectionSources(
+                stores.collections,
+                [collectionSource],
+                this.#verification,
+                this.#collectionCaches,
+            );
             await registerOfficialProviderCapabilities(
                 dispatcher,
-                {
-                    ...stores,
-                    ...(registry ? { withUserDeletion: registry.withUserDeletion } : {}),
-                    documentation: instanceDocumentation,
-                    repositoryDiscovery: new RepositoryDiscovery([
-                        new HttpRepositoryDiscovery(repository.id, repository.url, {
-                            request,
-                            allowInsecureHttp: repository.allowInsecureHttp,
-                        }),
-                    ]),
-                    ...delivery,
-                    ...captures,
-                    authoring,
-                    repository: registry?.service,
-                    providerConnections,
-                    initialization: stores.createInitialization(collectionSource),
-                    repositorySettings: createRepositorySettings({
-                        instanceId: instance.id,
-                        instances: this.instances,
-                        enabled: async () => {
-                            const [selected, installed] = await Promise.all([
-                                gateway.selections.get(SITE_ID),
-                                stores.installations.list(SITE_ID),
-                            ]);
-                            const owned = new Set(
-                                installed
-                                    .filter(
-                                        ({ installation }) =>
-                                            installation.accountId === instance.id &&
-                                            installation.providerId === this.support.providerId,
-                                    )
-                                    .map(({ installation }) => installation.id),
-                            );
-                            return Boolean(
-                                selected?.plan.selections.some(
-                                    ({ contractId, installationId }) =>
-                                        contractId === "ulvia/repository" && owned.has(installationId),
-                                ),
-                            );
-                        },
-                        create: async (instance, expectedRevision, administratorId) => {
-                            if (!this.repositoryCreation) {
-                                throw new Error("Registry creation is unavailable");
-                            }
-                            return this.repositoryCreation.create(instance, expectedRevision, administratorId);
-                        },
-                        creation: async (instance) => ({
-                            status: (await this.repositoryCreation?.read(instance))?.status ?? "none",
-                        }),
-                    }),
-                    hosting: this.hosting,
-                    monitoring: this.monitoring,
-                    emailer: stores.emailer,
-                    formsServices: formsRuntime?.services,
-                    eventServices: eventRuntime?.services,
-                    workflowServices: workflowRuntime?.services,
-                    secrets: stores.cmsSecrets,
-                    files: stores.providerFiles,
-                    workspace: fileWorkspace,
-                    sitemapStore: stores.sitemapStore,
-                    logger: instanceLogger.child({ component: "content-delivery" }),
-                    accountEventProfiles: { get: (reference) => stores.accountEvents.profile(reference) },
-                    accountEmailTemplates: accountTemplates.accountEmailTemplates,
-                    authentication: authentication.auth,
-                    accountLifecycle: authentication.accountLifecycle,
-                },
+                businessDependencies,
                 gateway,
                 instanceOperations,
-                {
-                    ...createProtectedProviderManagement(management, instance, plan),
-                    administration: providerAdministration(
-                        stores,
-                        gateway,
-                        management,
-                        instance.gatewayUrl,
-                        this.transport?.network,
-                    ),
-                },
-                new CollectionSources(
-                    stores.collections,
-                    [collectionSource],
-                    this.#verification,
-                    this.#collectionCaches,
-                ),
+                businessManagement,
+                collectionSources,
                 plan.contracts,
                 {
                     providerId: plan.manifest.providerId,
@@ -677,6 +734,46 @@ export class ProviderInstanceHost {
                     executeKeyed: keyedExecution.execute,
                 },
             );
+            const sourceScope = { instanceId: instance.id, siteId: SITE_ID };
+            const sourceGateway = await createNativeSourceGateway({
+                db: stores.db,
+                scope: sourceScope,
+                credentials: this.native.credentials,
+                active: async () => {
+                    const current = await this.native.readInstance(instance.id);
+                    return (
+                        !maintenancePaused() && current?.status === "ready" && current.revision === instance.revision
+                    );
+                },
+                network: this.native.network,
+            });
+            sources = new NativeInstanceSourceHost({
+                gateway: sourceGateway,
+                credentials: this.native.credentials,
+                scope: sourceScope,
+                endpoint: this.env.ULVIA_PROVIDER_PUBLIC_URL,
+                accountId: instance.id,
+                label: instance.label,
+                authorityId: this.support.providerId,
+                build: this.native.build,
+                services: prepareOfficialSourceServices(
+                    businessDependencies,
+                    gateway,
+                    instanceOperations,
+                    businessManagement,
+                    collectionSources,
+                ),
+                execution: {
+                    executeKeyed: keyedExecution.execute,
+                    operations: createSourceOperationAdapter(instanceOperations),
+                    schemaVersions: new MongoSourceSchemaVersions(stores.db, sourceScope),
+                },
+                mount: createOfficialSource,
+                clock: () => new Date().toISOString(),
+                retain: lifetime.retain,
+                reportFailure: (error) => instanceLogger.warn("source.observation.refresh.failed", {}, error),
+            });
+            await sources.activate();
             operationRecovery = new RecoverySupervisor(
                 (limit) => instanceOperations.recover(limit),
                 undefined,
@@ -711,6 +808,8 @@ export class ProviderInstanceHost {
             }
             connectInstanceDiagnostics(diagnostics, stores, gateway, instance.id);
             const composition = {
+                sources,
+                sourceGateway,
                 stores,
                 gateway,
                 documentation: instanceDocumentation,
@@ -741,6 +840,7 @@ export class ProviderInstanceHost {
                 },
                 close: () =>
                     closeInstanceComposition({
+                        sources,
                         documentationTimer,
                         recovery: operationRecovery,
                         automationRecovery,
@@ -791,6 +891,7 @@ export class ProviderInstanceHost {
         } catch (error) {
             try {
                 await closeInstanceComposition({
+                    sources,
                     documentationTimer,
                     recovery: operationRecovery,
                     automationRecovery,

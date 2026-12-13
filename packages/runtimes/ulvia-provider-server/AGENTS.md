@@ -2,6 +2,17 @@
 
 Production runtime for the official Ulvia Provider.
 
+- The ordinary listener now mounts native Source ingress. Resolve encrypted scoped
+  credential selectors before opening an instance; keep SDK verification and fresh
+  grants independent. `authentication/sources/registry` owns bounded primary/majority
+  realm reads: complete records for opening, small current headers for live fences.
+  `gateway/native/sources/host` mounts only exact supported local Source pins and
+  approved account/authority/runtime identities, never external Source code. Renew
+  observations from the mounted native report handler; do not extend idle leases
+  with report timers. Drain observation work before closing persistence. Native
+  workers cannot fall through to aggregate handlers. The remaining aggregate
+  startup, business ports and fresh provisioning still require explicit cutover.
+
 - `maintenance:sources` is the explicit native migration worker. Its private
   marker/checkpoint receipt lease must remain unchanged throughout the operation.
   Planning never rotates KEKs or creates credential material. Use the control

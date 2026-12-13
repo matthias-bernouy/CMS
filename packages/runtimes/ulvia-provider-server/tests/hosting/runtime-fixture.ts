@@ -1,3 +1,12 @@
+import { MongoSourceInstanceReader } from "../../src/runtime/authentication/sources/registry";
+import { ClusterLogs } from "@bernouy/observability/cluster";
+import { MetricsWindow } from "@bernouy/monitoring";
+import { processSampler } from "../../src/runtime/gateway/operator/process";
+import { clusterJournalDirectory } from "../../src/runtime/gateway/operator/journals";
+import { MongoSourceCredentialStore } from "@bernouy/cms-gateway/source/credentials/mongo";
+import { createNativeSourceIngress } from "../../src/runtime/authentication/sources/ingress";
+import { createSourceInstanceAuthentication } from "../../src/runtime/authentication/sources";
+import { maintenancePaused } from "../../src/runtime/recovery/maintenance";
 import { createRoutingRuntime } from "../../src/runtime/instances/system/hosting/routingRuntime";
 import { createTlsRuntime } from "../../src/runtime/instances/system/hosting/tlsRuntime";
 import { mountUlviaProvider } from "../../src/runtime/gateway/mountUlviaProvider";
@@ -67,6 +76,8 @@ export async function hostingRuntimeFixture(mongoUrl: string) {
     const transitions = new MongoInstanceTransitionStore(db);
     await Promise.all([instances.init(), credentialStore.init(), transitions.init()]);
     const credentials = new EncryptedInstanceCredentials(credentialStore, secrets);
+    const sourceCredentials = new MongoSourceCredentialStore(db, secretCrypto, () => new Date().toISOString());
+    await sourceCredentials.init();
     const sources = bundledBootstrapSources();
     const system = new SystemBootstrap(sources);
     const host = new ProviderInstanceHost(
@@ -77,6 +88,12 @@ export async function hostingRuntimeFixture(mongoUrl: string) {
         new ProviderExecutionSupport(),
         instances,
         sources,
+        {
+            credentials: sourceCredentials,
+            readInstance: (id) => new MongoSourceInstanceReader(db).current(id),
+            network: { allowPrivateAddresses: true },
+            build: { version: "1.0.0", digest: `sha256:${"a".repeat(64)}` },
+        },
     );
     const provisioner = new OfficialInstanceProvisioner(
         instances,
@@ -114,6 +131,16 @@ export async function hostingRuntimeFixture(mongoUrl: string) {
         }),
     });
     host.hosting = hosting.services;
+    host.monitoring = {
+        authority: hosting.services.authority,
+        logs: new ClusterLogs({
+            directory: clusterJournalDirectory(client, instances),
+            cursorKey: env.CMS_SESSION_SECRET,
+            scopeId: "hosting-runtime-fixture",
+        }),
+        metrics: new MetricsWindow(),
+        process: processSampler(),
+    };
     return {
         env,
         db,
@@ -122,16 +149,27 @@ export async function hostingRuntimeFixture(mongoUrl: string) {
         host,
         hosting,
         credentials,
+        sourceCredentials,
         bootstrapFile,
         provisioner,
-        startProvider: async (listenPort = env.ULVIA_PROVIDER_PORT) => {
+        startProvider: async (listenPort = env.ULVIA_PROVIDER_PORT, runtimeHost = host) => {
             const routing = await createRoutingRuntime(system, hosting.routing, "edge-test-secret".repeat(3));
             const tls = await createTlsRuntime(system, hosting.delivery.authority);
             return mountUlviaProvider({
                 env: { ...env, ULVIA_PROVIDER_PORT: listenPort },
-                host,
+                host: runtimeHost,
                 lifecycle,
                 logger: NOOP_LOGGER,
+                nativeSources: createNativeSourceIngress({
+                    host: runtimeHost,
+                    logger: NOOP_LOGGER,
+                    authentication: createSourceInstanceAuthentication({
+                        mongo: client,
+                        instances: new MongoSourceInstanceReader(db),
+                        credentials: sourceCredentials,
+                        paused: maintenancePaused,
+                    }),
+                }),
                 tls,
                 authenticator: new ProviderInstanceAuthenticator(
                     new MongoInstanceAuthenticationReader(db, "ulvia-provider-control", secretCrypto),

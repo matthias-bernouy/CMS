@@ -45,6 +45,7 @@ test("maintenance blocks business HTTP and background recovery until the durable
         host: {},
         routing: { authority: {}, instances: {}, authenticate: async () => null },
         readiness: async () => true,
+        nativeSources: async () => null,
     } as unknown as Parameters<typeof mountUlviaProvider>[0]);
     try {
         await supervisor.start();

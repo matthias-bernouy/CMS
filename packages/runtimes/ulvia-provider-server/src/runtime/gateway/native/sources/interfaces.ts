@@ -7,7 +7,7 @@ import type { NodeSourceHttpNetworkOptions } from "@bernouy/cms-gateway/source/n
 export interface NativeSourceGatewayOptions {
     readonly db: Db;
     readonly scope: SourceScope;
-    readonly credentials: SourceCredentialStore;
+    readonly credentials: Pick<SourceCredentialStore, "read" | "state" | "findByKeyId" | "activeStateByKeyId">;
     active(): Promise<boolean>;
     readonly network: Omit<NodeSourceHttpNetworkOptions, "authorize" | "nowSeconds">;
     readonly clock?: () => string;

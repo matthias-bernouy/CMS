@@ -58,6 +58,12 @@ behavior.
   Preserve the cluster-log CMS exclusion and official error presentation. This
   inventory/mount functions choose no database, environment, listeners, report
   data or pairing.
+  `prepareOfficialSourceServices` assembles injected business adapters without
+  mounting an aggregate receiver. `createSourceOperationAdapter` registers native
+  recorded-intent workers separately from aggregate workers; never fall back to
+  an aggregate handler for native queue context. Durable keys and principal checks
+  remain shared and unchanged. Remaining aggregate service-port types do not prove
+  that every cross-Source caller has already been converted.
   The normal aggregate host temporarily projects only after validating the complete
   native inventory; that adapter does not constitute a cluster cutover.
 - `./sources` also exposes `createSourceHostResource` and `createSourceHostHandler`.

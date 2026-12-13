@@ -20,6 +20,7 @@ export type ProviderOperationExecutorOptions = Readonly<{
 
 export class ProviderOperationExecutor {
     readonly #handlers = new Map<string, ProviderOperationHandler>();
+    readonly #sourceHandlers = new Map<string, ProviderOperationHandler>();
     readonly #errors = new Map<string, readonly CapabilityErrorDefinition[]>();
     readonly #running = new Map<string, Promise<void>>();
     #stopping = false;
@@ -115,6 +116,22 @@ export class ProviderOperationExecutor {
         return { operationId: stored.record.id };
     }
 
+    registerSource(
+        sourceId: string,
+        capabilityId: string,
+        handler: ProviderOperationHandler,
+        errors: (version: string) => readonly CapabilityErrorDefinition[] | undefined,
+    ): void {
+        const key = operationKey(sourceId, capabilityId);
+        if (this.#sourceHandlers.has(key)) {
+            throw new Error(`Source operation is already registered: ${sourceId}/${capabilityId}`);
+        }
+        this.#sourceHandlers.set(
+            key,
+            validatedOperationHandler(handler, errors, { contractId: sourceId, capabilityId }),
+        );
+    }
+
     async recover(limit = this.options.recoveryLimit ?? DEFAULT_RECOVERY_LIMIT): Promise<number> {
         if (this.#stopping) {
             return 0;
@@ -162,7 +179,9 @@ export class ProviderOperationExecutor {
             await runProviderOperation(
                 this.store,
                 record,
-                this.#handlers.get(operationKey(record.contractId, record.capabilityId)),
+                (record.context.sourceInvocation ? this.#sourceHandlers : this.#handlers).get(
+                    operationKey(record.contractId, record.capabilityId),
+                ),
                 { leaseMs: this.leaseMs, now: this.now, onFailure: this.options.onFailure },
             );
         } finally {

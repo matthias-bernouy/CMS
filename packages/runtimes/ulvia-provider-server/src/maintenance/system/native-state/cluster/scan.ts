@@ -1,6 +1,6 @@
 import type { OfficialSourceClusterOptions } from "./interfaces";
 import type { OfficialSourceStateSnapshot } from "../interfaces";
-import { MongoOfficialSourceClusterRegistry } from "./registry";
+import { MongoSourceInstanceReader } from "../../../../runtime/authentication/sources/registry";
 import { instanceDatabaseName } from "../../../../runtime/stores/storageRoots";
 import { MongoSiteUpgradeStorage } from "@bernouy/repository/upgrades/mongo";
 import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
@@ -10,7 +10,7 @@ import { proposeOfficialSourceState } from "../proposal";
 /** Known official default-site transition only. Registry cursors close on every refusal or early exit. */
 export async function* scanOfficialSourceCluster(options: OfficialSourceClusterOptions) {
     await options.assertMaintenance();
-    const registry = new MongoOfficialSourceClusterRegistry(options.mongo.db());
+    const registry = new MongoSourceInstanceReader(options.mongo.db());
     if (
         await options.mongo
             .db()

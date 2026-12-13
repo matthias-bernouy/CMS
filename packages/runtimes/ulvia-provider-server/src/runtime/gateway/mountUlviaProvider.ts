@@ -30,6 +30,7 @@ export function mountUlviaProvider(options: {
     tls?: UlviaProviderInstanceRuntime;
     clusterLogs?: UlviaProviderInstanceRuntime;
     readiness?: () => Promise<boolean>;
+    nativeSources: (request: Request) => Promise<Response | null>;
     routing: {
         authority: RoutingAuthority;
         instances: ProviderInstanceRegistry;
@@ -55,7 +56,7 @@ export function mountUlviaProvider(options: {
         if (maintenancePaused() && !readinessRouting && !["/healthz", "/readyz"].includes(path)) {
             return new Response("Installation maintenance", { status: 503, headers: { "retry-after": "1" } });
         }
-        return next();
+        return (await options.nativeSources(request)) ?? next();
     });
     runner.get("/healthz", () => new Response(null, { status: 204 }));
     runner.get("/readyz", async () => {

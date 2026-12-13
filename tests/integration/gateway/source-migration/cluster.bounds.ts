@@ -1,7 +1,7 @@
 import { expect } from "bun:test";
 import type { OfficialSourceClusterOptions } from "../../../../packages/runtimes/ulvia-provider-server/src/maintenance/system/native-state/cluster/interfaces";
 import { officialSourceClusterPlan } from "../../../../packages/runtimes/ulvia-provider-server/src/maintenance/system/native-state/cluster/plan";
-import { MongoOfficialSourceClusterRegistry } from "../../../../packages/runtimes/ulvia-provider-server/src/maintenance/system/native-state/cluster/registry";
+import { MongoSourceInstanceReader } from "../../../../packages/runtimes/ulvia-provider-server/src/runtime/authentication/sources/registry";
 import { instanceDatabaseName } from "../../../../packages/runtimes/ulvia-provider-server/src/runtime/stores/storageRoots";
 
 export async function assertClusterBoundaries(options: OfficialSourceClusterOptions, instanceId: string) {
@@ -16,7 +16,7 @@ export async function assertClusterBoundaries(options: OfficialSourceClusterOpti
     };
     options.mongo.on("commandSucceeded", succeeded);
     try {
-        const registry = new MongoOfficialSourceClusterRegistry(options.mongo.db());
+        const registry = new MongoSourceInstanceReader(options.mongo.db());
         const found = [];
         for await (const instance of registry.scan()) {
             found.push(instance.id);
@@ -30,7 +30,7 @@ export async function assertClusterBoundaries(options: OfficialSourceClusterOpti
     }
     await rows.updateOne({ _id: record._id }, { $set: { label: "x".repeat(2 * 1024 * 1024) } });
     try {
-        await expect(officialSourceClusterPlan(options)).rejects.toThrow("REGISTRY_BOUND");
+        await expect(officialSourceClusterPlan(options)).rejects.toThrow("METADATA_BOUND");
         expect(await options.mongo.db().collection("cms_source_credentials").countDocuments()).toBe(0);
     } finally {
         await rows.updateOne({ _id: record._id }, { $set: { label: record.label } });

@@ -1,0 +1,89 @@
+import { sourceTestTransport } from "../../../../packages/runtimes/ulvia-provider-server/tests/hosting/bootstrap/sources/transport";
+import { MongoSourceInstanceReader } from "../../../../packages/runtimes/ulvia-provider-server/src/runtime/authentication/sources/registry";
+import { hostingRuntimeFixture } from "../../../../packages/runtimes/ulvia-provider-server/tests/hosting/runtime-fixture";
+import { ProviderInstanceHost } from "../../../../packages/runtimes/ulvia-provider-server/src/runtime/instances/composition/ProviderInstanceHost";
+import { ProviderExecutionSupport } from "../../../../packages/runtimes/ulvia-provider-server/src/runtime/instances/system/execution/validation/support";
+import { bundledBootstrapSources } from "../../../../packages/runtimes/ulvia-provider-server/src/runtime/instances/system/bootstrap";
+import { SystemBootstrap } from "../../../../packages/runtimes/ulvia-provider-server/src/runtime/instances/system/execution/SystemBootstrap";
+import { loadSystemArtifacts } from "../../../../packages/runtimes/ulvia-provider-server/src/runtime/instances/system/artifacts";
+import { officialSourceClusterPlan } from "../../../../packages/runtimes/ulvia-provider-server/src/maintenance/system/native-state/cluster/plan";
+import { applyOfficialSourceCluster } from "../../../../packages/runtimes/ulvia-provider-server/src/maintenance/system/native-state/cluster/apply";
+import { NOOP_LOGGER } from "@bernouy/logging";
+
+export async function ordinarySourceHostFixture(mongoUrl: string) {
+    const wire = sourceTestTransport();
+    const port = wire.port;
+    const f = await hostingRuntimeFixture(mongoUrl);
+    f.host.transport = wire.transport;
+    let host: ProviderInstanceHost | undefined;
+    let server: Awaited<ReturnType<typeof f.startProvider>> | undefined;
+    try {
+        const control = await f.hosting.initialize();
+        await f.host.close();
+        const bootstrap = bundledBootstrapSources();
+        const options = {
+            mongo: f.client,
+            artifacts: await loadSystemArtifacts(bootstrap.providers),
+            credentials: f.sourceCredentials,
+            endpoint: f.env.ULVIA_PROVIDER_PUBLIC_URL,
+            clock: () => new Date().toISOString(),
+            // The sole fixture host is stopped; complete CLI cold-snapshot proof is exercised separately.
+            assertMaintenance: async () => {},
+        };
+        const plan = await officialSourceClusterPlan(options);
+        await applyOfficialSourceCluster(options, plan.digest);
+        const reopen = async () => {
+            await server?.stop();
+            await host?.close();
+            host = new ProviderInstanceHost(
+                f.env,
+                f.credentials,
+                new SystemBootstrap(bootstrap),
+                NOOP_LOGGER,
+                new ProviderExecutionSupport(),
+                f.instances,
+                bootstrap,
+                {
+                    credentials: f.sourceCredentials,
+                    readInstance: (id) => new MongoSourceInstanceReader(f.client.db()).current(id),
+                    network: {
+                        allowPrivateAddresses: true,
+                        sendPinned: (pinned) =>
+                            fetch(new URL(pinned.url.pathname + pinned.url.search, wire.origin), {
+                                method: pinned.method,
+                                headers: pinned.headers,
+                                body: pinned.body,
+                                signal: pinned.signal,
+                                redirect: "manual",
+                            }),
+                    },
+                    build: { version: "1.0.0", digest: `sha256:${"a".repeat(64)}` },
+                },
+            );
+            host.transport = wire.transport;
+            host.hosting = f.hosting.services;
+            host.monitoring = f.host.monitoring;
+            server = await f.startProvider(port, host);
+        };
+        wire.release();
+        await reopen();
+        return {
+            ...f,
+            instance: control.instance,
+            origin: wire.origin,
+            nativeHost: () => host!,
+            reopen,
+            close: async () => {
+                await server?.stop();
+                await host?.close();
+                await f.close();
+            },
+        };
+    } catch (error) {
+        wire.release();
+        await server?.stop();
+        await host?.close();
+        await f.close();
+        throw error;
+    }
+}

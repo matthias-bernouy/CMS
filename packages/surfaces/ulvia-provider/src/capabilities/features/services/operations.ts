@@ -24,3 +24,22 @@ export function createProviderOperationAdapter(
     };
     return Object.freeze(adapter);
 }
+
+/** Native workers own recorded Source intent; absence must never select an aggregate worker. */
+export function createSourceOperationAdapter(
+    executor: Pick<ProviderOperationExecutor, "registerSource" | "enqueue">,
+): ProviderOperationAdapter {
+    const register = executor.registerSource.bind(executor);
+    const enqueue = executor.enqueue.bind(executor);
+    const adapter: ProviderOperationAdapter = {
+        register(operation) {
+            const execute = operation.execute;
+            const errors = new Map(operation.versions.map((version) => [version.version, version.capability.errors]));
+            register(operation.contractId, operation.capabilityId, execute, (version) => errors.get(version));
+        },
+        enqueue({ release, capabilityId, input, context }) {
+            return enqueue(release.contractId, capabilityId, input, context);
+        },
+    };
+    return Object.freeze(adapter);
+}

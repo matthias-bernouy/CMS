@@ -109,6 +109,17 @@ test("startup recovery scans metadata without hydrating idle tenants and closes 
             update: async () => record,
         },
         sources,
+        {
+            readInstance: async () => record,
+            network: { allowPrivateAddresses: true },
+            credentials: {
+                read: async () => null,
+                state: async () => null,
+                findByKeyId: async () => null,
+                activeStateByKeyId: async () => null,
+            },
+            build: { version: "1.0.0", digest },
+        },
     );
     let closed = false;
     const records = async function* () {

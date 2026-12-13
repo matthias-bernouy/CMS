@@ -29,9 +29,9 @@ production deployment are separate operations requiring the exact release proof.
 | 2 | Official inventory and version constraints | Reviewed; production inventory remains a deployment preflight |
 | 3 | Consolidate Platform language/execution engines in Sources | Validated; native model removal continues in step 4 |
 | 4 | Source-native SDK and execution without mandatory projections | Native standalone plans/artifacts/receiver and generic Gateway validated; aggregate authoring/runtime conversion pending |
-| 5 | Source-only public APIs and current storage | Native authoring, public catalogue, stores and scoped Gateway composition validated; normal instance wiring and predecessor archive pending |
+| 5 | Source-only public APIs and current storage | Native authoring/catalogue/stores and ordinary-host native ingress validated; remaining business ports, Source-only startup/provisioning and predecessor archive pending |
 | 6 | Stable namespace/Source DNS and external origins | Existing implementation; review in final model |
-| 7 | Explicit known-installation migration, including collection draft exports | Known semantic recipe and native offline cluster/CLI migration validated; ordinary startup/activation and archive cutover pending |
+| 7 | Explicit known-installation migration, including collection draft exports | Known semantic recipe, native offline cluster/CLI migration and ordinary-host native activation validated; Source-only startup and archive cutover pending |
 | 8 | Repository-first and cluster upgrade, crash/recovery and cold rollback | Pending new candidate |
 | 9 | Runtime boundaries and cross-Source dependency audit | Pending |
 | 10 | Independent Content runtime, jobs and browser assets | Pending |
@@ -41,6 +41,70 @@ production deployment are separate operations requiring the exact release proof.
 Each executable gate requires focused tests and review. Final acceptance also
 requires full verification and native upgrade/recovery journeys for the changed
 candidate. Earlier integration evidence does not validate this new implementation.
+
+## Ordinary instance native ingress and receivers — 13 December 2026
+
+- The ordinary executable now opens the encrypted global Source credential index
+  and mounts native invocation, runtime-report and return-Gateway ingress before
+  aggregate dispatch. Protocol selection never supplies tenant authority. Verify a
+  scoped key before loading an instance; native requests cannot fall through to an
+  aggregate receiver after failed authentication. The SDK independently verifies
+  the signature, current installation, exact code pin and current grants.
+- Ordinary instance composition mounts the admitted local Source installations
+  through `createOfficialSource`, reusing the actual business adapters and durable
+  queue. Native worker registration is separate: identical aggregate coordinates
+  cannot select an aggregate worker for native recorded intent. Missing native
+  workers refuse. Queue keys, browser receipt identities and private v1 labels
+  remain unchanged.
+- The host scans pages of 100, refuses above 256 installations, and retains at most
+  128 local receivers and 4 MiB of installation metadata. External endpoints and
+  accounts never receive official service adapters. Local authority and the stable
+  CMS/site/Source runtime identity must match. Revoked local installations are not
+  mounted. Unsupported or ambiguous local code refuses.
+- Native readiness comes from the mounted Source report handler, including its
+  scoped credential and code/account/build checks. Periodic local observations use
+  this same handler directly; the integration journey also reads it over actual
+  HTTP. Neither path copies predecessor readiness. Reports renew every 25 seconds,
+  without extending an idle composition's resource lease. Closing drains preparation
+  and observation work before closing persistence. A failed report does not prevent
+  the remaining receivers' observations from being attempted.
+- Approved forward-key rotation with unchanged code/configuration requires no
+  aggregate restart. Current installation and selection review remain mandatory;
+  old key references cannot authenticate business calls using the new authority
+  digest. Changing executable pins or configuration requires explicit runtime
+  replacement. Key rotation and persisted Page reopening are exercised on the
+  ordinary HTTP host, using real Access and Content services.
+- The bounded primary/majority instance reader now belongs to runtime
+  authentication and is also used by offline cluster preflight. Complete instance
+  records remain bounded to 1 MiB. Live realm fences project only ID, status,
+  revision and storage key, bounded to 4 KiB, and use the actual storage-key policy.
+  Malformed headers refuse without repair. Tests cover weaker inherited Mongo
+  concerns, eight-MiB unrelated fields and oversized relevant metadata.
+- The build records a deterministic code-input digest covering package source,
+  manifests, dependency lock, image recipe and shipped native metadata. Generated
+  output and tests do not become inputs. This is observed build identity; the
+  exact distribution receipt and image proof remain separate requirements.
+- Controlled warm whole-host samples before the realm projection loaded 170,693
+  bytes for anonymous Access resolution and 854,271 bytes for an administrator
+  Content list. After projection they loaded 60,517 and 303,391 bytes respectively,
+  about 65% less. Read counts remain 79 and 398, with zero Source catalogue loads
+  or writes in quiet measurement windows. The profiler measures both databases and
+  all host connections; bounded repeated query samples distinguish concurrent
+  journal/observation flushes. High administrator read count remains an explicit
+  limitation, not a latency or production performance acceptance claim.
+- Validation: 381 affected tests passed with 3,162 assertions across 119 files,
+  including actual Mongo/HTTP host mounting, live key rotation, Page reopening,
+  native worker isolation and bounded primary metadata. Three startup controls
+  also passed with the local worker IPC permissions they require. All ten static
+  checks passed. The cohesive native host lifecycle remains 179 lines; the
+  existing aggregate composition and executable remain large during this
+  intermediate wiring and are still scheduled for removal/refactoring.
+- This is an intermediate runtime checkpoint. Ordinary aggregate startup and fresh
+  provisioning still exist, and several business service ports still invoke the
+  aggregate Gateway. Native return ingress is mounted in Core; moving generic
+  execution to Edge remains required. Public Installations APIs, internal callers,
+  technical runtimes, predecessor archives and exact-image upgrade/recovery proof
+  are still pending. This branch is not ready for deployment.
 
 ## Catalogue epoch migration review — 13 December 2026
 
