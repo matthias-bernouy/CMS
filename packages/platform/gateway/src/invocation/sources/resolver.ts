@@ -163,10 +163,14 @@ export class CatalogueSourceRouteResolver implements SourceGatewayRouteResolver 
             ) {
                 return false;
             }
-            if (rows[0].revision !== route.installation.revision) {
-                // Local hosts renew their report periodically. One newer observation can only
-                // preserve an in-flight route after re-reading and fencing the same ready report.
-                if (!allowRenewal || rows[0].revision !== route.installation.revision + 1) {
+            const now = this.now();
+            const maxAgeMs = this.options.maxObservationAgeMs ?? 60_000;
+            const elapsed = Date.parse(now) - Date.parse(route.installation.observation!.observedAt);
+            const revision = route.installation.revision;
+            if (rows[0].revision !== revision || elapsed > maxAgeMs) {
+                // The old timestamp can expire while the metadata reads are in flight.
+                // Only an actual, identical heartbeat can rescue the route. Fence it again.
+                if (!allowRenewal || (rows[0].revision !== revision && rows[0].revision !== revision + 1)) {
                     return false;
                 }
                 const renewed = sourceRouteInstallation(
@@ -175,10 +179,10 @@ export class CatalogueSourceRouteResolver implements SourceGatewayRouteResolver 
                     route.source,
                     await this.options.installations.get(reference),
                     this.now(),
-                    this.options.maxObservationAgeMs ?? 60_000,
+                    maxAgeMs,
                 );
                 return (
-                    renewed.revision === rows[0].revision &&
+                    renewed.revision === revision + 1 &&
                     renewed.authorityDigest === route.installation.authorityDigest &&
                     Date.parse(renewed.observation!.observedAt) >
                         Date.parse(route.installation.observation!.observedAt) &&
@@ -188,8 +192,8 @@ export class CatalogueSourceRouteResolver implements SourceGatewayRouteResolver 
                 );
             }
             assertSourceRuntimeReady(route.installation.installation, route.source, route.installation.observation!, {
-                now: this.now(),
-                maxAgeMs: this.options.maxObservationAgeMs ?? 60_000,
+                now,
+                maxAgeMs,
             });
             return true;
         } catch {

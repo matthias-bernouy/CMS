@@ -130,3 +130,33 @@ test("an identical ready heartbeat has a single bounded recheck, while changes a
     }));
     expect(await f.resolver.isCurrent(second)).toBe(false);
 });
+
+test("a delayed fence can observe one fresh heartbeat committed after its metadata snapshot", async () => {
+    const f = await routingFixture();
+    await f.add("example/notes");
+    await f.review();
+    f.setClock("2026-12-12T00:00:59Z");
+    const route = (await f.resolver.resolve(f.scope, "example/notes"))!;
+    f.reset();
+    f.hooks.afterAuthorityRead = () => {
+        f.hooks.afterAuthorityRead = undefined;
+        f.setClock("2026-12-12T00:01:01Z");
+        f.replaceRow("example/notes", (row) => ({
+            ...row,
+            revision: row.revision + 1,
+            observation: { ...row.observation!, observedAt: "2026-12-12T00:01:00Z" },
+        }));
+    };
+    expect(await f.resolver.isCurrent(route)).toBe(true);
+    expect(f.calls).toEqual({ metadata: 2, selections: 0, source: 0, installation: 1, authority: 2 });
+    const ready = (await f.resolver.resolve(f.scope, "example/notes"))!;
+    f.setClock("2026-12-12T00:02:01Z");
+    expect(await f.resolver.isCurrent(ready)).toBe(false);
+    f.replaceRow("example/notes", (row) => ({
+        ...row,
+        revision: row.revision + 1,
+        observation: { ...row.observation!, observedAt: "2026-12-12T00:02:01Z" },
+        installation: { ...row.installation, status: "revoked" },
+    }));
+    expect(await f.resolver.isCurrent(ready)).toBe(false);
+});

@@ -5,7 +5,7 @@ import { parseSourceInstallationReference, assertSourceScope } from "@bernouy/ul
 import type { SourceInstallationReference, StoredSourceInstallation } from "@bernouy/ulvia-sources/runtime";
 import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import type { NativeInstanceSourceHostOptions } from "./interfaces";
-import { observeMountedSource } from "./observation";
+import { observeMountedSource, refreshMountedSources } from "./observation";
 import { officialSourceIdentity } from "../../../../instances/system/execution/sources/identity";
 
 /** One ordinary instance's native receivers. Opening never approves, pairs or repairs persisted authority. */
@@ -103,21 +103,11 @@ export class NativeInstanceSourceHost {
         }));
     }
 
-    async #refresh() {
-        const failures: unknown[] = [];
-        for (const entry of this.#resources.values()) {
-            if (this.#closed) {
-                return;
-            }
-            try {
-                await observeMountedSource(this.#options, entry, () => !this.#closed);
-            } catch (error) {
-                failures.push(error);
-            }
-        }
-        if (failures.length) {
-            throw new AggregateError(failures, "Mounted Source observations failed");
-        }
+    #refresh() {
+        const active = () => !this.#closed;
+        return refreshMountedSources(this.#resources.values(), active, (entry) =>
+            observeMountedSource(this.#options, entry, active),
+        );
     }
 
     async #prepare(): Promise<boolean> {

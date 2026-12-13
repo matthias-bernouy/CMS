@@ -74,3 +74,29 @@ export async function observeMountedSource(
     }
     entry.row = await options.gateway.installations.recordObservation(reference, current.revision, report);
 }
+
+/** One slow report must not delay every subsequent Source until its observation expires. */
+export async function refreshMountedSources<T>(
+    entries: IterableIterator<T>,
+    active: () => boolean,
+    observe: (entry: T) => Promise<void>,
+) {
+    const failures: unknown[] = [];
+    const worker = async () => {
+        while (active()) {
+            const next = entries.next();
+            if (next.done) {
+                return;
+            }
+            try {
+                await observe(next.value);
+            } catch (error) {
+                failures.push(error);
+            }
+        }
+    };
+    await Promise.all(Array.from({ length: 4 }, worker));
+    if (failures.length) {
+        throw new AggregateError(failures, "Mounted Source observations failed");
+    }
+}

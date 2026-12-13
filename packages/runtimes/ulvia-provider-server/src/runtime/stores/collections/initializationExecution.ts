@@ -58,20 +58,37 @@ export function initializationExecution(gateway: InitializationGateway, releases
                 }),
             );
         }
-        const current = await installations.authorityState(state.review.installations.map((item) => item.reference));
-        const latest = await selections.current(scope);
+        const references = state.review.installations.map((item) => item.reference);
+        const current = await installations.authorityState(references);
+        if (current.length !== resolved.length) {
+            throw conflict();
+        }
+        let renewed = false;
+        for (const [index, row] of current.entries()) {
+            const route = resolved[index]!;
+            if (
+                row.authorityDigest !== route.installation.authorityDigest ||
+                canonicalizeIJson(row.reference) !== canonicalizeIJson(references[index])
+            ) {
+                throw conflict();
+            }
+            if (row.revision !== route.installation.revision) {
+                // isCurrent proves a single newer, byte-identical ready report on this exact route.
+                if (row.revision !== route.installation.revision + 1 || !(await routes.isCurrent(route))) {
+                    throw conflict();
+                }
+                renewed = true;
+            }
+        }
+        // Recheck the entire batch after asynchronous renewal checks, including unchanged pins.
         if (
-            !latest ||
-            canonicalizeIJson(latest) !== canonicalizeIJson(head) ||
-            current.length !== resolved.length ||
-            current.some(
-                (row, index) =>
-                    row.authorityDigest !== resolved[index]!.installation.authorityDigest ||
-                    row.revision !== resolved[index]!.installation.revision ||
-                    canonicalizeIJson(row.reference) !==
-                        canonicalizeIJson(state.review.installations[index]!.reference),
-            )
+            renewed &&
+            canonicalizeIJson(await installations.authorityState(references)) !== canonicalizeIJson(current)
         ) {
+            throw conflict();
+        }
+        const latest = await selections.current(scope);
+        if (!latest || canonicalizeIJson(latest) !== canonicalizeIJson(head)) {
             throw conflict();
         }
         const now = new Date().toISOString();

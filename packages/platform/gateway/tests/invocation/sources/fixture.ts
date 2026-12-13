@@ -27,7 +27,7 @@ export async function routingFixture() {
     let head: SourceSelectionStateHead | null = null;
     let now = "2026-12-12T00:00:01Z";
     const calls = { metadata: 0, selections: 0, installation: 0, authority: 0, source: 0 };
-    const hooks: { afterInstallationRead?: () => Promise<void> } = {};
+    const hooks: { afterInstallationRead?: () => Promise<void>; afterAuthorityRead?: () => void } = {};
     const catalogue = {
         get: async (id: string, version: string) => {
             calls.source++;
@@ -58,7 +58,7 @@ export async function routingFixture() {
             },
             authorityState: async (refs) => {
                 calls.authority++;
-                return refs.map((reference) => {
+                const snapshot = refs.map((reference) => {
                     const row = rows.get(`${reference.sourceId}\0${reference.installationId}`);
                     return {
                         reference,
@@ -66,6 +66,8 @@ export async function routingFixture() {
                         revision: row?.revision ?? null,
                     };
                 });
+                hooks.afterAuthorityRead?.();
+                return snapshot;
             },
         },
     });

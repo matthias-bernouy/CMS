@@ -21,12 +21,16 @@ export function sourceResponseTimeout(request: SourceGatewayDispatch) {
         (sourceId === "ulvia/cms.content" &&
             (capabilityId === "pages.capture" || capabilityId === "examples.capture")) ||
         (sourceId === "ulvia/cms.authoring" && capabilityId === "capture-prepared-example");
-    if (!publish && !plan && !capture) {
+    // Both operations validate the workflow graph against live Source schemas.
+    const workflow = sourceId === "ulvia/cms.workflows";
+    const publishWorkflow = workflow && capabilityId === "definitions.publish";
+    const validateWorkflow = workflow && capabilityId === "definitions.validate";
+    if (!publish && !plan && !capture && !publishWorkflow && !validateWorkflow) {
         return 15_000;
     }
     const behavior = request.route.capabilities.find(({ definition }) => definition.id === capabilityId)?.definition
         .behavior;
-    if (behavior?.execution !== "sync" || behavior.effect !== (publish ? "command" : "query")) {
+    if (behavior?.execution !== "sync" || behavior.effect !== (publish || publishWorkflow ? "command" : "query")) {
         return 15_000;
     }
     return publish ? 120_000 : plan ? 60_000 : 30_000;

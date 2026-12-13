@@ -28,6 +28,8 @@ test("only direct administrator calls to known synchronous Source operations get
     const publish = request(authoring, "publish-collection", command);
     for (const [value, timeout] of [
         [publish, 120_000],
+        [request("ulvia/cms.workflows", "definitions.publish", command), 30_000],
+        [request("ulvia/cms.workflows", "definitions.validate", query), 30_000],
         [request("ulvia/cms.installations", "plan-collection-upgrade", query), 60_000],
         [request("ulvia/cms.content", "pages.capture", query), 30_000],
         [request("ulvia/cms.content", "examples.capture", query), 30_000],
