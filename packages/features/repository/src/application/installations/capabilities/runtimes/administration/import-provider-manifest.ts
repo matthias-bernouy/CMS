@@ -2,7 +2,7 @@ import { defineCapability } from "repository/application/installations/capabilit
 import {
     importProviderManifestInputSchema,
     importProviderManifestOutputSchema,
-} from "repository/application/installations/schemas/providers/administration/import-provider-manifest";
+} from "repository/application/installations/schemas/runtimes/administration/import-provider-manifest";
 import { approveProviderConnectionErrors as errors } from "repository/application/installations/schemas/common/failures";
 import { administration, importManifest } from "repository/application/installations/core/providers/administration";
 import { actor } from "repository/application/installations/core/gateway/requirements";

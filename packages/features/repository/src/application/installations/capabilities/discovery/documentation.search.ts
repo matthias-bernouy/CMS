@@ -9,7 +9,7 @@ export const documentationSearch = defineCapability({
     id: "documentation.search",
     description:
         "Ask a natural-language question about the selected contracts. Search their versioned documentation before unfamiliar, multi-step or ambiguous work. Results include document references for documentation.get. A lexical-only result explicitly reports degraded semantic retrieval.",
-    docs: ["overview.md", "documentation.md"],
+    docs: ["overview.md", "discovery/documentation.md"],
     access: "admin",
     behavior: { effect: "query", execution: "sync", sensitive: false },
     bindings: [

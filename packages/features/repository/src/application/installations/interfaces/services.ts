@@ -1,3 +1,5 @@
+import type { SourceAdministration } from "repository/repository/sources/runtime/interfaces/administration";
+import type { ProviderCapabilityInvocationContext } from "@bernouy/cms-gateway/provider/server";
 import type {
     ListCollectionCatalogueInput,
     ListCollectionReleasesInput,
@@ -53,6 +55,7 @@ export interface CollectionSourceReader {
     ): Promise<readonly { target: { digest: string; repositoryId: string }; artifact: AdmittedCollectionRelease }[]>;
 }
 export interface InstallationServices {
+    readonly sourceAdministration?: SourceAdministration<ProviderCapabilityInvocationContext>;
     readonly sourceCapabilities?: { describe(sourceId: string): Promise<CapabilitiesDescribeOutput> };
     readonly initialization?: InitializationService;
     readonly repositorySettings?: RepositorySettings;

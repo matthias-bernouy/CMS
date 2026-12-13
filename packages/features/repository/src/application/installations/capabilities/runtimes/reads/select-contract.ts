@@ -2,7 +2,7 @@ import { defineCapability } from "repository/application/installations/capabilit
 import {
     selectContractInputSchema,
     selectContractOutputSchema,
-} from "repository/application/installations/schemas/providers/reads/select-contract";
+} from "repository/application/installations/schemas/runtimes/reads/select-contract";
 import { gatewayAuditAppendInvalidinputErrorSchema as output } from "repository/application/installations/schemas/common/errors";
 import { actor, required, requiredManagement } from "repository/application/installations/core/gateway/requirements";
 const errors = {

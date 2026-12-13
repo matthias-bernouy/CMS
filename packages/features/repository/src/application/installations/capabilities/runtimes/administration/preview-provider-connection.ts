@@ -1,15 +1,14 @@
 import { defineCapability } from "repository/application/installations/capabilities/policy/define";
 import {
-    pairProviderConnectionInputSchema,
-    pairProviderConnectionOutputSchema,
-} from "repository/application/installations/schemas/providers/administration/pair-provider-connection";
+    previewProviderConnectionInputSchema,
+    previewProviderConnectionOutputSchema,
+} from "repository/application/installations/schemas/runtimes/administration/preview-provider-connection";
 import { approveProviderConnectionErrors as errors } from "repository/application/installations/schemas/common/failures";
 import { administration } from "repository/application/installations/core/providers/administration";
 import { actor } from "repository/application/installations/core/gateway/requirements";
-export const pairProviderConnection = defineCapability({
-    id: "pair-provider-connection",
-    description:
-        "Pair or rotate one approved Provider connection. Outgoing capabilities are derived from its approved manifest requirements.",
+export const previewProviderConnection = defineCapability({
+    id: "preview-provider-connection",
+    description: "preview provider connection",
     access: "admin",
     behavior: { effect: "command", idempotency: "natural", execution: "sync", sensitive: true },
     bindings: [
@@ -17,7 +16,7 @@ export const pairProviderConnection = defineCapability({
             id: "http",
             transport: "http",
             method: "POST",
-            path: "/providers/pair",
+            path: "/providers/preview",
             input: { body: true },
             response: {
                 successStatuses: [200],
@@ -27,11 +26,11 @@ export const pairProviderConnection = defineCapability({
         },
     ],
     docs: ["overview.md"],
-    input: pairProviderConnectionInputSchema,
-    output: pairProviderConnectionOutputSchema,
+    input: previewProviderConnectionInputSchema,
+    output: previewProviderConnectionOutputSchema,
     errors,
     execute: async ({ services, input, context }) => {
         const actorId = actor(context);
-        return administration(services).pair({ ...input, rotate: input.rotate === true }, actorId);
+        return administration(services).preview(input, actorId);
     },
 });

@@ -12,7 +12,7 @@ import type { gatewayDelegationIssueInputSchema } from "repository/application/i
 import type { gatewayDispatchPrepareInputSchema } from "repository/application/installations/schemas/gateway/invocation/gateway.dispatch.prepare";
 import type { gatewayIdentityResolveInputSchema } from "repository/application/installations/schemas/gateway/routing/gateway.identity.resolve";
 import type { listOperationsInputSchema } from "repository/application/installations/schemas/operations/list-operations";
-import type { importProviderManifestInputSchema } from "repository/application/installations/schemas/providers/administration/import-provider-manifest";
+import type { importProviderManifestInputSchema } from "repository/application/installations/schemas/runtimes/administration/import-provider-manifest";
 import type { planCollectionUpgradeInputSchema } from "repository/application/installations/schemas/upgrades/collections/plan-collection-upgrade";
 import type { applyContractUpgradeInputSchema } from "repository/application/installations/schemas/upgrades/contracts/apply-contract-upgrade";
 import type { planContractUpgradeInputSchema } from "repository/application/installations/schemas/upgrades/contracts/plan-contract-upgrade";

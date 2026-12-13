@@ -148,4 +148,19 @@ export class SourceGatewayAuthorization {
             throw new SourceGatewayError("stale_route", "Source selection, approval or caller authority changed");
         }
     }
+    /** A command may replace the selection head itself. Its outcome still needs the exact original target and fresh grants. */
+    async assertOutcomeCurrent(value: SourceAuthorizedInvocation): Promise<void> {
+        try {
+            await this.assertCurrent(value);
+        } catch (error) {
+            if (
+                value.capability.behavior.effect !== "command" ||
+                !(error instanceof SourceGatewayError) ||
+                error.code !== "stale_route"
+            ) {
+                throw error;
+            }
+            await this.prepare({ ...value.invocation, expectedTarget: sourceTarget(value.route) });
+        }
+    }
 }

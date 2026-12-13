@@ -2,7 +2,7 @@ import { defineCapability } from "repository/application/installations/capabilit
 import {
     approveProviderConnectionInputSchema,
     approveProviderConnectionOutputSchema,
-} from "repository/application/installations/schemas/providers/administration/approve-provider-connection";
+} from "repository/application/installations/schemas/runtimes/administration/approve-provider-connection";
 import { approveProviderConnectionErrors as errors } from "repository/application/installations/schemas/common/failures";
 import { administration } from "repository/application/installations/core/providers/administration";
 import { actor } from "repository/application/installations/core/gateway/requirements";

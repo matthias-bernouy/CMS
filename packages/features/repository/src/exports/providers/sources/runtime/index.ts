@@ -18,3 +18,13 @@ export type {
 export { SourceSelections } from "repository/repository/sources/runtime/core/selections/SourceSelections";
 export { CatalogueSourceSelectionDependencies } from "repository/repository/sources/runtime/core/selections/dependencies";
 export { InMemorySourceSelectionStore } from "repository/repository/sources/runtime/default-implementation/memory/selections";
+
+export { createSourceAdministration } from "repository/repository/sources/runtime/core/administration";
+export { SourceAdministrationError } from "repository/repository/sources/runtime/core/administration/guard";
+export type {
+    SourceAdministration,
+    SourceAdministrationOptions,
+    SourceInstallationSummary,
+    SourceSelectionCoordinate,
+    SourceSelectionSummary,
+} from "repository/repository/sources/runtime/interfaces/administration";

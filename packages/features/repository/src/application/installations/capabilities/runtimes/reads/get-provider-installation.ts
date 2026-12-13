@@ -2,7 +2,7 @@ import { defineCapability } from "repository/application/installations/capabilit
 import {
     getProviderInstallationInputSchema,
     getProviderInstallationOutputSchema,
-} from "repository/application/installations/schemas/providers/reads/get-provider-installation";
+} from "repository/application/installations/schemas/runtimes/reads/get-provider-installation";
 import { getCollectionInstallationErrors as errors } from "repository/application/installations/schemas/common/failures";
 import { providerInstallation } from "repository/application/installations/core/providers/reads";
 export const getProviderInstallation = defineCapability({

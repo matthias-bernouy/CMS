@@ -30,7 +30,7 @@ Use `ulvia/cms.installations/documentation.search` with a natural-language descr
 
 Optional `contractId` and `capabilityId` filters narrow the search. Inspect `mode` and `degraded`: lexical-only retrieval does not prove that no relevant guide exists.
 
-Read a result with `ulvia/cms.installations/documentation.get`, passing its exact `reference` object unchanged. Documents referenced by tools can be read directly without a search. Continue with `offset: nextOffset` until the relevant content is complete; keep the same reference. Search excerpts are not complete procedures. If the selected release changes and a reference becomes obsolete, search again. See [documentation search and reading](documentation.md).
+Read a result with `ulvia/cms.installations/documentation.get`, passing its exact `reference` object unchanged. Documents referenced by tools can be read directly without a search. Continue with `offset: nextOffset` until the relevant content is complete; keep the same reference. Search excerpts are not complete procedures. If the selected release changes and a reference becomes obsolete, search again. See [documentation search and reading](discovery/documentation.md).
 
 ## Keep site content editable and resources reusable
 
@@ -69,4 +69,4 @@ Run the checks available for the resources you changed, inspect diagnostics, cor
 
 Read back the requested state. For design work, review rendering, interactions, links and applicable light/dark themes with a browser when available. Static validation does not establish visual quality. Report what you verified and any remaining checks; never claim a browser review or publication merely because a guide recommends it.
 
-Before creating reusable resources, use `repository.search` to look for existing collections, Blocs, contracts and Provider manifests. Inspect relevant candidates with `repository.get`, then verify requirements and exports before reusing them. See [Repository discovery](repository-discovery.md).
+Before creating reusable resources, use `repository.search` to look for existing collections, Blocs, contracts and Provider manifests. Inspect relevant candidates with `repository.get`, then verify requirements and exports before reusing them. See [Repository discovery](discovery/repository-discovery.md).

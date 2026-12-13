@@ -1,7 +1,13 @@
+import {
+    sourceInstallationsList,
+    sourceInstallationsGet,
+    sourceSelectionsGet,
+} from "./capabilities/runtimes/native/reads";
+import { sourceInstallationsStatus, sourceSelectionsReplace } from "./capabilities/runtimes/native/mutations";
 import { gatewaySchemaSeal } from "./capabilities/gateway/resolution/gateway.schemas.seal";
 import { repositoryArtifactsSearch } from "./capabilities/discovery/artifacts/repository.search";
 import { repositoryArtifactsGet } from "./capabilities/discovery/artifacts/repository.get";
-import { selectContract } from "repository/application/installations/capabilities/providers/reads/select-contract";
+import { selectContract } from "repository/application/installations/capabilities/runtimes/reads/select-contract";
 import { gatewayCommandPrepare } from "repository/application/installations/capabilities/gateway/invocation/gateway.command.prepare";
 import { gatewayRouteSnapshot } from "repository/application/installations/capabilities/gateway/routing/gateway.route.snapshot";
 import { listInstalledCollections } from "./capabilities/collections/resources/list-installed-collections";
@@ -22,21 +28,21 @@ import { mapInstallationError } from "repository/application/installations/capab
 import { gatewayAuditAppend } from "repository/application/installations/capabilities/gateway/routing/gateway.audit.append";
 import { applyCollectionUpgrade } from "repository/application/installations/capabilities/upgrades/collections/apply-collection-upgrade";
 import { applyContractUpgrade } from "repository/application/installations/capabilities/upgrades/contracts/apply-contract-upgrade";
-import { approveProviderConnection } from "repository/application/installations/capabilities/providers/administration/approve-provider-connection";
+import { approveProviderConnection } from "repository/application/installations/capabilities/runtimes/administration/approve-provider-connection";
 import { gatewayDelegationClose } from "repository/application/installations/capabilities/gateway/delegation/gateway.delegation.close";
-import { importProviderManifest } from "repository/application/installations/capabilities/providers/administration/import-provider-manifest";
+import { importProviderManifest } from "repository/application/installations/capabilities/runtimes/administration/import-provider-manifest";
 import { installCollection } from "repository/application/installations/capabilities/collections/install-collection";
 import { gatewayDelegationIssue } from "repository/application/installations/capabilities/gateway/delegation/gateway.delegation.issue";
 import { gatewayInvocationIssue } from "repository/application/installations/capabilities/gateway/invocation/gateway.invocation.issue";
-import { pairProviderConnection } from "repository/application/installations/capabilities/providers/administration/pair-provider-connection";
+import { pairProviderConnection } from "repository/application/installations/capabilities/runtimes/administration/pair-provider-connection";
 import { gatewayDispatchPrepare } from "repository/application/installations/capabilities/gateway/invocation/gateway.dispatch.prepare";
 import { gatewayProviderPrepare } from "repository/application/installations/capabilities/gateway/invocation/gateway.provider.prepare";
-import { previewProviderConnection } from "repository/application/installations/capabilities/providers/administration/preview-provider-connection";
+import { previewProviderConnection } from "repository/application/installations/capabilities/runtimes/administration/preview-provider-connection";
 import { gatewayIdentityResolve } from "repository/application/installations/capabilities/gateway/routing/gateway.identity.resolve";
 import { gatewayProviderResolve } from "repository/application/installations/capabilities/gateway/authority/gateway.provider.resolve";
 import { resumeCollectionUpgrade } from "repository/application/installations/capabilities/upgrades/collections/resume-collection-upgrade";
 import { resumeContractUpgrade } from "repository/application/installations/capabilities/upgrades/contracts/resume-contract-upgrade";
-import { setProviderStatus } from "repository/application/installations/capabilities/providers/reads/set-provider-status";
+import { setProviderStatus } from "repository/application/installations/capabilities/runtimes/reads/set-provider-status";
 import { updateCollectionConfiguration } from "repository/application/installations/capabilities/collections/update-collection-configuration";
 import { gatewayProviderAuthorize } from "repository/application/installations/capabilities/gateway/authority/gateway.provider.authorize";
 import { gatewayDelegationCheck } from "repository/application/installations/capabilities/gateway/delegation/gateway.delegation.check";
@@ -48,14 +54,14 @@ import { getCollectionUpgrade } from "repository/application/installations/capab
 import { getContractUpgrade } from "repository/application/installations/capabilities/upgrades/contracts/get-contract-upgrade";
 import { gatewayRouteGet } from "repository/application/installations/capabilities/gateway/routing/gateway.route.get";
 import { getOperation } from "repository/application/installations/capabilities/operations/get-operation";
-import { getProviderAccess } from "repository/application/installations/capabilities/providers/administration/get-provider-access";
-import { getProviderInstallation } from "repository/application/installations/capabilities/providers/reads/get-provider-installation";
+import { getProviderAccess } from "repository/application/installations/capabilities/runtimes/administration/get-provider-access";
+import { getProviderInstallation } from "repository/application/installations/capabilities/runtimes/reads/get-provider-installation";
 import { getSiteUpgradeStatus } from "repository/application/installations/capabilities/upgrades/collections/get-site-upgrade-status";
 import { listAvailableCollections } from "repository/application/installations/capabilities/collections/list-available-collections";
-import { listAvailableProviders } from "repository/application/installations/capabilities/providers/administration/list-available-providers";
+import { listAvailableProviders } from "repository/application/installations/capabilities/runtimes/administration/list-available-providers";
 import { listCollectionInstallations } from "repository/application/installations/capabilities/collections/list-collection-installations";
 import { listOperations } from "repository/application/installations/capabilities/operations/list-operations";
-import { listProviderInstallations } from "repository/application/installations/capabilities/providers/reads/list-provider-installations";
+import { listProviderInstallations } from "repository/application/installations/capabilities/runtimes/reads/list-provider-installations";
 import { listSiteUsage } from "repository/application/installations/capabilities/collections/list-site-usage";
 import { planCollectionUpgrade } from "repository/application/installations/capabilities/upgrades/collections/plan-collection-upgrade";
 import { planContractUpgrade } from "repository/application/installations/capabilities/upgrades/contracts/plan-contract-upgrade";
@@ -69,12 +75,17 @@ export const installationsFeature = defineFeature({
     name: "CMS Installations",
     description:
         "Inspect and administer the collection installations, provider installations and contract selections of one CMS instance.",
-    version: "3.0.0",
+    version: "3.1.0",
     publisherId: "ulvia",
     catalogue: { icon: "installations", categories: ["administration", "content", "infrastructure"] },
     documents: new URL("../../../docs/installations/", import.meta.url),
     mapError: mapInstallationError,
     capabilities: [
+        sourceInstallationsList,
+        sourceInstallationsGet,
+        sourceSelectionsGet,
+        sourceInstallationsStatus,
+        sourceSelectionsReplace,
         uninstallCollection,
         uninstallContract,
         repositoryArtifactsSearch,

@@ -35,7 +35,13 @@ export class SourceSelections implements SourceSelectionStore {
         assertSourceScope(scope, this.scope);
         return this.records.current(this.scope);
     }
-    async replace(scope: SourceScope, value: unknown, revision: number, policy: SourceCapabilityGrants) {
+    async replace(
+        scope: SourceScope,
+        value: unknown,
+        revision: number,
+        policy: SourceCapabilityGrants,
+        beforeCommit?: () => Promise<void>,
+    ) {
         assertSourceScope(scope, this.scope);
         const selections = parseSourceSelections(this.scope, value);
         const grants = parseSourceCapabilityGrants(policy);
@@ -67,6 +73,7 @@ export class SourceSelections implements SourceSelectionStore {
         if (!(await this.dependencies.isCurrent(selections, state.review.installations))) {
             throw new Error("SOURCE_SELECTION_DEPENDENCIES_CHANGED");
         }
+        await beforeCommit?.();
         if (!(await this.records.replace(state, revision))) {
             throw new Error("SOURCE_SELECTION_REVISION_CONFLICT");
         }

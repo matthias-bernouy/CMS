@@ -1,3 +1,4 @@
+import { NativeAcceptedInvocations } from "./authority/accepted";
 import { assertSourceScope } from "@bernouy/ulvia-sources/runtime";
 import { CatalogueSourceRouteResolver, SourceCapabilityGateway } from "@bernouy/cms-gateway/source";
 import { SourceHttpTransport, createSourceHttpHandler } from "@bernouy/cms-gateway/source/http";
@@ -75,13 +76,14 @@ export async function createNativeSourceGateway(value: NativeSourceGatewayOption
         nowSeconds,
         authorize: nativeSourceLeaseBroker({ scope, credentials, authentication, budget }),
     });
+    const acceptedInvocations = new NativeAcceptedInvocations(() => Date.parse(clock()));
     invoker = new SourceCapabilityGateway({
         scope,
         routes,
         identities: stores.identities,
         authorize: access.authorize,
         delegations,
-        transport: new SourceHttpTransport({ network, nowSeconds }),
+        transport: acceptedInvocations.wrap(new SourceHttpTransport({ network, nowSeconds })),
         commandAudit: audit,
         schemaVersions: new MongoSourceSchemaVersions(db, scope),
         now: clock,
@@ -107,6 +109,7 @@ export async function createNativeSourceGateway(value: NativeSourceGatewayOption
         authentication,
         fetch,
         inspectActor: access.inspectActor,
+        acceptedInvocations,
         receiverAuthority: nativeSourceReceiverAuthority({
             scope,
             active,

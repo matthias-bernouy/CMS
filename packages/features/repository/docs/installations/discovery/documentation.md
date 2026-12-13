@@ -2,7 +2,7 @@
 
 Documentation belongs to exact immutable contract releases. Paths identify documents within their declaring contract; directories do not define document types.
 
-Start with [Working with Ulvia](working-with-ulvia.md) for concepts, example searches and cross-contract workflows.
+Start with [Working with Ulvia](../working-with-ulvia.md) for concepts, example searches and cross-contract workflows.
 
 ## Search naturally
 

@@ -9,7 +9,7 @@ export const repositoryArtifactsSearch = defineCapability({
     id: "repository.artifacts.search",
     description:
         "Find reusable collections, Blocs, contracts and Provider manifests in configured repositories before installing or creating resources. Inspect exact results with repository.get. Metadata does not prove compatibility or a running Provider. Partial sources and lexical fallback are explicit.",
-    docs: ["repository-discovery.md"],
+    docs: ["discovery/repository-discovery.md"],
     access: "admin",
     behavior: { effect: "query", execution: "sync", sensitive: false },
     bindings: [

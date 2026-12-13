@@ -28,7 +28,7 @@ export const getCollectionRelease = defineCapability({
             },
         },
     ],
-    "docs": ["collection-discovery.md"],
+    "docs": ["discovery/collection-discovery.md"],
     "description":
         "Verify one exact release and return its browser-authority review. Does not install or grant execution.",
     input: getCollectionReleaseInputSchema,

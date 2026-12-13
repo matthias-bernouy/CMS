@@ -1,6 +1,6 @@
 import { defineCapability } from "repository/application/installations/capabilities/policy/define";
 import { emptyInputSchema } from "repository/application/installations/schemas/common/input";
-import { listProviderInstallationsOutputSchema } from "repository/application/installations/schemas/providers/reads/list-provider-installations";
+import { listProviderInstallationsOutputSchema } from "repository/application/installations/schemas/runtimes/reads/list-provider-installations";
 import { capabilitiesDescribeErrors as errors } from "repository/application/installations/schemas/common/failures";
 import { providerInstallations } from "repository/application/installations/core/providers/reads";
 export const listProviderInstallations = defineCapability({

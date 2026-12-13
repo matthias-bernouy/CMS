@@ -1,3 +1,4 @@
+import { nativeSourceAdministration } from "../../gateway/native/sources/catalogue/administration";
 import { composeNativeEvents } from "../../recovery/events/native/composition";
 import { composeNativeAccountEvents } from "../../recovery/accounts/native";
 import type { SourceMachineCallerOptions } from "../../gateway/native/sources/caller/interfaces";
@@ -826,6 +827,12 @@ export class ProviderInstanceHost {
                 services: {
                     ...nativeServices,
                     sourceCapabilities: nativeSourceCapabilities(sourceScope, sourceGateway.routes),
+                    sourceAdministration: nativeSourceAdministration(
+                        sourceGateway,
+                        stores.upgradeStorage,
+                        this.support.providerId,
+                        plan.contracts.map(({ contractId }) => contractId),
+                    ),
                 },
                 execution: {
                     logger: instanceLogger,

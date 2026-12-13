@@ -84,20 +84,23 @@ export class SourceInstallations implements SourceInstallationStore {
             await installationRecord(proposal.installation, revision + 1, proposal.observation),
         );
     }
-    async setStatus(input: SourceInstallationReference, revision: number, status: SourceInstallation["status"]) {
+    async setStatus(
+        input: SourceInstallationReference,
+        revision: number,
+        status: SourceInstallation["status"],
+        beforeCommit?: () => Promise<void>,
+    ) {
         const reference = parseSourceInstallationReference(input);
         const previous = await this.current(reference, revision);
         const now = timestamp(this.clock());
         assertMutable(previous, revision, now);
-        return this.replace(
-            reference,
-            revision,
-            await installationRecord(
-                { ...previous.installation, status, updatedAt: now },
-                revision + 1,
-                previous.observation,
-            ),
+        const next = await installationRecord(
+            { ...previous.installation, status, updatedAt: now },
+            revision + 1,
+            previous.observation,
         );
+        await beforeCommit?.();
+        return this.replace(reference, revision, next);
     }
     async recordObservation(input: SourceInstallationReference, revision: number, value: unknown) {
         const reference = parseSourceInstallationReference(input);

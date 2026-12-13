@@ -23,7 +23,7 @@ export const listCollectionCatalogue = defineCapability({
             },
         },
     ],
-    "docs": ["collection-discovery.md"],
+    "docs": ["discovery/collection-discovery.md"],
     "description":
         "List one bounded page of verified collection summaries, hydrating only that page and reusing immutable evidence. Select only the latest non-yanked release of each collection in the requested channel.",
     input: listCollectionCatalogueInputSchema,

@@ -2,7 +2,7 @@ import { defineCapability } from "repository/application/installations/capabilit
 import {
     setProviderStatusInputSchema,
     setProviderStatusOutputSchema,
-} from "repository/application/installations/schemas/providers/reads/set-provider-status";
+} from "repository/application/installations/schemas/runtimes/reads/set-provider-status";
 import { setProviderStatusErrors as errors } from "repository/application/installations/schemas/common/failures";
 import { requiredManagement } from "repository/application/installations/core/gateway/requirements";
 export const setProviderStatus = defineCapability({

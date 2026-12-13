@@ -76,3 +76,56 @@ test("a warm native invocation performs only bounded current metadata and instal
     expect(f.calls).toEqual({ metadata: 5, selections: 0, installation: 1, authority: 4, source: 0 });
     expect(f.order.filter((value) => value === "authorize")).toHaveLength(3);
 });
+
+test("command outcomes survive a reviewed head change only with the same exact target and current grants", async () => {
+    for (const change of ["head", "denied", "disabled", "actor", "account"] as const) {
+        const f = await executionFixture({
+            behavior: { effect: "command", execution: "sync", sensitive: true, idempotency: "natural" },
+        });
+        f.hooks.send = async (value) => {
+            await value.authorizeDispatch();
+            value.onDispatch();
+            if (change === "disabled" || change === "account") {
+                f.replaceRow("example/notes", (row) => ({
+                    ...row,
+                    revision: row.revision + 1,
+                    installation: {
+                        ...row.installation,
+                        ...(change === "disabled" ? { status: "disabled" as const } : { accountId: "changed-account" }),
+                    },
+                }));
+            }
+            await f.review(
+                change === "denied"
+                    ? {
+                          default: "allow-selected",
+                          denied: [{ sourceId: "example/notes", capabilityId: "notes.available" }],
+                      }
+                    : undefined,
+            );
+            if (change === "actor") {
+                f.hooks.allow = false;
+            }
+            return { output: true };
+        };
+        const pending = f.gateway().invoke(f.invocation);
+        if (change === "head") {
+            expect(await pending).toMatchObject({ kind: "success", output: true });
+            expect(f.events.map(({ stage }) => stage)).toEqual(["started", "completed"]);
+        } else {
+            await expect(pending).rejects.toHaveProperty("code", "outcome_unknown");
+            expect(f.events.map(({ stage }) => stage)).toEqual(["started", "outcome-unknown"]);
+        }
+    }
+});
+
+test("queries retain their original selection fence when a head changes in flight", async () => {
+    const f = await executionFixture();
+    f.hooks.send = async (value) => {
+        await value.authorizeDispatch();
+        value.onDispatch();
+        await f.review();
+        return { output: true };
+    };
+    await expect(f.gateway().invoke(f.invocation)).rejects.toHaveProperty("code", "stale_route");
+});

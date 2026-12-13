@@ -1,3 +1,4 @@
+import { SourceAdministrationError } from "repository/repository/sources/runtime/core/administration/guard";
 import { CollectionInstallationError } from "repository/collections/installations/core/resourceIsolation/errors";
 import { CollectionValidationError } from "repository/collections/core/errors";
 import { CollectionUpgradePlanError } from "repository/collections/installations/upgrades/runtime/CollectionUpgradePlanError";
@@ -89,6 +90,7 @@ export const mapInstallationError: FeatureErrorMapper = (cause, capability) => {
     }
     if (
         cause instanceof InstallationError ||
+        cause instanceof SourceAdministrationError ||
         (capability.id.startsWith("documentation.") && cause instanceof DocumentationError) ||
         (capability.id.startsWith("repository.") && cause instanceof RepositoryDiscoveryError)
     ) {

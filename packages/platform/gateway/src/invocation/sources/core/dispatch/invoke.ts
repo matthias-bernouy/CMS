@@ -80,10 +80,10 @@ export async function dispatchSourceInvocation(
         }
         settle();
         result = await sourceGatewayResponse(context, response, input, requestId, options, invoke, async () => {
-            await authorization.assertCurrent(context);
+            await authorization.assertOutcomeCurrent(context);
             await delegation.assertCurrent();
         });
-        await authorization.assertCurrent(context);
+        await authorization.assertOutcomeCurrent(context);
         await delegation.assertCurrent();
         if (command) {
             await sourceCommandAudit(

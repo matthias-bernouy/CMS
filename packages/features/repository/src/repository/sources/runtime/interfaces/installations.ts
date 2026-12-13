@@ -42,6 +42,7 @@ export interface SourceInstallationStore extends SourceInstallationReader {
         reference: SourceInstallationReference,
         revision: number,
         status: SourceInstallation["status"],
+        beforeCommit?: () => Promise<void>,
     ): Promise<StoredSourceInstallation>;
     recordObservation(
         reference: SourceInstallationReference,

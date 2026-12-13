@@ -30,6 +30,7 @@ export interface SourceSelectionStore extends SourceSelectionReader {
         selections: unknown,
         expectedRevision: number,
         grants: SourceCapabilityGrants,
+        beforeCommit?: () => Promise<void>,
     ): Promise<{
         state: StoredSourceSelections;
         plan: SourceSelectionPlan;

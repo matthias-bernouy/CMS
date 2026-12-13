@@ -9,7 +9,7 @@ export const repositoryGet = defineCapability({
     id: "repository.get",
     description:
         "Read verified public metadata from one exact repository release before installation. Optionally inspect one Bloc or collection example. Follow nextOffset for continuation. Does not install resources, execute assets or read selected-contract documentation.",
-    docs: ["repository-discovery.md"],
+    docs: ["discovery/repository-discovery.md"],
     access: "admin",
     behavior: { effect: "query", execution: "sync", sensitive: false },
     bindings: [

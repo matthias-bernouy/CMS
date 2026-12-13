@@ -28,7 +28,7 @@ export const listCollectionReleases = defineCapability({
             },
         },
     ],
-    "docs": ["collection-discovery.md"],
+    "docs": ["discovery/collection-discovery.md"],
     "description":
         "List one bounded page of verified collection summaries, hydrating only that page and reusing immutable evidence. Scope release history to one Repository and collection.",
     input: listCollectionReleasesInputSchema,
