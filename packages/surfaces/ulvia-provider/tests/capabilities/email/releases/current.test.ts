@@ -52,6 +52,15 @@ test("the HTTP manifest claims the exact SDK inventory and preserves required do
     }
 });
 
-test("the first Source epoch admits no previous-platform execution aliases", async () => {
+test("the first Source epoch archives reviewed predecessors without previous-platform execution aliases", async () => {
+    const historical = await readHistoricalContracts();
+    for (const [id, digest] of [
+        ["ulvia/cms.forms", "sha256:ed1777a0b3ff050415039cbfe98f530a0ef7006fc0825ad969eb609a4dab2af5"],
+        ["ulvia/cms.installations", "sha256:f8f2e4bb50bd2f95b417bf5c04683b9b13b1fbb7c8a9b622e4fef4689d910ef1"],
+    ] as const) {
+        expect(historical.find(({ release }) => release.contractId === id && release.version === "3.0.0")?.digest).toBe(
+            digest,
+        );
+    }
     expect(await compileRetainedFeatures()).toEqual([]);
 });
