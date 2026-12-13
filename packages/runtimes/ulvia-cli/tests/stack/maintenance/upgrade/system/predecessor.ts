@@ -3,8 +3,8 @@ import { join, resolve } from "node:path";
 import { mkdir, writeFile } from "node:fs/promises";
 import { runCommand } from "../../../../../src/runtime/process";
 
-export const sourceEpochCommit = "44a020a7eb79d94602c5449d4d60d7c5e15e53ed";
-export const sourceEpochVersion = "0.1.0-upgrade-source-epoch";
+export const sourceEpochCommit = "53c1f53c2241a0f4c11b42563610de2c767cdad9";
+export const sourceEpochVersion = "0.1.0-upgrade-source-27";
 export const sourceEpochSource = join(homedir(), ".codex/test-fixtures/ulvia-upgrades/source-epoch", sourceEpochCommit);
 const workspace = resolve(import.meta.dir, "../../../../../../../..");
 

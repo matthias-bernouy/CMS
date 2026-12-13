@@ -35,7 +35,7 @@ export async function nativeOperatorFixture(
                 files: 1,
                 bytes: 42,
                 deploymentId: crypto.randomUUID(),
-                version: "1.0.28",
+                version: "1.0.27",
             }),
             { mode: 0o600 },
         );

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { publicationFixture } from "./fixture";
 
 test("a later release cannot silently reuse the previous release's upgrade baseline", async () => {
-    const f = await publicationFixture("1.0.28");
+    const f = await publicationFixture("1.0.29");
     try {
         await expect(f.publish()).rejects.toThrow("No reviewed upgrade baseline configured");
         expect(f.calls).toEqual([]);

@@ -10,12 +10,12 @@ import { seedSystem } from "./system/seed";
 
 const journey = process.env.ULVIA_RUN_UPGRADE_CRASH_JOURNEY === "1" ? test : test.skip;
 journey(
-    "reviewed 1.0.28 Source migration preserves Registry, accounts, PATs, Pages, receipts and rollback/restart recovery",
+    "reviewed 1.0.27 Source migration preserves Registry, accounts, PATs, Pages, receipts and rollback/restart recovery",
     async () => {
         const f = await upgradeFixture(false, "sources");
         try {
             console.info(
-                `[system-upgrade] populate the real 1.0.28 CLI/API, including public Registry bytes (${f.root})`,
+                `[system-upgrade] populate the real 1.0.27 CLI/API, including public Registry bytes (${f.root})`,
             );
             expect(await f.run("old", ["apply", "--version", f.sourceVersion])).toBe(0);
             const control = await seedSystem(f);

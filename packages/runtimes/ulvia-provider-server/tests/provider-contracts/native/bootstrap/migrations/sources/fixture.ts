@@ -41,7 +41,7 @@ export async function sourceMigrationFixture(mongo: MongoClient, index: number) 
     await publishContractSet(stores.releases, oldApis);
     const manifest = await admitProviderManifest(predecessorManifest, stores.releases);
     if (manifest.digest !== predecessor.manifest.digest) {
-        throw new Error("Fixture must retain the exact v1.0.28 host digest");
+        throw new Error("Fixture must retain the exact 44a020a7 development host digest");
     }
     await stores.manifests.publish(manifest);
     await stores.installations.init();

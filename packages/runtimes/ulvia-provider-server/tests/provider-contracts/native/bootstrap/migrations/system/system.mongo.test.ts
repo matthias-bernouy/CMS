@@ -15,8 +15,9 @@ describe.skipIf(process.env.ULVIA_RUN_FORMS_MIGRATION_MONGO !== "1")("explicit H
         await mongo?.close();
     }, 30000);
 
-    test("reviewed 1.0.25 and 1.0.26 plans migrate without admitting old execution or modifying business data", async () => {
-        for (const version of ["1.15.0", "2.0.0"] as const) {
+    test.each(["1.15.0", "2.0.0", "2.0.1"] as const)(
+        "reviewed host %s migrates without admitting old execution or modifying business data",
+        async (version) => {
             const f = await systemFixture(mongo.client, version);
             try {
                 await f.db
@@ -70,8 +71,9 @@ describe.skipIf(process.env.ULVIA_RUN_FORMS_MIGRATION_MONGO !== "1")("explicit H
             } finally {
                 await f.close();
             }
-        }
-    }, 120000);
+        },
+        120000,
+    );
 
     test("a missing bundled abstract ancestor refuses without publishing or changing installed state", async () => {
         const f = await systemFixture(mongo.client, "1.15.0");

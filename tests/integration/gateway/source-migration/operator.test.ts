@@ -21,7 +21,7 @@ test("worker lease pins the private marker and complete checkpoint receipt; disa
         files: 1,
         bytes: 42,
         deploymentId: crypto.randomUUID(),
-        version: "1.0.28",
+        version: "1.0.27",
     };
     try {
         await mkdir(checkpoint, { mode: 0o700 });
