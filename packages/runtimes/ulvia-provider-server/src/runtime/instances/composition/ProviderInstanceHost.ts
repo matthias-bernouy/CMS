@@ -58,6 +58,7 @@ import { MemoryVectorStore } from "@bernouy/text-search";
 import { HttpRepositoryDiscovery } from "@bernouy/repository/repository/search/http";
 import { RepositoryDiscovery } from "@bernouy/repository/repository/search";
 import { createInstanceDocumentation } from "./documentation";
+import { createPredecessorInstanceDocumentation } from "./documentation/predecessor";
 import { closeInstanceComposition } from "./disposal";
 import type { CmsDocumentation } from "@bernouy/documentation";
 import { ProviderDocumentation } from "./ProviderDocumentation";
@@ -683,9 +684,15 @@ export class ProviderInstanceHost {
                 repository.allowInsecureHttp,
                 request,
             );
-            documentation = await createInstanceDocumentation(stores, this.#documentation.model, () =>
-                this.#documentation.request(instance),
-            );
+            const requestDocumentation = () => this.#documentation.request(instance);
+            documentation = nativeSelected
+                ? createInstanceDocumentation(
+                      stores.db,
+                      { scope: sourceScope, selections: sourceGateway.selections, sources: stores.sourceReleases },
+                      this.#documentation.model,
+                      requestDocumentation,
+                  )
+                : await createPredecessorInstanceDocumentation(stores, this.#documentation.model, requestDocumentation);
             const instanceDocumentation = documentation;
             const keyedExecution = new DurableKeyedExecution(
                 new MongoKeyedReceiptStore(stores.db),

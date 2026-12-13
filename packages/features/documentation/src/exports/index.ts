@@ -3,6 +3,7 @@ export { DocumentationError } from "documentation/core/input";
 export type {
     DocumentationSource,
     DocumentationScope,
+    DocumentationRelease,
     DocumentationReference,
     DocumentationEmbeddings,
     DocumentationVectorStore,

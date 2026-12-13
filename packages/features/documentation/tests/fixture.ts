@@ -1,14 +1,14 @@
 import { resourcePublisher } from "@bernouy/ulvia-sources/language/protocol";
 import { sha256Digest } from "@bernouy/binary-media";
-import { admitContractBundle } from "@bernouy/ulvia-sources/language";
+import { admitSourceRelease, sourceHostname } from "@bernouy/ulvia-sources";
 import type { DocumentationEmbeddings, DocumentationSource } from "@bernouy/documentation";
 
 export async function fixture(
-    contractId = "example/example.documents",
+    sourceId = "example/example.documents",
     large = false,
     overrides?: { texts: readonly string[]; version: string },
 ) {
-    contractId = contractId.includes("/") ? contractId : `example/${contractId}`;
+    sourceId = sourceId.includes("/") ? sourceId : `example/${sourceId}`;
     const texts = overrides
         ? [...overrides.texts]
         : [
@@ -28,13 +28,16 @@ export async function fixture(
             digest: await sha256Digest(asset.bytes),
         })),
     );
-    const admission = await admitContractBundle(
+    const admission = await admitSourceRelease(
         {
-            kind: "contract",
-            protocol: "ulvia-provider/v1",
+            kind: "source",
+            protocol: "ulvia-source/v1",
             schemaDialect: "ulvia-schema/v1",
-            contractId,
-            publisherId: resourcePublisher(contractId),
+            sourceId,
+            publisherId: resourcePublisher(sourceId),
+            hostname: await sourceHostname(sourceId),
+            publishedAt: "2026-11-17T00:00:00.000Z",
+            requires: [],
             name: "Documentation",
             version: overrides?.version ?? "1.0.0",
             documentation,
@@ -60,13 +63,15 @@ export async function fixture(
                 },
             ],
         },
+        { get: async () => null },
         assets,
     );
+    const description = { ...admission.release, digest: admission.digest };
     let revision = "1";
     let current = true;
     let reads = 0;
     const source: DocumentationSource = {
-        resolve: async () => ({ revision, releases: [admission] }),
+        resolve: async () => ({ revision, releases: [description] }),
         isCurrent: async (expected) => current && expected === revision,
         read: async (ref) => {
             reads++;
@@ -83,6 +88,7 @@ export async function fixture(
     };
     return {
         admission,
+        description,
         texts,
         source,
         model,

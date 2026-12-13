@@ -2,6 +2,12 @@
 
 Production runtime for the official Ulvia Provider.
 
+- Native documentation reads native selection heads, exact Source ancestry and
+  admitted Source assets. Never derive its scope from predecessor selections or
+  resolve a Source digest through a Contract projection. Bound cached and pending
+  metadata separately, coalesce one pending head and fence results against the
+  current revision/state digest. Missing native state refuses without fallback.
+
 - Native Forms binds replay principals to verified Source scope, captures browser
   initiators through actual Core delegation and publishes retained intents through
   its code-bound Events machine dependency. Keep the opaque initiator proof in the

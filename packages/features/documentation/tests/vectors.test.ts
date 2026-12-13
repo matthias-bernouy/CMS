@@ -67,7 +67,7 @@ test("a derived-cache setup failure is confined to preparation while reads and l
     await expect(service.prepare()).rejects.toThrow("Derived index unavailable");
     expect((await service.search({ query: "revision" })).mode).toBe("lexical");
     const reference = {
-        contractId: f.admission.release.contractId,
+        contractId: f.admission.release.sourceId,
         releaseDigest: f.admission.digest,
         path: "guide-0.md",
     };

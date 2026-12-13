@@ -11,7 +11,14 @@ test("a fresh HTTP client can discover the reproduction workflow and its exact s
     const authoring = await officialContract("ulvia/cms.authoring");
     const installations = await officialContract("ulvia/cms.installations");
     const documentation = new CmsDocumentation({
-        resolve: async () => ({ revision: "1", releases: [authoring, installations] }),
+        resolve: async () => ({
+            revision: "1",
+            releases: [authoring, installations].map(({ release, digest }) => ({
+                ...release,
+                sourceId: release.contractId,
+                digest,
+            })),
+        }),
         isCurrent: async () => true,
         read: async (reference) =>
             Bun.file(resolve(bootstrap, "sources", resourceName(reference.contractId), "docs", reference.path)),

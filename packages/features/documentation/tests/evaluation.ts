@@ -1,6 +1,5 @@
 import { dirname, resolve } from "node:path";
 import { verifySourceReleaseGraphJson } from "@bernouy/ulvia-sources";
-import { sourceExecutionProjection } from "@bernouy/ulvia-sources/execution";
 import { sha256Digest } from "@bernouy/binary-media";
 import { CmsDocumentation } from "@bernouy/documentation";
 import { TransformersEmbeddings } from "@bernouy/text-embeddings";
@@ -29,9 +28,8 @@ const releases = await Promise.all(
                 .text()
                 .then((text) => text.trim()),
         );
-        const admission = (await sourceExecutionProjection(source)).api;
-        paths.set(admission.digest, dirname(resolve(root, path)));
-        return admission;
+        paths.set(source.digest, dirname(resolve(root, path)));
+        return { ...source.release, digest: source.digest };
     }),
 );
 let reads = 0;

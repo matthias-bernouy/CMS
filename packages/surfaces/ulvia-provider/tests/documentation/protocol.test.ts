@@ -14,7 +14,10 @@ test("HTTP exposes exact selected documentation with discoverable lightweight re
     const admission = await officialContract("ulvia/cms.installations");
     let reads = 0;
     const service = new CmsDocumentation({
-        resolve: async () => ({ revision: "1", releases: [admission] }),
+        resolve: async () => ({
+            revision: "1",
+            releases: [{ ...admission.release, sourceId: admission.release.contractId, digest: admission.digest }],
+        }),
         isCurrent: async () => true,
         read: async (reference) => {
             reads++;
@@ -29,7 +32,7 @@ test("HTTP exposes exact selected documentation with discoverable lightweight re
     const search = (
         await catalogue.read({ contractId: admission.release.contractId, capabilityId: "documentation.search" }, actor)
     ).items[0]!;
-    expect(search.docs.map(({ path }) => path)).toEqual(["overview.md", "documentation.md"]);
+    expect(search.docs.map(({ path }) => path)).toEqual(["overview.md", "discovery/documentation.md"]);
     expect(reads).toBe(0);
     const response = await invokeHttp(contract, dispatcher, "documentation.search", { query: "documentation.search" });
     expect(response.status).toBe(200);

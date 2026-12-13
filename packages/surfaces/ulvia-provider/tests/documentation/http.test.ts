@@ -11,7 +11,10 @@ test("HTTP discovery and documentation preserve exact references, lazy reads and
     const admission = await officialContract("ulvia/cms.installations");
     let reads = 0;
     const documentation = new CmsDocumentation({
-        resolve: async () => ({ revision: "1", releases: [admission] }),
+        resolve: async () => ({
+            revision: "1",
+            releases: [{ ...admission.release, sourceId: admission.release.contractId, digest: admission.digest }],
+        }),
         isCurrent: async () => true,
         read: async (reference) => {
             reads++;
@@ -27,7 +30,7 @@ test("HTTP discovery and documentation preserve exact references, lazy reads and
         { contractId: admission.release.contractId, capabilityId: "documentation.search" },
         actor,
     );
-    expect(metadata.items[0]!.docs.map(({ path }) => path)).toEqual(["overview.md", "documentation.md"]);
+    expect(metadata.items[0]!.docs.map(({ path }) => path)).toEqual(["overview.md", "discovery/documentation.md"]);
     expect(reads).toBe(0);
     const search = await invokeHttp(contract, dispatcher, "documentation.search", { query: "documentation.search" });
     expect(search.status).toBe(200);

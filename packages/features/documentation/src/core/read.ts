@@ -7,12 +7,12 @@ export async function readDocument(source: DocumentationSource, scope: Documenta
     const ref = reference(value.reference);
     const offset = integer(value.offset, 0, 0, 128 * 1024);
     const release = scope.releases.find(
-        (candidate) => candidate.release.contractId === ref.contractId && candidate.digest === ref.releaseDigest,
+        (candidate) => candidate.sourceId === ref.contractId && candidate.digest === ref.releaseDigest,
     );
     if (!release) {
         throw new DocumentationError("REVISION_CONFLICT");
     }
-    const document = release.release.documentation?.find((candidate) => candidate.path === ref.path);
+    const document = release.documentation?.find((candidate) => candidate.path === ref.path);
     if (!document) {
         throw new DocumentationError("NOT_FOUND");
     }
@@ -38,7 +38,7 @@ export async function readDocument(source: DocumentationSource, scope: Documenta
     return {
         reference: ref,
         title: document.title,
-        version: release.release.version,
+        version: release.version,
         content: text.slice(offset, end),
         offset,
         nextOffset: end < text.length ? end : null,

@@ -2,9 +2,9 @@ import { CmsDocumentation } from "@bernouy/documentation";
 import type { DocumentationEmbeddings, DocumentationScope } from "@bernouy/documentation";
 import { MongoDocumentationVectors } from "@bernouy/documentation/mongo";
 import type { AdmittedContractRelease } from "@bernouy/ulvia-sources/language";
-import type { ProviderStores } from "../../stores/providerStores";
+import type { ProviderStores } from "../../../stores/providerStores";
 
-export async function createInstanceDocumentation(
+export async function createPredecessorInstanceDocumentation(
     stores: ProviderStores,
     model: DocumentationEmbeddings,
     requestPreparation?: () => void,
@@ -46,7 +46,16 @@ export async function createInstanceDocumentation(
                         }
                     }
                 }
-                cached = { revision, releases: [...releases.values()] };
+                cached = {
+                    revision,
+                    releases: [...releases.values()].map(({ release, digest }) => ({
+                        sourceId: release.contractId,
+                        version: release.version,
+                        digest,
+                        documentation: release.documentation,
+                        capabilities: release.capabilities,
+                    })),
+                };
                 return cached;
             },
             async isCurrent(revision) {

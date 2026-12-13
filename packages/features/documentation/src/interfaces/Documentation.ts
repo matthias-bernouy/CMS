@@ -1,4 +1,5 @@
-import type { AdmittedContractRelease, ReleaseDigest } from "@bernouy/ulvia-sources/language";
+import type { ReleaseDigest } from "@bernouy/ulvia-sources/language";
+import type { SourceRelease } from "@bernouy/ulvia-sources";
 
 export interface DocumentationReference {
     readonly contractId: string;
@@ -7,8 +8,12 @@ export interface DocumentationReference {
 }
 export interface DocumentationScope {
     readonly revision: string;
-    readonly releases: readonly AdmittedContractRelease[];
+    readonly releases: readonly DocumentationRelease[];
 }
+/** Host-verified immutable descriptions; documentation needs no executable or synthetic admission. */
+export type DocumentationRelease = Pick<SourceRelease, "sourceId" | "version" | "documentation" | "capabilities"> & {
+    readonly digest: ReleaseDigest;
+};
 export interface DocumentationSource {
     resolve(): Promise<DocumentationScope>;
     isCurrent(revision: string): Promise<boolean>;

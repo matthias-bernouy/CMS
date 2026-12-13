@@ -6,7 +6,7 @@ test("direct reads are exact, paginated, Unicode-safe and never build a semantic
     const f = await fixture("example.documents", true);
     const service = new CmsDocumentation(f.source, f.model);
     const reference = {
-        contractId: f.admission.release.contractId,
+        contractId: f.admission.release.sourceId,
         releaseDigest: f.admission.digest,
         path: "guide-1.md",
     };
@@ -39,7 +39,7 @@ test("corrupt document bytes are refused before either search or get returns con
     await expect(
         service.get({
             reference: {
-                contractId: f.admission.release.contractId,
+                contractId: f.admission.release.sourceId,
                 releaseDigest: f.admission.digest,
                 path: "guide-0.md",
             },

@@ -8,7 +8,7 @@ test("a cold lookup hints once without starting inference; prepared filters shar
     let hints = 0;
     const service = new CmsDocumentation(
         {
-            resolve: async () => ({ revision: "1", releases: [first.admission, second.admission] }),
+            resolve: async () => ({ revision: "1", releases: [first.description, second.description] }),
             isCurrent: async () => true,
             read: (reference) =>
                 reference.contractId === "ulvia/example.first"
@@ -59,7 +59,7 @@ test("failed preparation leaves lexical retrieval and direct document reads avai
         (
             await service.get({
                 reference: {
-                    contractId: f.admission.release.contractId,
+                    contractId: f.admission.release.sourceId,
                     releaseDigest: f.admission.digest,
                     path: "guide-0.md",
                 },

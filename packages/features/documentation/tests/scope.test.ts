@@ -6,7 +6,7 @@ test("ancestor documents retain their declaring contract and exact digest", asyn
     const parent = await fixture("ulvia/example.parent");
     const child = await fixture("ulvia/example.child");
     const service = new CmsDocumentation({
-        resolve: async () => ({ revision: "current", releases: [child.admission, parent.admission] }),
+        resolve: async () => ({ revision: "current", releases: [child.description, parent.description] }),
         isCurrent: async () => true,
         read: (reference) =>
             reference.contractId === "ulvia/example.parent"
@@ -37,7 +37,7 @@ test("oversized selected corpora are refused before any document body is read", 
     const f = await fixture();
     const service = new CmsDocumentation({
         ...f.source,
-        resolve: async () => ({ revision: "1", releases: Array.from({ length: 129 }, () => f.admission) }),
+        resolve: async () => ({ revision: "1", releases: Array.from({ length: 129 }, () => f.description) }),
     });
     await expect(service.search({ query: "revision" })).rejects.toMatchObject({ code: "CORE_UNAVAILABLE" });
     expect(f.reads()).toBe(0);
@@ -59,7 +59,7 @@ test("document read slots remain bounded and release after completion", async ()
         },
     });
     const reference = {
-        contractId: f.admission.release.contractId,
+        contractId: f.admission.release.sourceId,
         releaseDigest: f.admission.digest,
         path: "guide-0.md",
     };

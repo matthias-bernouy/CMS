@@ -25,7 +25,7 @@ test("a changed release embeds only its changed passage and an active corpus per
         },
     };
     const source = {
-        resolve: async () => ({ revision, releases: [current.admission] }),
+        resolve: async () => ({ revision, releases: [current.description] }),
         isCurrent: async (expected: string) => expected === revision,
         read: (reference: Parameters<typeof first.source.read>[0]) => current.source.read(reference),
     };

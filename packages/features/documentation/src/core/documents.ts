@@ -12,7 +12,7 @@ export async function loadDocuments(
     source: DocumentationSource,
 ): Promise<readonly DocumentationChunk[]> {
     const definitions = scope.releases.flatMap((release) =>
-        (release.release.documentation ?? []).map((document) => ({ release, document })),
+        (release.documentation ?? []).map((document) => ({ release, document })),
     );
     if (
         scope.releases.length > 128 ||
@@ -24,7 +24,7 @@ export async function loadDocuments(
     const chunks: DocumentationChunk[] = [];
     for (const { release, document } of definitions) {
         const reference = {
-            contractId: release.release.contractId,
+            contractId: release.sourceId,
             releaseDigest: release.digest,
             path: document.path,
         };
@@ -41,7 +41,7 @@ export async function loadDocuments(
         if (parsed.title !== document.title) {
             throw new DocumentationError("CORE_UNAVAILABLE");
         }
-        const capabilities = release.release.capabilities
+        const capabilities = release.capabilities
             .filter((capability) => capability.docs?.includes(document.path))
             .map((capability) => capability.id);
         let offset = 0;
@@ -60,7 +60,7 @@ export async function loadDocuments(
                 }
                 chunks.push({
                     reference,
-                    version: release.release.version,
+                    version: release.version,
                     title: parsed.title,
                     heading: section.heading,
                     capabilities,
