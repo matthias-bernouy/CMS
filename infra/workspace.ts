@@ -94,6 +94,7 @@ export function workspaceSteps(action: string | undefined, args: string[]): Work
                 "packages/runtimes/ulvia-provider-server/tests/provider-contracts/native/bootstrap/migrations/system/collections.mongo.test.ts",
                 "packages/features/events/tests",
                 "packages/features/repository/tests/providers/sources/storage/mongo.test.ts",
+                "tests/integration/gateway",
                 "packages/features/workflows/tests/mongo.test.ts",
                 "packages/features/workflows/tests/resources/mongo-installations.test.ts",
             ],

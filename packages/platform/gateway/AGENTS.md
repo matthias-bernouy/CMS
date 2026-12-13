@@ -54,6 +54,15 @@ Transport injection and a matching lease envelope alone do not authenticate a us
 or grant capability access. Recipients must verify the signature and current
 approval independently. Normal aggregate runtime wiring still uses the predecessor
 invocation path until the explicit host cutover.
+`./source/audit/mongo` supplies the native append-only command journal. Bind a
+trusted CMS/site at construction; append only bounded current-format metadata,
+never business input/output or bearer credentials. Invalid or foreign records
+must refuse before Mongo IO. Preserve concrete, requested and declaring Source
+pins and authenticated caller provenance. Use majority/journal acknowledged
+writes and propagate failures: a missing start prevents dispatch, while a failed
+terminal append leaves the dispatched command's outcome unknown. Duplicate event
+IDs refuse without rewriting history. This private adapter exposes no read or
+administration endpoint and does not itself authenticate a caller.
 `createSourceHttpHandler` in `./source/http` is the native inbound binding adapter.
 Bind its CMS/site and supply host authentication plus a native route resolver and
 invoker. Null authentication refuses; even anonymous authority is explicit. Capture

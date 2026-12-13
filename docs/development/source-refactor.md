@@ -66,6 +66,33 @@ candidate. Earlier integration evidence does not validate this new implementatio
   command receipts through the future independent Source runtime. Native host
   cutover and the exact candidate's full cluster upgrade proof remain required.
 
+## Native command audit persistence — 13 December 2026
+
+- `@bernouy/cms-gateway/source/audit/mongo` supplies the native command journal.
+  Construction captures one trusted CMS/site; append captures at most 16 KiB of
+  closed current-format metadata before IO. Concrete, requested and declaring
+  Source pins, actor revisions and delegated provenance remain distinct. Business
+  input/output, bearer credentials, getters and unknown fields refuse.
+- `cms_source_command_audit` is independent of the predecessor journal. Scoped
+  event IDs are append-only and duplicate IDs never overwrite history. Each append
+  is one majority/journal acknowledged insert, with no lookup or retry. A normal
+  command performs two audit writes and zero audit reads; this is additional to
+  the Gateway's existing route and live authority reads.
+- Three real-Mongo controls passed with 34 assertions, including actual signed
+  HTTP commands, adapter reopening, foreign/invalid appends with zero Mongo IO,
+  independent CMS histories and actual Mongo write refusals. Failed start writes
+  prevent effects; failed terminal writes retain `outcome_unknown`, its request ID
+  and the attempted unknown-outcome record without replaying business execution.
+- Gateway and affected HTTP/Mongo callers: 403 tests passed, zero failed, 3,395
+  assertions across 106 files. All ten static checks passed. The cohesive 184-line
+  integration test shares one isolated Mongo lifecycle for write budgets, isolation
+  and refusal phases; it remains above the file-size guidance after review. The
+  existing `infra/workspace.ts` orchestration remains cohesive at 203 lines.
+- Full `verify` now explicitly opts the native Gateway Mongo journeys into its
+  durable-adapter stage; ordinary default test skips no longer hide that evidence.
+  This adapter is not yet composed by the aggregate production host. No public
+  audit read/administration endpoint or new authentication authority is introduced.
+
 ## Initial evidence
 
 - `bun install --frozen-lockfile`: passed without dependency changes.
