@@ -10,13 +10,24 @@ import { readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 const journey = process.env.ULVIA_RUN_UPGRADE_CRASH_JOURNEY === "1" ? test : test.skip;
 journey(
-    "current CLI preserves crash recovery on the pinned compatible 1.0.25 Forms upgrade",
+    "Source CLI refuses a legacy target before maintenance and the matching historical CLI recovers the 1.0.25 Forms upgrade",
     async () => {
         const f = await upgradeFixture(true);
         try {
             console.info("[upgrade-crash] install and populate historical Forms 1.1 using its real CLI/API");
             expect(await f.run("old", ["apply", "--version", historicalVersion])).toBe(0);
             const data = await seedHistorical(f);
+            await data.legacy();
+            const refused = await f.run("current", [
+                "upgrade",
+                "--version",
+                f.targetVersion,
+                "--backup-directory",
+                join(f.root, "unsupported-checkpoint"),
+            ]);
+            expect(refused).not.toBe(0);
+            expect(await readFile(join(f.root, "cli-1.log"), "utf8")).toContain("native Source-state APIs v1");
+            expect(await journal(f)).toBeNull();
             await data.legacy();
             console.info(
                 "[upgrade-crash] SIGKILL during partially committed Forms migration, restore original binary/data",

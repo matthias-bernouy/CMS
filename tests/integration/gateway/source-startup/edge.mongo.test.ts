@@ -52,7 +52,37 @@ integration(
                     const headers = { cookie, origin: route.origin };
                     const state = await call(selections, { headers });
                     expect(state.status).toBe(200);
-                    expect((await state.json()).selections.length).toBeGreaterThan(10);
+                    const original = await state.json();
+                    expect(original.selections.length).toBeGreaterThan(10);
+                    const sourceId = "ulvia/cms.forms";
+                    const command = (path: string, input: unknown, method = "POST") =>
+                        call("/.cms/call/ulvia/cms.installations/sources/" + path, {
+                            method,
+                            headers: { ...headers, "content-type": "application/json" },
+                            body: JSON.stringify(input),
+                        });
+                    const list = await command("installations/list", { sourceId, limit: 2 }, "QUERY");
+                    expect(list.status).toBe(200);
+                    const { items } = await list.json();
+                    expect(items).toHaveLength(1);
+                    const { installationId, digest, version } = items[0];
+                    expect(items[0]).toMatchObject({ sourceId, status: "enabled", reportedStatus: "ready" });
+                    const replace = (hash: string) =>
+                        command("selections/replace", {
+                            expectedRevision: original.revision,
+                            grants: original.grants,
+                            selections: [...original.selections, { sourceId, installationId, digest: hash, version }],
+                        });
+                    const bad = await replace("sha256:" + "0".repeat(64));
+                    expect(bad.status).toBe(409);
+                    expect(await bad.json()).toMatchObject({ error: { code: "REVISION_CONFLICT" } });
+                    expect(await (await call(selections, { headers })).json()).toEqual(original);
+                    const saved = await replace(digest);
+                    expect(saved.status, await saved.clone().text()).toBe(200);
+                    const updated = await saved.json();
+                    expect(updated.selections).toContainEqual({ sourceId, installationId, digest, version });
+                    expect((await replace(digest)).status).toBe(409);
+                    expect(await (await call(selections, { headers })).json()).toEqual(updated);
                     const confused = await call(selections, {
                         headers: { ...headers, "x-ulvia-source-version": "1.0.0" },
                     });

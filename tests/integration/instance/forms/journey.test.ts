@@ -4,7 +4,7 @@ import { expect, test } from "bun:test";
 import { instanceContainers } from "../containers";
 import { connectClientBrowser } from "../../client-sdk/connection";
 import { repositoryApi } from "../repository/client";
-import { formsCandidate, selectForms } from "./selection";
+import { formsSelection, selectForms } from "./selection";
 import { submitInBrowser } from "./browser";
 import { draft, answers } from "../../../../packages/features/forms/tests/fixtures";
 import { buildSmtpProgram, startSmtpService } from "../../../performance/harness/services/smtp/container";
@@ -36,20 +36,26 @@ integration(
                 expect(response.status, await response.clone().text()).toBe(200);
                 return response.json();
             };
-            const inventory = () => call("/list-provider-installations", undefined, "GET", "ulvia/cms.installations");
+            const inventory = () => call("/sources/selections/get", undefined, "GET", "ulvia/cms.installations");
             const before = await inventory();
-            const candidate = await formsCandidate(f.cmsUrl, actor.cookie);
+            const candidate = await formsSelection(f.cmsUrl, actor.cookie);
             const invalid = await api.request(
                 "ulvia/cms.installations",
-                "/select-contract",
+                "/sources/selections/replace",
                 "POST",
-                { ...candidate, digest: `sha256:${"0".repeat(64)}` },
+                {
+                    ...candidate,
+                    selections: candidate.selections.map((pin) =>
+                        pin.sourceId === "ulvia/cms.forms" ? { ...pin, digest: `sha256:${"0".repeat(64)}` } : pin,
+                    ),
+                },
                 actor,
             );
-            expect(invalid.status).toBe(422);
+            expect(invalid.status).toBe(409);
+            expect(await invalid.json()).toMatchObject({ error: { code: "REVISION_CONFLICT" } });
             expect((await inventory()).selections).toEqual(before.selections);
             const selected = await selectForms(f.cmsUrl, actor.cookie);
-            expect(selected.selected.some((pin: { contractId: string }) => pin.contractId === "ulvia/cms.forms")).toBe(
+            expect(selected.selections.some((pin: { sourceId: string }) => pin.sourceId === "ulvia/cms.forms")).toBe(
                 true,
             );
             // Native metadata includes public and authenticated capabilities.
@@ -63,14 +69,14 @@ integration(
             const controlInventory = await (
                 await repositoryApi(f.control.origin).request(
                     "ulvia/cms.installations",
-                    "/list-provider-installations",
+                    "/sources/selections/get",
                     "GET",
                     undefined,
                     control,
                 )
             ).json();
             expect(
-                controlInventory.selections.some((pin: { contractId: string }) => pin.contractId === "ulvia/cms.forms"),
+                controlInventory.selections.some((pin: { sourceId: string }) => pin.sourceId === "ulvia/cms.forms"),
             ).toBe(false);
             const configuration = {
                 enabled: true,

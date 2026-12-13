@@ -55,7 +55,8 @@ export async function upgradeFixture(
     const executables = new Map<string, string>();
     for (const [name, source, version] of [
         ["old", oldSource, sourceVersion],
-        ["new", workspace, targetVersion],
+        ["new", compatible ? compatibleSource : workspace, targetVersion],
+        ...(compatible ? [["current", workspace, targetVersion] as const] : []),
     ] as const) {
         const release = await sourceStackRelease(
             version,
@@ -89,7 +90,7 @@ export async function upgradeFixture(
     }
     let sequence = 0;
     const active = new Set<() => void>();
-    const start = async (name: "old" | "new", args: string[], extra: Record<string, string> = {}) => {
+    const start = async (name: "old" | "new" | "current", args: string[], extra: Record<string, string> = {}) => {
         const output = await open(join(root, `cli-${sequence++}.log`), "w", 0o600);
         const child = Bun.spawn(["setsid", process.execPath, executables.get(name)!, ...args], {
             env: { ...environment, ...extra },
@@ -117,7 +118,7 @@ export async function upgradeFixture(
             kill,
         };
     };
-    const run = async (name: "old" | "new", args: string[], extra: Record<string, string> = {}) => {
+    const run = async (name: "old" | "new" | "current", args: string[], extra: Record<string, string> = {}) => {
         const code = await (await start(name, args, extra)).result;
         if (name === "old" && args[0] === "apply" && code !== 0) {
             const states = (await runtime.list()).map((row: any) => ({ name: row.Name, state: row.State }));

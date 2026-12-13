@@ -1,13 +1,22 @@
-import { formsCandidate, selectForms } from "../../../integration/instance/forms/selection";
+import { selectForms } from "../../../integration/instance/forms/selection";
 import { scenarioClient } from "../../harness/clients/session";
 import { assertCondition, requireRecord } from "../queries/types";
 import type { CapabilityInventory } from "../../capabilities/types";
 import type { FreshTenant } from "../installations/fresh";
 
 export async function formsTenant(inventory: CapabilityInventory, fresh: FreshTenant, binding: string, select = true) {
-    const candidate = await formsCandidate(fresh.site.url, fresh.session.cookie);
+    let candidate: Readonly<Record<string, unknown>> = {};
     if (select) {
         await selectForms(fresh.site.url, fresh.session.cookie);
+    } else {
+        // Only the retained select-contract measurement uses the predecessor selection shape.
+        const { routes } = await fresh.fixture("list-provider-installations");
+        assertCondition(Array.isArray(routes));
+        const forms = routes.map(requireRecord).find((route) => route.contractId === "ulvia/cms.forms");
+        assertCondition(forms && Array.isArray(forms.options));
+        const ready = forms.options.map(requireRecord).find((option) => option.status === "ready");
+        assertCondition(ready);
+        candidate = requireRecord(ready.selection);
     }
     assertCondition(binding === "http", "forms-binding-withdrawn");
     const client = scenarioClient(inventory, fresh.session);

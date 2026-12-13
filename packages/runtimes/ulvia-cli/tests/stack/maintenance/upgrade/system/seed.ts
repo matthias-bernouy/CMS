@@ -4,7 +4,7 @@ import { chromium } from "playwright";
 import { join } from "node:path";
 import { readFile, writeFile, readdir } from "node:fs/promises";
 import { repositoryApi } from "../../../../../../../../tests/integration/instance/repository/client";
-import { formsCandidate, selectForms } from "../../../../../../../../tests/integration/instance/forms/selection";
+import { formsCandidate, selectForms } from "./legacyForms";
 import { signInForSetup, selectEmptySite } from "../../../edgeSmoke/setup";
 import { seedPresentation } from "../faults/presentation";
 import { database, until } from "../runtime/database";
@@ -29,7 +29,7 @@ export async function seedSystem(f: UpgradeFixture) {
     const actor = await api.pat(session.cookie);
     const call = async (contract: string, path: string, method = "GET", input?: unknown) => {
         const response = await api.request(contract, path, method, input, actor);
-        expect(response.ok, await response.clone().text()).toBe(true);
+        expect(response.ok, `${method} ${contract}${path}: ${response.status}`).toBe(true);
         return response.json();
     };
     await seedPresentation((path, method, input) => api.request("ulvia/cms.content", path, method, input, actor));
@@ -96,8 +96,18 @@ export async function seedSystem(f: UpgradeFixture) {
             await previous.body?.cancel();
             expect([400, 404, 422]).toContain(previous.status);
             const state = await call("ulvia/cms.installations", "/sources/selections/get");
+            const forms = (
+                await readFile(
+                    join(import.meta.dir, "../../../../../dist/bootstrap/sources/cms.forms/definition.json"),
+                    "utf8",
+                )
+            ).trim();
             expect(state.selections).toContainEqual(
-                expect.objectContaining({ sourceId: "ulvia/cms.forms", version: "3.0.0" }),
+                expect.objectContaining({
+                    sourceId: "ulvia/cms.forms",
+                    version: JSON.parse(forms).version,
+                    digest: "sha256:" + hash(forms),
+                }),
             );
             expect(state.selections).toContainEqual(expect.objectContaining({ sourceId: "ulvia/repository" }));
         }

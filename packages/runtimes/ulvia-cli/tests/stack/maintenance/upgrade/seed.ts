@@ -5,7 +5,7 @@ import { chromium } from "playwright";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { repositoryApi } from "../../../../../../../tests/integration/instance/repository/client";
-import { selectForms, formsCandidate } from "../../../../../../../tests/integration/instance/forms/selection";
+import { selectForms, formsCandidate } from "./system/legacyForms";
 import { signInForSetup, selectEmptySite } from "../../edgeSmoke/setup";
 import type { UpgradeFixture } from "./fixture";
 export async function seedHistorical(f: UpgradeFixture) {
