@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import type { WorkflowServices } from "workflows/interfaces/services";
 import type { WorkflowTrigger } from "workflows/interfaces/store";
 import { WorkflowError } from "workflows/core/errors";
@@ -16,18 +17,12 @@ export async function settleWorkflowTrigger(
             subscriptionRevision: subscription.revision,
             revision: record.revision + 1,
         };
-        if (!(await services.store.updateTrigger(next, record.revision))) {
-            throw new WorkflowError("REVISION_CONFLICT");
-        }
-        return next;
+        return commitSettlement(services, record, next);
     }
     if (record.state === "deleting") {
         await services.domainSubscriptions.remove(record.subscriptionId);
         const next: WorkflowTrigger = { ...record, state: "deleted", revision: record.revision + 1 };
-        if (!(await services.store.updateTrigger(next, record.revision))) {
-            throw new WorkflowError("REVISION_CONFLICT");
-        }
-        return next;
+        return commitSettlement(services, record, next);
     }
     await services.authority.assertAdministrator(record.administratorId);
     const plan = await services.store.plan(record.workflowId, record.workflowRevision);
@@ -51,7 +46,16 @@ export async function settleWorkflowTrigger(
         state: "active",
         subscriptionRevision: subscription.revision,
     };
-    if (!(await services.store.updateTrigger(next, record.revision))) {
+    return commitSettlement(services, record, next);
+}
+
+async function commitSettlement(services: WorkflowServices, record: WorkflowTrigger, next: WorkflowTrigger) {
+    if (await services.store.updateTrigger(next, record.revision)) {
+        return next;
+    }
+    // Recovery may have completed the same intent while the request was waiting for Events.
+    const current = await services.store.trigger(record.id);
+    if (!isDeepStrictEqual(current, next)) {
         throw new WorkflowError("REVISION_CONFLICT");
     }
     return next;

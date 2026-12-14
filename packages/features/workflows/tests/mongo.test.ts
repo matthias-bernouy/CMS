@@ -44,6 +44,40 @@ describe.skipIf(!enabled)("Workflow standalone Mongo durability", () => {
             runs: new WorkflowRuns(services),
         };
     };
+    test("two workers can finish each persisted trigger transition without advancing twice", async () => {
+        const f = await setup();
+        await f.definitions.create("workflow", JSON.stringify(document), "{}");
+        await f.definitions.publish("workflow", 1);
+        const triggers = new WorkflowTriggers(f.services);
+        let current = await f.store.createTrigger({
+            id: "trigger",
+            workflowId: "workflow",
+            workflowRevision: 1,
+            administratorId: "admin",
+            subscriptionId: "trigger",
+            subscriptionRevision: 0,
+            revision: 1,
+            state: "preparing",
+        });
+        for (const [intent, result] of [
+            ["preparing", "active"],
+            ["suspending", "suspended"],
+            ["deleting", "deleted"],
+        ] as const) {
+            if (intent !== "preparing") {
+                const pending = { ...current, state: intent, revision: current.revision + 1 };
+                expect(await f.store.updateTrigger(pending, current.revision)).toBe(true);
+                current = pending;
+            }
+            const [first, second] = await Promise.all([triggers.settle(current), triggers.settle(current)]);
+            expect(first.state).toBe(result);
+            expect(first.revision).toBe(current.revision + 1);
+            expect(second).toEqual(first);
+            expect(await f.store.trigger(current.id)).toEqual(first);
+            current = first;
+        }
+        expect(await f.store.pendingTriggers(1)).toEqual([]);
+    });
     test("encrypted immutable values, restart checkpoints, pagination and upgrade references", async () => {
         const f = await setup();
         await f.definitions.create("orders", JSON.stringify(definition), "{}");
