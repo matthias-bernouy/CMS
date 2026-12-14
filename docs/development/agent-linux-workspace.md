@@ -110,7 +110,7 @@ an existing worker configuration or image receipt to make an old workspace look
 compatible. Provision an explicit new worker/profile and fresh instance state;
 existing live test instances must retain their current runtime and stored data.
 
-Build the image with `infra/agent-platform/workstation/prepare.ts`, then run
+Build the image with `infra/sandbox/workstation/prepare.ts`, then run
 `packages/runtimes/sandbox-worker/tests/native/browser.native.ts` with the exact
 absolute receipt path. The native journey installs npm/pip/apt packages, exercises
 actual Chromium interactions, checks private/direct-network refusals, saves,

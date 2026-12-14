@@ -52,6 +52,7 @@ export function workspaceSteps(action: string | undefined, args: string[]): Work
                 "bun",
                 "test",
                 "packages/foundation/browser-capture/tests/capture.browser.test.ts",
+                "tests/integration/agents/studio.browser.test.ts",
                 "packages/foundation/browser-capture/tests/sandbox.browser.test.ts",
                 "packages/surfaces/ulvia-provider/tests/capabilities/content/captures/journey.browser.test.ts",
                 "packages/runtimes/ulvia-cli/tests/preview/capture.browser.test.ts",
@@ -59,7 +60,11 @@ export function workspaceSteps(action: string | undefined, args: string[]): Work
                 "packages/runtimes/ulvia-cli/tests/preview/bundled.browser.test.ts",
                 "packages/runtimes/ulvia-cli/tests/preview/native-worker.browser.test.ts",
             ],
-            env: { ULVIA_RUN_CAPTURE_BROWSER: "1", ULVIA_RUN_EXAMPLE_BROWSER: "1" },
+            env: {
+                ULVIA_RUN_CAPTURE_BROWSER: "1",
+                ULVIA_RUN_EXAMPLE_BROWSER: "1",
+                ULVIA_RUN_AGENT_STUDIO_BROWSER: "1",
+            },
             continueOnFailure: true,
         },
         {
@@ -69,9 +74,11 @@ export function workspaceSteps(action: string | undefined, args: string[]): Work
                 "./tests/integration/content",
                 "./tests/integration/observability",
                 "./tests/integration/email-templates",
+                "./tests/integration/sandbox/quotas.mongo.test.ts",
             ],
             env: {
                 ULVIA_RUN_CONTENT_LIFECYCLE: "1",
+                ULVIA_RUN_SANDBOX_MONGO: "1",
                 ULVIA_RUN_CLUSTER_LOGS_MONGO: "1",
                 ULVIA_RUN_EMAIL_TEMPLATES_MONGO: "1",
             },

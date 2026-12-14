@@ -1,1 +1,0 @@
-{"type":"object","properties":{"kind":{"type":"string","enum":["execute","finish"]},"outcome":{"type":"string","enum":["none","completed","blocked","needs_input"]},"code":{"type":"string"},"text":{"type":"string"}},"required":["kind","outcome","code","text"],"additionalProperties":false}

@@ -12,6 +12,7 @@ release with exact deployment definitions. Executable composition and environmen
 | `images/build.ts` | Build and inspect the separate Edge and Provider images with exact version, component and stack-API labels. |
 | `images/edge/` | Stateless Edge Dockerfile and image guide. |
 | `images/provider/` | Stateful Provider Dockerfile, SDK system bootstrap and packaged local embedding model. |
+| `sandbox/` | Pinned Firecracker and guest image builders, worker provisioning and service template; see [sandbox tooling](sandbox/README.md). |
 | `models/` | Pinned model manifest, bounded downloads and verified build cache; see the [model guide](models/README.md). |
 | `releases/ulvia.release.ts` | Trusted local SDK entry generating contracts and the Provider manifest into the CLI release cache; it does not publish. |
 | `bootstrap.ts` | Stage the generated system snapshot for the Provider and the matching SDK runtime metadata. No starter collections are bundled. |

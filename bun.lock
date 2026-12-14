@@ -5,7 +5,6 @@
     "": {
       "name": "@bernouy/cms-workspace",
       "devDependencies": {
-        "@bernouy/agent-runtime": "workspace:*",
         "@bernouy/auth": "workspace:*",
         "@bernouy/binary-media": "workspace:*",
         "@bernouy/cms-edge": "workspace:*",
@@ -21,7 +20,6 @@
         "@bernouy/http-runner": "workspace:*",
         "@bernouy/image-processing": "workspace:*",
         "@bernouy/logging": "workspace:*",
-        "@bernouy/network-egress": "workspace:*",
         "@bernouy/observability": "workspace:*",
         "@bernouy/official-workflows": "workspace:*",
         "@bernouy/rate-limiter": "workspace:*",

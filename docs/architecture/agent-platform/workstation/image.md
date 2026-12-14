@@ -1,7 +1,7 @@
 # Immutable image and local tools
 
 Implemented candidate, 2026-12-10. The recipe is
-`infra/agent-platform/workstation/Dockerfile`; `prepare.ts` builds the image,
+`infra/sandbox/workstation/Dockerfile`; `prepare.ts` builds the image,
 exports its filesystem, preserves ownership, emits ext4 assets and seals a receipt.
 No tenant source enters that build.
 

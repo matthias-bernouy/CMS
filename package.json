@@ -67,8 +67,6 @@
         "@bernouy/official-workflows": "workspace:*",
         "@bernouy/ulvia-client": "workspace:*",
         "@bernouy/ulvia-sources": "workspace:*",
-        "@bernouy/agent-runtime": "workspace:*",
-        "@bernouy/network-egress": "workspace:*",
         "@bernouy/resource-quotas": "workspace:*",
         "@bernouy/sandbox": "workspace:*"
     }
