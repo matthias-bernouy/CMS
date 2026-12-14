@@ -30,7 +30,7 @@ async function command(args: string[], entry = defaultEntry) {
 }
 export async function nativeWorkerFixture(imageReceipt?: string, entry = defaultEntry) {
     process.umask(0o077);
-    const parent = join(repository, "artifacts/agent-platform/workspaces");
+    const parent = join(repository, "artifacts/sandbox/workspaces");
     await mkdir(parent, { recursive: true, mode: 0o700 });
     const directory = await mkdtemp(join(parent, "worker-"));
     const sockets = await mkdtemp(join(tmpdir(), "ulvia-worker-"));

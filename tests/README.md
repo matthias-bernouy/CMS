@@ -10,6 +10,8 @@ tests remain in the owning package's `tests/` directory; architecture and CI too
 - [`images/provider`](images/provider): stateful Provider image boundary checks.
 - [`images/repository`](images/repository): image boundary,
   real CMS-container restart and account-authorized CLI publication tests.
+- [Agent integration](integration/agents/README.md) checks the Studio browser flows.
+- [Sandbox integration](integration/sandbox/README.md) checks native snapshots, image ownership and atomic quotas.
 - [`integration/instance`](integration/instance/README.md): the complete local
   instance journey, including SDK/PAT, collections, files, Provider connections,
   observability, rotation and revocation.

@@ -9,11 +9,11 @@ to other users. Never put these files, raw disks or credentials in a release.
 Prepare assets and the immutable tools image using the workstation recipe:
 
 ```bash
-bun --no-macros run infra/agent-platform/workstation/prepare.ts
-bun --no-macros run infra/agent-platform/workstation/bundle.ts
+bun --no-macros run infra/sandbox/workstation/prepare.ts
+bun --no-macros run infra/sandbox/worker/bundle.ts
 ```
 
-`prepare.ts` requires the existing host-proof assets and frozen dependencies.
+`prepare.ts` requires the pinned assets from `infra/sandbox/compute/prepare.ts` and frozen dependencies.
 It prints the exact image receipt path; retain that receipt and its hashed assets.
 `bundle.ts` emits a standalone worker module and runtime receipt under artifacts.
 They are local build artifacts, not published distribution admission.
@@ -21,7 +21,7 @@ They are local build artifacts, not published distribution admission.
 Provision a private local worker with the exact absolute image receipt:
 
 ```bash
-bun --no-macros run infra/agent-platform/workstation/provision.ts /absolute/image/receipt.json local-workspace
+bun --no-macros run infra/sandbox/worker/provision.ts /absolute/image/receipt.json local-workspace
 ```
 
 Provisioning validates existing material, creates keys only on explicit first
@@ -50,7 +50,7 @@ startup. The worker's configuration schema is in
 `packages/runtimes/sandbox-worker/src/configuration.ts`.
 
 Use a unique worker ID and local state directory. Start with the provided
-`infra/agent-platform/workstation/sandbox-worker.service` template, adapted to
+`infra/sandbox/worker/sandbox-worker.service` template, adapted to
 actual paths and resource capacity. It is an example, not an installed service.
 Docker owns the VMM containers; its socket grants host-level operational power
 only to the trusted worker service. The guest never receives that socket.

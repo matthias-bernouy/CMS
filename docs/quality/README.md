@@ -1,5 +1,9 @@
 # Retained evidence
 
+[Agent laboratory cleanup — 2026-12-14](2026-12-14-agent-lab-cleanup.md) records the retained sandbox tooling and integration evidence.
+
+The [agent laboratory](2026-12-08-agent-laboratory.md) and [native application report](2026-12-10-agent-platform-application.md) record retired test tooling. Current commands are in [agent development](../development/agent-platform.md).
+
 Current guides live in [Development](../development/README.md) and
 [Architecture](../architecture/README.md). [UI contracts](../development/ui-contracts.md)
 documents the maintained scanner. This folder keeps selected decisions and

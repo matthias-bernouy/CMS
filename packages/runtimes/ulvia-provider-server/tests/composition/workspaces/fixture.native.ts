@@ -14,14 +14,7 @@ import type { WorkspacePoolState } from "@bernouy/sandbox-service";
 export const repository = resolve(import.meta.dir, "../../../../../..");
 export async function provisionWorker(image: string, id: string) {
     const child = Bun.spawn(
-        [
-            process.execPath,
-            "--no-macros",
-            "run",
-            join(repository, "infra/agent-platform/workstation/provision.ts"),
-            image,
-            id,
-        ],
+        [process.execPath, "--no-macros", "run", join(repository, "infra/sandbox/worker/provision.ts"), image, id],
         { stdout: "pipe", stderr: "inherit" },
     );
     const output = await new Response(child.stdout).text();
@@ -63,7 +56,7 @@ export async function poolDatabase() {
     await mongo.connect();
     const instanceId = `instance-pool-${crypto.randomUUID()}`,
         db = mongo.db(`agent_workspace_pool_${crypto.randomUUID().replaceAll("-", "")}`);
-    const directory = join(repository, "artifacts/agent-platform/workspaces", `pool-${crypto.randomUUID()}`);
+    const directory = join(repository, "artifacts/sandbox/workspaces", `pool-${crypto.randomUUID()}`);
     await mkdir(directory, { mode: 0o700 });
     const key = randomBytes(32).toString("hex");
     await Bun.write(join(directory, "key.json"), JSON.stringify({ fixture: key }));

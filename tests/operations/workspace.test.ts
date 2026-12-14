@@ -23,6 +23,15 @@ test("verify retains functional acceptance and static performance guards without
         continueOnFailure: true,
     });
     expect(workspaceSteps("test", []).some(({ env }) => env?.ULVIA_RUN_COLLECTION_STYLE_BROWSER === "1")).toBe(false);
+    expect(steps.find(({ env }) => env?.ULVIA_RUN_AGENT_STUDIO_BROWSER === "1")?.args).toContain(
+        "./tests/integration/agents/studio.browser.test.ts",
+    );
+    expect(
+        workspaceSteps("test", []).some(
+            ({ env }) => env?.ULVIA_RUN_SANDBOX_MONGO === "1" || env?.ULVIA_RUN_AGENT_STUDIO_BROWSER === "1",
+        ),
+    ).toBe(false);
+
     expect(steps.find(({ env }) => env?.ULVIA_RUN_CONTENT_LIFECYCLE === "1")).toMatchObject({
         args: [
             "bun",
@@ -30,8 +39,9 @@ test("verify retains functional acceptance and static performance guards without
             "./tests/integration/content",
             "./tests/integration/observability",
             "./tests/integration/email-templates",
+            "./tests/integration/sandbox/quotas.mongo.test.ts",
         ],
-        env: { ULVIA_RUN_CLUSTER_LOGS_MONGO: "1", ULVIA_RUN_EMAIL_TEMPLATES_MONGO: "1" },
+        env: { ULVIA_RUN_CLUSTER_LOGS_MONGO: "1", ULVIA_RUN_EMAIL_TEMPLATES_MONGO: "1", ULVIA_RUN_SANDBOX_MONGO: "1" },
         continueOnFailure: true,
     });
     expect(steps.find(({ env }) => env?.ULVIA_RUN_FORMS_MONGO === "1")?.args).toContain(
