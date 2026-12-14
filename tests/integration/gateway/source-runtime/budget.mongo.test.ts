@@ -1,5 +1,9 @@
 import { beforeAll, afterAll, describe, expect, test } from "bun:test";
-import { NativeSourceMachineBudget } from "../../../../packages/runtimes/ulvia-provider-server/src/runtime/gateway/native/sources/authority/budget";
+import { beforeDispatchBackoff } from "../../../../packages/runtimes/ulvia-provider-server/src/runtime/instances/composition/execution/agent/state/recovery/backpressure";
+import {
+    NativeSourceMachineBudget,
+    SourceMachineWindowExhausted,
+} from "../../../../packages/runtimes/ulvia-provider-server/src/runtime/gateway/native/sources/authority/budget";
 import { sourceExchangeFixture } from "../../../../packages/platform/gateway/tests/http/sources/fixture";
 import { contentMongo } from "../../content/mongo";
 
@@ -16,7 +20,8 @@ describe.skipIf(process.env.ULVIA_RUN_SOURCES_MIGRATION_MONGO !== "1")("native d
         const db = mongo.client.db(`source_budget_${crypto.randomUUID()}`);
         const f = await sourceExchangeFixture();
         const scope = { instanceId: f.exchange.claims.instanceId, siteId: f.exchange.claims.siteId };
-        const now = () => Date.parse("2026-12-13T10:00:00Z");
+        const start = Date.now();
+        const now = () => start;
         let budget = new NativeSourceMachineBudget(db, scope, now);
         await budget.init();
         const request = {
@@ -37,6 +42,7 @@ describe.skipIf(process.env.ULVIA_RUN_SOURCES_MIGRATION_MONGO !== "1")("native d
         expect(results.filter(({ status }) => status === "fulfilled")).toHaveLength(119);
         for (const result of results.filter((value) => value.status === "rejected")) {
             expect(result.reason).toMatchObject({ code: "rate_limited" });
+            expect(result.reason).toBeInstanceOf(SourceMachineWindowExhausted);
         }
         const rows = db.collection("cms_source_capability_usage");
         expect((await rows.find({}).toArray()).map(({ calls }) => calls).sort()).toEqual([120, 120]);
@@ -58,6 +64,22 @@ describe.skipIf(process.env.ULVIA_RUN_SOURCES_MIGRATION_MONGO !== "1")("native d
             await isolated.consume({ ...request, claims: { ...request.claims, ...other } });
         }
         expect(await rows.countDocuments()).toBe(7);
+        let sent = 0;
+        const delays: number[] = [];
+        await beforeDispatchBackoff(
+            async () => {
+                await budget.consume(request);
+                sent++;
+            },
+            AbortSignal.timeout(5000),
+            undefined,
+            async (delay) => {
+                delays.push(delay);
+                budget = new NativeSourceMachineBudget(db, scope, () => start + 60_000);
+            },
+        );
+        expect(delays).toEqual([1000]);
+        expect(sent).toBe(1);
         const snapshot = await rows.find({}).sort({ _id: 1 }).toArray();
         await expect(
             budget.consume({ ...request, claims: { ...request.claims, instanceId: "foreign:cms" } }),
@@ -87,6 +109,9 @@ describe.skipIf(process.env.ULVIA_RUN_SOURCES_MIGRATION_MONGO !== "1")("native d
         await expect(budget.consume({ ...request, body: stream, bodyLimit: 64 * 1024 * 1024 })).rejects.toMatchObject({
             code: "rate_limited",
         });
+        await expect(
+            budget.consume({ ...request, body: stream, bodyLimit: 64 * 1024 * 1024 }),
+        ).rejects.not.toBeInstanceOf(SourceMachineWindowExhausted);
         await stream.cancel();
         const rows = db.collection("cms_source_capability_usage");
         expect(await rows.countDocuments()).toBe(0);

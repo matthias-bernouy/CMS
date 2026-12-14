@@ -49,6 +49,7 @@ export function systemCalls(
         const result = await beforeDispatchBackoff(
             async () =>
                 gateway.invoker.invoke({
+                    expectedTarget: release.expectedTarget,
                     trace: currentTraceContext() ?? client.trace?.(),
                     siteId: gateway.siteId,
                     contractId,

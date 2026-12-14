@@ -126,7 +126,7 @@ export function executionGateway(native: NativeGateway) {
                 if (!source || source.digest !== route.requested.digest) {
                     throw new GatewayError("stale_route", "Execution API changed");
                 }
-                return (await sourceExecutionProjection(source)).api;
+                return { ...(await sourceExecutionProjection(source)).api, expectedTarget: sourceTargetPin(route) };
             },
             async invoke({ siteId, contractId, ...call }: Call) {
                 assertSite(siteId);

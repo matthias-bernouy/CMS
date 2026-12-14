@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { SourceMachineWindowExhausted } from "../../../../src/runtime/gateway/native/sources/authority/budget";
 import { GatewayDispatchRejected } from "@bernouy/cms-gateway";
 import { createHash } from "node:crypto";
 import { authorityFixture } from "../../workspaces/authority.fixture";
@@ -22,11 +23,15 @@ test("backpressure refreshes delegation but preserves the command key and exact 
         if (input.contractId !== "example/tools") {
             return original(input);
         }
+        expect(input.expectedTarget).toMatchObject({
+            installationId: "tools-installation",
+            requested: { version: "1.0.0" },
+        });
         keys.push(input.idempotencyKey);
         tickets.push(input.delegationTicket);
         expect(Buffer.from(await new Response(input.binaryBody!.stream).arrayBuffer())).toEqual(bytes);
         if (keys.length === 1) {
-            throw new GatewayDispatchRejected("rate_limited");
+            throw new SourceMachineWindowExhausted();
         }
         return { kind: "success", output: { saved: true } };
     };

@@ -58,10 +58,12 @@ export async function hostingRuntimeFixture(
         JSON.stringify({ email: "operator@example.test", password: "protected-operator-password" }),
         { mode: 0o600 },
     );
+    // Model the Agent laboratory's host process and Docker-only logical origin.
+    const bridgeAddress = "10.253.10.1";
     const env = readProviderRuntimeEnv({
-        ULVIA_PROVIDER_PUBLIC_URL: "http://127.0.0.1:5103",
+        ULVIA_PROVIDER_PUBLIC_URL: execution ? "http://ulvia-provider:5103" : "http://127.0.0.1:5103",
         ...(execution ? { ULVIA_EXECUTION_PROFILE_FILE: await execution.profile(root) } : {}),
-        ULVIA_PROVIDER_HOST: "127.0.0.1",
+        ULVIA_PROVIDER_HOST: execution ? bridgeAddress : "127.0.0.1",
         ULVIA_PROVIDER_OPERATOR_TOKEN: randomBytes(32).toString("base64url"),
         MONGO_URL: url.href,
         CMS_FILES_DIR: root,
@@ -95,14 +97,24 @@ export async function hostingRuntimeFixture(
             allowPrivateAddresses: true,
             ...(execution
                 ? {
-                      sendPinned: (pinned) =>
-                          fetch(new URL(pinned.url.pathname + pinned.url.search, execution.origin), {
+                      resolveAddresses: async () => {
+                          throw new Error("Docker DNS unavailable on the host");
+                      },
+                      sendPinned: (pinned) => {
+                          if (
+                              pinned.url.origin !== env.ULVIA_PROVIDER_PUBLIC_URL ||
+                              pinned.address.address !== bridgeAddress
+                          ) {
+                              throw new Error("Unexpected native Source destination");
+                          }
+                          return fetch(new URL(pinned.url.pathname + pinned.url.search, execution.origin), {
                               method: pinned.method,
                               headers: pinned.headers,
                               body: pinned.body,
                               signal: pinned.signal,
                               redirect: "manual",
-                          }),
+                          });
+                      },
                   }
                 : {}),
         },
@@ -173,7 +185,7 @@ export async function hostingRuntimeFixture(
             const routing = await createRoutingRuntime(system, hosting.routing, "edge-test-secret".repeat(3));
             const tls = await createTlsRuntime(system, hosting.delivery.authority);
             return mountUlviaProvider({
-                env: { ...env, ULVIA_PROVIDER_PORT: listenPort },
+                env: { ...env, ULVIA_PROVIDER_HOST: "127.0.0.1", ULVIA_PROVIDER_PORT: listenPort },
                 host: runtimeHost,
                 lifecycle,
                 logger: NOOP_LOGGER,

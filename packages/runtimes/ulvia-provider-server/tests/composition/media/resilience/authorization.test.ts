@@ -78,3 +78,53 @@ test("discovery does not borrow authority from an earlier successful call", asyn
     expect(f.dispatches()).toBe(1);
     await f.client.close();
 });
+
+test("a task checks and dispatches against the same target even if the selection changes during discovery", async () => {
+    const f = authorityFixture();
+    f.version("2.3.0");
+    f.context.invocation!.capabilityId = "runs.start";
+    const contextJson = await f.authority.retain(f.context, []);
+    const resolve = f.gateway.invoker.resolveContract.bind(f.gateway.invoker);
+    let lookups = 0;
+    f.gateway.invoker.resolveContract = async (input) => {
+        const api = await resolve(input);
+        lookups++;
+        f.toolVersion("2.0.0");
+        return {
+            ...api,
+            release: {
+                ...api.release,
+                capabilities: api.release.capabilities.map((capability) => ({
+                    ...capability,
+                    behavior: { ...capability.behavior, sensitive: false },
+                })),
+            },
+        };
+    };
+    const seen: unknown[] = [];
+    f.gateway.invoker.invoke = async (input) => {
+        seen.push(input.expectedTarget);
+        throw new Error("Selection changed");
+    };
+    const client = agentGateway({
+        gateway: f.gateway,
+        authority: f.authority,
+        assertTask: () => f.authority.current(contextJson),
+        contextJson,
+        runId: "selection",
+        signal: AbortSignal.timeout(10000),
+        event: async () => {},
+    });
+    try {
+        await expect(client.bridge("call", ["example/tools", "read", {}])).rejects.toThrow();
+        expect(lookups).toBe(1);
+        expect(seen).toEqual([
+            {
+                installationId: "tools-installation",
+                requested: { sourceId: "example/tools", version: "1.0.0", digest: "sha256:" + "d".repeat(64) },
+            },
+        ]);
+    } finally {
+        await client.close();
+    }
+});

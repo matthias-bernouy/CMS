@@ -1,4 +1,6 @@
 import { expect, test } from "bun:test";
+import { SourceGatewayError } from "@bernouy/cms-gateway/source";
+import { SourceMachineWindowExhausted } from "../../../../src/runtime/gateway/native/sources/authority/budget";
 import { GatewayDispatchRejected, GatewayError } from "@bernouy/cms-gateway";
 import { beforeDispatchBackoff } from "../../../../src/runtime/instances/composition/execution/agent/state/recovery/backpressure";
 
@@ -25,8 +27,11 @@ test("only trusted pre-dispatch rate refusals wait, with bounded delay and fresh
 test("unknown outcomes, lookalike errors and revoked authority never repeat", async () => {
     for (const error of [
         new GatewayError("outcome_unknown", "missing reply"),
+        new SourceGatewayError("rate_limited", "No proof of refusal before dispatch"),
+        new SourceGatewayError("outcome_unknown", "Missing response", { cause: new SourceMachineWindowExhausted() }),
+        new SourceGatewayError("not_authorized", "Access revoked"),
         new Error("rate_limited"),
-        new GatewayDispatchRejected("forbidden"),
+        new GatewayDispatchRejected("not_authorized"),
     ]) {
         let tries = 0;
         await expect(

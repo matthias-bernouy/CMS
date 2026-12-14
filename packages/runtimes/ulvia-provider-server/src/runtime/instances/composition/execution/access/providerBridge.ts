@@ -1,4 +1,4 @@
-import { CapabilityClientCatalogue, collectClientContracts } from "@bernouy/cms-gateway/client";
+import { executionCatalogue } from "./catalogue";
 import type { ClientCatalogueRequest } from "@bernouy/cms-gateway/client";
 import type { ExecutionGateway } from "./sources";
 /** Generic Providers retain their own machine authority. There is no implicit user or Agent delegation. */
@@ -26,13 +26,7 @@ export function providerWorkspaceBridge(options: { gateway: ExecutionGateway; in
         }
         return gateway.machine(route);
     };
-    const catalogue = new CapabilityClientCatalogue({
-        contracts: async (_context, contractId) => {
-            return collectClientContracts(contractId ? [contractId] : await gateway.selectedIds(), (id) =>
-                gateway.invoker.resolveContract({ siteId: gateway.siteId, contractId: id }),
-            );
-        },
-    });
+    const catalogue = executionCatalogue(gateway);
     const object = (value: unknown) => {
         if (!value || typeof value !== "object" || Array.isArray(value)) {
             throw new Error("SDK object required");
@@ -93,16 +87,18 @@ export function providerWorkspaceBridge(options: { gateway: ExecutionGateway; in
         if (!["call", "searchDocumentation", "readDocumentation"].includes(method)) {
             throw new Error("Unknown SDK method");
         }
-        const definition = (await catalogue.read({ contractId, capabilityId }, context)).items[0];
-        if (!definition) {
+        const prepared = await catalogue.prepare(contractId, capabilityId, context);
+        if (!prepared) {
             throw new Error("Capability is unavailable to this Provider");
         }
+        const { description: definition, expectedTarget } = prepared;
         const key = method === "call" && args[3] !== undefined ? object(args[3]).idempotencyKey : undefined;
         try {
             const result = await gateway.invoker.invoke({
                 siteId: gateway.siteId,
                 contractId,
                 capabilityId,
+                expectedTarget,
                 actor: caller,
                 input: object(method === "call" ? (args[2] ?? {}) : args[0]),
                 signal,

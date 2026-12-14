@@ -62,6 +62,10 @@ export function authorityFixture() {
                     throw new GatewayError("not_selected", "Withdrawn protocol");
                 }
                 return {
+                    expectedTarget: {
+                        installationId: "tools-installation",
+                        requested: { sourceId: contractId, version: toolVersion, digest: "sha256:" + "d".repeat(64) },
+                    },
                     digest: `sha256:${"c".repeat(64)}`,
                     release: {
                         contractId,

@@ -23,6 +23,7 @@ test("generic workspace SDK uses only the source Provider and rechecks authority
         }),
         invoker: {
             resolveContract: async () => ({
+                expectedTarget: { installationId: "tools", requested: { sourceId: "example/tools", version: "1.0.0" } },
                 digest: `sha256:${"a".repeat(64)}`,
                 release: {
                     contractId: "example/tools",
@@ -48,6 +49,7 @@ test("generic workspace SDK uses only the source Provider and rechecks authority
                     installationId: "source",
                     credentialFingerprint: providerCredentialFingerprint(token),
                 });
+                expect(value.expectedTarget).toMatchObject({ installationId: "tools" });
                 expect(value.delegationTicket).toBeUndefined();
                 expect(value.idempotencyKey).toBe("own-key");
                 return { kind: "success", output: { saved: true } };

@@ -10,6 +10,7 @@ export interface NativeSourceGatewayOptions {
     readonly credentials: Pick<SourceCredentialStore, "read" | "state" | "findByKeyId" | "activeStateByKeyId">;
     active(): Promise<boolean>;
     readonly network: Omit<NodeSourceHttpNetworkOptions, "authorize" | "nowSeconds">;
+    readonly listener?: Readonly<{ origin: string; address: string }>;
     readonly clock?: () => string;
     readonly commandSettled?: (sourceId: string, capabilityId: string) => void;
 }

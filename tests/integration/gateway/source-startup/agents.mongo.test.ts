@@ -6,6 +6,7 @@ import { MongoIdentityService } from "@bernouy/cms-gateway/identity/mongo";
 import { contentMongo } from "../../content/mongo";
 import { instanceDatabaseName } from "../../../../packages/runtimes/ulvia-provider-server/src/runtime/stores/storageRoots";
 import { hostingRuntimeFixture } from "../../../../packages/runtimes/ulvia-provider-server/tests/hosting/runtime-fixture";
+import { executionCatalogue } from "../../../../packages/runtimes/ulvia-provider-server/src/runtime/instances/composition/execution/access/catalogue";
 import { executionGateway } from "../../../../packages/runtimes/ulvia-provider-server/src/runtime/instances/composition/execution/access/sources";
 import { sourceTestTransport } from "../../../../packages/runtimes/ulvia-provider-server/tests/hosting/bootstrap/sources/transport";
 
@@ -123,6 +124,15 @@ integration(
                         if (current?.kind !== "administrator") {
                             throw new Error("Missing current administrator");
                         }
+                        const catalogue = executionCatalogue(client);
+                        const prepared = await catalogue.prepare("ulvia/cms.content", "pages.list", {
+                            siteId: gateway.scope.siteId,
+                            actor,
+                        });
+                        if (!prepared) {
+                            throw new Error("Missing Content target");
+                        }
+                        expect(prepared.description).not.toHaveProperty("expectedTarget");
                         const requestId = crypto.randomUUID();
                         const grant = await gateway.delegations.issue({
                             route: agent,
@@ -134,16 +144,27 @@ integration(
                         if (!grant) {
                             throw new Error("Missing Agent delegation");
                         }
-                        const delegated = (contractId = "ulvia/cms.content", capabilityId = "pages.list") =>
+                        const delegated = (
+                            contractId = "ulvia/cms.content",
+                            capabilityId = "pages.list",
+                            target = prepared.expectedTarget,
+                        ) =>
                             client.invoker.invoke({
                                 siteId: gateway.scope.siteId,
                                 actor: machine,
                                 contractId,
                                 capabilityId,
                                 input: {},
+                                ...(contractId === "ulvia/cms.content" ? { expectedTarget: target } : {}),
                                 delegationTicket: grant.ticket,
                             });
                         try {
+                            await expect(
+                                delegated("ulvia/cms.content", "pages.list", {
+                                    ...prepared.expectedTarget,
+                                    installationId: "another-installation",
+                                }),
+                            ).rejects.toMatchObject({ code: "stale_route" });
                             expect(await delegated()).toMatchObject({ kind: "success" });
                             expect(await delegated("ulvia/cms.installations", "initialization.status")).toMatchObject({
                                 kind: "declared-error",

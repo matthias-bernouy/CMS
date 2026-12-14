@@ -473,6 +473,7 @@ export class ProviderInstanceHost {
                     );
                 },
                 network: this.native.network,
+                listener: { origin: this.env.ULVIA_PROVIDER_PUBLIC_URL, address: this.env.ULVIA_PROVIDER_HOST },
             });
             const installed = instance.status === "ready" || instance.status === "disabled";
             const plan = installed

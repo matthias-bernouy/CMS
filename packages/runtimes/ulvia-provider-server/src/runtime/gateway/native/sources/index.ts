@@ -3,7 +3,7 @@ import { assertSourceScope } from "@bernouy/ulvia-sources/runtime";
 import { CatalogueSourceRouteResolver, SourceCapabilityGateway } from "@bernouy/cms-gateway/source";
 import { nativeSourceTransport } from "./host/transport";
 import { createSourceHttpHandler } from "@bernouy/cms-gateway/source/http";
-import { NodeSourceHttpNetwork } from "@bernouy/cms-gateway/source/node";
+import { nativeSourceNetwork } from "./host/network";
 import { SourceCredentialAuthenticator } from "@bernouy/cms-gateway/source/credentials";
 import { MongoSourceCommandAuditStore } from "@bernouy/cms-gateway/source/audit/mongo";
 import { MongoSourceSchemaVersions } from "@bernouy/cms-gateway/source/schema/mongo";
@@ -40,6 +40,7 @@ export async function createNativeSourceGateway(value: NativeSourceGatewayOption
         findByKeyId: value.credentials.findByKeyId.bind(value.credentials),
         activeStateByKeyId: value.credentials.activeStateByKeyId.bind(value.credentials),
     });
+    const listener = value.listener && Object.freeze({ ...value.listener });
     const networkOptions = Object.freeze({ ...value.network });
     const commandSettled = value.commandSettled;
     const stores = await nativeSourceGatewayStores(db, scope, clock);
@@ -72,11 +73,14 @@ export async function createNativeSourceGateway(value: NativeSourceGatewayOption
         ...access,
         now: () => Date.parse(clock()),
     });
-    const network = new NodeSourceHttpNetwork({
-        ...networkOptions,
-        nowSeconds,
-        authorize: nativeSourceLeaseBroker({ scope, credentials, authentication, budget }),
-    });
+    const network = nativeSourceNetwork(
+        {
+            ...networkOptions,
+            nowSeconds,
+            authorize: nativeSourceLeaseBroker({ scope, credentials, authentication, budget }),
+        },
+        listener,
+    );
     const acceptedInvocations = new NativeAcceptedInvocations(() => Date.parse(clock()));
     invoker = new SourceCapabilityGateway({
         scope,

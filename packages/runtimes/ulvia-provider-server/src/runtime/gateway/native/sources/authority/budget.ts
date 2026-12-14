@@ -7,6 +7,13 @@ import { canonicalizeIJson } from "@bernouy/ulvia-sources/language/protocol";
 import type { SourceHttpExchange } from "@bernouy/cms-gateway/source/http";
 import { SourceGatewayError } from "@bernouy/cms-gateway/source";
 
+/** Only the local lease broker can report a depleted window before sending any bytes. */
+export class SourceMachineWindowExhausted extends SourceGatewayError {
+    constructor() {
+        super("rate_limited", "Source machine budget exhausted");
+    }
+}
+
 /** Durable machine budgets are isolated by full realm/Source/installation, never a bare installation ID. */
 export class NativeSourceMachineBudget {
     readonly #rows;
@@ -68,12 +75,12 @@ export class NativeSourceMachineBudget {
             !(await this.hit(reference, minute, bytes, 120, 8 * 1024 * 1024)) ||
             !(await this.hit(this.#scope, minute, bytes, 1000, 16 * 1024 * 1024))
         ) {
-            throw new SourceGatewayError("rate_limited", "Source machine budget exhausted");
+            throw new SourceMachineWindowExhausted();
         }
     }
     private async hit(identity: object, minute: number, bytes: number, calls: number, limit: number) {
         if (bytes > limit) {
-            return false;
+            throw new SourceGatewayError("rate_limited", "Request exceeds the entire Source machine budget");
         }
         const id = createHash("sha256")
             .update("ulvia-source-machine-budget/v1\0")

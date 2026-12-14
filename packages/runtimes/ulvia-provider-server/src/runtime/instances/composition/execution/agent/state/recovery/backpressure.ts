@@ -1,3 +1,4 @@
+import { SourceMachineWindowExhausted } from "../../../../../../gateway/native/sources/authority/budget";
 import { GatewayDispatchRejected } from "@bernouy/cms-gateway";
 /** Only trusted refusal before destination dispatch permits a retry. Each attempt must build fresh authority/body. */
 export async function beforeDispatchBackoff<T>(
@@ -26,7 +27,10 @@ export async function beforeDispatchBackoff<T>(
         try {
             return await attempt();
         } catch (error) {
-            if (!(error instanceof GatewayDispatchRejected) || error.code !== "rate_limited") {
+            if (
+                !(error instanceof SourceMachineWindowExhausted) &&
+                !(error instanceof GatewayDispatchRejected && error.code === "rate_limited")
+            ) {
                 throw error;
             }
             signal.throwIfAborted();

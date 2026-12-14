@@ -17,7 +17,7 @@ import type { BinaryOperation } from "./media/transferSchema";
 import { createHash } from "node:crypto";
 import { taskIdempotencyKey } from "./state/identity";
 import { taskAllows } from "@bernouy/agents";
-import { CapabilityClientCatalogue, collectClientContracts } from "@bernouy/cms-gateway/client";
+import { executionCatalogue } from "../access/catalogue";
 import type { ClientCatalogueRequest } from "@bernouy/cms-gateway/client";
 import type { ExecutionGateway } from "../access/sources";
 import type { AgentAuthority } from "@bernouy/agents";
@@ -104,17 +104,10 @@ export function agentGateway(options: {
     // Only host-created contexts from this bridge admission can reuse its catalogue check.
     // provider() still rechecks authority before every dispatch and backpressure retry.
     const authorizedContexts = new WeakSet<object>();
-    const catalogue = new CapabilityClientCatalogue({
-        contracts: async (catalogueContext, contractId) => {
-            if (!authorizedContexts.has(catalogueContext)) {
-                await current();
-            }
-            const ids = contractId ? [contractId] : await gateway.selectedIds();
-            return collectClientContracts(
-                ids,
-                async (id) => await gateway.invoker.resolveContract({ siteId: gateway.siteId, contractId: id }),
-            );
-        },
+    const catalogue = executionCatalogue(gateway, async (catalogueContext) => {
+        if (!authorizedContexts.has(catalogueContext)) {
+            await current();
+        }
     });
     const context = { siteId: gateway.siteId, actor: retained.actor, signal };
     const authorizeCatalogue = async () => {
@@ -154,10 +147,16 @@ export function agentGateway(options: {
         admitted?: typeof context,
     ) => {
         const checked = admitted ?? (await authorizeCatalogue());
-        const description = (await read({ contractId, capabilityId }, checked)).items[0];
-        if (!description) {
+        const prepared = await catalogue.prepare(contractId, capabilityId, checked).catch((error) => {
+            if (error instanceof GatewayError) {
+                return unavailable({ contractId, capabilityId }, error.code);
+            }
+            throw error;
+        });
+        if (!prepared) {
             return unavailable({ contractId, capabilityId }, "capability_not_found");
         }
+        const { description, expectedTarget } = prepared;
         if (
             grants !== null &&
             (((description.behavior.effect === "command" ||
@@ -275,6 +274,7 @@ export function agentGateway(options: {
                         contractId,
                         capabilityId,
                         input,
+                        expectedTarget,
                         actor: currentActor,
                         trace: currentTraceContext() ?? retained.context.trace,
                         ...(body && payload ? { binaryBody: { ...body, stream: new Blob([payload]).stream() } } : {}),
