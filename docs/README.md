@@ -45,6 +45,8 @@ The development index links the remaining focused implementation guides.
 
 - [Workspace architecture](architecture/README.md), [package map](architecture/packages.md)
   and [import boundaries](architecture/imports.md).
+- [Sources indépendantes dans Ulvia](architecture/source-server/README.md) (in French)
+  covers the proposed replacement for the shared Provider and its acceptance tests.
 - [Agent access](architecture/agent-access.md) and
   [contract documentation](architecture/contract-documentation.md).
 - [Repository and Gateway flows](providers/README.md), [Provider connections](providers/connections.md)

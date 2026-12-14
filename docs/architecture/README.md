@@ -21,6 +21,8 @@ under `packages/`. The [package map](packages.md) owns the full inventory;
 boundaries. Package `AGENTS.md` files specialize implementation rules.
 
 See [Sources](sources.md) for the unified public release model and private execution projections.
+See [Sources indépendantes dans Ulvia](source-server/README.md) (in French) for the
+proposed Source Server, private Gateway, MongoDB, replicas and per-instance recovery.
 
 ## Domain organization
 
